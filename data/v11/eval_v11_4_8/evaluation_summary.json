@@ -1,0 +1,1171 @@
+{
+  "Active_Website_Model": {
+    "model_id": "Active_Website_Model",
+    "pipeline_mode": "relation_aware",
+    "joblib_path": "data/v11/curriculum_runs/run_004/champion_model.joblib",
+    "sample_size": 2000,
+    "exact_set_accuracy": 0.5255,
+    "exact_set_ci_95": [
+      0.5036,
+      0.5473
+    ],
+    "correct_count": 1051,
+    "incorrect_count": 949,
+    "macro_f1": 0.7283,
+    "micro_f1": 0.7349,
+    "false_extra_department_rate": 0.271,
+    "missed_department_rate": 0.2771,
+    "multi_issue_accuracy": {
+      "single_issue": {
+        "sample_size": 1500,
+        "exact_accuracy": 0.542
+      },
+      "dual_issue": {
+        "sample_size": 250,
+        "exact_accuracy": 0.424
+      },
+      "triple_issue": {
+        "sample_size": 150,
+        "exact_accuracy": 0.2133
+      },
+      "out_of_scope_protection": {
+        "sample_size": 100,
+        "exact_accuracy": 1.0
+      }
+    },
+    "category_slices": {
+      "ABUSIVE_PROFANITY": {
+        "sample_size": 200,
+        "correct": 112,
+        "exact_accuracy": 0.56
+      },
+      "ANGRY_AGGRESSIVE": {
+        "sample_size": 200,
+        "correct": 119,
+        "exact_accuracy": 0.595
+      },
+      "CAUSAL_CONSEQUENCES": {
+        "sample_size": 150,
+        "correct": 104,
+        "exact_accuracy": 0.6933
+      },
+      "CORRUPTED_SPELLING_GRAMMAR": {
+        "sample_size": 150,
+        "correct": 76,
+        "exact_accuracy": 0.5067
+      },
+      "INDEPENDENT_DUAL": {
+        "sample_size": 250,
+        "correct": 106,
+        "exact_accuracy": 0.424
+      },
+      "INDEPENDENT_TRIPLE": {
+        "sample_size": 150,
+        "correct": 32,
+        "exact_accuracy": 0.2133
+      },
+      "LONG_NARRATIVES": {
+        "sample_size": 100,
+        "correct": 54,
+        "exact_accuracy": 0.54
+      },
+      "NEGATION_CONTRADICTION": {
+        "sample_size": 200,
+        "correct": 32,
+        "exact_accuracy": 0.16
+      },
+      "NORMAL_EVERYDAY": {
+        "sample_size": 300,
+        "correct": 194,
+        "exact_accuracy": 0.6467
+      },
+      "OUT_OF_SCOPE_HARD_NEGATIVES": {
+        "sample_size": 100,
+        "correct": 100,
+        "exact_accuracy": 1.0
+      },
+      "SLANG_CODESWITCH": {
+        "sample_size": 200,
+        "correct": 122,
+        "exact_accuracy": 0.61
+      }
+    },
+    "length_bracket_slices": {
+      "5-35": {
+        "sample_size": 189,
+        "correct": 150,
+        "exact_accuracy": 0.7937
+      },
+      "36-80": {
+        "sample_size": 555,
+        "correct": 332,
+        "exact_accuracy": 0.5982
+      },
+      "81-125": {
+        "sample_size": 480,
+        "correct": 279,
+        "exact_accuracy": 0.5813
+      },
+      "126-165": {
+        "sample_size": 409,
+        "correct": 183,
+        "exact_accuracy": 0.4474
+      },
+      "166-200": {
+        "sample_size": 367,
+        "correct": 107,
+        "exact_accuracy": 0.2916
+      }
+    },
+    "department_metrics": {
+      "kmc": {
+        "precision": 0.5285,
+        "recall": 0.9537,
+        "f1": 0.6801,
+        "support": 389,
+        "brier_score": 0.0921
+      },
+      "kwsc": {
+        "precision": 0.7691,
+        "recall": 0.9718,
+        "f1": 0.8586,
+        "support": 425,
+        "brier_score": 0.0597
+      },
+      "kelectric": {
+        "precision": 0.9006,
+        "recall": 0.7133,
+        "f1": 0.7961,
+        "support": 457,
+        "brier_score": 0.1143
+      },
+      "ssgc": {
+        "precision": 0.9313,
+        "recall": 0.5651,
+        "f1": 0.7034,
+        "support": 384,
+        "brier_score": 0.1144
+      },
+      "sswmb": {
+        "precision": 0.7929,
+        "recall": 0.6005,
+        "f1": 0.6834,
+        "support": 408,
+        "brier_score": 0.1176
+      },
+      "sbca": {
+        "precision": 0.8767,
+        "recall": 0.5142,
+        "f1": 0.6482,
+        "support": 387,
+        "brier_score": 0.1211
+      }
+    },
+    "latency": {
+      "mean_ms": 12.98,
+      "p95_ms": 31.73
+    }
+  },
+  "Run_004": {
+    "model_id": "Run_004",
+    "pipeline_mode": "relation_aware",
+    "joblib_path": "data/v11/curriculum_runs/run_004/champion_model.joblib",
+    "sample_size": 2000,
+    "exact_set_accuracy": 0.5255,
+    "exact_set_ci_95": [
+      0.5036,
+      0.5473
+    ],
+    "correct_count": 1051,
+    "incorrect_count": 949,
+    "macro_f1": 0.7283,
+    "micro_f1": 0.7349,
+    "false_extra_department_rate": 0.271,
+    "missed_department_rate": 0.2771,
+    "multi_issue_accuracy": {
+      "single_issue": {
+        "sample_size": 1500,
+        "exact_accuracy": 0.542
+      },
+      "dual_issue": {
+        "sample_size": 250,
+        "exact_accuracy": 0.424
+      },
+      "triple_issue": {
+        "sample_size": 150,
+        "exact_accuracy": 0.2133
+      },
+      "out_of_scope_protection": {
+        "sample_size": 100,
+        "exact_accuracy": 1.0
+      }
+    },
+    "category_slices": {
+      "ABUSIVE_PROFANITY": {
+        "sample_size": 200,
+        "correct": 112,
+        "exact_accuracy": 0.56
+      },
+      "ANGRY_AGGRESSIVE": {
+        "sample_size": 200,
+        "correct": 119,
+        "exact_accuracy": 0.595
+      },
+      "CAUSAL_CONSEQUENCES": {
+        "sample_size": 150,
+        "correct": 104,
+        "exact_accuracy": 0.6933
+      },
+      "CORRUPTED_SPELLING_GRAMMAR": {
+        "sample_size": 150,
+        "correct": 76,
+        "exact_accuracy": 0.5067
+      },
+      "INDEPENDENT_DUAL": {
+        "sample_size": 250,
+        "correct": 106,
+        "exact_accuracy": 0.424
+      },
+      "INDEPENDENT_TRIPLE": {
+        "sample_size": 150,
+        "correct": 32,
+        "exact_accuracy": 0.2133
+      },
+      "LONG_NARRATIVES": {
+        "sample_size": 100,
+        "correct": 54,
+        "exact_accuracy": 0.54
+      },
+      "NEGATION_CONTRADICTION": {
+        "sample_size": 200,
+        "correct": 32,
+        "exact_accuracy": 0.16
+      },
+      "NORMAL_EVERYDAY": {
+        "sample_size": 300,
+        "correct": 194,
+        "exact_accuracy": 0.6467
+      },
+      "OUT_OF_SCOPE_HARD_NEGATIVES": {
+        "sample_size": 100,
+        "correct": 100,
+        "exact_accuracy": 1.0
+      },
+      "SLANG_CODESWITCH": {
+        "sample_size": 200,
+        "correct": 122,
+        "exact_accuracy": 0.61
+      }
+    },
+    "length_bracket_slices": {
+      "5-35": {
+        "sample_size": 189,
+        "correct": 150,
+        "exact_accuracy": 0.7937
+      },
+      "36-80": {
+        "sample_size": 555,
+        "correct": 332,
+        "exact_accuracy": 0.5982
+      },
+      "81-125": {
+        "sample_size": 480,
+        "correct": 279,
+        "exact_accuracy": 0.5813
+      },
+      "126-165": {
+        "sample_size": 409,
+        "correct": 183,
+        "exact_accuracy": 0.4474
+      },
+      "166-200": {
+        "sample_size": 367,
+        "correct": 107,
+        "exact_accuracy": 0.2916
+      }
+    },
+    "department_metrics": {
+      "kmc": {
+        "precision": 0.5285,
+        "recall": 0.9537,
+        "f1": 0.6801,
+        "support": 389,
+        "brier_score": 0.0921
+      },
+      "kwsc": {
+        "precision": 0.7691,
+        "recall": 0.9718,
+        "f1": 0.8586,
+        "support": 425,
+        "brier_score": 0.0597
+      },
+      "kelectric": {
+        "precision": 0.9006,
+        "recall": 0.7133,
+        "f1": 0.7961,
+        "support": 457,
+        "brier_score": 0.1143
+      },
+      "ssgc": {
+        "precision": 0.9313,
+        "recall": 0.5651,
+        "f1": 0.7034,
+        "support": 384,
+        "brier_score": 0.1144
+      },
+      "sswmb": {
+        "precision": 0.7929,
+        "recall": 0.6005,
+        "f1": 0.6834,
+        "support": 408,
+        "brier_score": 0.1176
+      },
+      "sbca": {
+        "precision": 0.8767,
+        "recall": 0.5142,
+        "f1": 0.6482,
+        "support": 387,
+        "brier_score": 0.1211
+      }
+    },
+    "latency": {
+      "mean_ms": 15.01,
+      "p95_ms": 36.1
+    }
+  },
+  "Run_005": {
+    "model_id": "Run_005",
+    "pipeline_mode": "relation_aware",
+    "joblib_path": "data/v11/curriculum_runs/run_005/champion_model.joblib",
+    "sample_size": 2000,
+    "exact_set_accuracy": 0.623,
+    "exact_set_ci_95": [
+      0.6015,
+      0.644
+    ],
+    "correct_count": 1246,
+    "incorrect_count": 754,
+    "macro_f1": 0.7925,
+    "micro_f1": 0.8009,
+    "false_extra_department_rate": 0.1965,
+    "missed_department_rate": 0.2151,
+    "multi_issue_accuracy": {
+      "single_issue": {
+        "sample_size": 1500,
+        "exact_accuracy": 0.632
+      },
+      "dual_issue": {
+        "sample_size": 250,
+        "exact_accuracy": 0.584
+      },
+      "triple_issue": {
+        "sample_size": 150,
+        "exact_accuracy": 0.3467
+      },
+      "out_of_scope_protection": {
+        "sample_size": 100,
+        "exact_accuracy": 1.0
+      }
+    },
+    "category_slices": {
+      "ABUSIVE_PROFANITY": {
+        "sample_size": 200,
+        "correct": 131,
+        "exact_accuracy": 0.655
+      },
+      "ANGRY_AGGRESSIVE": {
+        "sample_size": 200,
+        "correct": 143,
+        "exact_accuracy": 0.715
+      },
+      "CAUSAL_CONSEQUENCES": {
+        "sample_size": 150,
+        "correct": 140,
+        "exact_accuracy": 0.9333
+      },
+      "CORRUPTED_SPELLING_GRAMMAR": {
+        "sample_size": 150,
+        "correct": 81,
+        "exact_accuracy": 0.54
+      },
+      "INDEPENDENT_DUAL": {
+        "sample_size": 250,
+        "correct": 146,
+        "exact_accuracy": 0.584
+      },
+      "INDEPENDENT_TRIPLE": {
+        "sample_size": 150,
+        "correct": 52,
+        "exact_accuracy": 0.3467
+      },
+      "LONG_NARRATIVES": {
+        "sample_size": 100,
+        "correct": 67,
+        "exact_accuracy": 0.67
+      },
+      "NEGATION_CONTRADICTION": {
+        "sample_size": 200,
+        "correct": 32,
+        "exact_accuracy": 0.16
+      },
+      "NORMAL_EVERYDAY": {
+        "sample_size": 300,
+        "correct": 215,
+        "exact_accuracy": 0.7167
+      },
+      "OUT_OF_SCOPE_HARD_NEGATIVES": {
+        "sample_size": 100,
+        "correct": 100,
+        "exact_accuracy": 1.0
+      },
+      "SLANG_CODESWITCH": {
+        "sample_size": 200,
+        "correct": 139,
+        "exact_accuracy": 0.695
+      }
+    },
+    "length_bracket_slices": {
+      "5-35": {
+        "sample_size": 189,
+        "correct": 156,
+        "exact_accuracy": 0.8254
+      },
+      "36-80": {
+        "sample_size": 555,
+        "correct": 381,
+        "exact_accuracy": 0.6865
+      },
+      "81-125": {
+        "sample_size": 480,
+        "correct": 321,
+        "exact_accuracy": 0.6687
+      },
+      "126-165": {
+        "sample_size": 409,
+        "correct": 231,
+        "exact_accuracy": 0.5648
+      },
+      "166-200": {
+        "sample_size": 367,
+        "correct": 157,
+        "exact_accuracy": 0.4278
+      }
+    },
+    "department_metrics": {
+      "kmc": {
+        "precision": 0.7264,
+        "recall": 0.928,
+        "f1": 0.8149,
+        "support": 389,
+        "brier_score": 0.0704
+      },
+      "kwsc": {
+        "precision": 0.7897,
+        "recall": 0.9365,
+        "f1": 0.8568,
+        "support": 425,
+        "brier_score": 0.0549
+      },
+      "kelectric": {
+        "precision": 0.9093,
+        "recall": 0.8337,
+        "f1": 0.8699,
+        "support": 457,
+        "brier_score": 0.0609
+      },
+      "ssgc": {
+        "precision": 0.9325,
+        "recall": 0.5755,
+        "f1": 0.7118,
+        "support": 384,
+        "brier_score": 0.0807
+      },
+      "sswmb": {
+        "precision": 0.7617,
+        "recall": 0.799,
+        "f1": 0.7799,
+        "support": 408,
+        "brier_score": 0.0778
+      },
+      "sbca": {
+        "precision": 0.8839,
+        "recall": 0.6098,
+        "f1": 0.7217,
+        "support": 387,
+        "brier_score": 0.1026
+      }
+    },
+    "latency": {
+      "mean_ms": 13.92,
+      "p95_ms": 32.33
+    }
+  },
+  "Run_006": {
+    "model_id": "Run_006",
+    "pipeline_mode": "relation_aware",
+    "joblib_path": "data/v11/curriculum_runs/run_006/champion_model.joblib",
+    "sample_size": 2000,
+    "exact_set_accuracy": 0.6815,
+    "exact_set_ci_95": [
+      0.6608,
+      0.7016
+    ],
+    "correct_count": 1363,
+    "incorrect_count": 637,
+    "macro_f1": 0.8409,
+    "micro_f1": 0.8444,
+    "false_extra_department_rate": 0.19,
+    "missed_department_rate": 0.1469,
+    "multi_issue_accuracy": {
+      "single_issue": {
+        "sample_size": 1500,
+        "exact_accuracy": 0.678
+      },
+      "dual_issue": {
+        "sample_size": 250,
+        "exact_accuracy": 0.692
+      },
+      "triple_issue": {
+        "sample_size": 150,
+        "exact_accuracy": 0.4867
+      },
+      "out_of_scope_protection": {
+        "sample_size": 100,
+        "exact_accuracy": 1.0
+      }
+    },
+    "category_slices": {
+      "ABUSIVE_PROFANITY": {
+        "sample_size": 200,
+        "correct": 146,
+        "exact_accuracy": 0.73
+      },
+      "ANGRY_AGGRESSIVE": {
+        "sample_size": 200,
+        "correct": 156,
+        "exact_accuracy": 0.78
+      },
+      "CAUSAL_CONSEQUENCES": {
+        "sample_size": 150,
+        "correct": 143,
+        "exact_accuracy": 0.9533
+      },
+      "CORRUPTED_SPELLING_GRAMMAR": {
+        "sample_size": 150,
+        "correct": 90,
+        "exact_accuracy": 0.6
+      },
+      "INDEPENDENT_DUAL": {
+        "sample_size": 250,
+        "correct": 173,
+        "exact_accuracy": 0.692
+      },
+      "INDEPENDENT_TRIPLE": {
+        "sample_size": 150,
+        "correct": 73,
+        "exact_accuracy": 0.4867
+      },
+      "LONG_NARRATIVES": {
+        "sample_size": 100,
+        "correct": 72,
+        "exact_accuracy": 0.72
+      },
+      "NEGATION_CONTRADICTION": {
+        "sample_size": 200,
+        "correct": 18,
+        "exact_accuracy": 0.09
+      },
+      "NORMAL_EVERYDAY": {
+        "sample_size": 300,
+        "correct": 237,
+        "exact_accuracy": 0.79
+      },
+      "OUT_OF_SCOPE_HARD_NEGATIVES": {
+        "sample_size": 100,
+        "correct": 100,
+        "exact_accuracy": 1.0
+      },
+      "SLANG_CODESWITCH": {
+        "sample_size": 200,
+        "correct": 155,
+        "exact_accuracy": 0.775
+      }
+    },
+    "length_bracket_slices": {
+      "5-35": {
+        "sample_size": 189,
+        "correct": 161,
+        "exact_accuracy": 0.8519
+      },
+      "36-80": {
+        "sample_size": 555,
+        "correct": 410,
+        "exact_accuracy": 0.7387
+      },
+      "81-125": {
+        "sample_size": 480,
+        "correct": 348,
+        "exact_accuracy": 0.725
+      },
+      "126-165": {
+        "sample_size": 409,
+        "correct": 253,
+        "exact_accuracy": 0.6186
+      },
+      "166-200": {
+        "sample_size": 367,
+        "correct": 191,
+        "exact_accuracy": 0.5204
+      }
+    },
+    "department_metrics": {
+      "kmc": {
+        "precision": 0.7536,
+        "recall": 0.9357,
+        "f1": 0.8349,
+        "support": 389,
+        "brier_score": 0.0537
+      },
+      "kwsc": {
+        "precision": 0.8024,
+        "recall": 0.9365,
+        "f1": 0.8643,
+        "support": 425,
+        "brier_score": 0.043
+      },
+      "kelectric": {
+        "precision": 0.9133,
+        "recall": 0.8993,
+        "f1": 0.9063,
+        "support": 457,
+        "brier_score": 0.0414
+      },
+      "ssgc": {
+        "precision": 0.9288,
+        "recall": 0.7812,
+        "f1": 0.8487,
+        "support": 384,
+        "brier_score": 0.0441
+      },
+      "sswmb": {
+        "precision": 0.7851,
+        "recall": 0.8775,
+        "f1": 0.8287,
+        "support": 408,
+        "brier_score": 0.0483
+      },
+      "sbca": {
+        "precision": 0.887,
+        "recall": 0.6693,
+        "f1": 0.7629,
+        "support": 387,
+        "brier_score": 0.0849
+      }
+    },
+    "latency": {
+      "mean_ms": 14.64,
+      "p95_ms": 33.8
+    }
+  },
+  "Run_004_ML_Civic": {
+    "model_id": "Run_004_ML_Civic",
+    "pipeline_mode": "civic_ml",
+    "joblib_path": "data/v11/curriculum_runs/run_004/champion_model.joblib",
+    "sample_size": 2000,
+    "exact_set_accuracy": 0.408,
+    "exact_set_ci_95": [
+      0.3867,
+      0.4297
+    ],
+    "correct_count": 816,
+    "incorrect_count": 1184,
+    "macro_f1": 0.6035,
+    "micro_f1": 0.6191,
+    "false_extra_department_rate": 0.3155,
+    "missed_department_rate": 0.4351,
+    "multi_issue_accuracy": {
+      "single_issue": {
+        "sample_size": 1500,
+        "exact_accuracy": 0.4887
+      },
+      "dual_issue": {
+        "sample_size": 250,
+        "exact_accuracy": 0.212
+      },
+      "triple_issue": {
+        "sample_size": 150,
+        "exact_accuracy": 0.0133
+      },
+      "out_of_scope_protection": {
+        "sample_size": 100,
+        "exact_accuracy": 0.28
+      }
+    },
+    "category_slices": {
+      "ABUSIVE_PROFANITY": {
+        "sample_size": 200,
+        "correct": 92,
+        "exact_accuracy": 0.46
+      },
+      "ANGRY_AGGRESSIVE": {
+        "sample_size": 200,
+        "correct": 91,
+        "exact_accuracy": 0.455
+      },
+      "CAUSAL_CONSEQUENCES": {
+        "sample_size": 150,
+        "correct": 85,
+        "exact_accuracy": 0.5667
+      },
+      "CORRUPTED_SPELLING_GRAMMAR": {
+        "sample_size": 150,
+        "correct": 76,
+        "exact_accuracy": 0.5067
+      },
+      "INDEPENDENT_DUAL": {
+        "sample_size": 250,
+        "correct": 53,
+        "exact_accuracy": 0.212
+      },
+      "INDEPENDENT_TRIPLE": {
+        "sample_size": 150,
+        "correct": 2,
+        "exact_accuracy": 0.0133
+      },
+      "LONG_NARRATIVES": {
+        "sample_size": 100,
+        "correct": 51,
+        "exact_accuracy": 0.51
+      },
+      "NEGATION_CONTRADICTION": {
+        "sample_size": 200,
+        "correct": 58,
+        "exact_accuracy": 0.29
+      },
+      "NORMAL_EVERYDAY": {
+        "sample_size": 300,
+        "correct": 176,
+        "exact_accuracy": 0.5867
+      },
+      "OUT_OF_SCOPE_HARD_NEGATIVES": {
+        "sample_size": 100,
+        "correct": 28,
+        "exact_accuracy": 0.28
+      },
+      "SLANG_CODESWITCH": {
+        "sample_size": 200,
+        "correct": 104,
+        "exact_accuracy": 0.52
+      }
+    },
+    "length_bracket_slices": {
+      "5-35": {
+        "sample_size": 189,
+        "correct": 94,
+        "exact_accuracy": 0.4974
+      },
+      "36-80": {
+        "sample_size": 555,
+        "correct": 256,
+        "exact_accuracy": 0.4613
+      },
+      "81-125": {
+        "sample_size": 480,
+        "correct": 211,
+        "exact_accuracy": 0.4396
+      },
+      "126-165": {
+        "sample_size": 409,
+        "correct": 157,
+        "exact_accuracy": 0.3839
+      },
+      "166-200": {
+        "sample_size": 367,
+        "correct": 98,
+        "exact_accuracy": 0.267
+      }
+    },
+    "department_metrics": {
+      "kmc": {
+        "precision": 0.3806,
+        "recall": 0.7455,
+        "f1": 0.5039,
+        "support": 389,
+        "brier_score": 0.1163
+      },
+      "kwsc": {
+        "precision": 0.7662,
+        "recall": 0.8635,
+        "f1": 0.8119,
+        "support": 425,
+        "brier_score": 0.0745
+      },
+      "kelectric": {
+        "precision": 0.9314,
+        "recall": 0.6236,
+        "f1": 0.7471,
+        "support": 457,
+        "brier_score": 0.1148
+      },
+      "ssgc": {
+        "precision": 0.971,
+        "recall": 0.349,
+        "f1": 0.5134,
+        "support": 384,
+        "brier_score": 0.1114
+      },
+      "sswmb": {
+        "precision": 0.8971,
+        "recall": 0.5343,
+        "f1": 0.6697,
+        "support": 408,
+        "brier_score": 0.1116
+      },
+      "sbca": {
+        "precision": 0.9677,
+        "recall": 0.2326,
+        "f1": 0.375,
+        "support": 387,
+        "brier_score": 0.1271
+      }
+    },
+    "latency": {
+      "mean_ms": 2.28,
+      "p95_ms": 3.33
+    }
+  },
+  "Run_005_ML_Civic": {
+    "model_id": "Run_005_ML_Civic",
+    "pipeline_mode": "civic_ml",
+    "joblib_path": "data/v11/curriculum_runs/run_005/champion_model.joblib",
+    "sample_size": 2000,
+    "exact_set_accuracy": 0.5475,
+    "exact_set_ci_95": [
+      0.5256,
+      0.5692
+    ],
+    "correct_count": 1095,
+    "incorrect_count": 905,
+    "macro_f1": 0.7027,
+    "micro_f1": 0.7278,
+    "false_extra_department_rate": 0.109,
+    "missed_department_rate": 0.3751,
+    "multi_issue_accuracy": {
+      "single_issue": {
+        "sample_size": 1500,
+        "exact_accuracy": 0.5953
+      },
+      "dual_issue": {
+        "sample_size": 250,
+        "exact_accuracy": 0.404
+      },
+      "triple_issue": {
+        "sample_size": 150,
+        "exact_accuracy": 0.0267
+      },
+      "out_of_scope_protection": {
+        "sample_size": 100,
+        "exact_accuracy": 0.97
+      }
+    },
+    "category_slices": {
+      "ABUSIVE_PROFANITY": {
+        "sample_size": 200,
+        "correct": 110,
+        "exact_accuracy": 0.55
+      },
+      "ANGRY_AGGRESSIVE": {
+        "sample_size": 200,
+        "correct": 119,
+        "exact_accuracy": 0.595
+      },
+      "CAUSAL_CONSEQUENCES": {
+        "sample_size": 150,
+        "correct": 147,
+        "exact_accuracy": 0.98
+      },
+      "CORRUPTED_SPELLING_GRAMMAR": {
+        "sample_size": 150,
+        "correct": 82,
+        "exact_accuracy": 0.5467
+      },
+      "INDEPENDENT_DUAL": {
+        "sample_size": 250,
+        "correct": 101,
+        "exact_accuracy": 0.404
+      },
+      "INDEPENDENT_TRIPLE": {
+        "sample_size": 150,
+        "correct": 4,
+        "exact_accuracy": 0.0267
+      },
+      "LONG_NARRATIVES": {
+        "sample_size": 100,
+        "correct": 59,
+        "exact_accuracy": 0.59
+      },
+      "NEGATION_CONTRADICTION": {
+        "sample_size": 200,
+        "correct": 59,
+        "exact_accuracy": 0.295
+      },
+      "NORMAL_EVERYDAY": {
+        "sample_size": 300,
+        "correct": 204,
+        "exact_accuracy": 0.68
+      },
+      "OUT_OF_SCOPE_HARD_NEGATIVES": {
+        "sample_size": 100,
+        "correct": 97,
+        "exact_accuracy": 0.97
+      },
+      "SLANG_CODESWITCH": {
+        "sample_size": 200,
+        "correct": 113,
+        "exact_accuracy": 0.565
+      }
+    },
+    "length_bracket_slices": {
+      "5-35": {
+        "sample_size": 189,
+        "correct": 154,
+        "exact_accuracy": 0.8148
+      },
+      "36-80": {
+        "sample_size": 555,
+        "correct": 360,
+        "exact_accuracy": 0.6486
+      },
+      "81-125": {
+        "sample_size": 480,
+        "correct": 268,
+        "exact_accuracy": 0.5583
+      },
+      "126-165": {
+        "sample_size": 409,
+        "correct": 193,
+        "exact_accuracy": 0.4719
+      },
+      "166-200": {
+        "sample_size": 367,
+        "correct": 120,
+        "exact_accuracy": 0.327
+      }
+    },
+    "department_metrics": {
+      "kmc": {
+        "precision": 0.8582,
+        "recall": 0.5758,
+        "f1": 0.6892,
+        "support": 389,
+        "brier_score": 0.0878
+      },
+      "kwsc": {
+        "precision": 0.8325,
+        "recall": 0.7718,
+        "f1": 0.801,
+        "support": 425,
+        "brier_score": 0.0641
+      },
+      "kelectric": {
+        "precision": 0.9148,
+        "recall": 0.7987,
+        "f1": 0.8528,
+        "support": 457,
+        "brier_score": 0.0609
+      },
+      "ssgc": {
+        "precision": 0.9612,
+        "recall": 0.3229,
+        "f1": 0.4834,
+        "support": 384,
+        "brier_score": 0.0791
+      },
+      "sswmb": {
+        "precision": 0.8099,
+        "recall": 0.8039,
+        "f1": 0.8069,
+        "support": 408,
+        "brier_score": 0.077
+      },
+      "sbca": {
+        "precision": 0.9586,
+        "recall": 0.4186,
+        "f1": 0.5827,
+        "support": 387,
+        "brier_score": 0.1064
+      }
+    },
+    "latency": {
+      "mean_ms": 2.08,
+      "p95_ms": 2.96
+    }
+  },
+  "Run_006_ML_Civic": {
+    "model_id": "Run_006_ML_Civic",
+    "pipeline_mode": "civic_ml",
+    "joblib_path": "data/v11/curriculum_runs/run_006/champion_model.joblib",
+    "sample_size": 2000,
+    "exact_set_accuracy": 0.695,
+    "exact_set_ci_95": [
+      0.6745,
+      0.7148
+    ],
+    "correct_count": 1390,
+    "incorrect_count": 610,
+    "macro_f1": 0.8347,
+    "micro_f1": 0.8419,
+    "false_extra_department_rate": 0.0965,
+    "missed_department_rate": 0.2155,
+    "multi_issue_accuracy": {
+      "single_issue": {
+        "sample_size": 1500,
+        "exact_accuracy": 0.7367
+      },
+      "dual_issue": {
+        "sample_size": 250,
+        "exact_accuracy": 0.688
+      },
+      "triple_issue": {
+        "sample_size": 150,
+        "exact_accuracy": 0.2067
+      },
+      "out_of_scope_protection": {
+        "sample_size": 100,
+        "exact_accuracy": 0.82
+      }
+    },
+    "category_slices": {
+      "ABUSIVE_PROFANITY": {
+        "sample_size": 200,
+        "correct": 158,
+        "exact_accuracy": 0.79
+      },
+      "ANGRY_AGGRESSIVE": {
+        "sample_size": 200,
+        "correct": 163,
+        "exact_accuracy": 0.815
+      },
+      "CAUSAL_CONSEQUENCES": {
+        "sample_size": 150,
+        "correct": 150,
+        "exact_accuracy": 1.0
+      },
+      "CORRUPTED_SPELLING_GRAMMAR": {
+        "sample_size": 150,
+        "correct": 100,
+        "exact_accuracy": 0.6667
+      },
+      "INDEPENDENT_DUAL": {
+        "sample_size": 250,
+        "correct": 172,
+        "exact_accuracy": 0.688
+      },
+      "INDEPENDENT_TRIPLE": {
+        "sample_size": 150,
+        "correct": 31,
+        "exact_accuracy": 0.2067
+      },
+      "LONG_NARRATIVES": {
+        "sample_size": 100,
+        "correct": 74,
+        "exact_accuracy": 0.74
+      },
+      "NEGATION_CONTRADICTION": {
+        "sample_size": 200,
+        "correct": 48,
+        "exact_accuracy": 0.24
+      },
+      "NORMAL_EVERYDAY": {
+        "sample_size": 300,
+        "correct": 254,
+        "exact_accuracy": 0.8467
+      },
+      "OUT_OF_SCOPE_HARD_NEGATIVES": {
+        "sample_size": 100,
+        "correct": 82,
+        "exact_accuracy": 0.82
+      },
+      "SLANG_CODESWITCH": {
+        "sample_size": 200,
+        "correct": 158,
+        "exact_accuracy": 0.79
+      }
+    },
+    "length_bracket_slices": {
+      "5-35": {
+        "sample_size": 189,
+        "correct": 164,
+        "exact_accuracy": 0.8677
+      },
+      "36-80": {
+        "sample_size": 555,
+        "correct": 414,
+        "exact_accuracy": 0.7459
+      },
+      "81-125": {
+        "sample_size": 480,
+        "correct": 350,
+        "exact_accuracy": 0.7292
+      },
+      "126-165": {
+        "sample_size": 409,
+        "correct": 252,
+        "exact_accuracy": 0.6161
+      },
+      "166-200": {
+        "sample_size": 367,
+        "correct": 210,
+        "exact_accuracy": 0.5722
+      }
+    },
+    "department_metrics": {
+      "kmc": {
+        "precision": 0.9249,
+        "recall": 0.6967,
+        "f1": 0.7947,
+        "support": 389,
+        "brier_score": 0.056
+      },
+      "kwsc": {
+        "precision": 0.9318,
+        "recall": 0.8353,
+        "f1": 0.8809,
+        "support": 425,
+        "brier_score": 0.0405
+      },
+      "kelectric": {
+        "precision": 0.9385,
+        "recall": 0.9015,
+        "f1": 0.9196,
+        "support": 457,
+        "brier_score": 0.0388
+      },
+      "ssgc": {
+        "precision": 0.9314,
+        "recall": 0.7422,
+        "f1": 0.8261,
+        "support": 384,
+        "brier_score": 0.0363
+      },
+      "sswmb": {
+        "precision": 0.8528,
+        "recall": 0.8946,
+        "f1": 0.8732,
+        "support": 408,
+        "brier_score": 0.0461
+      },
+      "sbca": {
+        "precision": 0.8699,
+        "recall": 0.6047,
+        "f1": 0.7134,
+        "support": 387,
+        "brier_score": 0.0877
+      }
+    },
+    "latency": {
+      "mean_ms": 2.34,
+      "p95_ms": 3.43
+    }
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "cycle_number": 1,
+  "seed": 59,
+  "train_size": 110,
+  "new_synthetic_added": 10,
+  "human_review_proposals_count": 10,
+  "validation_metrics": {
+    "sample_size": 20,
+    "exact_set_match": 0.0,
+    "exact_set_match_ci_95": [
+      0.0,
+      0.0
+    ],
+    "macro_f1": 0.0,
+    "macro_f1_ci_95": [
+      0.0,
+      0.0
+    ],
+    "micro_f1": 0.0,
+    "false_extra_department_rate": 0.1,
+    "missed_issue_rate": 1.0,
+    "mean_brier_score": 0.2374,
+    "per_department": {
+      "kmc": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 17,
+        "brier_score": 0.6187
+      },
+      "kwsc": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 0,
+        "brier_score": 0.0124
+      },
+      "kelectric": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 3,
+        "brier_score": 0.1194
+      },
+      "ssgc": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 0,
+        "brier_score": 0.0
+      },
+      "sswmb": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 17,
+        "brier_score": 0.6737
+      },
+      "sbca": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 0,
+        "brier_score": 0.0
+      }
+    },
+    "causal_accuracy": null,
+    "causal_cases_count": 0,
+    "auto_route_coverage": 0.1,
+    "review_abstention_rate": 0.9,
+    "auto_route_precision": 0.0
+  },
+  "synthetic_test_metrics": {
+    "sample_size": 20,
+    "exact_set_match": 0.3,
+    "exact_set_match_ci_95": [
+      0.1,
+      0.5
+    ],
+    "macro_f1": 0.087,
+    "macro_f1_ci_95": [
+      0.0392,
+      0.1222
+    ],
+    "micro_f1": 0.4615,
+    "false_extra_department_rate": 0.0,
+    "missed_issue_rate": 0.7,
+    "mean_brier_score": 0.1138,
+    "per_department": {
+      "kmc": {
+        "precision": 1.0,
+        "recall": 0.3529,
+        "f1": 0.5217,
+        "support": 17,
+        "brier_score": 0.546
+      },
+      "kwsc": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 0,
+        "brier_score": 0.0072
+      },
+      "kelectric": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 3,
+        "brier_score": 0.1165
+      },
+      "ssgc": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 0,
+        "brier_score": 0.0
+      },
+      "sswmb": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 0,
+        "brier_score": 0.0129
+      },
+      "sbca": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 0,
+        "brier_score": 0.0
+      }
+    },
+    "causal_accuracy": null,
+    "causal_cases_count": 0,
+    "auto_route_coverage": 0.3,
+    "review_abstention_rate": 0.7,
+    "auto_route_precision": 1.0
+  },
+  "human_gold_metrics": null,
+  "tuned_thresholds": {
+    "kmc": 0.25,
+    "kwsc": 0.25,
+    "kelectric": 0.25,
+    "ssgc": 0.25,
+    "sswmb": 0.25,
+    "sbca": 0.25
+  },
+  "primary_model": "B1_B_LinearSVC",
+  "status": "INVALIDATED_DUE_TO_DATA_LEAKAGE",
+  "invalidation_reason": "Global scenario generation leaked held-out validation and test families into training"
+}

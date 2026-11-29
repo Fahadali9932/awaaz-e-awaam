@@ -1,0 +1,396 @@
+@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:ital,wght@0,800;0,900;1,800;1,900&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@1,600;1,700;1,800&family=Inter:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+@import "./styles/v3-civic-glass.css";
+
+@layer base {
+  :root {
+    /* ========================================================================
+       MONOCHROME CIVIC EDITORIAL DESIGN SYSTEM TOKENS
+       ======================================================================== */
+    --editorial-black: #141414;      /* Dominant text, large headings & dark scenes */
+    --paper-white: #F7F6F3;          /* Main website canvas & writing ground */
+    --pure-white: #FFFFFF;           /* Elevated cards, sheets & pill navigation */
+    --graphite: #323232;             /* Secondary dark tone & supporting contrast */
+    --soft-gray: #E5E3E0;            /* Dividers, borders & subtle architectural rules */
+    --blood-maroon: #681822;         /* Primary signature accent (selected pill, CTA) */
+    --blood-maroon-hover: #53131B;   /* Deep hover state for primary accent */
+
+    /* Pill Navigation Tokens (Reference 1) */
+    --pill-nav-bg: #FAF9F7;
+    --pill-nav-border: #E5E3E0;
+    --pill-nav-selected-bg: #681822;
+    --pill-nav-selected-text: #FFFFFF;
+    --pill-nav-unselected-text: #171717;
+    --pill-nav-hover-bg: #EFECE6;
+
+    /* Semantic surface tokens */
+    --bg-light-base: #F7F6F3;
+    --hero-center-surface: #F0EFEA;
+    --card-surface: #FFFFFF;
+    --card-surface-subtle: #FAF9F7;
+    --card-border: #E5E3E0;
+    --text-primary: #141414;
+    --text-secondary: #323232;
+    --text-muted: #6B6864;
+    --border-subtle: #E5E3E0;
+
+    /* Backward compatibility aliases */
+    --limestone: #F7F6F3;
+    --civic-ink: #141414;
+    --ajrak-indigo: #323232;
+    --heritage-maroon: #681822;
+    --sandstone: #E5E3E0;
+    --inkwell: #141414;
+    --ophelia: #323232;
+    --brocade: #4A4A4A;
+    --vapor: #9E9B97;
+    --color-inkwell: #141414;
+    --color-ophelia: #323232;
+    --color-brocade: #4A4A4A;
+    --color-vapor: #9E9B97;
+    --color-text-primary: #141414;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--paper-white);
+  }
+
+  /* Universal Dark/Light Mode Theme Tokens */
+  html[data-theme="dark"],
+  html[data-theme="dark"] body,
+  body[data-theme="dark"],
+  [data-theme="dark"] body {
+    background-color: #0E1116 !important;
+    color: #F0F6FC !important;
+  }
+  html[data-theme="light"],
+  html[data-theme="light"] body,
+  body[data-theme="light"],
+  [data-theme="light"] body {
+    background-color: #F8FAFC !important;
+    color: #0F172A !important;
+  }
+
+  body {
+    background-color: var(--paper-white);
+    color: var(--editorial-black);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    /* Use native OS font rasterization; don't force grayscale smoothing. */
+    min-height: 100vh;
+    overflow-x: clip;
+  }
+
+  /* Optimized Urdu Typography with authentic Nastaliq & Naskh fallbacks */
+  [dir="rtl"] {
+    font-family: 'Noto Nastaliq Urdu', 'Urdu Typesetting', 'Jameel Noori Nastaleeq', 'Segoe UI Historic', 'Noto Sans Arabic', Tahoma, Arial, sans-serif;
+    letter-spacing: normal;
+    line-height: 1.85;
+  }
+
+  /* Keep Roman Urdu text passages strictly in Latin sans-serif for optimal readability */
+  .roman-urdu-text {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+    direction: ltr !important;
+    unicode-bidi: isolate;
+  }
+
+  /* Reference code chip styling */
+  .ref-code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+    direction: ltr !important;
+    unicode-bidi: isolate;
+  }
+
+  /* High-contrast accessible focus visible outline for buttons & links */
+  button:focus-visible,
+  a:focus-visible {
+    outline: 2px solid var(--editorial-black) !important;
+    outline-offset: 2px !important;
+  }
+
+  /* Accessible, single-border focus treatment for form controls (no double outlines) */
+  input:focus,
+  textarea:focus,
+  select:focus,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: none !important;
+  }
+
+  /* Shared refined form control tokens */
+  .field-refined {
+    background-color: #FAF9F7;
+    border: 1px solid #E6E3DF;
+    border-radius: 12px;
+    min-height: 50px;
+    color: #171717;
+    outline: none !important;
+    transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+  }
+
+  .field-refined:hover {
+    border-color: #C8C2BA;
+  }
+
+  .field-refined:focus,
+  .field-refined:focus-visible {
+    background-color: #FFFFFF;
+    border-color: #681822 !important;
+    box-shadow: 0 0 0 3px rgba(104, 24, 34, 0.10) !important;
+    outline: none !important;
+  }
+
+  .field-refined-error {
+    border-color: #B4233E !important;
+  }
+
+  .field-refined-error:focus,
+  .field-refined-error:focus-visible {
+    background-color: #FFFFFF;
+    border-color: #B4233E !important;
+    box-shadow: 0 0 0 3px rgba(180, 35, 62, 0.12) !important;
+    outline: none !important;
+  }
+
+  /* Graceful browser autofill styling preventing jarring browser blue boxes */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover, 
+  input:-webkit-autofill:focus, 
+  textarea:-webkit-autofill {
+    -webkit-text-fill-color: var(--editorial-black) !important;
+    -webkit-box-shadow: 0 0 0px 1000px #FFFFFF inset !important;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+
+  /* Respect citizen reduced-motion accessibility preference */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ==========================================================================
+   MONOCHROME CIVIC EDITORIAL TYPOGRAPHY & DESIGN SYSTEM
+   ========================================================================== */
+
+/* Hero Ultra-Heavy Editorial Display Font: Archivo Black for commanding presence */
+.font-display {
+  font-family: 'Archivo Black', 'Archivo', sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+}
+
+/* Refined Modern Interface & Navigation Typography: Outfit */
+.font-ui {
+  font-family: 'Outfit', sans-serif;
+  letter-spacing: 0.015em;
+}
+
+/* Brand Wordmark: Elegant, Distinctive Italic Treatment */
+.font-wordmark {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Editorial Floating Pill Navigation Dock (Reference 1) */
+.pill-navigation-dock {
+  background-color: var(--pill-nav-bg);
+  border: 1px solid var(--pill-nav-border);
+  box-shadow: 0 12px 32px rgba(20, 20, 20, 0.08), 0 2px 6px rgba(20, 20, 20, 0.03);
+}
+
+/* Stacked panel transition helpers (Task 7) */
+.stacked-panel-section {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  box-shadow: 0 -20px 40px rgba(20, 20, 20, 0.06);
+}
+
+/* Stacked 3D Scroll Incoming Layer Physical Drop Shadow */
+.stacked-incoming-shadow {
+  box-shadow: 0 -26px 64px -8px rgba(0, 0, 0, 0.45), 0 -8px 24px -4px rgba(0, 0, 0, 0.22);
+}
+
+.stacked-scroll-container {
+  isolation: isolate;
+}
+
+/* A restrained 3D entrance on everyday pages, with no dependency on WebGL.
+   Hidden-until-observed content is never used: below-fold items start at 78%
+   opacity only when JS confirms an observer is available. */
+.civic-reveal-pending {
+  opacity: 0.78;
+  transform: perspective(1400px) translate3d(0, 34px, -52px) rotateX(2.5deg);
+}
+
+.civic-reveal-visible {
+  opacity: 1;
+  transform: perspective(1400px) translate3d(0, 0, 0) rotateX(0);
+  transition: opacity 700ms ease, transform 850ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.civic-reveal-settled {
+  transform: none !important;
+  perspective: none !important;
+  will-change: auto !important;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .civic-depth-card:not(.civic-reveal-pending):hover {
+    box-shadow: 0 20px 40px rgba(20, 20, 20, 0.075);
+  }
+}
+
+@media (max-width: 767px) {
+  .civic-reveal-pending {
+    opacity: 0.96;
+    transform: translateY(12px);
+  }
+
+  .civic-reveal-visible {
+    transition: opacity 420ms ease-out, transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .civic-reveal-pending,
+  .civic-reveal-visible,
+  .civic-depth-card {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .stacked-incoming-shadow {
+    box-shadow: 0 -12px 30px -10px rgba(0, 0, 0, 0.25);
+  }
+
+  /* Native mobile browsers zoom tiny form fields and make the page feel blurry.
+     Keep the account form at 16px while preserving desktop typography. */
+  #fullName,
+  #email,
+  #phone,
+  #password,
+  #confirmPassword {
+    font-size: 16px;
+    min-height: 48px;
+  }
+}
+
+/* A short scroll-linked arrival on the *mobile* How It Works sheets.
+   No scale, 3D rotation, sticky JS polling, or scroll snapping. Browsers
+   without view timelines keep the fully visible, native sticky layout. */
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .mobile-journey-card {
+      animation: mobile-journey-arrival 1ms ease-out both;
+      animation-timeline: view(block);
+      animation-range: entry 0% entry 48%;
+    }
+  }
+}
+
+@keyframes mobile-journey-arrival {
+  from { opacity: 0.94; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-journey-card {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* ==========================================================================
+   COORDINATED 3D ROUTE TRANSITIONS (Objective 1 B & Objective 2)
+   Desktop: 460ms subtle perspective tilt (2.5deg), depth advance (scale 0.985 -> 1.0, translateZ -32px -> 0px)
+   Mobile: 380ms soft fade + vertical settle, without perspective on live text
+   Settled: 100% transform: none, perspective: none, will-change: auto for native subpixel text sharpness
+   ========================================================================== */
+
+@keyframes page3dEnterDesktop {
+  0% {
+    opacity: 0;
+    transform: perspective(1200px) translate3d(0, 16px, -32px) rotateX(2.5deg) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1200px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
+  }
+}
+
+@keyframes page3dEnterMobile {
+  0% {
+    opacity: 0.78;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-transition-enter-desktop {
+  animation: page3dEnterDesktop 460ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
+  transform-origin: 50% 20%;
+}
+
+.page-transition-enter-mobile {
+  animation: page3dEnterMobile 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  will-change: transform, opacity;
+  transform-origin: 50% 20%;
+}
+
+.page-transition-settled {
+  transform: none !important;
+  perspective: none !important;
+  will-change: auto !important;
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .page-transition-enter-desktop,
+  .page-transition-enter-mobile {
+    animation: none !important;
+    transform: none !important;
+    perspective: none !important;
+    will-change: auto !important;
+    opacity: 1 !important;
+  }
+}
+
+/* Paper surface classes */
+.paper-surface,
+.paper-sheet {
+  background-color: var(--pure-white);
+  border: 1px solid var(--card-border);
+  color: var(--editorial-black);
+}
+
+.glass-workspace,
+.civic-glass {
+  background-color: var(--pure-white);
+  border: 1px solid var(--card-border);
+  color: var(--editorial-black);
+}
