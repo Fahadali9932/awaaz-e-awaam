@@ -350,8 +350,17 @@ class StaffAuthService {
             const { data: exchange, error: exchangeError } = await supabase.functions.invoke('staff-credential-exchange', {
               body: { identifier: cleanId, department: expectedDeptId, password: accessKey },
             });
-            if (exchangeError || typeof exchange?.access_token !== 'string' || typeof exchange?.refresh_token !== 'string') {
-              return { success: false, status: 'invalid_password', error: 'Staff sign-in could not be verified. Check your credentials or try again later.' };
+            if (exchangeError) {
+              const status = (exchangeError as { context?: { status?: number } }).context?.status;
+              if (status === 401 || status === 400) {
+                return { success: false, status: 'invalid_password', error: 'Invalid username or access key.' };
+              }
+              return { success: false, status: 'unavailable', error: status === 429
+                ? 'Too many attempts. Try again later.'
+                : 'Authentication service is unavailable. Check your connection, then try again.' };
+            }
+            if (typeof exchange?.access_token !== 'string' || typeof exchange?.refresh_token !== 'string') {
+              return { success: false, status: 'unavailable', error: 'Authentication service is unavailable. Please try again later.' };
             }
             authResult = await supabase.auth.setSession({
               access_token: exchange.access_token,

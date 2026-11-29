@@ -17,6 +17,16 @@ import {
 } from '../services/v11InferenceAdapter';
 import type { ComplaintSubmissionInput } from '../types';
 
+function multipartPayload(body: unknown) {
+  expect(body).toBeInstanceOf(FormData);
+  const form = body as FormData;
+  expect(form.get('photo')).toBeInstanceOf(Blob);
+  const photo = form.get('photo') as Blob;
+  expect(photo.size).toBeGreaterThan(0);
+  expect(photo.size).toBeLessThanOrEqual(1024 * 1024);
+  return JSON.parse(String(form.get('payload')));
+}
+
 // Mock supabase client
 const captureCameraPhoto = async () => {
   const startBtn = screen.getByRole('button', { name: /capture photo|تصویر کھینچیں/i });
@@ -74,8 +84,10 @@ vi.mock('../lib/supabase', () => ({
 }));
 
 describe('PHASE V13.0 — REAL CITIZEN SUBMISSION & V11 INTEGRATION', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.clearAllMocks();
+    const { supabase } = await import('../lib/supabase');
+    vi.mocked(supabase.functions.invoke).mockReset();
   });
 
   describe('Objective 1 & 2: Pipeline Audit & Server-Side V11 Integration', () => {
@@ -112,6 +124,7 @@ describe('PHASE V13.0 — REAL CITIZEN SUBMISSION & V11 INTEGRATION', () => {
         publicLocation: 'Block 7 Main Market',
         incidentLatitude: 24.9056,
         incidentLongitude: 67.0822,
+        photo: new File(['synthetic-camera-fixture'], 'incident.jpg', { type: 'image/jpeg' }),
         citizenName: 'Fahad',
         citizenPhone: '03001234567',
         residentialAddress: 'House 12, Block 7',
@@ -127,7 +140,7 @@ describe('PHASE V13.0 — REAL CITIZEN SUBMISSION & V11 INTEGRATION', () => {
       expect(mockInvoke).toHaveBeenCalledTimes(1);
       const callArgs = mockInvoke.mock.calls[0];
       expect(callArgs[0]).toBe('submit-classified-complaint');
-      expect(callArgs[1]?.body).toMatchObject({
+      expect(multipartPayload(callArgs[1]?.body)).toMatchObject({
         title: input.title,
         description: input.description,
         incidentDistrict: input.district,
@@ -366,7 +379,7 @@ describe('PHASE V13.0 — REAL CITIZEN SUBMISSION & V11 INTEGRATION', () => {
       });
 
       const callArgs = mockInvoke.mock.calls[0];
-      expect(callArgs[1]?.body?.clarificationAnswer).toEqual({
+      expect(multipartPayload(callArgs[1]?.body).clarificationAnswer).toEqual({
         draftText: 'Hamare ilaqe mein bohot shadeed masla hai log bohot pareshan hain',
         questionId: 'describe_issue',
         details: 'Gas band hai choolhe nahi jal rahe',
@@ -436,7 +449,7 @@ describe('PHASE V13.0 — REAL CITIZEN SUBMISSION & V11 INTEGRATION', () => {
       });
 
       const callArgs = mockInvoke.mock.calls[0];
-      expect(callArgs[1]?.body?.clarificationAnswer).toEqual({
+      expect(multipartPayload(callArgs[1]?.body).clarificationAnswer).toEqual({
         draftText: 'Hamare ilaqe mein bohot shadeed masla hai log bohot pareshan hain',
         questionId: 'describe_issue',
         skip: true,
