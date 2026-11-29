@@ -185,8 +185,7 @@ export class SupabaseComplaintService implements IComplaintService {
       throw new ComplaintSubmissionError(geoCheck.message, geoCode);
     }
 
-    const { data, error } = await supabase.functions.invoke('submit-classified-complaint', {
-      body: {
+    const payload = {
         title: input.title,
         description: input.description,
         incidentDistrict: input.district,
@@ -200,8 +199,17 @@ export class SupabaseComplaintService implements IComplaintService {
         residentialAddress: input.residentialAddress,
         isDemonstration: false,
         clarificationAnswer: input.clarificationAnswer,
-      },
-    });
+      };
+    const photo = input.photo;
+    if (!(photo instanceof Blob) || photo.size === 0 || photo.size > 1024 * 1024 ||
+        !['image/jpeg', 'image/png', 'image/webp'].includes(photo.type)) {
+      throw new ComplaintSubmissionError('Attach an actual incident photograph (JPEG, PNG or WebP, up to 1 MB).', 'VALIDATION_FAILED');
+    }
+    const extension = photo.type === 'image/png' ? 'png' : photo.type === 'image/webp' ? 'webp' : 'jpg';
+    const form = new FormData();
+    form.append('payload', JSON.stringify(payload));
+    form.append('photo', photo, 'incident.' + extension);
+    const { data, error } = await supabase.functions.invoke('submit-classified-complaint', { body: form });
     if (error) {
       const subError = await safeSubmissionError(error);
       throw subError;

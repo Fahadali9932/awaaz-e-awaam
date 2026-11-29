@@ -206,6 +206,8 @@ export type ClarificationAnswer = { draftText: string } & (
 );
 
 export interface ComplaintSubmissionInput {
+  /** Transient incident photograph, included atomically with live intake. */
+  photo?: Blob;
   /** Optional user-confirmed incident location (not home address). */
   incidentLatitude?: number;
   incidentLongitude?: number;

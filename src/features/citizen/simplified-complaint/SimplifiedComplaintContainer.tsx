@@ -204,7 +204,6 @@ export const SimplifiedComplaintContainer: React.FC = () => {
   const [photo, setPhoto] = useState<File | null>(null);
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
   const [evidenceNotice, setEvidenceNotice] = useState('');
-  const [photoRetrying, setPhotoRetrying] = useState(false);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [searchParams] = useSearchParams();
   const [isTestMode, setIsTestMode] = useState<boolean>(() => {
@@ -527,25 +526,13 @@ export const SimplifiedComplaintContainer: React.FC = () => {
         description: formData.complaint.description.trim(),
         isDemonstration: Boolean(import.meta.env.DEV && isTestMode),
         clarificationAnswer: overrideAnswer,
+        photo: photo ?? undefined,
       });
       const evidenceMessages: string[] = [];
       if (incidentPin && result.incidentLocationSaved === false) {
         evidenceMessages.push('Your complaint is saved, but its optional map pin could not be attached.');
       }
-      if (photo && !result.isSimulated && isSupabaseConfigured() && supabase) {
-        try {
-          const data = new FormData();
-          data.append('reference', result.referenceNumber);
-          data.append('tracking', result.guestTrackingNumber || '');
-          data.append('photo', photo);
-          const { data: response, error: uploadError } = await supabase.functions.invoke('upload-complaint-photo', { body: data });
-          if (uploadError || !response?.attached) {
-            evidenceMessages.push('Your complaint is saved, but the optional photo did not upload.');
-          }
-        } catch {
-          evidenceMessages.push('Your complaint is saved, but the optional photo did not upload.');
-        }
-      } else if (photo && result.isSimulated) {
+      if (photo && result.isSimulated) {
         evidenceMessages.push('Local test mode does not store photos.');
       }
       setEvidenceNotice(evidenceMessages.join(' '));
@@ -563,24 +550,6 @@ export const SimplifiedComplaintContainer: React.FC = () => {
       isSubmittingRef.current = false;
       setIsSubmitting(false);
     }
-  };
-
-  const retryPhoto = async () => {
-    if (!submission || !photo || !isSupabaseConfigured() || !supabase || photoRetrying) return;
-    setPhotoRetrying(true);
-    try {
-      const data = new FormData();
-      data.append('reference', submission.referenceNumber);
-      data.append('tracking', submission.guestTrackingNumber || '');
-      data.append('photo', photo);
-      const { data: response, error } = await supabase.functions.invoke('upload-complaint-photo', { body: data });
-      if (error || !response?.attached) throw new Error('Upload failed');
-      setEvidenceNotice(incidentPin && submission.incidentLocationSaved === false
-        ? 'Photo attached successfully. The optional map pin could not be saved.'
-        : 'Photo attached successfully.');
-    } catch {
-      setEvidenceNotice('Your complaint is safe, but the photo still could not be attached. Please try again.');
-    } finally { setPhotoRetrying(false); }
   };
 
   const handleClarificationConfirm = () => {
@@ -1390,9 +1359,6 @@ export const SimplifiedComplaintContainer: React.FC = () => {
             copy={copy}
             ur={ur}
             evidenceNotice={evidenceNotice}
-            canRetryPhoto={Boolean(photo && evidenceNotice.includes('photo') && !submission.isSimulated)}
-            photoRetrying={photoRetrying}
-            onRetryPhoto={retryPhoto}
             onClose={() => {
               setSubmission(null);
               setFormData(INITIAL_FORM);

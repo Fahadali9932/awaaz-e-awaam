@@ -325,7 +325,7 @@ class StaffAuthService {
     rejectionReason?: string | null;
     error?: string;
   }> {
-    const identity = resolveDepartmentIdentity(rawUsername);
+    const identity = isSupabaseConfigured() ? null : resolveDepartmentIdentity(rawUsername);
     // Never authenticate against browser-only demonstration records when a
     // real backend is configured, or when serving a production build.
     if (!isSupabaseConfigured() && import.meta.env.PROD) {
@@ -340,25 +340,26 @@ class StaffAuthService {
       if (isSupabaseConfigured() && supabase) {
         try {
           const cleanId = rawUsername.trim().toLowerCase();
-          const rpcRes =
-            cleanId.includes('@') || typeof supabase.rpc !== 'function'
-              ? { data: cleanId.includes('@') ? cleanId : null, error: null }
-              : await supabase.rpc('v16_resolve_staff_login_email', {
-                  p_identifier: cleanId,
-                  p_department: expectedDeptId ?? null,
-                });
-          const resolvedEmail = rpcRes?.data;
-          if (!resolvedEmail || typeof resolvedEmail !== 'string') {
-            return {
-              success: false,
-              status: 'invalid_password',
-              error: 'Invalid username or access key.',
-            };
+          let authResult;
+          if (cleanId.includes('@')) {
+            authResult = await supabase.auth.signInWithPassword({ email: cleanId, password: accessKey });
+          } else {
+            if (!expectedDeptId) {
+              return { success: false, status: 'invalid_password', error: 'Select your department before signing in.' };
+            }
+            const { data: exchange, error: exchangeError } = await supabase.functions.invoke('staff-credential-exchange', {
+              body: { identifier: cleanId, department: expectedDeptId, password: accessKey },
+            });
+            if (exchangeError || typeof exchange?.access_token !== 'string' || typeof exchange?.refresh_token !== 'string') {
+              return { success: false, status: 'invalid_password', error: 'Staff sign-in could not be verified. Check your credentials or try again later.' };
+            }
+            authResult = await supabase.auth.setSession({
+              access_token: exchange.access_token,
+              refresh_token: exchange.refresh_token,
+            });
           }
-          const { data: authData, error: authErr } = await supabase.auth.signInWithPassword({
-            email: resolvedEmail,
-            password: accessKey,
-          });
+          const { data: authData, error: authErr } = authResult;
+          const resolvedEmail = authData.user?.email || cleanId;
           if (authErr || !authData.user) {
             return {
               success: false,
