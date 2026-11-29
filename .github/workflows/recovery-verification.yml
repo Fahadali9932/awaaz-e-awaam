@@ -1,0 +1,53 @@
+name: Recovered application verification
+on:
+  push:
+    branches: [release/recovered-integration, main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: recovery-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      VITE_SUPABASE_URL: ""
+      VITE_SUPABASE_ANON_KEY: ""
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify preserved classifier artifacts
+        run: |
+          set -euo pipefail
+          test "$(git hash-object src/models/v11_candidate_model.json)" = 4c850fd5c7339b38c6c7a6bd202557a3c0277c86
+          test "$(git hash-object supabase/functions/submit-classified-complaint/v11_model.json)" = 4c850fd5c7339b38c6c7a6bd202557a3c0277c86
+          test "$(git hash-object data/v11/curriculum_runs/run_004/candidate_model.json)" = 4c850fd5c7339b38c6c7a6bd202557a3c0277c86
+          test "$(git hash-object data/v11/curriculum_runs/run_006/candidate_model.json)" = 653e148570c646d969d6c2da935767bbaa817a53
+      - name: Secret pattern screening (filenames only)
+        run: |
+          set -euo pipefail
+          if git grep -I -l -E 'sb_secret_[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----'; then
+            echo "Potential secret matches must be manually reviewed. Do not deploy."
+            exit 1
+          fi
+      - name: Install locked dependencies
+        run: npm ci
+      - name: TypeScript
+        run: npx tsc -b
+      - name: Tests
+        if: success() || failure()
+        run: npx vitest run --fileParallelism=false
+      - name: Lint
+        if: success() || failure()
+        run: npm run lint
+      - name: Production build
+        if: success() || failure()
+        run: npm run build
