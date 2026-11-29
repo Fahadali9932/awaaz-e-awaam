@@ -29,13 +29,6 @@ export const DepartmentLoginPage: React.FC<{ targetRole?: StaffPosition }> = ({ 
   const roleParam = searchParams.get('role')?.toLowerCase();
   const effectiveRole = targetRole || (roleParam === 'head' || roleParam === 'officer' ? roleParam : undefined);
 
-  if (effectiveRole === 'head') {
-    return <HodLoginPage />;
-  }
-  if (effectiveRole === 'officer') {
-    return <OfficerLoginPage />;
-  }
-
   const deptParam = searchParams.get('dept')?.toLowerCase() || null;
   const selectedDept: DepartmentId | null = deptParam ? VALID_DEPARTMENT_IDS[deptParam] || null : null;
 
@@ -65,6 +58,13 @@ export const DepartmentLoginPage: React.FC<{ targetRole?: StaffPosition }> = ({ 
       return next;
     });
   };
+
+  if (effectiveRole === 'head') {
+    return <HodLoginPage />;
+  }
+  if (effectiveRole === 'officer') {
+    return <OfficerLoginPage />;
+  }
 
   if (selectedDept) {
     return (
