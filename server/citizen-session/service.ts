@@ -146,6 +146,11 @@ export class CitizenSessionService {
     return this.store.revokeDevice(active.citizen.id,deviceId);
   }
 
+  // Only call after a provider-verified password recovery for this citizen.
+  async revokeCitizenSessions(userId: string): Promise<void> {
+    await this.store.revokeAll(userId);
+  }
+
   async revokeAll(active: ActiveCitizenSession): Promise<void> {
     await this.store.revokeAll(active.citizen.id);
   }
