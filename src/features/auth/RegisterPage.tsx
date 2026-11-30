@@ -6,6 +6,7 @@ import { RegistrationArtwork } from './components/RegistrationArtwork';
 import { Mail, Lock, User, Phone, Eye, EyeOff, Shield } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 import { PasswordRecoveryDialog } from './PasswordRecoveryDialog';
+import { PasswordStrength } from './PasswordStrength';
 import { citizenCookieSessionsEnabled, citizenSessionApi } from '../../lib/citizenSessionApi';
 
 export const RegisterPage: React.FC = () => {
@@ -249,6 +250,8 @@ export const RegisterPage: React.FC = () => {
                     : '8+ characters, one uppercase letter, one number and one special symbol.'}
                 </p>
               </div>
+
+              <PasswordStrength password={password} isRTL={isRTL} />
 
               {/* Confirm Password */}
               <div className="space-y-1">

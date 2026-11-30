@@ -338,3 +338,23 @@ describe('Citizen rate limits and release gate',()=>{
     expect(res.headers.get('Set-Cookie')).toBeNull();
   });
 });
+
+describe('Citizen security activity',()=>{
+  it('records sign-ins and password changes only for the authenticated owner',async()=>{
+    const {service,provider}=await fixture();
+    const a=await service.issue(tokens(),false,'Chrome · Windows');
+    await service.issue(tokens('other'),false,'Firefox · Linux');
+    const active=(await service.authenticate(a.identifier))!;
+    await service.recordPasswordChange(USER.id,'Chrome · Windows');
+    const handler=createCitizenSessionHandler(service,provider,ORIGIN);
+    const result=await handler(request('/security-events','GET',a.identifier));
+    expect(result.status).toBe(200);
+    const body=await result.json();
+    expect(body.events).toHaveLength(2);
+    expect(body.events.map((event:{kind:string})=>event.kind)).toEqual(['password_changed','sign_in']);
+    expect(JSON.stringify(body)).not.toMatch(/Firefox|refresh-one|access-one|citizen-two|id_hash/);
+    expect(await service.securityEvents(active)).toHaveLength(2);
+    expect((await handler(request('/security-events'))).status).toBe(401);
+    expect((await service.devices(active))[0].device_label).toBe('Chrome · Windows');
+  });
+});
