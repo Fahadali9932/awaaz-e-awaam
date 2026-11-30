@@ -1,0 +1,102 @@
+// Minimal structural D1 interface keeps the session layer independent of the browser SDK.
+export interface SessionStatement {
+  bind(...values: (string | number | null)[]): SessionStatement;
+  first<T>(): Promise<T | null>;
+  all<T>(): Promise<{ results: T[] }>;
+  run(): Promise<{ meta: { changes: number } }>;
+}
+export interface SessionDatabase {
+  prepare(sql: string): SessionStatement;
+}
+
+export interface StoredSession {
+  id_hash: string;
+  device_id: string;
+  user_id: string;
+  encrypted_tokens: string;
+  created_at: number;
+  last_seen_at: number;
+  idle_expires_at: number;
+  absolute_expires_at: number;
+  remember_me: 0 | 1;
+  version: number;
+  refresh_lease_until: number;
+}
+export interface SessionDevice {
+  device_id: string;
+  created_at: number;
+  last_seen_at: number;
+  absolute_expires_at: number;
+  remember_me: 0 | 1;
+}
+
+export class CitizenSessionStore {
+  private readonly db: SessionDatabase;
+  constructor(db: SessionDatabase) { this.db = db; }
+
+  async create(row: StoredSession): Promise<void> {
+    await this.db.prepare(
+      'INSERT INTO citizen_sessions (id_hash,device_id,user_id,encrypted_tokens,created_at,last_seen_at,idle_expires_at,absolute_expires_at,remember_me,version,refresh_lease_until) VALUES (?,?,?,?,?,?,?,?,?,?,?)'
+    ).bind(row.id_hash,row.device_id,row.user_id,row.encrypted_tokens,row.created_at,row.last_seen_at,row.idle_expires_at,row.absolute_expires_at,row.remember_me,row.version,row.refresh_lease_until).run();
+  }
+
+  read(idHash: string): Promise<StoredSession | null> {
+    return this.db.prepare('SELECT * FROM citizen_sessions WHERE id_hash=?').bind(idHash).first<StoredSession>();
+  }
+
+  async touch(row: StoredSession, now: number, idleMs: number): Promise<boolean> {
+    const result = await this.db.prepare(
+      'UPDATE citizen_sessions SET last_seen_at=MAX(last_seen_at,?), idle_expires_at=MIN(absolute_expires_at,MAX(idle_expires_at,?)) WHERE id_hash=? AND version=? AND refresh_lease_until=0 AND idle_expires_at>? AND absolute_expires_at>?'
+    ).bind(now,now+idleMs,row.id_hash,row.version,now,now).run();
+    return result.meta.changes === 1;
+  }
+
+  // Acquire an exclusive refresh lease using a single conditional SQL write.
+  // Never reacquire a timed-out lease: the upstream provider might already have
+  // rotated the refresh token before the first caller crashed.
+  async claimRefresh(row: StoredSession, now: number, leaseMs: number): Promise<boolean> {
+    const result = await this.db.prepare(
+      'UPDATE citizen_sessions SET version=version+1, refresh_lease_until=? WHERE id_hash=? AND version=? AND refresh_lease_until=0 AND idle_expires_at>? AND absolute_expires_at>?'
+    ).bind(now+leaseMs,row.id_hash,row.version,now,now).run();
+    return result.meta.changes === 1;
+  }
+
+  async finishRefresh(row: StoredSession, encrypted: string, now: number, idleMs: number): Promise<boolean> {
+    const result = await this.db.prepare(
+      'UPDATE citizen_sessions SET encrypted_tokens=?, refresh_lease_until=0, version=version+1, last_seen_at=MAX(last_seen_at,?), idle_expires_at=MIN(absolute_expires_at,MAX(idle_expires_at,?)) WHERE id_hash=? AND version=? AND refresh_lease_until>? AND idle_expires_at>? AND absolute_expires_at>?'
+    ).bind(encrypted,now,now+idleMs,row.id_hash,row.version+1,now,now,now).run();
+    return result.meta.changes === 1;
+  }
+
+  async revoke(idHash: string): Promise<void> {
+    await this.db.prepare('DELETE FROM citizen_sessions WHERE id_hash=?').bind(idHash).run();
+  }
+
+  async revokeVersion(idHash: string, version: number): Promise<void> {
+    await this.db.prepare('DELETE FROM citizen_sessions WHERE id_hash=? AND version=?').bind(idHash,version).run();
+  }
+
+  async listDevices(userId: string, now: number): Promise<SessionDevice[]> {
+    const result = await this.db.prepare(
+      'SELECT device_id,created_at,last_seen_at,absolute_expires_at,remember_me FROM citizen_sessions WHERE user_id=? AND idle_expires_at>? AND absolute_expires_at>? ORDER BY last_seen_at DESC'
+    ).bind(userId,now,now).all<SessionDevice>();
+    return result.results;
+  }
+
+  async revokeDevice(userId: string, deviceId: string): Promise<boolean> {
+    const result = await this.db.prepare('DELETE FROM citizen_sessions WHERE user_id=? AND device_id=?').bind(userId,deviceId).run();
+    return result.meta.changes === 1;
+  }
+
+  async revokeAll(userId: string): Promise<void> {
+    await this.db.prepare('DELETE FROM citizen_sessions WHERE user_id=?').bind(userId).run();
+  }
+
+  // Bound housekeeping batches to avoid unbounded deletes.
+  async purgeExpired(now: number): Promise<number> {
+    const result = await this.db.prepare(
+      'DELETE FROM citizen_sessions WHERE id_hash IN (SELECT id_hash FROM citizen_sessions WHERE idle_expires_at<=? OR absolute_expires_at<=? LIMIT 200)'
+    ).bind(now,now).run();
+    return result.meta.changes;
+  }
+}
