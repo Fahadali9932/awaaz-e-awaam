@@ -17,6 +17,7 @@ import { useDepartmentAtmosphereEffect } from '../../hooks/useCivicTheme';
 import { Sun, Moon, LogOut } from 'lucide-react';
 import {
   fieldOperations,
+  isLocalFieldDemo,
   type DepartmentWorkOrder,
   type DepartmentOfficer,
 } from '../../services/fieldOperations';
@@ -46,6 +47,9 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
   initialTab = 'home',
 }) => {
   const deviceSupport = useDeviceSupport();
+  const auth = useDepartmentAuth();
+  const session = auth?.session;
+  const sessionUserId = session?.userId;
   const [activeTab, setActiveTab] = useState(() => {
     if (typeof window !== 'undefined' && window.innerWidth < 1024 && initialTab === 'home') {
       return 'work';
@@ -69,22 +73,21 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
       fieldOperations.orders(departmentId).catch(() => [] as DepartmentWorkOrder[]),
       fieldOperations.officersDirectory(departmentId).catch(() => [] as DepartmentOfficer[]),
       fieldOperations.orderLinksMap(departmentId).catch(() => new Map()),
-      fieldOperations.fetchNotifications(departmentId, username).catch(() => []),
+      fieldOperations.fetchNotifications(departmentId, isLocalFieldDemo() ? username : sessionUserId).catch(() => []),
     ])
       .then(async ([orderRows, officerRows, linksMap, notifRows]) => {
         if (!active) return;
 
-        // Find this officer
-        const currentOfficer =
-          officerRows.find((o) => o.staff_username === username || o.user_id === username) ||
-          officerRows[0] ||
-          null;
+        const local = isLocalFieldDemo();
+        const currentOfficer = local
+          ? officerRows.find(o => o.staff_username === username || o.user_id === username) || officerRows[0] || null
+          : officerRows.find(o => o.user_id === sessionUserId) || null;
         setOfficerProfile(currentOfficer);
 
-        // Filter orders assigned to this officer
-        const officerOrders = currentOfficer
-          ? orderRows.filter((o) => o.officer_id === currentOfficer.user_id)
-          : orderRows;
+        // In live mode only the authenticated user ID is authoritative.
+        const officerOrders = local
+          ? (currentOfficer ? orderRows.filter(o => o.officer_id === currentOfficer.user_id) : orderRows)
+          : orderRows.filter(o => !!sessionUserId && o.officer_id === sessionUserId);
         setOrders(officerOrders);
 
         // Map live staff notifications
@@ -99,7 +102,7 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
             orderId: n.link_url?.includes('order') ? n.link_url : undefined,
           }));
           setNotifications(mapped);
-        } else {
+        } else if (isLocalFieldDemo()) {
           setNotifications([
             {
               id: 'notif-1',
@@ -118,7 +121,7 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
               read: true,
             },
           ]);
-        }
+        } else { setNotifications([]); }
 
         // Load complaints for detail reading
         const names = new Map(officerRows.map((o: DepartmentOfficer) => [o.user_id, o.display_name]));
@@ -144,7 +147,7 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
     return () => {
       active = false;
     };
-  }, [departmentId, username, reloadKey]);
+  }, [departmentId, username, reloadKey, sessionUserId]);
 
   // Derived counts for tabs
   const assignedNotStartedCount = useMemo(() => {
@@ -237,8 +240,6 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
     setReloadKey((k) => k + 1);
   };
 
-  const auth = useDepartmentAuth();
-  const session = auth?.session;
   const effectiveStaffName = session?.displayName || officerProfile?.display_name || username;
 
   useDepartmentAtmosphereEffect(departmentCode);

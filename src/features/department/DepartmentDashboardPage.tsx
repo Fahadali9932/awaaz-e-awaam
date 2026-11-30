@@ -28,6 +28,7 @@ import { HeadHomePage } from './components/HeadHomePage';
 import { HeadComplaintsPage } from './components/HeadComplaintsPage';
 import { V19HodPortalView } from './components/v19/V19HodPortalView';
 import { V19OfficerPortalView } from './components/v19/V19OfficerPortalView';
+import { ProfilePhotoSetupPage } from './components/v22/ProfilePhotoSetupPage';
 import './v19-unified.css';
 import { LiquidGlassRibbon, type RibbonMetrics } from './components/glass/LiquidGlassRibbon';
 import { FieldOperationsDesk } from './components/FieldOperationsDesk';
@@ -109,8 +110,8 @@ export const DepartmentDashboardPage: React.FC = () => {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [otpGroup1, setOtpGroup1] = useState('123');
-  const [otpGroup2, setOtpGroup2] = useState('456');
+  const [otpGroup1, setOtpGroup1] = useState(() => isSupabaseConfigured() || import.meta.env.PROD ? '' : '123');
+  const [otpGroup2, setOtpGroup2] = useState(() => isSupabaseConfigured() || import.meta.env.PROD ? '' : '456');
   const otpInput2Ref = useRef<HTMLInputElement>(null);
   const [passwordStatus, setPasswordStatus] = useState<{
     type: 'idle' | 'loading' | 'success' | 'error';
@@ -204,6 +205,28 @@ export const DepartmentDashboardPage: React.FC = () => {
   const [isWorkspaceMenuOpen, setIsWorkspaceMenuOpen] = useState(false);
   const [staffPosition, setStaffPosition] = useState<StaffPosition | null>(null);
   const [staffRoleError, setStaffRoleError] = useState<string | null>(null);
+  const liveOfficer = isSupabaseConfigured() && staffPosition === 'officer';
+  const [onboardingCheck, setOnboardingCheck] = useState<{ userId: string; state: 'ready' | 'photograph_required' | 'awaiting_approval' | 'retake_required' | 'unavailable' } | null>(null);
+  const [onboardingRefresh, setOnboardingRefresh] = useState(0);
+  useEffect(() => {
+    if (!liveOfficer || !session?.userId || !departmentId || !isAuthenticated || session.mustChangePassword || !supabase) return;
+    const user = session.userId;
+    const client = supabase;
+    let active = true;
+    const check = async () => {
+      try {
+        const { data, error } = await client.rpc('v16_staff_operational_access', { p_user: user, p_department: departmentId, p_required_role: 'officer' });
+        if (error) throw error;
+        if (data === true) { if (active) setOnboardingCheck({ userId: user, state: 'ready' }); return; }
+        const profile = await fieldOperations.fetchOfficerProfile(user);
+        const state = profile?.approval_status;
+        if (active) setOnboardingCheck({ userId: user, state: !profile || state === 'approved' ? 'unavailable' : state === 'awaiting_approval' || state === 'retake_required' ? state : 'photograph_required' });
+      } catch { if (active) setOnboardingCheck({ userId: user, state: 'unavailable' }); }
+    };
+    void check();
+    const interval = window.setInterval(check, 15000);
+    return () => { active = false; window.clearInterval(interval); };
+  }, [liveOfficer, session?.userId, session?.mustChangePassword, departmentId, isAuthenticated, onboardingRefresh]);
   const [queueSavedViewOverride, setQueueSavedViewOverride] = useState<
     'needs' | 'unassigned' | 'mine' | 'all' | 'completed' | null
   >(null);
@@ -1004,6 +1027,20 @@ export const DepartmentDashboardPage: React.FC = () => {
         <footer style={{ fontSize: '12px', color: 'var(--v15-muted)' }}>Awaaz-e-Awam · Staff security</footer>
       </div>
     );
+  }
+
+  if (liveOfficer && session?.userId && departmentId && !session.mustChangePassword && (onboardingCheck?.userId !== session.userId || onboardingCheck.state !== 'ready')) {
+    const state = onboardingCheck?.userId === session.userId ? onboardingCheck.state : null;
+    if (state === 'photograph_required' || state === 'retake_required') {
+      return <ProfilePhotoSetupPage key={session.userId + ':' + state} userId={session.userId} departmentId={departmentId}
+        departmentName={departmentMeta?.name} onPhotoSubmitted={() => { setOnboardingCheck({ userId: session.userId!, state: 'awaiting_approval' }); setOnboardingRefresh(v => v + 1); }} onCancel={signOut} />;
+    }
+    return <main className="v15-restriction-shell"><section className="v15-restriction-card">
+      <h1>{state === 'awaiting_approval' ? 'Profile awaiting supervisor approval' : state === 'unavailable' ? 'Staff onboarding verification unavailable' : 'Verifying staff onboarding…'}</h1>
+      <p>{state === 'awaiting_approval' ? 'Your department head must approve the submitted photograph before work access is enabled.' : 'Operational access requires a verified staff account and completed onboarding.'}</p>
+      <button type="button" className="v15-surface-btn" onClick={() => setOnboardingRefresh(v => v + 1)}>Check status</button>
+      <button type="button" className="v15-surface-btn" onClick={signOut}>Sign out</button>
+    </section></main>;
   }
 
   const isHeadDesktopShell = staffPosition === 'head';

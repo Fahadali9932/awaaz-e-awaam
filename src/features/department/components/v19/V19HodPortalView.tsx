@@ -13,6 +13,7 @@ import { useDepartmentAuth } from '../../../../context/DepartmentAuthContext';
 import { type HeadIndependentComplaintRow, caseOperationsService } from '../../../../services/CaseOperationsService';
 import {
   fieldOperations,
+  isLocalFieldDemo,
   type DepartmentOfficer,
   type DepartmentWorkOrder,
   type DepartmentProof,
@@ -90,24 +91,15 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
         setComplaints(items);
         setDepartmentNotifs(notifRows);
 
-        // Map proofs from orders with pending review
+        // Read authorized evidence; never substitute a stock photograph for real proof.
         const proofsMap: Record<string, DepartmentProof> = {};
-        for (const ord of orderRows) {
-          if (ord.status === 'pending_review' || ord.status === 'verified') {
-            proofsMap[ord.id] = {
-              id: `proof-${ord.id}`,
-              order_id: ord.id,
-              storage_path: 'https://images.unsplash.com/photo-1590486803833-1c5dc8ddd4c8?auto=format&fit=crop&w=800&q=80',
-              before_storage_path: 'https://images.unsplash.com/photo-1515162816999-a0c47dc192f7?auto=format&fit=crop&w=800&q=80',
-              location_result: (ord.gps_verified ? 'near' : 'needs_review') as any,
-              original_distance_m: ord.gps_distance_m || 14,
-              accuracy_m: ord.gps_accuracy_m || 4,
-              duplicate_warning: false,
-              submitted_at: ord.started_at || new Date().toISOString(),
-              decision: ord.status === 'verified' ? 'approved' : 'pending',
-            };
-          }
-        }
+        await Promise.all(orderRows.filter(order => order.status === 'pending_review' || order.status === 'verified').map(async order => {
+          try {
+            const proof = await fieldOperations.proofForReview(order.id);
+            if (proof) proofsMap[order.id] = proof;
+          } catch { /* Unavailable evidence remains unavailable, not a fabricated record. */ }
+        }));
+        if (!active) return;
         setProofs(proofsMap);
         setIsLoading(false);
       })
@@ -187,7 +179,9 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
   };
 
   const handleApproveResolution = async (orderId: string) => {
-    await fieldOperations.approveResolution(orderId);
+    if (!isLocalFieldDemo() && !proofs[orderId]?.signed_url) throw new Error('Inspect the actual private evidence before approving.');
+    const result = await fieldOperations.approveResolution(orderId);
+    if (!result.success) throw new Error('The server did not confirm approval.');
     setToastMessage(`Resolution for Order #${orderId.slice(0, 8)} approved and recorded.`);
     setTimeout(() => setToastMessage(null), 4000);
     setReloadKey((k) => k + 1);
@@ -453,6 +447,7 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
           departmentCode={departmentCode}
           orders={orders}
           proofs={proofs}
+          requireSignedEvidence={!isLocalFieldDemo()}
           onApproveResolution={handleApproveResolution}
           onReturnCorrection={handleReturnCorrection}
           isLoading={isLoading}

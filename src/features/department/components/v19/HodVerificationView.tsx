@@ -11,6 +11,7 @@ export interface HodVerificationViewProps {
   onApproveResolution: (orderId: string) => Promise<void>;
   onReturnCorrection: (orderId: string, reason: string, correctionHours: number) => Promise<void>;
   isLoading?: boolean;
+  requireSignedEvidence?: boolean;
 }
 
 /**
@@ -29,6 +30,7 @@ export const HodVerificationView: React.FC<HodVerificationViewProps> = ({
   proofs,
   onApproveResolution,
   onReturnCorrection,
+  requireSignedEvidence = false,
 }) => {
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   const [lightboxImg, setLightboxImg] = useState<string | null>(null);
@@ -39,39 +41,45 @@ export const HodVerificationView: React.FC<HodVerificationViewProps> = ({
   const [correctionNote, setCorrectionNote] = useState('');
   const [correctionHours, setCorrectionHours] = useState(48);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   // Filter only verification-pending work orders
   const pendingOrders = orders.filter((o) => o.status === 'pending_review');
 
   const activeOrder = orders.find((o) => o.id === selectedOrderId) || null;
   const activeProof = activeOrder ? proofs[activeOrder.id] : null;
+  const afterUrl = activeProof?.signed_url || (!requireSignedEvidence ? activeProof?.storage_path : undefined);
+  const beforeUrl = activeProof?.before_signed_url || (!requireSignedEvidence ? activeProof?.before_storage_path : undefined);
 
   const handleApprove = async () => {
-    if (!activeOrder) return;
+    if (!activeOrder || !afterUrl) return;
+    setActionError(null);
     setIsSubmitting(true);
     try {
       await onApproveResolution(activeOrder.id);
       setSelectedOrderId(null);
-    } finally {
+    } catch (error) { setActionError(error instanceof Error ? error.message : 'Approval failed.'); } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleReturnConfirm = async () => {
     if (!activeOrder || !correctionNote.trim()) return;
+    setActionError(null);
     setIsSubmitting(true);
     try {
       await onReturnCorrection(activeOrder.id, correctionNote.trim(), correctionHours);
       setIsCorrectionOpen(false);
       setCorrectionNote('');
       setSelectedOrderId(null);
-    } finally {
+    } catch (error) { setActionError(error instanceof Error ? error.message : 'Correction request failed.'); } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
     <div data-testid="v19-hod-verification" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+      {actionError && <p role="alert">{actionError}</p>}
       {/* Lightbox for full evidence inspection */}
       <ImageLightbox
         imageUrl={lightboxImg}
@@ -174,15 +182,15 @@ export const HodVerificationView: React.FC<HodVerificationViewProps> = ({
                   cursor: 'zoom-in',
                 }}
                 onClick={() => {
-                  if (activeProof?.before_storage_path) {
-                    setLightboxImg(activeProof.before_storage_path);
+                  if (beforeUrl) {
+                    setLightboxImg(beforeUrl);
                     setLightboxCaption('Citizen initial report photographic evidence');
                   }
                 }}
               >
-                {activeProof?.before_storage_path ? (
+                {beforeUrl ? (
                   <img
-                    src={activeProof.before_storage_path}
+                    src={beforeUrl}
                     alt="Before work evidence"
                     style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                   />
@@ -213,15 +221,15 @@ export const HodVerificationView: React.FC<HodVerificationViewProps> = ({
                   cursor: 'zoom-in',
                 }}
                 onClick={() => {
-                  if (activeProof?.storage_path) {
-                    setLightboxImg(activeProof.storage_path);
+                  if (afterUrl) {
+                    setLightboxImg(afterUrl);
                     setLightboxCaption('Officer completed field evidence');
                   }
                 }}
               >
-                {activeProof?.storage_path ? (
+                {afterUrl ? (
                   <img
-                    src={activeProof.storage_path}
+                    src={afterUrl}
                     alt="Officer completed field evidence"
                     style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                   />
@@ -277,9 +285,9 @@ export const HodVerificationView: React.FC<HodVerificationViewProps> = ({
             {/* Cryptographic SHA-256 Checksum State */}
             <div>
               <span style={{ fontSize: '11.5px', color: 'var(--v20-text-muted)' }}>Cryptographic Hash Verification</span>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px', fontSize: '13px', fontWeight: 600, color: activeProof?.storage_path ? 'var(--success, #3BC977)' : 'var(--v20-text-muted)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px', fontSize: '13px', fontWeight: 600, color: 'var(--v20-text-muted)' }}>
                 <FileCheck size={18} />
-                <span>{activeProof?.storage_path ? 'SHA-256 Verified · Checksum Match' : 'Pending Cryptographic Checksum'}</span>
+                <span>{afterUrl ? 'Stored evidence available · checksum not independently reverified' : 'Evidence unavailable'}</span>
               </div>
             </div>
 
@@ -294,7 +302,7 @@ export const HodVerificationView: React.FC<HodVerificationViewProps> = ({
               ) : (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px', fontSize: '13px', fontWeight: 600, color: 'var(--v20-status-solved, #43A047)' }}>
                   <ShieldCheck size={18} />
-                  <span>Direct Field Camera Capture Logged (Unique Origin)</span>
+                  <span>Capture authenticity requires human review</span>
                 </div>
               )}
             </div>
@@ -315,7 +323,7 @@ export const HodVerificationView: React.FC<HodVerificationViewProps> = ({
             <button
               type="button"
               className="v19-nav-tab"
-              disabled={isSubmitting}
+              disabled={isSubmitting || !afterUrl}
               style={{
                 background: 'var(--button-primary, #F0ECE3)',
                 color: '#101216',

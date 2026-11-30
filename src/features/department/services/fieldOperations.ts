@@ -127,6 +127,7 @@ export interface OfficerProfileDetails {
   cnic_masked?: string | null;
   cnic_hash?: string | null;
   profile_photo_storage_path?: string | null;
+  profile_photo_signed_url?: string;
   approval_status?: ProfileApprovalStatus;
   rejection_reason?: string | null;
   reviewed_by?: string | null;
@@ -194,6 +195,8 @@ export interface DepartmentProof {
   order_id: string;
   storage_path: string;
   before_storage_path?: string | null;
+  signed_url?: string;
+  before_signed_url?: string;
   location_result: 'near' | 'needs_review' | 'no_original_pin';
   original_distance_m: number | null;
   accuracy_m: number;
@@ -968,6 +971,16 @@ class FieldOperationsService {
     return result.data as DepartmentProof | null;
   }
 
+  async proofForReview(orderId: string): Promise<DepartmentProof | null> {
+    const proof = await this.proof(orderId);
+    if (!proof || isLocalFieldDemo()) return proof;
+    const bucket = requireSupabase().storage.from('department-work-proof-private');
+    const after = await bucket.createSignedUrl(proof.storage_path, 300);
+    if (after.error || !after.data?.signedUrl) throw new Error('Work evidence could not be accessed.');
+    const before = proof.before_storage_path ? await bucket.createSignedUrl(proof.before_storage_path, 300) : null;
+    return { ...proof, signed_url: after.data.signedUrl, before_signed_url: before?.data?.signedUrl };
+  }
+
   async submitEvidence(
     orderId: string,
     evidenceOrPhoto: File | { afterPhoto: File; beforePhoto?: File | null; location: GeolocationCoordinates },
@@ -1568,7 +1581,7 @@ class FieldOperationsService {
     return res;
   }
 
-  async rejectDepartmentComplaint(complaintId: string, reason: string): Promise<{ success: boolean }> {
+  async rejectDepartmentComplaint(_complaintId: string, reason: string): Promise<{ success: boolean }> {
     if (!reason || !reason.trim()) {
       throw new Error('Rejection reason is required.');
     }
@@ -1686,7 +1699,7 @@ class FieldOperationsService {
     // The staff provisioning endpoint already creates authoritative profile details.
     // Never overwrite identity fields or approval state with arbitrary browser values.
     const existing = await this.fetchOfficerProfile(officerId);
-    if (!existing || existing.department_id !== departmentId || existing.employee_id !== profileData.employeeId.trim()) {
+    if (!existing || existing.department_id !== departmentId || existing.employee_id !== profileData.employeeId.trim() || existing.full_name !== profileData.fullName.trim() || existing.official_email.toLowerCase() !== profileData.officialEmail.trim().toLowerCase()) {
       throw new Error('Officer identity details must be maintained through authorized provisioning.');
     }
     if (profileData.photoPath) {
@@ -1706,7 +1719,14 @@ class FieldOperationsService {
       .eq('user_id', userId)
       .maybeSingle();
     if (error) throw new Error(error.message);
-    return data as OfficerProfileDetails | null;
+    return data ? await this.withProfilePhotoUrl(data as OfficerProfileDetails) : null;
+  }
+
+  private async withProfilePhotoUrl(profile: OfficerProfileDetails): Promise<OfficerProfileDetails> {
+    if (!profile.profile_photo_storage_path || !profile.profile_photo_storage_path.startsWith(profile.user_id + '/')) return profile;
+    const { data, error } = await requireSupabase().storage.from('staff-profile-photos-private')
+      .createSignedUrl(profile.profile_photo_storage_path, 300);
+    return { ...profile, profile_photo_signed_url: error ? undefined : data?.signedUrl };
   }
 
   async uploadProfilePhoto(userId: string, photoFile: File): Promise<string> {
@@ -1900,7 +1920,7 @@ class FieldOperationsService {
       .eq('approval_status', 'awaiting_approval')
       .order('submitted_at', { ascending: false });
     if (error) throw new Error(error.message);
-    return (data || []) as OfficerProfileDetails[];
+    return Promise.all(((data || []) as OfficerProfileDetails[]).map(profile => this.withProfilePhotoUrl(profile)));
   }
 
   async reviewStaffProfilePhoto(params: {

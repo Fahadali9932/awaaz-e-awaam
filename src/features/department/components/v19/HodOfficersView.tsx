@@ -5,6 +5,7 @@ import {
   type ProvisionOfficerResult,
   type OfficerProfileDetails,
   fieldOperations,
+  isLocalFieldDemo,
 } from '../../services/fieldOperations';
 import {
   UserPlus,
@@ -442,9 +443,9 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                     overflow: 'hidden',
                   }}
                 >
-                  {activeProfile?.profile_photo_storage_path ? (
+                  {(activeProfile?.profile_photo_signed_url || (isLocalFieldDemo() && activeProfile?.profile_photo_storage_path)) ? (
                     <img
-                      src={activeProfile.profile_photo_storage_path}
+                      src={activeProfile?.profile_photo_signed_url || (isLocalFieldDemo() ? activeProfile?.profile_photo_storage_path || undefined : undefined)}
                       alt={activeOfficer.display_name}
                       style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                       data-testid="officer-detail-photo"
@@ -1248,9 +1249,9 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                           border: '1px solid rgba(255, 255, 255, 0.1)',
                         }}
                       >
-                        {profile.profile_photo_storage_path ? (
+                        {(profile.profile_photo_signed_url || (isLocalFieldDemo() && profile.profile_photo_storage_path)) ? (
                           <img
-                            src={profile.profile_photo_storage_path}
+                            src={profile.profile_photo_signed_url || (isLocalFieldDemo() ? profile.profile_photo_storage_path || undefined : undefined)}
                             alt={profile.full_name}
                             style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                           />
