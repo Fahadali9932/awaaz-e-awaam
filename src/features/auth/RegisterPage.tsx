@@ -5,6 +5,7 @@ import { CivicEmblem } from '../../components/common/CivicEmblem';
 import { RegistrationArtwork } from './components/RegistrationArtwork';
 import { Mail, Lock, User, Phone, Eye, EyeOff, Shield } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
+import { PasswordRecoveryDialog } from './PasswordRecoveryDialog';
 
 export const RegisterPage: React.FC = () => {
   const { t, isRTL } = useLanguage();
@@ -20,14 +21,15 @@ export const RegisterPage: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [notice, setNotice] = useState(false);
+  const [verificationEmail, setVerificationEmail] = useState('');
   const [error, setError] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitted || verificationEmail) return;
     setSubmitted(true);
     setError('');
-    setNotice(false);
+    setVerificationEmail('');
 
     const normalizedEmail = email.trim().toLowerCase();
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -68,7 +70,9 @@ export const RegisterPage: React.FC = () => {
       } else {
         setPassword('');
         setConfirmPassword('');
-        setNotice(true);
+        setShowPassword(false);
+        setShowConfirmPassword(false);
+        setVerificationEmail(normalizedEmail);
       }
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to create your account.'); }
     finally { setSubmitted(false); }
@@ -76,6 +80,7 @@ export const RegisterPage: React.FC = () => {
 
   return (
     <div className="w-full bg-[#F7F6F3] min-h-[calc(100svh-80px)] flex flex-col justify-center items-center py-6 sm:py-8 px-4">
+      {verificationEmail && <PasswordRecoveryDialog mode="registration" email={verificationEmail} error="" isRTL={isRTL} resetting={false} retrySeconds={0} onClose={() => setVerificationEmail('')} onResend={() => {}} />}
       {/* The monument leads on phones; the full-height form/art columns sit side by side on desktop. */}
       <div className="w-full max-w-[1060px] bg-white rounded-[24px] border border-[#EAE7E2] shadow-[0_16px_48px_rgba(20,20,20,0.06)] overflow-hidden grid grid-cols-1 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] items-start lg:items-stretch">
         {/* Form follows the monument on phones; desktop layout keeps the form on the left. */}
@@ -91,39 +96,13 @@ export const RegisterPage: React.FC = () => {
 
             {/* Main Heading & Subtitle */}
             <h1 className="font-display font-black text-[clamp(1.85rem,5.8vw,2.45rem)] text-[#171717] tracking-[-0.035em] leading-[1.12] mb-2">
-              {notice ? (isRTL ? 'اپنی ای میل کی تصدیق کریں' : 'Verify your email') : t('authRegisterTitle')}
+              {t('authRegisterTitle')}
             </h1>
             <p className="text-base text-[#514B46] leading-relaxed mb-5 sm:mb-6">
-              {notice ? (isRTL ? 'اپنے اکاؤنٹ کی تصدیق مکمل کریں۔' : 'Complete your account verification.') : t('authRegisterSubtitle')}
+              {t('authRegisterSubtitle')}
             </p>
 
             {/* Registration Form */}
-            {notice ? (
-              <div className="space-y-5 py-2">
-                <div role="status" className="rounded-xl border border-[#E5E1DE] bg-[#FAF9F7] p-5 text-start">
-                  <Mail className="mb-3 h-6 w-6 text-[#681822]" aria-hidden="true" />
-                  <p className="text-sm font-semibold text-[#171717]">{isRTL ? 'تصدیقی ای میل چیک کریں' : 'Check your inbox'}</p>
-                  <p className="mt-2 text-sm leading-relaxed text-[#514B46]">{isRTL
-                    ? 'اگر اس ای میل سے اکاؤنٹ بنایا جا سکتا ہے تو تصدیقی ای میل بھیج دی گئی ہے۔ ای میل میں دیا گیا تصدیقی لنک کھولیں تاکہ اپنے اکاؤنٹ میں داخل ہو سکیں۔'
-                    : 'If this address can be registered, a confirmation email has been sent. Open the verification link in your email to access your account.'}</p>
-                  <p className="mt-2 break-all text-sm font-medium text-[#171717]" dir="ltr">{email.trim().toLowerCase()}</p>
-                  <p className="mt-3 text-xs leading-relaxed text-[#625D58]">{isRTL
-                    ? 'اپنا ان باکس اور اسپیم فولڈر چیک کریں۔ اگر آپ Gmail استعمال کرتے ہیں تو درست اکاؤنٹ منتخب کریں۔'
-                    : 'Check your inbox and spam folder. If you use Gmail, select the correct account.'}</p>
-                </div>
-                <a href="https://mail.google.com/mail/" target="_blank" rel="noopener noreferrer" className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#681822] px-4 text-sm font-bold text-white transition-colors hover:bg-[#52131b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#681822]">
-                  <Mail className="h-4 w-4" aria-hidden="true" />
-                  {isRTL ? 'Gmail کھولیں' : 'Open Gmail'}
-                </a>
-                <p className="text-center text-xs leading-relaxed text-[#625D58]">{isRTL
-                  ? 'اگر پہلے سے اکاؤنٹ ہے تو سائن ان کریں یا پاس ورڈ دوبارہ بنائیں۔'
-                  : 'Already registered? Sign in or reset your password.'}</p>
-                <div className="flex flex-wrap items-center justify-center gap-4 text-sm font-semibold text-[#681822]">
-                  <button type="button" onClick={() => setNotice(false)} className="hover:underline">{isRTL ? 'ای میل تبدیل کریں' : 'Change email'}</button>
-                  <Link to="/login" className="hover:underline">{isRTL ? 'سائن ان کریں' : 'Sign in'}</Link>
-                </div>
-              </div>
-            ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">{error}</p>}
               {/* Full Name */}
@@ -291,7 +270,7 @@ export const RegisterPage: React.FC = () => {
               <div className="pt-1">
                 <button
                   type="submit"
-                  disabled={submitted}
+                  disabled={submitted || Boolean(verificationEmail)}
                   className="w-full min-h-[50px] rounded-xl bg-[#681822] hover:bg-[#52131b] active:scale-[0.99] text-white font-bold text-[15px] font-ui transition-all duration-200 cursor-pointer shadow-xs hover:shadow focus:ring-2 focus:ring-[#681822]/30 outline-none flex items-center justify-center gap-2"
                 >
                   {submitted ? (
@@ -328,7 +307,6 @@ export const RegisterPage: React.FC = () => {
                 </p>
               </div>
             </form>
-            )}
           </div>
 
           {/* Account security note */}
