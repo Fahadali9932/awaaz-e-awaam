@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, within } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
 import { LanguageProvider } from '../context/LanguageContext';
 import { PublicHeader } from '../components/layout/PublicHeader';
@@ -110,6 +110,27 @@ describe('PublicHeader Component', () => {
 
     const brand = screen.getByText('Awaaz-e-Awam');
     expect(brand).toBeInTheDocument();
+  });
+
+  it('opens account dialog from desktop without changing the current route', () => {
+    renderWithProviders();
+    const before = window.location.pathname;
+    fireEvent.click(screen.getByRole('link', { name: /account/i }));
+    const dialog = screen.getByRole('dialog', { name: /your awaaz-e-awam account/i });
+    expect(dialog).toBeInTheDocument();
+    expect(within(dialog).getByRole('link', { name: /sign in/i })).toHaveAttribute('href', '/login');
+    expect(window.location.pathname).toBe(before);
+    fireEvent.click(within(dialog).getByRole('button', { name: /close account/i }));
+    expect(screen.queryByRole('dialog', { name: /your awaaz-e-awam account/i })).not.toBeInTheDocument();
+  });
+
+  it('opens account from mobile menu and closes the menu', () => {
+    renderWithProviders();
+    fireEvent.click(screen.getByLabelText(/open navigation menu/i));
+    const mobile = screen.getByRole('dialog', { name: /mobile navigation/i });
+    fireEvent.click(within(mobile).getByRole('link', { name: /account/i }));
+    expect(screen.queryByRole('dialog', { name: /mobile navigation/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: /your awaaz-e-awam account/i })).toBeInTheDocument();
   });
 
   it('renders navigation links in the exact required sequence: Home, How It Works, Write, My Complaints, Track', () => {
