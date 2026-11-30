@@ -29,7 +29,8 @@ import { verifySindhLocation } from '../../../lib/geo/sindhEligibility';
 import { defaultLocalityResolver } from '../../../data/karachi/locationResolver';
 import { KARACHI_DISTRICTS_DATA } from '../../../data/karachi/districts';
 import { KARACHI_DEPARTMENTS } from '../../../mocks/complaints';
-import { complaintService, localV11ComplaintService } from '../../../services';
+import { complaintService, citizenComplaintService, localV11ComplaintService } from '../../../services';
+import { citizenCookieSessionsEnabled, citizenSessionApi, subscribeCitizenSession } from '../../../lib/citizenSessionApi';
 import {
   assessComplaintDraft,
   type ClarificationQuestion,
@@ -294,6 +295,24 @@ export const SimplifiedComplaintContainer: React.FC = () => {
       }
     };
 
+    if (citizenCookieSessionsEnabled) {
+      let sequence = 0;
+      const check = async () => {
+        const run = ++sequence;
+        try {
+          const user = await citizenSessionApi.current();
+          if (!active || run !== sequence) return;
+          const uid = user?.id ?? null;
+          if (uid !== currentUserId) {
+            setFormData(INITIAL_FORM); setErrors({}); setCurrentUserId(uid);
+          }
+          hydrateSafeDraft(uid);
+        } catch { /* Preserve in-progress form on temporary outage; server validates submission. */ }
+      };
+      void check();
+      const unsubscribe = subscribeCitizenSession(() => void check());
+      return () => { active=false; unsubscribe(); };
+    }
     if (isSupabaseConfigured() && supabase) {
       void supabase.auth.getSession().then(({ data }) => {
         if (!active) return;
@@ -489,7 +508,7 @@ export const SimplifiedComplaintContainer: React.FC = () => {
     }
 
     if (!overrideAnswer) {
-      const activeService = import.meta.env.DEV && isTestMode ? localV11ComplaintService : complaintService;
+      const activeService = import.meta.env.DEV && isTestMode ? localV11ComplaintService : (citizenCookieSessionsEnabled ? citizenComplaintService : complaintService);
       const preview = (activeService as any).previewComplaint
         ? (activeService as any).previewComplaint(formData.complaint.description.trim())
         : assessComplaintDraft(formData.complaint.description.trim());
@@ -511,7 +530,7 @@ export const SimplifiedComplaintContainer: React.FC = () => {
     });
 
     try {
-      const activeService = (import.meta.env.DEV && isTestMode) ? localV11ComplaintService : complaintService;
+      const activeService = (import.meta.env.DEV && isTestMode) ? localV11ComplaintService : (citizenCookieSessionsEnabled ? citizenComplaintService : complaintService);
       const result = await activeService.submitComplaint({
         citizenName: formData.applicant.citizenName,
         citizenPhone: formData.applicant.citizenPhone,
