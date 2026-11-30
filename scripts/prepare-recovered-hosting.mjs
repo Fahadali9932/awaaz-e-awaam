@@ -6,6 +6,10 @@ import { join, resolve } from 'node:path';
 import { loadEnv } from 'vite';
 
 const dist = resolve('dist');
+const primarySiteOrigin = 'https://awaaz-e-awam.pages.dev';
+const hostingTarget = process.env.HOSTING_TARGET || 'pages';
+assert.ok(['pages', 'worker'].includes(hostingTarget), 'HOSTING_TARGET must be pages or worker');
+const workerNoIndex = hostingTarget === 'worker';
 const index = await readFile(join(dist, 'index.html'), 'utf8');
 assert.match(index, /<title>Awaaz-e-Awam<\/title>/);
 assert.match(index, /<meta\s+name="robots"\s+content="index,follow"\s*\/?\s*>/i);
@@ -43,6 +47,7 @@ const headers = [
   '  Referrer-Policy: strict-origin-when-cross-origin',
   '  Permissions-Policy: camera=(self), geolocation=(self), microphone=(), display-capture=()',
   '  Cross-Origin-Opener-Policy: same-origin-allow-popups',
+  ...(workerNoIndex ? ['  X-Robots-Tag: noindex, nofollow, noarchive'] : []),
   '',
   '/admin/*',
   '  X-Robots-Tag: noindex, nofollow, noarchive',
@@ -68,6 +73,9 @@ const headers = [
   '/track*',
   '  X-Robots-Tag: noindex, nofollow, noarchive',
   '',
+  '/account*',
+  '  X-Robots-Tag: noindex, nofollow, noarchive',
+  '',
   '/write-complaint*',
   '  X-Robots-Tag: noindex, nofollow, noarchive',
   '',
@@ -78,26 +86,31 @@ const headers = [
 await writeFile(join(dist, '_headers'), headers);
 await writeFile(join(dist, 'robots.txt'), [
   'User-agent: *',
-  'Allow: /',
-  'Disallow: /admin/',
-  'Disallow: /department/',
-  'Disallow: /dashboard',
-  'Disallow: /login',
-  'Disallow: /register',
-  'Disallow: /reset-password',
-  'Disallow: /submit',
-  'Disallow: /track',
-  'Sitemap: https://awaaz-e-awam.fahadmalik030121.workers.dev/sitemap.xml',
+  ...(workerNoIndex
+    ? ['Disallow: /']
+    : [
+        'Allow: /',
+        'Disallow: /admin/',
+        'Disallow: /department/',
+        'Disallow: /dashboard',
+        'Disallow: /login',
+        'Disallow: /register',
+        'Disallow: /reset-password',
+        'Disallow: /submit',
+        'Disallow: /track',
+        `Sitemap: ${primarySiteOrigin}/sitemap.xml`,
+      ]),
   '',
 ].join('\n'));
+await writeFile(join(dist, '_redirects'), '/* /index.html 200\n');
 await writeFile(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://awaaz-e-awam.fahadmalik030121.workers.dev/</loc></url>
-  <url><loc>https://awaaz-e-awam.fahadmalik030121.workers.dev/about</loc></url>
-  <url><loc>https://awaaz-e-awam.fahadmalik030121.workers.dev/contact</loc></url>
-  <url><loc>https://awaaz-e-awam.fahadmalik030121.workers.dev/faq</loc></url>
-  <url><loc>https://awaaz-e-awam.fahadmalik030121.workers.dev/privacy-policy</loc></url>
-  <url><loc>https://awaaz-e-awam.fahadmalik030121.workers.dev/terms-of-use</loc></url>
+  <url><loc>${primarySiteOrigin}/</loc></url>
+  <url><loc>${primarySiteOrigin}/about</loc></url>
+  <url><loc>${primarySiteOrigin}/contact</loc></url>
+  <url><loc>${primarySiteOrigin}/faq</loc></url>
+  <url><loc>${primarySiteOrigin}/privacy-policy</loc></url>
+  <url><loc>${primarySiteOrigin}/terms-of-use</loc></url>
 </urlset>
 `);
 const config = JSON.parse(await readFile('wrangler.jsonc', 'utf8'));
@@ -113,7 +126,6 @@ async function check(dir) {
       assert.ok(entry.isFile(), 'Unexpected non-file build output');
       assert.ok((await stat(file)).size <= 25 * 1024 * 1024, 'Static asset exceeds 25 MiB: ' + file);
       assert.ok(!/(^|\/)(\.env(?:\.|$)|\.git(?:\/|$))/.test(file), 'Private configuration must not be published');
-      assert.ok(entry.name !== '_redirects', 'Native Workers SPA routing must not have redundant redirects');
       count++;
     }
   }

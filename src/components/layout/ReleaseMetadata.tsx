@@ -1,8 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { getReleaseSeoPolicy } from '../../services/releaseSeo';
-
-const CANONICAL_ORIGIN = 'https://awaaz-e-awam.fahadmalik030121.workers.dev';
+import { PRIMARY_SITE_ORIGIN } from '../../services/siteOrigin';
 
 function setMeta(name: string, content: string) {
   let meta = document.head.querySelector<HTMLMetaElement>(`meta[name="${name}"]`);
@@ -29,7 +28,7 @@ export function ReleaseMetadata() {
 
     const link = canonical ?? document.createElement('link');
     link.rel = 'canonical';
-    link.href = `${CANONICAL_ORIGIN}${policy.canonicalPath === '/' ? '' : policy.canonicalPath}`;
+    link.href = `${PRIMARY_SITE_ORIGIN}${policy.canonicalPath === '/' ? '' : policy.canonicalPath}`;
     if (!canonical) document.head.appendChild(link);
   }, [pathname]);
 
