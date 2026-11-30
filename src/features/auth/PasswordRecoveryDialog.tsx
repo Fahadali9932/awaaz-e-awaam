@@ -5,6 +5,7 @@ import { AlertCircle, Mail, X } from 'lucide-react';
 type Props = {
   email: string;
   mode?: 'recovery' | 'registration';
+  duplicateAccount?: boolean;
   error: string;
   isRTL: boolean;
   resetting: boolean;
@@ -14,7 +15,7 @@ type Props = {
 };
 
 export const PasswordRecoveryDialog: React.FC<Props> = ({
-  email, mode = 'recovery', error, isRTL, resetting, retrySeconds, onClose, onResend,
+  email, mode = 'recovery', duplicateAccount = false, error, isRTL, resetting, retrySeconds, onClose, onResend,
 }) => {
   const isRegistration = mode === 'registration';
   const panel = useRef<HTMLDivElement>(null);
@@ -73,7 +74,7 @@ export const PasswordRecoveryDialog: React.FC<Props> = ({
           {error ? <AlertCircle className="h-7 w-7" aria-hidden="true" /> : <Mail className="h-7 w-7" aria-hidden="true" />}
         </div>
         <h2 id="recovery-title" className="font-display text-xl font-black tracking-tight sm:text-2xl">
-          {isRegistration ? (isRTL ? 'اپنی ای میل کی تصدیق کریں' : 'Verify your email') : error ? (isRTL ? 'پاس ورڈ کی بحالی' : 'Password recovery') : (isRTL ? 'اپنی ای میل چیک کریں' : 'Check your email')}
+          {duplicateAccount ? (isRTL ? 'ای میل پہلے سے استعمال ہو رہی ہے' : 'Email already in use') : isRegistration ? (isRTL ? 'اپنی ای میل کی تصدیق کریں' : 'Verify your email') : error ? (isRTL ? 'پاس ورڈ کی بحالی' : 'Password recovery') : (isRTL ? 'اپنی ای میل چیک کریں' : 'Check your email')}
         </h2>
         {error ? (
           <p id="recovery-description" role="alert" className="mt-3 text-sm leading-relaxed text-[#681822]">{error}</p>
@@ -82,6 +83,12 @@ export const PasswordRecoveryDialog: React.FC<Props> = ({
             <p>{isRegistration ? (isRTL ? 'تصدیقی ای میل کی درخواست موصول ہو گئی ہے:' : 'Email verification requested for:') : (isRTL ? 'پاس ورڈ کی بحالی کی درخواست موصول ہو گئی ہے۔' : 'Password reset requested for:')}</p>
             <p dir="ltr" className="break-all font-semibold text-[#141414]">{email}</p>
             <p>{isRegistration ? (isRTL ? 'اپنا ان باکس اور اسپیم فولڈر چیک کریں اور تصدیقی لنک کھولیں۔' : 'Check your inbox and spam folder. Open the verification link to access your account.') : (isRTL ? 'بحالی کا لنک اپنے ان باکس یا اسپیم فولڈر میں دیکھیں۔' : 'Check your inbox or spam folder for the reset link.')}</p>
+          </div>
+        )}
+        {duplicateAccount && (
+          <div className="mt-6 space-y-3">
+            <button type="button" onClick={onClose} className="min-h-[48px] w-full rounded-xl bg-[#681822] px-4 text-sm font-bold text-white hover:bg-[#52131b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#681822]">{isRTL ? 'دوسری ای میل استعمال کریں' : 'Use another email'}</button>
+            <a href="/login" className="flex min-h-[44px] w-full items-center justify-center rounded-xl border border-[#E5E1DE] px-4 text-sm font-semibold text-[#681822] hover:bg-[#FAF9F7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#681822]">{isRTL ? 'سائن ان کریں' : 'Sign in'}</a>
           </div>
         )}
         {!error && (
