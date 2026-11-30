@@ -1,3 +1,4 @@
+import { CitizenPageSkeleton } from '../../components/citizen/CitizenSkeleton';
 import React, { useEffect, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
@@ -83,11 +84,7 @@ export const CitizenRequiredRoute: React.FC<CitizenRequiredRouteProps> = ({ chil
   }, []);
 
   if (state === 'checking') {
-    return (
-      <div className="p-8 text-center text-sm text-[#625D58]" role="status">
-        Checking secure session…
-      </div>
-    );
+    return <CitizenPageSkeleton kind="dashboard" />;
   }
   if (state === 'wrong_portal') {
     return (

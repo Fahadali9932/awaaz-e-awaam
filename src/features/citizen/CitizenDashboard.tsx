@@ -1,3 +1,4 @@
+import { ComplaintListSkeleton } from '../../components/citizen/CitizenSkeleton';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '../../components/common/Button';
@@ -213,20 +214,10 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({ isDevHarness
         </div>
       </div>
 
-      {/* Loading Skeletons */}
-      {isLoading && complaints.length === 0 && (
-        <div className="space-y-6">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 animate-pulse">
-            {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-20 rounded-2xl bg-[#EAE7E2]" />
-            ))}
-          </div>
-          <div className="h-44 rounded-2xl bg-[#EAE7E2] animate-pulse" />
-        </div>
-      )}
-
-      {/* Main Content Area */}
-      {!isLoading && complaints.length > 0 ? (
+      {/* Show no empty state until the initial request has finished. */}
+      {isLoading && complaints.length === 0 ? (
+        <ComplaintListSkeleton label={ur ? 'شکایات لوڈ ہو رہی ہیں…' : 'Loading complaints…'} />
+      ) : complaints.length > 0 ? (
         <div className="space-y-6">
           {/* Compact Overview Metrics Bar */}
           <div data-scroll-depth className="rounded-[24px] bg-white border-2 border-[#E5E3E0] p-4 sm:p-6 shadow-sm">

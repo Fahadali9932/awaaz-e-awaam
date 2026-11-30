@@ -9,6 +9,51 @@ type Account = { id: string; name: string; email: string; phone: string };
 type State = 'checking' | 'guest' | 'citizen' | 'unavailable' | 'restricted';
 type Action = 'reset' | 'local';
 
+function AccountSkeleton({ label }: { label: string }) {
+  const block = 'rounded-md bg-[#E9E5E0]';
+  const pill = 'h-11 max-w-full rounded-full bg-[#E9E5E0]';
+  return (
+    <div aria-busy="true" aria-label={label} data-testid="account-skeleton" className="mt-6 overflow-hidden rounded-[22px] border border-[#DEDAD5] bg-white sm:mt-7">
+      <p role="status" className="sr-only">{label}</p>
+      <div aria-hidden="true" className="motion-safe:animate-pulse">
+        <div className="px-5 py-6 sm:px-8 sm:py-7">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex min-w-0 flex-1 items-center gap-4">
+              <div className="h-14 w-14 shrink-0 rounded-full bg-[#E9E5E0]" />
+              <div className="min-w-0 flex-1 space-y-2">
+                <div className={block + ' h-5 w-36 max-w-full'} />
+                <div className={block + ' h-4 w-28 max-w-full'} />
+              </div>
+            </div>
+            <div className={pill + ' w-28 shrink-0'} />
+          </div>
+          <div className="mt-5 divide-y divide-[#E9E5E0] border-t border-[#E9E5E0]">
+            {[0, 1, 2].map(i => <div key={i} className="grid min-w-0 gap-2 py-3.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)] sm:items-center">
+              <div className={block + ' h-4 w-24 max-w-full'} />
+              <div className={block + ' h-4 max-w-full ' + (i === 1 ? 'w-56' : 'w-36')} />
+            </div>)}
+          </div>
+        </div>
+        <div className="border-t border-[#DEDAD5] bg-[#FCFBF9] px-5 py-5 sm:px-8 sm:py-6">
+          <div className={block + ' h-6 w-24'} />
+          <div className="mt-1 divide-y divide-[#E9E5E0]">
+            {[0, 1, 2].map(i => <div key={i} className="grid min-w-0 gap-3 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-5">
+              <div className="min-w-0 space-y-2">
+                <div className={block + ' h-4 w-28 max-w-full'} />
+                <div className={block + ' h-4 w-64 max-w-full'} />
+              </div>
+              <div className={pill + ' justify-self-start sm:justify-self-end ' + (i === 0 ? 'w-52' : 'w-36')} />
+            </div>)}
+          </div>
+          <div className="border-t border-[#E9E5E0] pt-4">
+            <div className="flex min-h-11 items-center"><div className={block + ' h-4 w-24'} /></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function CitizenAccountPage() {
   const { isRTL: ur, setLanguage } = useLanguage();
   const l = (en: string, translated: string) => ur ? translated : en;
@@ -116,6 +161,7 @@ export function CitizenAccountPage() {
   return (
     <div dir={ur ? 'rtl' : 'ltr'} className="mx-auto w-full max-w-[1000px] px-4 pb-10 pt-4 font-ui text-[#141414] sm:px-8 sm:pt-8">
       <h1 className="font-display text-[clamp(1.9rem,4vw,2.8rem)] font-black leading-tight tracking-tight">{l('Your account', 'آپ کا اکاؤنٹ')}</h1>
+      {state === 'checking' ? <AccountSkeleton label={l('Loading account…', 'اکاؤنٹ لوڈ ہو رہا ہے…')} /> : (
       <div className="mt-6 overflow-hidden rounded-[22px] border border-[#DEDAD5] bg-white sm:mt-7">
         <section aria-labelledby="account-profile-heading" className="px-5 py-6 sm:px-8 sm:py-7">
           <div className="flex min-w-0 flex-wrap items-center justify-between gap-4">
@@ -130,8 +176,7 @@ export function CitizenAccountPage() {
             </div>
             {signedIn && <button type="button" disabled={!!busy} onClick={() => void act('local')} className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-[#D9D5D1] px-4 text-sm font-semibold text-[#681822] hover:bg-[#F1E5E7] focus-visible:outline-2 disabled:opacity-50"><LogOut size={16} aria-hidden="true" />{l('Sign out', 'سائن آؤٹ')}</button>}
           </div>
-          {state === 'checking' && <p role="status" className={detail + ' mt-5'}>{l('Checking your account…', 'اکاؤنٹ کی جانچ جاری ہے…')}</p>}
-          {state !== 'checking' && !signedIn && <div className="mt-5 space-y-4">
+          {!signedIn && <div className="mt-5 space-y-4">
             <p className={detail}>{state === 'restricted' ? l('This is not a citizen account.', 'یہ شہری اکاؤنٹ نہیں ہے۔') : state === 'unavailable' ? l('Account verification is unavailable. Sign in when connected.', 'اکاؤنٹ کی تصدیق فی الحال دستیاب نہیں۔') : l('Sign in to access your account information and complaints.', 'اپنی معلومات اور شکایات تک رسائی کے لیے سائن ان کریں۔')}</p>
             <div className="flex flex-wrap gap-3"><Link to="/login" state={{from:'/account'}} className={primary}>{l('Sign in', 'سائن ان')}</Link><Link to="/register" state={{from:'/account'}} className={button}>{l('Create account', 'اکاؤنٹ بنائیں')}</Link></div>
           </div>}
@@ -168,6 +213,7 @@ export function CitizenAccountPage() {
           </div>
         </section>
       </div>
+      )}
     </div>
   );
 }

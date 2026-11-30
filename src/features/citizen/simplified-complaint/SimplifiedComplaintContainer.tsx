@@ -1,3 +1,4 @@
+import { CitizenInlineSkeleton } from '../../../components/citizen/CitizenSkeleton';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -1302,6 +1303,7 @@ export const SimplifiedComplaintContainer: React.FC = () => {
                     </div>
                   )}
 
+                  {isSubmitting && <CitizenInlineSkeleton label={ur ? 'شکایت جمع ہو رہی ہے…' : 'Submitting complaint…'} />}
                   <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-between">
                     <button
                       type="button"
