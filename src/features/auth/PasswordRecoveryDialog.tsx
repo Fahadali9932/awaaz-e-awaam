@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { AlertCircle, Mail, X } from 'lucide-react';
 
@@ -23,7 +23,8 @@ export const PasswordRecoveryDialog: React.FC<Props> = ({
   const closeRef = useRef(onClose);
   useEffect(() => { closeRef.current = onClose; }, [onClose]);
 
-  useEffect(() => {
+  // Move focus before paint so assistive technology encounters the opened dialog immediately.
+  useLayoutEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
     const overflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -50,8 +51,11 @@ export const PasswordRecoveryDialog: React.FC<Props> = ({
     return () => {
       document.body.style.overflow = overflow;
       document.removeEventListener('keydown', handleKey);
-      if (previous?.isConnected && !previous.matches(':disabled')) previous.focus();
-      else document.getElementById('email')?.focus();
+      if (previous?.isConnected && previous !== document.body && previous !== document.documentElement && !previous.matches(':disabled') && !panel.current?.contains(previous)) {
+        previous.focus();
+      } else {
+        document.getElementById('email')?.focus();
+      }
     };
   }, []);
 
@@ -67,7 +71,7 @@ export const PasswordRecoveryDialog: React.FC<Props> = ({
         className="relative w-full max-w-[420px] max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-[24px] border border-[#E5E3E0] bg-white p-5 pt-8 text-center text-[#141414] shadow-2xl sm:p-8"
       >
         <button ref={closeButton} type="button" onClick={onClose} aria-label={isRTL ? 'بند کریں' : 'Close dialog'}
-          className="absolute end-3 top-3 flex h-10 w-10 items-center justify-center rounded-full text-[#625D58] hover:bg-[#F4F1EE] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#681822]">
+          className="absolute end-3 top-3 flex h-11 w-11 items-center justify-center rounded-full text-[#625D58] hover:bg-[#F4F1EE] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#681822]">
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
         <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F5EBED] text-[#681822]">
