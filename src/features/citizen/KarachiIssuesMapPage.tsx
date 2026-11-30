@@ -1,3 +1,4 @@
+import { CitizenInlineSkeleton } from '../../components/citizen/CitizenSkeleton';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import L from 'leaflet';
@@ -108,11 +109,12 @@ export function KarachiIssuesMapPage() {
         </div>
         <div className="civic-map-stage">
           <div ref={element} className="civic-public-map" aria-label="Karachi public complaint density map" />
-          <div className="civic-map-info" role="status" aria-live="polite">
-            {loading ? 'Loading verified reports…' : error ? error : cells.length === 0
+          {loading && <div className="civic-map-info"><CitizenInlineSkeleton label="Loading verified reports…" /></div>}
+          {!loading && <div className="civic-map-info" role="status" aria-live="polite">
+            {error ? error : cells.length === 0
               ? 'No areas meet the public privacy threshold for these filters yet.'
               : `${cells.length} broad area${cells.length === 1 ? '' : 's'} shown. Dark circles count verified submitted complaints.`}
-          </div>
+          </div>}
         </div>
         <p className="civic-map-privacy"><Info size={16}/>
           Only areas with at least eight confirmed, geolocated complaints appear. Pins indicate approximate zones, not street addresses. Older reports without a confirmed pin are not plotted. Map tiles © OpenStreetMap contributors.
