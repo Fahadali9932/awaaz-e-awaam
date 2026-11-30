@@ -1,6 +1,7 @@
 // The preview gate is intentionally off unless explicitly enabled at build time.
 // Staff authentication continues using its original Supabase client.
-export const citizenCookieSessionsEnabled = import.meta.env.VITE_CITIZEN_COOKIE_SESSIONS === 'true';
+import { citizenCookieSessionsEnabled } from './portalSessionBoundary';
+export { citizenCookieSessionsEnabled };
 
 export type CookieCitizen = { id:string;email:string };
 export type CitizenDevice = {device_id:string;created_at:number;last_seen_at:number;absolute_expires_at:number;remember_me:0|1;current:boolean};
