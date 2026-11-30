@@ -6,6 +6,7 @@ import { RegistrationArtwork } from './components/RegistrationArtwork';
 import { Mail, Lock, User, Phone, Eye, EyeOff, Shield } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 import { PasswordRecoveryDialog } from './PasswordRecoveryDialog';
+import { citizenCookieSessionsEnabled, citizenSessionApi } from '../../lib/citizenSessionApi';
 
 export const RegisterPage: React.FC = () => {
   const { t, isRTL } = useLanguage();
@@ -59,6 +60,13 @@ export const RegisterPage: React.FC = () => {
     }
 
     try {
+      if (citizenCookieSessionsEnabled) {
+        const result = await citizenSessionApi.register(normalizedEmail,password,fullName,phone);
+        setPassword('');setConfirmPassword('');setShowPassword(false);setShowConfirmPassword(false);
+        if (result.state === 'duplicate') setDuplicateEmail(normalizedEmail);
+        else setVerificationEmail(normalizedEmail);
+        return;
+      }
       if (!isSupabaseConfigured() || !supabase) throw new Error('Live registration is not configured.');
       const { data, error: authError } = await supabase.auth.signUp({
         email: normalizedEmail,
