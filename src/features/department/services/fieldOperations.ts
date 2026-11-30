@@ -998,17 +998,29 @@ class FieldOperationsService {
     }
 
     const client = requireSupabase();
+    if (!coords) throw new Error('Capture your current incident location before submitting evidence.');
+    // The legacy desk has no timestamp in its location state; acquire a new measurement.
+    const position = await new Promise<GeolocationPosition>((resolve, reject) => {
+      if (!navigator.geolocation) { reject(new Error('Device geolocation is unavailable.')); return; }
+      navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 });
+    });
+    const fresh = position.coords;
+    const verification = await this.verifyLocation({
+      orderId, latitude: fresh.latitude, longitude: fresh.longitude, accuracy: fresh.accuracy,
+      deviceTimestamp: position.timestamp,
+    });
     const body = new FormData();
     body.append('orderId', orderId);
+    body.append('verificationId', verification.verificationId);
     body.append('photo', afterPhoto);
     if (beforePhoto) {
       body.append('beforePhoto', beforePhoto);
     }
-    body.append('latitude', String(coords.latitude));
-    body.append('longitude', String(coords.longitude));
-    body.append('accuracy', String(coords.accuracy));
+    body.append('latitude', String(fresh.latitude));
+    body.append('longitude', String(fresh.longitude));
+    body.append('accuracy', String(fresh.accuracy));
     const { data, error } = await client.functions.invoke('upload-department-work-proof', { body });
-    if (error || data?.error) throw new Error(data?.error || error?.message || 'Evidence upload failed.');
+    if (error || data?.error || data?.success !== true || data?.submitted !== true) throw new Error(data?.error || error?.message || 'Evidence upload failed.');
     return data;
   }
 
@@ -1124,6 +1136,21 @@ class FieldOperationsService {
     // Freshness check: measurement must be within last 5 minutes
     if (params.deviceTimestamp && Math.abs(Date.now() - params.deviceTimestamp) > 5 * 60 * 1000) {
       throw new Error('Location measurement expired. Reading must be fresh (< 5 minutes old).');
+    }
+
+    if (!isLocalFieldDemo()) {
+      if (!Number.isFinite(params.accuracy) || params.accuracy <= 0 || !params.deviceTimestamp) {
+        throw new Error('Fresh device GPS timestamp and accuracy are required.');
+      }
+      const record = requireSuccess(await requireSupabase().rpc('v23_verify_work_location', {
+        p_order_id: params.orderId, p_lat: params.latitude, p_lng: params.longitude,
+        p_accuracy: params.accuracy, p_device_timestamp: new Date(params.deviceTimestamp).toISOString(),
+      })) as LocationVerificationResult;
+      if (!record?.verificationId || record.orderId !== params.orderId || typeof record.verified !== 'boolean') {
+        throw new Error('The server did not return a valid location verification.');
+      }
+      activeLocationVerifications.set(record.verificationId, record);
+      return record;
     }
 
     let baseline: { latitude: number; longitude: number } | null = null;
@@ -1325,27 +1352,29 @@ class FieldOperationsService {
       };
     }
 
-    const res = requireSuccess(await requireSupabase().rpc('v19_submit_work_completion', {
-      p_order_id: orderId,
-      p_storage_path: storagePath,
-      p_lat: coords.latitude,
-      p_lng: coords.longitude,
-      p_accuracy: coords.accuracy,
-      p_verification_id: coords.verificationId || null,
-    })) as {
-      success: boolean;
-      gpsVerified: boolean;
-      distanceMeters?: number;
-      locationResult?: string;
-      gpsExceptionReview?: boolean;
-    };
-
+    if (!coords.verificationId || !file || file.size === 0 || file.size > 1024 * 1024 ||
+        !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      throw new Error('Fresh location verification and a supported incident photograph up to 1 MB are required.');
+    }
+    const body = new FormData();
+    body.append('orderId', orderId);
+    body.append('verificationId', coords.verificationId);
+    body.append('latitude', String(coords.latitude));
+    body.append('longitude', String(coords.longitude));
+    body.append('accuracy', String(coords.accuracy));
+    const extension = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
+    body.append('photo', file, 'completion.' + extension);
+    const { data, error } = await requireSupabase().functions.invoke('upload-department-work-proof', { body });
+    if (error || data?.error || data?.success !== true || data?.submitted !== true || typeof data.gpsVerified !== 'boolean') {
+      throw new Error(data?.error || error?.message || 'The server did not confirm that work evidence was recorded.');
+    }
+    activeLocationVerifications.delete(coords.verificationId);
     return {
-      success: res.success,
-      gpsVerified: res.gpsVerified,
-      distanceMeters: res.distanceMeters,
-      locationResult: res.locationResult,
-      exceptionReview: res.gpsExceptionReview,
+      success: true,
+      gpsVerified: data.gpsVerified,
+      distanceMeters: data.distanceMeters ?? undefined,
+      locationResult: data.locationResult,
+      exceptionReview: data.gpsExceptionReview,
       screeningReport,
       verificationId: coords.verificationId,
     };
@@ -1546,11 +1575,7 @@ class FieldOperationsService {
     if (isLocalFieldDemo()) {
       return { success: true };
     }
-    const res = requireSuccess(await requireSupabase().rpc('v19_reject_department_complaint', {
-      p_complaint_id: complaintId,
-      p_reason: reason,
-    })) as { success: boolean };
-    return res;
+    throw new Error('Department complaint rejection is unavailable in the current hosted database. Contact the administrator.');
   }
 
   async issueWarning(
@@ -1658,23 +1683,17 @@ class FieldOperationsService {
       };
     }
 
-    const res = requireSuccess(await requireSupabase().rpc('v19_save_officer_profile', {
-      p_officer_id: officerId,
-      p_department: departmentId,
-      p_full_name: profileData.fullName,
-      p_employee_id: profileData.employeeId,
-      p_official_email: profileData.officialEmail,
-      p_phone: profileData.phone || null,
-      p_cnic: profileData.cnic || null,
-      p_photo_path: profileData.photoPath || null,
-    })) as {
-      success: boolean;
-      userId: string;
-      employeeId: string;
-      phoneMasked?: string | null;
-      cnicMasked?: string | null;
-    };
-    return res;
+    // The staff provisioning endpoint already creates authoritative profile details.
+    // Never overwrite identity fields or approval state with arbitrary browser values.
+    const existing = await this.fetchOfficerProfile(officerId);
+    if (!existing || existing.department_id !== departmentId || existing.employee_id !== profileData.employeeId.trim()) {
+      throw new Error('Officer identity details must be maintained through authorized provisioning.');
+    }
+    if (profileData.photoPath) {
+      throw new Error('Use the dedicated profile photograph submission workflow.');
+    }
+    return { success: true, userId: officerId, employeeId: existing.employee_id,
+      phoneMasked: existing.phone_masked, cnicMasked: existing.cnic_masked };
   }
 
   async fetchOfficerProfile(userId: string): Promise<OfficerProfileDetails | null> {
@@ -1695,8 +1714,14 @@ class FieldOperationsService {
       return `local-profiles/${userId}-${Date.now()}.jpg`;
     }
     const client = requireSupabase();
-    const storagePath = `profiles/${userId}/${Date.now()}_${photoFile.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-    const { error } = await client.storage.from('department-work-proof-private').upload(storagePath, photoFile);
+    const { data: identity, error: identityError } = await client.auth.getUser();
+    if (identityError || !identity.user) throw new Error('Authenticated staff identity required.');
+    if (photoFile.size === 0 || photoFile.size > 1024 * 1024 || !['image/jpeg','image/png','image/webp'].includes(photoFile.type)) {
+      throw new Error('Select a supported profile photograph no larger than 1 MB.');
+    }
+    const extension = photoFile.type === 'image/png' ? 'png' : photoFile.type === 'image/webp' ? 'webp' : 'jpg';
+    const storagePath = identity.user.id + '/' + crypto.randomUUID() + '.' + extension;
+    const { error } = await client.storage.from('staff-profile-photos-private').upload(storagePath, photoFile, { contentType: photoFile.type, upsert: false });
     if (error) throw new Error(error.message);
     return storagePath;
   }
@@ -1845,18 +1870,20 @@ class FieldOperationsService {
       return { success: true, status: 'awaiting_approval' };
     }
 
-    const { error } = await requireSupabase()
-      .from('officer_profile_details')
-      .upsert({
-        user_id: userId,
-        department_id: departmentId,
-        profile_photo_storage_path: photoDataUrlOrPath,
-        approval_status: 'awaiting_approval',
-        submitted_at: new Date().toISOString(),
-        rejection_reason: null,
-        updated_at: new Date().toISOString(),
-      });
-    if (error) throw new Error(error.message);
+    const client = requireSupabase();
+    const { data: identity, error: identityError } = await client.auth.getUser();
+    if (identityError || identity.user?.id !== userId) throw new Error('Only your own staff photograph can be submitted.');
+    if (!existing || existing.department_id !== departmentId) throw new Error('An authorized, provisioned staff profile is required.');
+    let storagePath = photoDataUrlOrPath;
+    if (photoDataUrlOrPath.startsWith('data:')) {
+      const match = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(photoDataUrlOrPath);
+      if (!match || match[2].length > 1400000) throw new Error('Invalid or oversized profile photograph.');
+      const bytes = Uint8Array.from(atob(match[2]), character => character.charCodeAt(0));
+      const file = new File([bytes], 'profile-photo', { type: match[1] });
+      storagePath = await this.uploadProfilePhoto(userId, file);
+    }
+    const result = requireSuccess(await client.rpc('v23_submit_officer_profile_photo', { p_path: storagePath }));
+    if (result?.success !== true || result?.status !== 'awaiting_approval') throw new Error('Server did not confirm profile submission.');
     return { success: true, status: 'awaiting_approval' };
   }
 
@@ -1922,17 +1949,10 @@ class FieldOperationsService {
       return { success: true, newStatus };
     }
 
-    const { error } = await requireSupabase()
-      .from('officer_profile_details')
-      .update({
-        approval_status: newStatus,
-        rejection_reason: params.decision === 'retake' ? params.reason!.trim() : null,
-        reviewed_by: params.reviewerId,
-        reviewed_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      })
-      .eq('user_id', params.targetUserId);
-    if (error) throw new Error(error.message);
+    const result = requireSuccess(await requireSupabase().rpc('v23_review_officer_profile_photo', {
+      p_target: params.targetUserId, p_decision: params.decision, p_reason: params.reason?.trim() || null,
+    }));
+    if (result?.success !== true || result?.newStatus !== newStatus) throw new Error('Server did not confirm profile review.');
     return { success: true, newStatus };
   }
 
