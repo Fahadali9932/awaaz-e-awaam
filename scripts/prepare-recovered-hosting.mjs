@@ -93,6 +93,7 @@ await writeFile(join(dist, 'robots.txt'), [
         'Disallow: /admin/',
         'Disallow: /department/',
         'Disallow: /dashboard',
+        'Disallow: /account',
         'Disallow: /login',
         'Disallow: /register',
         'Disallow: /reset-password',

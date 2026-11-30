@@ -20,6 +20,7 @@ describe('release SEO policy', () => {
       '/submit',
       '/track/AA-123',
       '/login',
+      '/account',
       '/dashboard',
       '/admin/login',
       '/department/head/login',
