@@ -38,19 +38,33 @@ describe('Citizen registration confirmation notice', () => {
     fireEvent.submit(container.querySelector('form')!);
   };
 
-  it('uses a conditional, provider-independent notice in English', async () => {
+  it('opens a verification modal with a privacy-preserving message in English', async () => {
     submitRegistration('en');
     const notice = await screen.findByRole('status');
-    expect(notice).toHaveTextContent(/If this address can be registered/i);
+    expect(screen.getByRole('dialog', { name: 'Verify your email' })).toBeInTheDocument();
+    expect(notice).toHaveTextContent(/Email verification requested for:/i);
+    expect(notice).toHaveTextContent('citizen@example.com');
     expect(notice).toHaveTextContent(/Check your inbox and spam folder/i);
     expect(notice).not.toHaveTextContent(/Supabase|2\/hour/i);
     expect(screen.getByRole('heading', { name: 'Verify your email' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Open Gmail' })).toHaveAttribute('href', 'https://mail.google.com/mail/');
-    expect(screen.queryByLabelText(/^Password/i)).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/^Password/i)).toHaveValue('');
+    expect(screen.getByLabelText(/^Confirm Password/i)).toHaveValue('');
     expect(signUp).toHaveBeenCalledTimes(1);
     expect(signUp).toHaveBeenCalledWith(expect.objectContaining({
       options: expect.objectContaining({ emailRedirectTo: window.location.origin + '/dashboard' }),
     }));
+  });
+
+  it('closes the verification dialog and leaves the registration form available', async () => {
+    submitRegistration('en');
+    await screen.findByRole('dialog');
+    const close = screen.getByRole('button', { name: 'Close dialog' });
+    expect(close).toHaveFocus();
+    fireEvent.click(close);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/^Email Address/i)).toHaveValue('citizen@example.com');
+    expect(signUp).toHaveBeenCalledTimes(1);
   });
 
   it('renders the notice in Urdu without internal provider limits', async () => {
