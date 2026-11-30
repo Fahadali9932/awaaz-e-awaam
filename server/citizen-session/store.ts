@@ -100,3 +100,17 @@ export class CitizenSessionStore {
     return result.meta.changes;
   }
 }
+
+export class CitizenRecoveryStore {
+  private readonly db: SessionDatabase;
+  constructor(db: SessionDatabase) { this.db=db; }
+  async create(row:{id_hash:string;user_id:string;encrypted_tokens:string;expires_at:number}):Promise<void> {
+    await this.db.prepare('INSERT INTO citizen_password_recoveries (id_hash,user_id,encrypted_tokens,expires_at) VALUES (?,?,?,?)').bind(row.id_hash,row.user_id,row.encrypted_tokens,row.expires_at).run();
+  }
+  async consume(idHash:string,now:number):Promise<{id_hash:string;user_id:string;encrypted_tokens:string;expires_at:number}|null> {
+    return this.db.prepare('DELETE FROM citizen_password_recoveries WHERE id_hash=? AND expires_at>? RETURNING id_hash,user_id,encrypted_tokens,expires_at').bind(idHash,now).first<{id_hash:string;user_id:string;encrypted_tokens:string;expires_at:number}>();
+  }
+  async purgeExpired(now:number):Promise<void> {
+    await this.db.prepare('DELETE FROM citizen_password_recoveries WHERE id_hash IN (SELECT id_hash FROM citizen_password_recoveries WHERE expires_at<=? LIMIT 200)').bind(now).run();
+  }
+}
