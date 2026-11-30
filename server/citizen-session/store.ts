@@ -44,6 +44,11 @@ export class CitizenSessionStore {
     return this.db.prepare('SELECT * FROM citizen_sessions WHERE id_hash=?').bind(idHash).first<StoredSession>();
   }
 
+  async isCurrent(row: StoredSession, now: number): Promise<boolean> {
+    const result = await this.db.prepare('SELECT id_hash FROM citizen_sessions WHERE id_hash=? AND version=? AND refresh_lease_until=0 AND idle_expires_at>? AND absolute_expires_at>?').bind(row.id_hash,row.version,now,now).first<{id_hash:string}>();
+    return Boolean(result);
+  }
+
   async touch(row: StoredSession, now: number, idleMs: number): Promise<boolean> {
     const result = await this.db.prepare(
       'UPDATE citizen_sessions SET last_seen_at=MAX(last_seen_at,?), idle_expires_at=MIN(absolute_expires_at,MAX(idle_expires_at,?)) WHERE id_hash=? AND version=? AND refresh_lease_until=0 AND idle_expires_at>? AND absolute_expires_at>?'
@@ -61,10 +66,10 @@ export class CitizenSessionStore {
     return result.meta.changes === 1;
   }
 
-  async finishRefresh(row: StoredSession, encrypted: string, now: number, idleMs: number): Promise<boolean> {
+  async finishRefresh(row: StoredSession, encrypted: string, now: number, idleMs: number, activity = true): Promise<boolean> {
     const result = await this.db.prepare(
       'UPDATE citizen_sessions SET encrypted_tokens=?, refresh_lease_until=0, version=version+1, last_seen_at=MAX(last_seen_at,?), idle_expires_at=MIN(absolute_expires_at,MAX(idle_expires_at,?)) WHERE id_hash=? AND version=? AND refresh_lease_until>? AND idle_expires_at>? AND absolute_expires_at>?'
-    ).bind(encrypted,now,now+idleMs,row.id_hash,row.version+1,now,now,now).run();
+    ).bind(encrypted,activity?now:row.last_seen_at,activity?now+idleMs:row.idle_expires_at,row.id_hash,row.version+1,now,now,now).run();
     return result.meta.changes === 1;
   }
 
