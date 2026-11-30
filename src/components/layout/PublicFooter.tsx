@@ -36,7 +36,9 @@ export const PublicFooter: React.FC<PublicFooterProps> = ({ isHomePage, showMonu
   const functionalRef = useRef<HTMLDivElement>(null);
 
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+    // Build-time HTML must expose content without requiring motion scripts.
+    if (typeof window === 'undefined') return true;
+    if (typeof window.matchMedia !== 'function') return false;
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
 
