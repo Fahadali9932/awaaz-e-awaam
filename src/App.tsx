@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect } from 'react';
 import { citizenCookieSessionsEnabled, initialStaffPortal, requiresPortalReload } from './lib/portalSessionBoundary';
+import { migrateLegacyCitizenSession } from './lib/legacyCitizenSession';
 import { BrowserRouter, useLocation } from 'react-router-dom';
 import { LanguageProvider } from './context/LanguageContext';
 import { AdminAuthProvider } from './context/AdminAuthContext';
@@ -30,7 +31,10 @@ const ScrollToTop: React.FC = () => {
 const PortalProviders: React.FC = () => {
   const location = useLocation();
   const reload = requiresPortalReload(location.pathname);
-  useEffect(() => { if (reload) window.location.replace(window.location.href); }, [reload]);
+  useEffect(() => {
+    if (reload) window.location.replace(window.location.href);
+    else if (citizenCookieSessionsEnabled && !initialStaffPortal) void migrateLegacyCitizenSession();
+  }, [reload]);
   if (reload) return <div role="status" className="p-8 text-center">Opening portal…</div>;
   if (citizenCookieSessionsEnabled && !initialStaffPortal) return <AppRoutes />;
   return <AdminAuthProvider><DepartmentAuthProvider><AppRoutes /></DepartmentAuthProvider></AdminAuthProvider>;
