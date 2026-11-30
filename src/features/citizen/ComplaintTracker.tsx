@@ -1,6 +1,8 @@
+import { CitizenNotice } from '../../components/citizen/CitizenNotice';
+import { classifyCitizenFailure } from './reliability';
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
-import { AlertCircle, ArrowRight, CheckCircle2, Clock3, FolderOpen, MapPinned, RotateCcw, Search, ShieldCheck } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Clock3, FolderOpen, MapPinned, RotateCcw, Search, ShieldCheck } from 'lucide-react';
 import { Button } from '../../components/common/Button';
 import { useLanguage } from '../../context/LanguageContext';
 import { complaintService } from '../../services';
@@ -32,8 +34,10 @@ export const ComplaintTracker: React.FC = () => {
   const [record, setRecord] = useState<GuestTrackingRecord | null>(null);
   const attempts = useRef(0);
   const autoLookupHandled = useRef(false);
+  const inFlight = useRef(false);
 
   const lookup = async (input: string) => {
+    if (inFlight.current) return;
     const digits = input.replace(/\D/g, '');
     if (digits.length !== 24) {
       setError(ur ? 'مکمل 24 ہندسوں کا ٹریکنگ نمبر درج کریں۔' : 'Enter all 24 digits from your receipt.');
@@ -43,6 +47,7 @@ export const ComplaintTracker: React.FC = () => {
       setError(ur ? 'بہت زیادہ کوششیں ہو چکی ہیں۔ کچھ دیر بعد کوشش کریں۔' : 'Too many tries. Please wait a moment.');
       return;
     }
+    inFlight.current = true;
     attempts.current += 1;
     setLoading(true);
     setError('');
@@ -51,9 +56,10 @@ export const ComplaintTracker: React.FC = () => {
       const result = await complaintService.trackGuestComplaint(digits);
       if (result?.found) setRecord(result);
       else setError(result?.error || (ur ? 'یہ ٹریکنگ نمبر نہیں ملا۔ دوبارہ چیک کریں۔' : 'We could not find this complaint. Check the number and try again.'));
-    } catch {
-      setError(ur ? 'ابھی ریکارڈ دستیاب نہیں۔ کچھ دیر بعد کوشش کریں۔' : 'Unable to check status right now. Please try again later.');
+    } catch (cause) {
+      setError(classifyCitizenFailure(cause) === 'offline' ? (ur ? 'انٹرنیٹ کنکشن چیک کریں۔' : 'Check your internet connection.') : (ur ? 'ابھی ریکارڈ دستیاب نہیں۔ کچھ دیر بعد کوشش کریں۔' : 'Unable to check status right now. Please try again later.'));
     } finally {
+      inFlight.current = false;
       setLoading(false);
     }
   };
@@ -140,7 +146,7 @@ export const ComplaintTracker: React.FC = () => {
               </p>
             </div>
             {notice && <p role="status" className="rounded-xl border border-[#E8D3B4] bg-[#FFF8EA] p-4 text-sm font-medium text-[#6B420B]">{notice}</p>}
-            {error && <p role="alert" className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-900"><AlertCircle className="mt-0.5 size-4 shrink-0" />{error}</p>}
+            {error && <CitizenNotice>{error}</CitizenNotice>}
             <Button type="submit" variant="primary" size="md" className="w-full min-h-[58px] text-base font-extrabold" isLoading={loading} leftIcon={<Search className="size-5" />}>
               {ur ? 'شکایت کی صورتحال دیکھیں' : 'Check Complaint Status'}
             </Button>

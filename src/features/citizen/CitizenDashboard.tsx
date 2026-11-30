@@ -1,3 +1,4 @@
+import { CitizenNotice, retryClass } from '../../components/citizen/CitizenNotice';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '../../components/common/Button';
@@ -32,6 +33,7 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({ isDevHarness
   const [complaints, setComplaints] = useState<Complaint[]>(() =>
     isDevHarness ? (demoComplaints?.filter((record) => record.isDemonstration === true) ?? []) : []
   );
+  const [loadError, setLoadError] = useState(false);
   const [isLoading, setIsLoading] = useState(!isDevHarness);
   const [selectedComplaint, setSelectedComplaint] = useState<Complaint | null>(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
@@ -54,8 +56,9 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({ isDevHarness
     try {
       const data = await complaintService.getCitizenComplaints();
       setComplaints(data);
-    } catch (err) {
-      console.error('Failed to load citizen complaints:', err);
+      setLoadError(false);
+    } catch {
+      setLoadError(true);
     } finally {
       if (!silent) {
         setIsLoading(false);
@@ -213,6 +216,7 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({ isDevHarness
         </div>
       </div>
 
+      {loadError && <CitizenNotice action={<button type="button" className={retryClass} onClick={() => void loadComplaints()}>{ur ? 'دوبارہ کوشش کریں' : 'Try again'}</button>}>{ur ? 'شکایات کی تازہ معلومات دستیاب نہیں۔' : 'Could not retrieve the latest complaints. Please try again.'}</CitizenNotice>}
       {isLoading && complaints.length === 0 ? (
         <div role="status" className="py-12 text-center text-sm text-[#625D58]">{ur ? 'شکایات لوڈ ہو رہی ہیں…' : 'Loading complaints…'}</div>
       ) : complaints.length > 0 ? (
@@ -352,7 +356,7 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({ isDevHarness
             </div>
           )}
         </div>
-      ) : (
+      ) : loadError ? null : (
         /* Honest Civic Empty State (Preserves Test Assertions) */
         <div className="p-8 sm:p-16 rounded-3xl bg-white border border-[#E5E3E0] text-center max-w-xl mx-auto my-8 space-y-6 shadow-sm">
           <div className="w-16 h-16 rounded-2xl bg-[#FAF9F7] border border-[#E5E3E0] flex items-center justify-center mx-auto text-[#681822]">

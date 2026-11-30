@@ -5,7 +5,7 @@ import { AdminAuthProvider } from './context/AdminAuthContext';
 import { DepartmentAuthProvider } from './context/DepartmentAuthContext';
 import { AppRoutes } from './routes/AppRoutes';
 import { useCivicTheme } from './features/department/hooks/useCivicTheme';
-import { CitizenConnectivityBoundary } from './features/citizen/errors/CitizenErrorPage';
+import { CitizenConnectivityBoundary, CitizenRenderBoundary } from './features/citizen/errors/CitizenErrorPage';
 import { ReleaseMetadata } from './components/layout/ReleaseMetadata';
 
 const ScrollToTop: React.FC = () => {
@@ -34,7 +34,7 @@ export const App: React.FC = () => {
       <LanguageProvider>
         <AdminAuthProvider>
           <DepartmentAuthProvider>
-            <CitizenConnectivityBoundary><AppRoutes /></CitizenConnectivityBoundary>
+            <CitizenRenderBoundary><CitizenConnectivityBoundary><AppRoutes /></CitizenConnectivityBoundary></CitizenRenderBoundary>
           </DepartmentAuthProvider>
         </AdminAuthProvider>
       </LanguageProvider>
