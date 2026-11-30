@@ -1,6 +1,12 @@
-# Awaaz-e-Awam
+# Awaaz-e-Awam | آوازِ عوام
 
-An academic civic complaint intake, classification and resolution platform developed for Greenwich University, Karachi, Pakistan. The application is an academic project, not an official government complaint service.
+**Roman Urdu civic complaint management platform — Greenwich University, Karachi, Pakistan.**
+
+**Live website:** [Awaaz-e-Awam](https://awaaz-e-awam.pages.dev/)
+
+Awaaz-e-Awam (Awaz e Awam / آوازِ عوام) helps citizens report municipal service issues in their own words, classify Roman Urdu complaints, route them for departmental review, and track progress. It is an academic project developed for Greenwich University, not an official government complaint service.
+
+The public citizen portal supports English and Urdu interfaces and covers civic issues involving water, sanitation, electricity, roads, gas and building control.
 
 ## Application
 
@@ -11,7 +17,7 @@ An academic civic complaint intake, classification and resolution platform devel
 
 ## Technology
 
-React, TypeScript, Vite, Tailwind CSS, Supabase (authentication, PostgreSQL and Edge Functions), and Cloudflare Workers static assets. Python tooling supports classifier research and evaluation.
+React, TypeScript, Vite, Tailwind CSS, Supabase (authentication, PostgreSQL and Edge Functions), and Cloudflare Pages (production hosting). Python tooling supports classifier research and evaluation.
 
 ## Local development
 
@@ -53,4 +59,8 @@ The recovery verification workflow also checks the preserved classifier artifact
 - [ML reference documentation](docs/ml/)
 - [Historical development and QA archive](docs/QA_ARCHIVE.md)
 
-Deployment must be configured separately. The recovered hosting configuration intentionally disables indexing pending a public-release review. No live deployment or backend provisioning is implied by a successful build.
+## Public release
+
+The public citizen homepage is deployed at [https://awaaz-e-awam.pages.dev/](https://awaaz-e-awam.pages.dev/). The production release includes build-time homepage pre-rendering, canonical metadata and a public sitemap. Citizen account, complaint submission and tracking pages, and staff portals are excluded from the public sitemap and carry indexing restrictions. A successful local build alone does not deploy or provision a backend.
+
+Search engines control crawling, indexing and ranking independently.
