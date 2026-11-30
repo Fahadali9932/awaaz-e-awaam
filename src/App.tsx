@@ -1,4 +1,5 @@
-import React, { useLayoutEffect } from 'react';
+import React, { useEffect, useLayoutEffect } from 'react';
+import { citizenCookieSessionsEnabled, initialStaffPortal, requiresPortalReload } from './lib/portalSessionBoundary';
 import { BrowserRouter, useLocation } from 'react-router-dom';
 import { LanguageProvider } from './context/LanguageContext';
 import { AdminAuthProvider } from './context/AdminAuthContext';
@@ -24,6 +25,17 @@ const ScrollToTop: React.FC = () => {
   return null;
 };
 
+// Reinitialize the appropriate browser client only when crossing between the
+// separate citizen and staff route families. Internal navigation remains SPA.
+const PortalProviders: React.FC = () => {
+  const location = useLocation();
+  const reload = requiresPortalReload(location.pathname);
+  useEffect(() => { if (reload) window.location.replace(window.location.href); }, [reload]);
+  if (reload) return <div role="status" className="p-8 text-center">Opening portal…</div>;
+  if (citizenCookieSessionsEnabled && !initialStaffPortal) return <AppRoutes />;
+  return <AdminAuthProvider><DepartmentAuthProvider><AppRoutes /></DepartmentAuthProvider></AdminAuthProvider>;
+};
+
 export const App: React.FC = () => {
   useCivicTheme();
   return (
@@ -31,11 +43,7 @@ export const App: React.FC = () => {
       <ReleaseMetadata />
       <ScrollToTop />
       <LanguageProvider>
-        <AdminAuthProvider>
-          <DepartmentAuthProvider>
-            <AppRoutes />
-          </DepartmentAuthProvider>
-        </AdminAuthProvider>
+        <PortalProviders />
       </LanguageProvider>
     </BrowserRouter>
   );
