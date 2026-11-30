@@ -14,7 +14,7 @@ export const LanguageToggle: React.FC<LanguageToggleProps> = ({ className = '', 
     <button
       type="button"
       onClick={toggleLanguage}
-      className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-full transition-colors cursor-pointer shrink-0 ${
+      className={`inline-flex items-center justify-center gap-1 px-2 sm:px-3 py-1.5 min-h-11 rounded-full transition-colors cursor-pointer shrink-0 ${
         isDark
           ? 'bg-white/10 hover:bg-white/20 text-[#FFFFFF] focus-visible:outline-2 focus-visible:outline-white'
           : 'bg-transparent hover:bg-[#EFECE6] text-[#141414] focus-visible:outline-2 focus-visible:outline-[#141414]'

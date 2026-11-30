@@ -152,7 +152,7 @@ export const PublicHeader: React.FC = () => {
     if (!menuButtonRef.current) return;
     const btnRect = menuButtonRef.current.getBoundingClientRect();
     const isMobile = window.innerWidth < 640;
-    const menuWidth = isMobile ? Math.min(320, window.innerWidth - 24) : 280;
+    const menuWidth = Math.min(isMobile ? 288 : 320, window.innerWidth - 24);
     const top = Math.round(btnRect.bottom + 8);
 
     if (language === 'ur') {
@@ -171,20 +171,50 @@ export const PublicHeader: React.FC = () => {
   useEffect(() => {
     if (mobileMenuOpen) {
       updateDropdownPosition();
-      const handleResizeOrScroll = () => updateDropdownPosition();
+      const handleResizeOrScroll = () => {
+        if (window.innerWidth >= 1280) setMobileMenuOpen(false);
+        else updateDropdownPosition();
+      };
       window.addEventListener('resize', handleResizeOrScroll, { passive: true });
       window.addEventListener('scroll', handleResizeOrScroll, { passive: true });
+      window.visualViewport?.addEventListener('resize', handleResizeOrScroll);
       return () => {
         window.removeEventListener('resize', handleResizeOrScroll);
         window.removeEventListener('scroll', handleResizeOrScroll);
+        window.visualViewport?.removeEventListener('resize', handleResizeOrScroll);
       };
     }
   }, [mobileMenuOpen, updateDropdownPosition]);
 
+  // Modal navigation: retain focus inside the drawer and restore it on dismissal.
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const trigger = menuButtonRef.current;
+    const drawer = drawerRef.current;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    drawer?.querySelector<HTMLElement>('button')?.focus();
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      if (trigger?.isConnected && (document.activeElement === document.body || drawer?.contains(document.activeElement))) trigger.focus();
+    };
+  }, [mobileMenuOpen]);
+
+  useEffect(() => { setMobileMenuOpen(false); }, [location.pathname, location.search]);
+
   // Close dropdown on Escape key or outside click
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Tab' && mobileMenuOpen) {
+        const nodes = Array.from(drawerRef.current?.querySelectorAll<HTMLElement>('a[href], button:not([disabled])') ?? []);
+        const first = nodes[0], last = nodes[nodes.length - 1];
+        if (first && last && (e.shiftKey ? document.activeElement === first || !drawerRef.current?.contains(document.activeElement) : document.activeElement === last || !drawerRef.current?.contains(document.activeElement))) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
+        }
+      }
       if (e.key === 'Escape' && mobileMenuOpen) {
+        e.preventDefault();
         setMobileMenuOpen(false);
         menuButtonRef.current?.focus();
       }
@@ -267,12 +297,16 @@ export const PublicHeader: React.FC = () => {
   return (
     <>
       <CitizenCookieNotice />
+      <a href="#citizen-main" className="citizen-skip-link" onClick={event => {
+        const target = document.getElementById('citizen-main');
+        if (target) { event.preventDefault(); target.focus(); target.scrollIntoView({ block: 'start' }); }
+      }}>{language === 'ur' ? 'مرکزی مواد پر جائیں' : 'Skip to main content'}</a>
       {/* ========================================================
           TOP HEADER: Brand (Left), Centered Pill Dock (Center),
           Language & Account Controls (Right)
           ======================================================== */}
-      <header
-        className={`fixed top-0 left-0 right-0 z-50 py-3 sm:py-4 px-4 sm:px-8 lg:px-12 transition-all duration-300 ${
+      <header data-testid="citizen-header"
+        className={`fixed top-0 left-0 right-0 z-50 py-3 sm:py-4 px-3 sm:px-8 lg:px-12 transition-all duration-300 ${
           isInfoPage && isScrolled
             ? 'bg-[#141414]/80 backdrop-blur-md border-b border-white/10 pointer-events-auto'
             : isDarkHeader
@@ -282,7 +316,7 @@ export const PublicHeader: React.FC = () => {
                 : 'bg-transparent border-b border-transparent pointer-events-none'
         }`}
       >
-        <div className="max-w-[1440px] mx-auto w-full relative flex items-center justify-between pointer-events-auto">
+        <div className="max-w-[1440px] mx-auto w-full relative flex min-w-0 items-center justify-between gap-2 pointer-events-auto">
 
           {/* LEFT: Brand Wordmark (turns white on dark footer) */}
           <Link
@@ -293,12 +327,12 @@ export const PublicHeader: React.FC = () => {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }
             }}
-            className="group flex items-center gap-2.5 cursor-pointer select-none rounded-lg focus-visible:outline-2 focus-visible:outline-[#141414] z-20 shrink-0"
+            className="group flex min-w-0 items-center gap-1.5 sm:gap-2.5 cursor-pointer select-none rounded-lg focus-visible:outline-2 focus-visible:outline-[#141414] z-20"
             aria-label="Awaaz-e-Awam Home"
           >
-            <AwaazLogo size={28} className="w-7 h-7 sm:w-8 sm:h-8 shadow-2xs" />
+            <AwaazLogo size={28} className="w-7 h-7 sm:w-8 sm:h-8 shrink-0 shadow-2xs" />
             <span
-              className={`font-wordmark italic font-bold tracking-tight text-xl sm:text-2xl transition-colors select-none ${
+              className={`font-wordmark italic font-bold tracking-tight text-[clamp(1rem,5vw,1.25rem)] sm:text-2xl whitespace-nowrap transition-colors select-none ${
                 isDarkHeader
                   ? 'text-[#FFFFFF] group-hover:text-[#F7F6F3]'
                   : 'text-[#141414] group-hover:text-[#681822]'
@@ -313,7 +347,7 @@ export const PublicHeader: React.FC = () => {
               Exactly ONE item selected at a time with #681822 Blood Maroon highlight */}
           <nav
             aria-label="Desktop primary navigation"
-            className="absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 hidden lg:flex items-center p-1 sm:p-1.5 rounded-full bg-[#FAF9F7]/95 backdrop-blur-md border border-[#E5E3E0] shadow-[0_8px_24px_rgba(20,20,20,0.08)] select-none z-10"
+            className="absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 hidden xl:flex items-center p-1 sm:p-1.5 rounded-full bg-[#FAF9F7]/95 backdrop-blur-md border border-[#E5E3E0] shadow-[0_8px_24px_rgba(20,20,20,0.08)] select-none z-10"
           >
             {SHARED_NAV_ITEMS.map((item) => {
               const active = isItemActive(item);
@@ -324,6 +358,7 @@ export const PublicHeader: React.FC = () => {
                 return (
                   <a
                     key={item.id}
+                    aria-current={active ? 'location' : undefined}
                     href={`#${item.hashTarget}`}
                     onClick={(e) => handleNavClick(e, item.hashTarget, item.path)}
                     className={`flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 rounded-full text-[13px] font-ui transition-all duration-200 whitespace-nowrap cursor-pointer select-none ${
@@ -341,6 +376,7 @@ export const PublicHeader: React.FC = () => {
               return (
                 <Link
                   key={item.id}
+                  aria-current={active ? 'page' : undefined}
                   to={item.path}
                   className={`flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 rounded-full text-[13px] font-ui transition-all duration-200 whitespace-nowrap cursor-pointer select-none ${
                     active
@@ -356,17 +392,17 @@ export const PublicHeader: React.FC = () => {
           </nav>
 
           {/* RIGHT: Controls (Language Toggle, Account Link, Mobile Menu Trigger) */}
-          <div className="flex items-center gap-2 sm:gap-3 z-20 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-3 z-20 shrink-0">
             <LanguageToggle isDark={isDarkHeader} />
 
-            <div className={`hidden lg:block h-3.5 w-px shrink-0 mx-0.5 transition-colors ${
+            <div className={`hidden xl:block h-3.5 w-px shrink-0 mx-0.5 transition-colors ${
               isDarkHeader ? 'bg-white/20' : 'bg-[#E5E3E0]'
             }`} />
 
             <Link
               to="/account"
               aria-current={location.pathname === '/account' ? 'page' : undefined}
-              className={`hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[13px] font-ui font-normal transition-colors select-none cursor-pointer ${
+              className={`hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[13px] font-ui font-normal transition-colors select-none cursor-pointer ${
                 isDarkHeader
                   ? 'text-[#FFFFFF] hover:text-[#FAF9F7] hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white'
                   : 'text-[#141414] hover:text-[#681822] hover:bg-[#E5E3E0]/40 focus-visible:outline-2 focus-visible:outline-[#141414]'
@@ -381,7 +417,7 @@ export const PublicHeader: React.FC = () => {
               ref={menuButtonRef}
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className={`lg:hidden inline-flex items-center justify-center p-2 rounded-full transition-colors cursor-pointer select-none shadow-sm ${
+              className={`xl:hidden inline-flex min-h-11 min-w-11 items-center justify-center p-2 rounded-full transition-colors cursor-pointer select-none shadow-sm ${
                 isDarkHeader
                   ? 'bg-white/10 border border-white/20 text-[#FFFFFF] hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-white'
                   : 'bg-[#FAF9F7] border border-[#E5E3E0] text-[#141414] hover:bg-[#E5E3E0]/50 focus-visible:outline-2 focus-visible:outline-[#141414]'
@@ -409,7 +445,7 @@ export const PublicHeader: React.FC = () => {
         <>
           <div
             data-testid="menu-backdrop"
-            className="fixed inset-0 bg-[#141414]/30 backdrop-blur-[2px] z-50 pointer-events-auto transition-opacity"
+            className="fixed inset-0 bg-[#141414]/30 backdrop-blur-[2px] z-[75] pointer-events-auto transition-opacity"
             onClick={() => setMobileMenuOpen(false)}
             aria-hidden="true"
           />
@@ -421,10 +457,11 @@ export const PublicHeader: React.FC = () => {
             aria-label="Mobile navigation"
             style={{
               top: `${dropdownPosition.top}px`,
+              maxHeight: `calc(100dvh - ${dropdownPosition.top}px - max(12px, env(safe-area-inset-bottom)))`,
               ...(dropdownPosition.left !== undefined ? { left: `${dropdownPosition.left}px` } : {}),
               ...(dropdownPosition.right !== undefined ? { right: `${dropdownPosition.right}px` } : {}),
             }}
-            className="fixed z-50 w-72 sm:w-80 max-w-[calc(100vw-24px)] rounded-2xl bg-[#FAF9F7] border border-[#E5E3E0] p-4 shadow-2xl pointer-events-auto animate-in fade-in zoom-in-95 duration-200"
+            className="citizen-mobile-drawer fixed z-[76] w-72 sm:w-80 max-w-[calc(100vw-24px)] rounded-2xl bg-[#FAF9F7] border border-[#E5E3E0] p-4 shadow-2xl pointer-events-auto animate-in fade-in zoom-in-95 duration-200"
           >
             <div className="flex items-center justify-between pb-3 border-b border-[#E5E3E0]/70 mb-3">
               <span className="text-[11px] font-mono uppercase tracking-widest text-[#323232]">
@@ -433,7 +470,7 @@ export const PublicHeader: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
-                className="p-1 rounded-lg text-[#323232] hover:text-[#141414] hover:bg-[#E5E3E0]/50 transition-colors"
+                className="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-[#323232] hover:text-[#141414] hover:bg-[#E5E3E0]/50 transition-colors"
                 aria-label="Close navigation menu"
               >
                 <X className="w-4 h-4" />
@@ -450,16 +487,17 @@ export const PublicHeader: React.FC = () => {
                   return (
                     <a
                       key={item.id}
+                      aria-current={active ? 'location' : undefined}
                       href={`#${item.hashTarget}`}
                       onClick={(e) => handleNavClick(e, item.hashTarget, item.path)}
-                      className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-ui transition-colors ${
+                      className={`flex min-h-11 min-w-0 items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-ui transition-colors ${
                         active
                           ? 'bg-[#681822] text-[#FFFFFF] font-medium'
                           : 'text-[#141414] hover:bg-[#E5E3E0]/50 font-normal'
                       }`}
                     >
                       <Icon className="w-4 h-4 shrink-0" />
-                      <span className="font-medium">{label}</span>
+                      <span className="min-w-0 break-words font-medium">{label}</span>
                     </a>
                   );
                 }
@@ -467,16 +505,17 @@ export const PublicHeader: React.FC = () => {
                 return (
                   <Link
                     key={item.id}
+                    aria-current={active ? 'page' : undefined}
                     to={item.path}
                     onClick={() => setMobileMenuOpen(false)}
-                    className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-ui transition-colors ${
+                    className={`flex min-h-11 min-w-0 items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-ui transition-colors ${
                       active
                         ? 'bg-[#681822] text-[#FFFFFF] font-medium'
                         : 'text-[#141414] hover:bg-[#E5E3E0]/50 font-normal'
                     }`}
                   >
                     <Icon className="w-4 h-4 shrink-0" />
-                    <span className="font-medium">{label}</span>
+                    <span className="min-w-0 break-words font-medium">{label}</span>
                   </Link>
                 );
               })}
@@ -484,7 +523,7 @@ export const PublicHeader: React.FC = () => {
               <Link
                 to="/faq"
                 onClick={() => setMobileMenuOpen(false)}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-ui transition-colors ${
+                className={`flex min-h-11 min-w-0 items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-ui transition-colors ${
                   location.pathname === '/faq'
                     ? 'bg-[#681822] text-[#FFFFFF] font-medium'
                     : 'text-[#141414] hover:bg-[#E5E3E0]/50 font-normal'
@@ -499,7 +538,7 @@ export const PublicHeader: React.FC = () => {
                   to="/account"
                   onClick={() => setMobileMenuOpen(false)}
                   aria-current={location.pathname === '/account' ? 'page' : undefined}
-                  className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-ui text-[#141414] bg-[#E5E3E0]/40 hover:bg-[#E5E3E0]/70 transition-colors"
+                  className="flex min-h-11 min-w-0 items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-ui text-[#141414] bg-[#E5E3E0]/40 hover:bg-[#E5E3E0]/70 transition-colors"
                 >
                   <User className="w-4 h-4 text-[#323232]" />
                   <span className="font-medium">{t('navAccount') || t('navSignIn')}</span>
