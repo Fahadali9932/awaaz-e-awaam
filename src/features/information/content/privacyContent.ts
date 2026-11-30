@@ -1,4 +1,5 @@
 import { InfoDocumentContent } from '../types';
+import { citizenCookieSessionsEnabled } from '../../../lib/citizenSessionApi';
 
 export const privacyContent: InfoDocumentContent = {
   en: {
@@ -26,7 +27,8 @@ export const privacyContent: InfoDocumentContent = {
         id: 'storage-and-privacy',
         title: 'Storage and Privacy',
         paragraphs: [
-          'Complaint text remains in your active browser session while you interact with the form and is not transmitted to a permanent remote database. We do not use tracking cookies. The only preference retained in your browser is your chosen interface language (English or Urdu) in local storage.',
+          'Submitted complaints and citizen account records are stored in the protected database. Limited in-progress draft information may remain in browser session storage. Your language preference is stored locally. We do not use advertising or tracking cookies.',
+          citizenCookieSessionsEnabled ? 'Essential authentication cookies keep your account session secure. They contain random session identifiers or short-lived verification data, not your password. Sessions expire automatically; you can sign out or revoke active sessions. Remember me makes your session persistent for up to 30 days, subject to inactivity expiry.' : 'Authentication uses browser-stored session credentials. Sign out after using a shared device.',
         ],
       },
       {
@@ -40,7 +42,7 @@ export const privacyContent: InfoDocumentContent = {
         id: 'questions-and-updates',
         title: 'Questions and Updates',
         paragraphs: [
-          'As an academic project at Greenwich University in Karachi, inquiries regarding this policy can be shared through authorized institutional academic channels. If persistent user accounts or live municipal routing are introduced in the future, this policy will be updated here prior to release.',
+          'As an academic project at Greenwich University in Karachi, inquiries regarding this policy can be shared through authorized institutional academic channels. This academic platform is not an official municipal complaint system. This policy will be updated when its data handling changes.',
         ],
       },
     ],
@@ -70,7 +72,8 @@ export const privacyContent: InfoDocumentContent = {
         id: 'storage-and-privacy',
         title: 'ڈیٹا کا ذخیرہ اور رازداری',
         paragraphs: [
-          'شکایت کا متن صرف فارم کے استعمال کے دوران آپ کے براؤزر سیشن میں رہتا ہے اور کسی بیرونی ڈیٹا بیس میں محفوظ نہیں ہوتا۔ ہم ٹریکنگ کوکیز استعمال نہیں کرتے۔ آپ کے براؤزر میں صرف زبان کا انتخاب (انگریزی یا اردو) محفوظ رہتا ہے۔',
+          'جمع شدہ شکایات اور شہری اکاؤنٹس محفوظ ڈیٹا بیس میں رکھے جاتے ہیں۔ زیر تکمیل مسودے کی محدود معلومات براؤزر سیشن میں رہ سکتی ہیں۔ زبان کا انتخاب مقامی طور پر محفوظ کیا جاتا ہے۔ ہم اشتہاری یا ٹریکنگ کوکیز استعمال نہیں کرتے۔',
+          citizenCookieSessionsEnabled ? 'ضروری تصدیقی کوکیز آپ کے اکاؤنٹ کے سیشن کو محفوظ رکھتی ہیں۔ ان میں بے ترتیب سیشن شناخت یا مختصر مدت کی تصدیقی معلومات ہوتی ہیں، پاس ورڈ نہیں۔ سیشن خودکار طور پر ختم ہوتے ہیں۔ آپ سائن آؤٹ کر سکتے ہیں یا فعال سیشن ختم کر سکتے ہیں۔ یاد رکھنے کا اختیار غیر فعالیت کی حد کے تحت زیادہ سے زیادہ ۳۰ دن تک سیشن برقرار رکھتا ہے۔' : 'تصدیق کے لیے براؤزر میں سیشن کی معلومات محفوظ ہوتی ہیں۔ مشترکہ ڈیوائس پر استعمال کے بعد سائن آؤٹ کریں۔',
         ],
       },
       {
@@ -84,7 +87,7 @@ export const privacyContent: InfoDocumentContent = {
         id: 'questions-and-updates',
         title: 'سوالات اور ترامیم',
         paragraphs: [
-          'گرین وچ یونیورسٹی کے تعلیمی منصوبے کے تحت پالیسی سے متعلق سوالات تعلیمی ذرائع کے ذریعے پوچھے جا سکتے ہیں۔ مستقبل میں باقاعدہ اکاؤنٹس یا حکومتی پورٹل سے منسلک ہونے کی صورت میں اس پالیسی کو پہلے سے اپ ڈیٹ کر دیا جائے گا۔',
+          'گرین وچ یونیورسٹی کے تعلیمی منصوبے کے تحت پالیسی سے متعلق سوالات تعلیمی ذرائع کے ذریعے پوچھے جا سکتے ہیں۔ یہ تعلیمی پلیٹ فارم سرکاری بلدیاتی شکایتی نظام نہیں ہے۔ ڈیٹا کے استعمال میں تبدیلی کی صورت میں یہ پالیسی اپ ڈیٹ کی جائے گی۔',
         ],
       },
     ],
