@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Input } from '../../components/common/Input';
 import { Button } from '../../components/common/Button';
@@ -20,15 +20,18 @@ export const LoginPage: React.FC = () => {
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState(initialError);
   const [resetMessage, setResetMessage] = useState('');
+  const [resetting, setResetting] = useState(false);
+  const resetInFlight = useRef(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (resetInFlight.current || submitted) return;
     setError('');
     setResetMessage('');
     setSubmitted(true);
     try {
       if (!isSupabaseConfigured() || !supabase) throw new Error('Live sign-in is not configured.');
-      const { data, error: authError } = await supabase.auth.signInWithPassword({ email, password });
+      const { data, error: authError } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
       if (authError) throw authError;
       const { data: profile, error: profileError } = await supabase
         .from('profiles')
@@ -50,24 +53,44 @@ export const LoginPage: React.FC = () => {
   };
 
   const handlePasswordReset = async () => {
+    if (resetInFlight.current || submitted) return;
     setError('');
     setResetMessage('');
-    if (!email.trim()) {
-      setError('Enter your email address first, then select “Forgot password?”.');
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      setError(isRTL ? 'پہلے اپنا درست ای میل ایڈریس درج کریں۔' : 'Enter a valid email address first, then select “Forgot password?”.');
       return;
     }
     if (!isSupabaseConfigured() || !supabase) {
-      setError('Live password recovery is not configured.');
+      setError(isRTL ? 'پاس ورڈ کی بحالی فی الحال دستیاب نہیں۔' : 'Live password recovery is not configured.');
       return;
     }
-    const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${window.location.origin}/reset-password`,
-    });
-    if (resetError) {
-      setError(resetError.message);
-      return;
+    resetInFlight.current = true;
+    setResetting(true);
+    try {
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
+      if (resetError) throw resetError;
+      setResetMessage(isRTL
+        ? 'اگر اس ای میل سے اکاؤنٹ موجود ہے تو پاس ورڈ کی بحالی کا لنک بھیج دیا گیا ہے۔ اپنا ان باکس اور اسپیم فولڈر چیک کریں۔'
+        : 'If that address has an account, a password-reset link has been sent. Check your inbox and spam folder.');
+    } catch (cause) {
+      const failure = cause as { status?: number; code?: string; message?: string };
+      const message = failure?.message || '';
+      if (failure?.status === 429 || /rate.limit|too many|429/i.test(message) || /rate_limit/.test(failure?.code || '')) {
+        setError(isRTL
+          ? 'ای میل کی درخواستوں کی حد پوری ہو گئی ہے۔ کچھ دیر بعد دوبارہ کوشش کریں۔'
+          : 'Too many email requests. Please wait before requesting another password-reset email.');
+      } else {
+        setError(isRTL
+          ? 'پاس ورڈ کی بحالی کی ای میل ابھی نہیں بھیجی جا سکی۔ کچھ دیر بعد دوبارہ کوشش کریں۔'
+          : 'We could not confirm that your password-reset email was sent. Please try again later.');
+      }
+    } finally {
+      resetInFlight.current = false;
+      setResetting(false);
     }
-    setResetMessage('If that address has an account, a password-reset link has been sent.');
   };
 
   return (
@@ -115,8 +138,8 @@ export const LoginPage: React.FC = () => {
                 >
                   {t('authPassword')} <span className="text-[#681822]">*</span>
                 </label>
-                <button type="button" onClick={handlePasswordReset} className="text-xs sm:text-sm font-semibold text-[#625D58] hover:text-[#681822] hover:underline cursor-pointer">
-                  {t('authForgotPassword')}
+                <button type="button" onClick={handlePasswordReset} disabled={resetting || submitted} className="text-xs sm:text-sm font-semibold text-[#625D58] hover:text-[#681822] hover:underline cursor-pointer disabled:cursor-wait disabled:opacity-60">
+                  {resetting ? (isRTL ? 'درخواست بھیجی جا رہی ہے…' : 'Sending…') : t('authForgotPassword')}
                 </button>
               </div>
               <Input
@@ -160,11 +183,12 @@ export const LoginPage: React.FC = () => {
               size="lg"
               className="w-full min-h-[50px] sm:min-h-[54px] rounded-xl text-base font-bold"
               isLoading={submitted}
+              disabled={resetting}
               leftIcon={<LogIn className="w-4 h-4 text-[#FFFFFF]" />}
             >
               Sign in securely
             </Button>
-            {resetMessage && <p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-700">{resetMessage}</p>}
+            {resetMessage && <div role="status" className="space-y-3 rounded-xl border border-[#E5E1DE] bg-[#FAF9F7] p-4 text-sm text-[#514B46]"><p>{resetMessage}</p><a href="https://mail.google.com/mail/" target="_blank" rel="noopener noreferrer" className="flex min-h-[44px] items-center justify-center rounded-lg bg-[#681822] px-3 font-semibold text-white hover:bg-[#52131b]">{isRTL ? 'Gmail کھولیں' : 'Open Gmail'}</a></div>}
 
             <div className="text-center pt-3 border-t border-[#EAE7E2]">
               <Link

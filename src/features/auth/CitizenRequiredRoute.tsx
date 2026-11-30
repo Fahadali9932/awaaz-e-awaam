@@ -14,6 +14,8 @@ export const CitizenRequiredRoute: React.FC<CitizenRequiredRouteProps> = ({ chil
 
   useEffect(() => {
     let active = true;
+    let sequence = 0;
+    let deferredCheck: ReturnType<typeof setTimeout> | undefined;
     const client = supabase;
     if (!isSupabaseConfigured() || !client) {
       if (active) {
@@ -26,11 +28,13 @@ export const CitizenRequiredRoute: React.FC<CitizenRequiredRouteProps> = ({ chil
     }
 
     const checkRole = async () => {
+      const run = ++sequence;
+      const isCurrent = () => active && run === sequence;
       try {
         const { data: sessionData } = await client.auth.getSession();
         const user = sessionData.session?.user;
         if (!user) {
-          if (active) setState('unauthenticated');
+          if (isCurrent()) setState('unauthenticated');
           return;
         }
 
@@ -40,8 +44,9 @@ export const CitizenRequiredRoute: React.FC<CitizenRequiredRouteProps> = ({ chil
           .eq('id', user.id)
           .maybeSingle();
 
+        if (!isCurrent()) return;
         if (profile?.role === 'citizen') {
-          if (active) setState('authenticated');
+          setState('authenticated');
         } else if (profile?.role === 'department_staff') {
           // Department staff trying to enter citizen dashboard
           await client.auth.signOut();
@@ -51,25 +56,28 @@ export const CitizenRequiredRoute: React.FC<CitizenRequiredRouteProps> = ({ chil
           }
         } else {
           // Unassigned or invalid role
-          if (active) setState('unauthenticated');
+          if (isCurrent()) setState('unauthenticated');
         }
       } catch {
-        if (active) setState('unauthenticated');
+        if (isCurrent()) setState('unauthenticated');
       }
     };
 
     void checkRole();
 
     const { data: listener } = client.auth.onAuthStateChange((_event, session) => {
+      if (deferredCheck !== undefined) clearTimeout(deferredCheck);
       if (!session) {
+        sequence++;
         if (active) setState('unauthenticated');
       } else {
-        void checkRole();
+        deferredCheck = setTimeout(() => { if (active) void checkRole(); }, 0);
       }
     });
 
     return () => {
       active = false;
+      if (deferredCheck !== undefined) clearTimeout(deferredCheck);
       listener.subscription.unsubscribe();
     };
   }, []);
