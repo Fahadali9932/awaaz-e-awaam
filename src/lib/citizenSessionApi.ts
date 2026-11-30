@@ -69,7 +69,7 @@ export const citizenSessionApi={
 export const citizenDataApi={
   list:()=>request<unknown[]>('/data/complaints'),
   byReference:(reference:string)=>request<unknown[]>('/data/complaint?'+new URLSearchParams({reference})),
-  submit:(body:FormData)=>request<any>('/data/submit',{method:'POST',body}),
+  submit:(body:FormData,expectedCitizenId?:string|null)=>request<any>('/data/submit',{method:'POST',body,headers:{'X-Awaaz-Expected-Citizen':expectedCitizenId??'guest'}}),
   track:(trackingHash:string)=>post<any>('/data/track',{trackingHash}),
   claim:(reference:string,claimHash:string)=>post<any>('/data/claim',{reference,claimHash}),
 };
