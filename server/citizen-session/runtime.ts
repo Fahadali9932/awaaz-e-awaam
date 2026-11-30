@@ -3,7 +3,7 @@ import { createCitizenDataHandler, createCitizenUpstream } from './data';
 import { createCitizenEmailHandler } from './email';
 import { SupabaseCitizenProvider } from './provider';
 import { CitizenSessionService } from './service';
-import { CitizenRecoveryStore, CitizenSessionStore, type SessionDatabase } from './store';
+import { CitizenRecoveryStore, CitizenSessionStore, CitizenEmailFlowStore, type SessionDatabase } from './store';
 import { importSessionKey, privateResponseHeaders } from './security';
 
 export type CitizenRuntime = {
@@ -33,10 +33,11 @@ export async function handleCitizenRequest(request:Request,env:CitizenRuntime):P
     const provider=new SupabaseCitizenProvider(env.VITE_SUPABASE_URL,env.CITIZEN_SUPABASE_ANON_KEY);
     const store=new CitizenSessionStore(env.CITIZEN_DB);
     const recovery=new CitizenRecoveryStore(env.CITIZEN_DB);
+    const flows=new CitizenEmailFlowStore(env.CITIZEN_DB);
     const service=new CitizenSessionService(store,provider,key);
     const path=new URL(request.url).pathname;
     if(path==='/api/citizen/session'||path.startsWith('/api/citizen/session/'))return await createCitizenSessionHandler(service,provider,origin)(request);
-    if(path.startsWith('/api/citizen/email/'))return await createCitizenEmailHandler(service,provider,recovery,key,origin)(request);
+    if(path.startsWith('/api/citizen/email/'))return await createCitizenEmailHandler(service,provider,recovery,flows,key,origin)(request);
     if(path.startsWith('/api/citizen/data/'))return await createCitizenDataHandler(service,createCitizenUpstream(env.CITIZEN_SUPABASE_ANON_KEY),origin)(request);
     return new Response(null,{status:404,headers:privateResponseHeaders()});
   } catch { return unavailable(); }
