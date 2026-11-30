@@ -8,7 +8,7 @@ import { loadEnv } from 'vite';
 const dist = resolve('dist');
 const index = await readFile(join(dist, 'index.html'), 'utf8');
 assert.match(index, /<title>Awaaz-e-Awam<\/title>/);
-assert.match(index, /<meta\s+name="robots"\s+content="noindex,nofollow,noarchive"\s*\/?\s*>/i);
+assert.match(index, /<meta\s+name="robots"\s+content="index,follow"\s*\/?\s*>/i);
 const env = loadEnv('production', process.cwd(), 'VITE_');
 const origin = new URL(env.VITE_SUPABASE_URL || '');
 assert.equal(origin.protocol, 'https:');
@@ -37,7 +37,6 @@ const csp = [
 ].join('; ');
 const headers = [
   '/*',
-  '  X-Robots-Tag: noindex, nofollow, noarchive',
   '  Content-Security-Policy: ' + csp,
   '  X-Content-Type-Options: nosniff',
   '  X-Frame-Options: DENY',
@@ -45,12 +44,62 @@ const headers = [
   '  Permissions-Policy: camera=(self), geolocation=(self), microphone=(), display-capture=()',
   '  Cross-Origin-Opener-Policy: same-origin-allow-popups',
   '',
+  '/admin/*',
+  '  X-Robots-Tag: noindex, nofollow, noarchive',
+  '',
+  '/department/*',
+  '  X-Robots-Tag: noindex, nofollow, noarchive',
+  '',
+  '/dashboard*',
+  '  X-Robots-Tag: noindex, nofollow, noarchive',
+  '',
+  '/login*',
+  '  X-Robots-Tag: noindex, nofollow, noarchive',
+  '',
+  '/register*',
+  '  X-Robots-Tag: noindex, nofollow, noarchive',
+  '',
+  '/reset-password*',
+  '  X-Robots-Tag: noindex, nofollow, noarchive',
+  '',
+  '/submit*',
+  '  X-Robots-Tag: noindex, nofollow, noarchive',
+  '',
+  '/track*',
+  '  X-Robots-Tag: noindex, nofollow, noarchive',
+  '',
+  '/write-complaint*',
+  '  X-Robots-Tag: noindex, nofollow, noarchive',
+  '',
   '/sw.js',
   '  Cache-Control: no-cache',
   '',
 ].join('\n');
 await writeFile(join(dist, '_headers'), headers);
-await writeFile(join(dist, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
+await writeFile(join(dist, 'robots.txt'), [
+  'User-agent: *',
+  'Allow: /',
+  'Disallow: /admin/',
+  'Disallow: /department/',
+  'Disallow: /dashboard',
+  'Disallow: /login',
+  'Disallow: /register',
+  'Disallow: /reset-password',
+  'Disallow: /submit',
+  'Disallow: /track',
+  'Sitemap: https://awaaz-e-awam.fahadmalik030121.workers.dev/sitemap.xml',
+  '',
+].join('\n'));
+await writeFile(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://awaaz-e-awam.fahadmalik030121.workers.dev/</loc></url>
+  <url><loc>https://awaaz-e-awam.fahadmalik030121.workers.dev/about</loc></url>
+  <url><loc>https://awaaz-e-awam.fahadmalik030121.workers.dev/contact</loc></url>
+  <url><loc>https://awaaz-e-awam.fahadmalik030121.workers.dev/faq</loc></url>
+  <url><loc>https://awaaz-e-awam.fahadmalik030121.workers.dev/privacy-policy</loc></url>
+  <url><loc>https://awaaz-e-awam.fahadmalik030121.workers.dev/terms-of-use</loc></url>
+</urlset>
+`);
 const config = JSON.parse(await readFile('wrangler.jsonc', 'utf8'));
 assert.equal(config.name, 'awaaz-e-awam');
 assert.equal(config.assets.directory, './dist');

@@ -5,6 +5,7 @@ import { AdminAuthProvider } from './context/AdminAuthContext';
 import { DepartmentAuthProvider } from './context/DepartmentAuthContext';
 import { AppRoutes } from './routes/AppRoutes';
 import { useCivicTheme } from './features/department/hooks/useCivicTheme';
+import { ReleaseMetadata } from './components/layout/ReleaseMetadata';
 
 const ScrollToTop: React.FC = () => {
   const { pathname, hash } = useLocation();
@@ -27,6 +28,7 @@ export const App: React.FC = () => {
   useCivicTheme();
   return (
     <BrowserRouter>
+      <ReleaseMetadata />
       <ScrollToTop />
       <LanguageProvider>
         <AdminAuthProvider>
