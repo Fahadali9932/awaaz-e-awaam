@@ -30,3 +30,12 @@ CREATE TABLE IF NOT EXISTS citizen_password_recoveries (
   expires_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS citizen_recovery_expiry_idx ON citizen_password_recoveries(expires_at);
+
+-- A PKCE verifier is accepted once and is bound to the original flow and email.
+CREATE TABLE IF NOT EXISTS citizen_email_flows (
+  id_hash TEXT PRIMARY KEY CHECK(length(id_hash)=64),
+  purpose TEXT NOT NULL CHECK(purpose IN ('signup','recovery')),
+  email_hash TEXT NOT NULL CHECK(length(email_hash)=64),
+  expires_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS citizen_email_flow_expiry_idx ON citizen_email_flows(expires_at);
