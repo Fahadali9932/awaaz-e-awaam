@@ -74,7 +74,7 @@ export function createCitizenDataHandler(service: CitizenSessionService, upstrea
     try {
       // Public tracking and guest submission deliberately do not inherit any
       // staff browser token. Invalid citizen cookies never downgrade silently.
-      const active: ActiveCitizenSession | null = identifier ? await service.authenticate(identifier) : null;
+      const active: ActiveCitizenSession | null = identifier ? await service.authenticate(identifier, method === 'POST') : null;
       if (identifier && !active) return response({error:'Session expired',code:'AUTHENTICATION_REQUIRED'},401,clearSessionCookie());
       const requiresUser = route !== ROOT+'/track' && route !== ROOT+'/submit';
       if (requiresUser && !active) return response({error:'Sign in required',code:'AUTHENTICATION_REQUIRED'},401);
