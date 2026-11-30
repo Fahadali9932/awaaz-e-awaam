@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Input } from '../../components/common/Input';
 import { Button } from '../../components/common/Button';
@@ -19,15 +19,25 @@ export const LoginPage: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState(initialError);
-  const [resetMessage, setResetMessage] = useState('');
+  const [resetEmail, setResetEmail] = useState('');
+  const [retrySeconds, setRetrySeconds] = useState(0);
+  const retryDeadline = useRef(0);
   const [resetting, setResetting] = useState(false);
   const resetInFlight = useRef(false);
+
+  useEffect(() => {
+    if (retrySeconds === 0) return;
+    const interval = window.setInterval(() => {
+      setRetrySeconds(Math.max(0, Math.ceil((retryDeadline.current - Date.now()) / 1000)));
+    }, 250);
+    return () => window.clearInterval(interval);
+  }, [retrySeconds]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (resetInFlight.current || submitted) return;
     setError('');
-    setResetMessage('');
+    setResetEmail('');
     setSubmitted(true);
     try {
       if (!isSupabaseConfigured() || !supabase) throw new Error('Live sign-in is not configured.');
@@ -53,9 +63,9 @@ export const LoginPage: React.FC = () => {
   };
 
   const handlePasswordReset = async () => {
-    if (resetInFlight.current || submitted) return;
+    if (resetInFlight.current || submitted || Date.now() < retryDeadline.current) return;
     setError('');
-    setResetMessage('');
+    setResetEmail('');
     const normalizedEmail = email.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
       setError(isRTL ? 'پہلے اپنا درست ای میل ایڈریس درج کریں۔' : 'Enter a valid email address first, then select “Forgot password?”.');
@@ -66,15 +76,15 @@ export const LoginPage: React.FC = () => {
       return;
     }
     resetInFlight.current = true;
+    retryDeadline.current = Date.now() + 15_000;
+    setRetrySeconds(15);
     setResetting(true);
     try {
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
         redirectTo: `${window.location.origin}/reset-password`,
       });
       if (resetError) throw resetError;
-      setResetMessage(isRTL
-        ? 'اگر اس ای میل سے اکاؤنٹ موجود ہے تو پاس ورڈ کی بحالی کا لنک بھیج دیا گیا ہے۔ اپنا ان باکس اور اسپیم فولڈر چیک کریں۔'
-        : 'If that address has an account, a password-reset link has been sent. Check your inbox and spam folder.');
+      setResetEmail(normalizedEmail);
     } catch (cause) {
       const failure = cause as { status?: number; code?: string; message?: string };
       const message = failure?.message || '';
@@ -138,8 +148,8 @@ export const LoginPage: React.FC = () => {
                 >
                   {t('authPassword')} <span className="text-[#681822]">*</span>
                 </label>
-                <button type="button" onClick={handlePasswordReset} disabled={resetting || submitted} className="text-xs sm:text-sm font-semibold text-[#625D58] hover:text-[#681822] hover:underline cursor-pointer disabled:cursor-wait disabled:opacity-60">
-                  {resetting ? (isRTL ? 'درخواست بھیجی جا رہی ہے…' : 'Sending…') : t('authForgotPassword')}
+                <button type="button" onClick={handlePasswordReset} disabled={resetting || submitted || retrySeconds > 0} className="text-xs sm:text-sm font-semibold text-[#625D58] hover:text-[#681822] hover:underline cursor-pointer disabled:cursor-wait disabled:opacity-60">
+                  {resetting ? (isRTL ? 'درخواست بھیجی جا رہی ہے…' : 'Sending…') : retrySeconds > 0 ? (isRTL ? `دوبارہ بھیجیں (${retrySeconds})` : `Resend in ${retrySeconds}s`) : resetEmail ? (isRTL ? 'دوبارہ لنک بھیجیں' : 'Resend reset email') : t('authForgotPassword')}
                 </button>
               </div>
               <Input
@@ -188,7 +198,18 @@ export const LoginPage: React.FC = () => {
             >
               Sign in securely
             </Button>
-            {resetMessage && <div role="status" className="space-y-3 rounded-xl border border-[#E5E1DE] bg-[#FAF9F7] p-4 text-sm text-[#514B46]"><p>{resetMessage}</p><a href="https://mail.google.com/mail/" target="_blank" rel="noopener noreferrer" className="flex min-h-[44px] items-center justify-center rounded-lg bg-[#681822] px-3 font-semibold text-white hover:bg-[#52131b]">{isRTL ? 'Gmail کھولیں' : 'Open Gmail'}</a></div>}
+            {resetEmail && (
+              <div role="status" className="space-y-3 rounded-xl border border-[#E5E1DE] bg-[#FAF9F7] p-4 text-sm text-[#514B46]">
+                <div className="flex items-center gap-2 font-semibold text-[#171717]">
+                  <Mail className="h-5 w-5 shrink-0 text-[#681822]" aria-hidden="true" />
+                  {isRTL ? 'اپنی ای میل چیک کریں' : 'Check your email'}
+                </div>
+                <p>{isRTL ? 'پاس ورڈ کی بحالی کی درخواست موصول ہو گئی ہے۔' : 'Password reset requested for:'}</p>
+                <p dir="ltr" className="break-all font-medium text-[#171717]">{resetEmail}</p>
+                <p>{isRTL ? 'بحالی کا لنک اپنے ان باکس یا اسپیم فولڈر میں دیکھیں۔ ای میل نہ ملے تو پتہ چیک کریں۔' : 'Look for the reset link in your inbox or spam folder. If no email arrives, check the address or register.'}</p>
+                <a href="https://mail.google.com/mail/" target="_blank" rel="noopener noreferrer" className="flex min-h-[44px] items-center justify-center rounded-lg bg-[#681822] px-3 font-semibold text-white hover:bg-[#52131b]">{isRTL ? 'Gmail کھولیں' : 'Open Gmail'}</a>
+              </div>
+            )}
 
             <div className="text-center pt-3 border-t border-[#EAE7E2]">
               <Link
