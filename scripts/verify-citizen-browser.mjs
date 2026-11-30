@@ -18,6 +18,20 @@ try {
     if (n === 59) throw Error('Preview server unavailable');
   }
   browser = await chromium.launch({ headless: true });
+  // Prove the initial HTML has visible, meaningful content with JavaScript disabled.
+  for (const viewport of [{width:1440,height:900}, {width:320,height:640}]) {
+    const context = await browser.newContext({viewport, javaScriptEnabled:false});
+    const page = await context.newPage();
+    const response = await page.goto(base, {waitUntil:'domcontentloaded'});
+    assert.ok(response?.ok());
+    await page.locator('[data-home-snapshot] h1').waitFor({state:'visible'});
+    assert.match(await page.locator('[data-home-snapshot] h1').innerText(), /YOUR VOICE/);
+    assert.equal(await page.locator('[data-home-snapshot] main a[href="/submit"]').first().isVisible(), true);
+    assert.equal(await page.locator('[data-home-snapshot] footer a[href="/about"]').count() > 0, true);
+    await page.screenshot({path:join(out, 'no-js-home-'+viewport.width+'.png')});
+    console.log('PASS static homepage without JavaScript '+viewport.width);
+    await context.close();
+  }
   const widths = [{width:1440,height:900},{width:768,height:1024},{width:390,height:844},{width:320,height:640},{width:568,height:320}];
   const paths = ['/', '/submit', '/track', '/login', '/register', '/account'];
   for (const viewport of widths) {
@@ -29,6 +43,7 @@ try {
       page.on('pageerror', error => errors.push(error.message));
       for (const path of paths) {
         await page.goto(base + path, {waitUntil:'domcontentloaded'});
+        await page.locator('[data-home-snapshot]').waitFor({state:'detached',timeout:15000});
         await page.locator('#citizen-main h1').first().waitFor({state:'visible',timeout:15000});
         await page.locator('html[lang="'+language+'"]').waitFor({state:'attached'});
         const header = page.getByTestId('citizen-header');
@@ -45,6 +60,7 @@ try {
       }
       if(viewport.width < 1280) {
         await page.goto(base, {waitUntil:'domcontentloaded'});
+        await page.locator('[data-home-snapshot]').waitFor({state:'detached',timeout:15000});
         const trigger=page.locator('button[aria-controls="mobile-navigation-drawer"]');
         await trigger.click();
         const drawer=page.locator('#mobile-navigation-drawer');

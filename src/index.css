@@ -433,3 +433,7 @@
 @media (prefers-reduced-motion: reduce) {
   .citizen-mobile-drawer, .citizen-skip-link { animation: none !important; transition: none !important; }
 }
+
+/* Build-time homepage snapshot: same public components, settled without JS. */
+html[data-skip-home-snapshot] [data-home-snapshot] { display: none; }
+[data-home-snapshot] .sticky { position: static; }

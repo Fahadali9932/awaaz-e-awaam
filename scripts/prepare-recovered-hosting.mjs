@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path';
 import { loadEnv } from 'vite';
 import { PUBLIC_INDEXABLE_PATHS, PUBLIC_PAGE_DESCRIPTIONS, getWebsiteStructuredData } from '../src/services/releaseSeo.ts';
 import { PRIMARY_SITE_ORIGIN } from '../src/services/siteOrigin.ts';
+import { renderHomepageSnapshot } from './render-homepage-snapshot.mjs';
 
 const dist = resolve('dist');
 const primarySiteOrigin = PRIMARY_SITE_ORIGIN;
@@ -149,6 +150,7 @@ await writeFile(join(dist, 'robots.txt'), [
 ].join('\n'));
 // Static canonical metadata is visible even before JavaScript executes.
 // Existing public routes receive their own HTML shell; no additional routes are created.
+const homeSnapshot = workerNoIndex ? null : await renderHomepageSnapshot(dist);
 const escapeAttribute = value => value.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 for (const path of PUBLIC_INDEXABLE_PATHS) {
   const canonical = primarySiteOrigin + path;
@@ -161,6 +163,9 @@ for (const path of PUBLIC_INDEXABLE_PATHS) {
     .replace(/<meta property="og:url" content="[^"]*"\s*\/?>/i, '<meta property="og:url" content="' + canonical + '" />');
   if (workerNoIndex) page = page.replace('content="index,follow"', 'content="noindex,nofollow,noarchive"');
   if (path === '/' && !workerNoIndex) {
+    assert.ok(homeSnapshot);
+    assert.ok(page.includes('<div id="root"></div>'), 'Unexpected application root');
+    page = page.replace('<div id="root"></div>', () => '<div id="root">' + homeSnapshot + '</div>');
     const schema = JSON.stringify(getWebsiteStructuredData(primarySiteOrigin)).replaceAll('<', '\\u003c');
     page = page.replace('</head>', '<script id="awaaz-website-schema" type="application/ld+json">' + schema + '</script>\n</head>');
   }
