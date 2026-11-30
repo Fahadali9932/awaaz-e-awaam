@@ -74,6 +74,32 @@ describe('Citizen registration confirmation notice', () => {
     expect(notice).not.toHaveTextContent(/Supabase|2\/hour/i);
   });
 
+  it('shows the duplicate-email dialog for an obfuscated existing account', async () => {
+    signUp.mockResolvedValueOnce({ data: { session: null, user: { identities: [] } }, error: null });
+    submitRegistration('en');
+    const dialog = await screen.findByRole('dialog', { name: 'Email already in use' });
+    expect(dialog).toHaveTextContent('This email is already being used');
+    expect(screen.queryByRole('link', { name: 'Open Gmail' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
+    fireEvent.click(screen.getByRole('button', { name: 'Use another email' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/^Email Address/i)).toHaveValue('citizen@example.com');
+    expect(signUp).toHaveBeenCalledTimes(1);
+  });
+
+  it('handles the explicit duplicate-account error from Supabase', async () => {
+    signUp.mockResolvedValueOnce({ data: null, error: { code: 'user_already_exists', message: 'User already registered' } });
+    submitRegistration('en');
+    expect(await screen.findByRole('dialog', { name: 'Email already in use' })).toBeInTheDocument();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+
+  it('still displays verification for a new identity', async () => {
+    signUp.mockResolvedValueOnce({ data: { session: null, user: { identities: [{ id: 'new-identity' }] } }, error: null });
+    submitRegistration('en');
+    expect(await screen.findByRole('dialog', { name: 'Verify your email' })).toBeInTheDocument();
+  });
+
   it('does not show a confirmation notice when sign-up fails', async () => {
     signUp.mockResolvedValueOnce({ data: null, error: new Error('Email delivery unavailable') });
     submitRegistration('en');
