@@ -21,3 +21,12 @@ CREATE INDEX IF NOT EXISTS citizen_sessions_absolute_expiry_idx
   ON citizen_sessions(absolute_expires_at);
 CREATE INDEX IF NOT EXISTS citizen_sessions_idle_expiry_idx
   ON citizen_sessions(idle_expires_at);
+
+-- Single-use recovery records have their own short lifetime and cannot access complaints.
+CREATE TABLE IF NOT EXISTS citizen_password_recoveries (
+  id_hash TEXT PRIMARY KEY CHECK(length(id_hash)=64),
+  user_id TEXT NOT NULL,
+  encrypted_tokens TEXT NOT NULL,
+  expires_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS citizen_recovery_expiry_idx ON citizen_password_recoveries(expires_at);
