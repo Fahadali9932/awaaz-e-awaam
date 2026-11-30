@@ -6,6 +6,7 @@ import { CivicEmblem } from '../../components/common/CivicEmblem';
 import { useLanguage } from '../../context/LanguageContext';
 import { Mail, Lock, LogIn, ArrowRight, Eye, EyeOff, Shield, AlertCircle } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
+import { DEFAULT_COOLDOWN_MS, isRateLimited, rateLimitMessage } from '../citizen/security';
 import { classifyCitizenFailure, safeCitizenReturn } from '../citizen/reliability';
 import { PasswordRecoveryDialog } from './PasswordRecoveryDialog';
 
@@ -20,6 +21,8 @@ export const LoginPage: React.FC = () => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const signInFlight = useRef(false);
+  const signInBlockedUntil = useRef(0);
   const [error, setError] = useState(initialError);
   const [resetEmail, setResetEmail] = useState('');
   const [recoveryError, setRecoveryError] = useState('');
@@ -45,7 +48,9 @@ export const LoginPage: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (resetInFlight.current || submitted || recoveryOpen) return;
+    if (resetInFlight.current || submitted || recoveryOpen || signInFlight.current) return;
+    if (Date.now() < signInBlockedUntil.current) { setError(rateLimitMessage(isRTL, Math.ceil((signInBlockedUntil.current - Date.now()) / 1000))); return; }
+    signInFlight.current = true;
     setError('');
     closeRecovery();
     setSubmitted(true);
@@ -66,12 +71,13 @@ export const LoginPage: React.FC = () => {
       navigate(returnTo, { replace: true });
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : 'Unable to sign in.';
+      if (isRateLimited(cause)) { signInBlockedUntil.current = Date.now() + DEFAULT_COOLDOWN_MS; setError(rateLimitMessage(isRTL)); return; }
       const failure = classifyCitizenFailure(cause);
       setError(failure === 'offline' ? (isRTL ? 'انٹرنیٹ کنکشن چیک کریں۔' : 'Check your internet connection.') : failure === 'service' ? (isRTL ? 'سائن ان سروس فی الحال دستیاب نہیں۔' : 'Sign-in service is temporarily unavailable. Try again.') : message === 'Invalid login credentials'
         ? 'Email or password is incorrect. Try again, reset your password, or create an account.'
         : message);
     }
-    finally { setSubmitted(false); }
+    finally { signInFlight.current = false; setSubmitted(false); }
   };
 
   const handlePasswordReset = async (requestedEmail = email) => {

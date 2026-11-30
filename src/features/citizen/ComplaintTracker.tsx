@@ -1,4 +1,5 @@
 import { CitizenNotice } from '../../components/citizen/CitizenNotice';
+import { reserveLocalAttempt, rateLimitMessage } from './security';
 import { classifyCitizenFailure } from './reliability';
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
@@ -32,7 +33,7 @@ export const ComplaintTracker: React.FC = () => {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [record, setRecord] = useState<GuestTrackingRecord | null>(null);
-  const attempts = useRef(0);
+  const attempts = useRef<number[]>([]);
   const autoLookupHandled = useRef(false);
   const inFlight = useRef(false);
 
@@ -43,12 +44,13 @@ export const ComplaintTracker: React.FC = () => {
       setError(ur ? 'مکمل 24 ہندسوں کا ٹریکنگ نمبر درج کریں۔' : 'Enter all 24 digits from your receipt.');
       return;
     }
-    if (attempts.current >= 10) {
-      setError(ur ? 'بہت زیادہ کوششیں ہو چکی ہیں۔ کچھ دیر بعد کوشش کریں۔' : 'Too many tries. Please wait a moment.');
+    const attempt = reserveLocalAttempt(attempts.current, Date.now());
+    attempts.current = attempt.attempts;
+    if (!attempt.allowed) {
+      setError(rateLimitMessage(ur, attempt.retryAfter));
       return;
     }
     inFlight.current = true;
-    attempts.current += 1;
     setLoading(true);
     setError('');
     setRecord(null);

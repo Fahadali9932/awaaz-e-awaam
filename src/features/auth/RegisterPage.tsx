@@ -1,17 +1,19 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { CivicEmblem } from '../../components/common/CivicEmblem';
 import { RegistrationArtwork } from './components/RegistrationArtwork';
 import { Mail, Lock, User, Phone, Eye, EyeOff, Shield } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
+import { safeCitizenReturn } from '../citizen/reliability';
+import { DEFAULT_COOLDOWN_MS, isRateLimited, rateLimitMessage } from '../citizen/security';
 import { PasswordRecoveryDialog } from './PasswordRecoveryDialog';
 
 export const RegisterPage: React.FC = () => {
   const { t, isRTL } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
-  const returnTo = (location.state as { from?: string } | null)?.from || '/dashboard';
+  const returnTo = safeCitizenReturn((location.state as { from?: string } | null)?.from);
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -21,13 +23,16 @@ export const RegisterPage: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const registrationFlight = useRef(false);
+  const registrationBlockedUntil = useRef(0);
   const [verificationEmail, setVerificationEmail] = useState('');
   const [duplicateEmail, setDuplicateEmail] = useState('');
   const [error, setError] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (submitted || verificationEmail || duplicateEmail) return;
+    if (submitted || verificationEmail || duplicateEmail || registrationFlight.current) return;
+    if (Date.now() < registrationBlockedUntil.current) { setError(rateLimitMessage(isRTL, Math.ceil((registrationBlockedUntil.current - Date.now()) / 1000))); return; }
     setSubmitted(true);
     setError('');
     setVerificationEmail('');
@@ -58,6 +63,7 @@ export const RegisterPage: React.FC = () => {
       return;
     }
 
+    registrationFlight.current = true;
     try {
       if (!isSupabaseConfigured() || !supabase) throw new Error('Live registration is not configured.');
       const { data, error: authError } = await supabase.auth.signUp({
@@ -87,8 +93,11 @@ export const RegisterPage: React.FC = () => {
         setShowConfirmPassword(false);
         setVerificationEmail(normalizedEmail);
       }
-    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to create your account.'); }
-    finally { setSubmitted(false); }
+    } catch (cause) {
+      if (isRateLimited(cause)) { registrationBlockedUntil.current = Date.now() + DEFAULT_COOLDOWN_MS; setError(rateLimitMessage(isRTL)); }
+      else setError(cause instanceof Error ? cause.message : 'Unable to create your account.');
+    }
+    finally { registrationFlight.current = false; setSubmitted(false); }
   };
 
   return (

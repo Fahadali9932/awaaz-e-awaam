@@ -81,6 +81,7 @@ export class ComplaintSubmissionError extends Error {
   constructor(
     message: string,
     public readonly code:
+      | 'RATE_LIMITED'
       | 'AUTHENTICATION_REQUIRED'
       | 'CITIZEN_ACCOUNT_REQUIRED'
       | 'VALIDATION_FAILED'
@@ -113,6 +114,9 @@ const safeSubmissionError = async (cause: unknown): Promise<ComplaintSubmissionE
     // to provide a safe action without exposing transport or database details.
   }
 
+  if (status === 429 || payload?.code === 'RATE_LIMITED') {
+    return new ComplaintSubmissionError('Too many complaint submissions. Please wait before trying again.', 'RATE_LIMITED');
+  }
   if (status === 401) {
     return new ComplaintSubmissionError(
       'Unable to connect to submission service. Please ensure the latest Edge Function is deployed in Supabase.',

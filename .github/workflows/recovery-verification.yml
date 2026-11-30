@@ -40,6 +40,8 @@ jobs:
           fi
       - name: Install locked dependencies
         run: npm ci
+      - name: Dependency security audit (high and critical)
+        run: npm audit --audit-level=high
       - name: TypeScript
         run: npx tsc -b
       - name: Tests
