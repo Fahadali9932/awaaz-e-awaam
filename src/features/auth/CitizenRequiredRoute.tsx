@@ -26,7 +26,7 @@ export const CitizenRequiredRoute: React.FC<CitizenRequiredRouteProps> = ({ chil
     if (!isSupabaseConfigured() || !client) {
       if (active) {
         setNotice('Secure authentication service is currently unavailable. Please sign in once connected.');
-        setState('unavailable');
+        setState('unauthenticated');
       }
       return () => {
         active = false;
