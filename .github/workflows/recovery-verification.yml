@@ -41,7 +41,9 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
       - name: TypeScript
-        run: npx tsc -b
+        run: |
+          npx tsc -b
+          npx tsc -p tsconfig.citizen-session.json
       - name: Tests
         if: success() || failure()
         run: npx vitest run --fileParallelism=false
