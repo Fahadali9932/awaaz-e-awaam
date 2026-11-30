@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { User, Shield, Monitor, Cookie, Globe, X, LogOut, Lock } from 'lucide-react';
@@ -6,7 +6,7 @@ import { useLanguage } from '../../../context/LanguageContext';
 import { supabase } from '../../../lib/supabase';
 import { openCookiePreferences } from '../../../components/layout/CitizenCookieNotice';
 
-type Account = { name: string; email: string; phone: string };
+type Account = { id: string; name: string; email: string; phone: string };
 type State = 'checking' | 'guest' | 'citizen' | 'unavailable' | 'restricted';
 type Action = 'reset' | 'others' | 'local';
 type Props = { onClose: () => void; fallbackFocus?: () => HTMLElement | null };
@@ -34,12 +34,15 @@ export function CitizenAccountDialog({ onClose, fallbackFocus }: Props) {
     const previous = document.activeElement as HTMLElement | null;
     const overflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    if (el && typeof el.showModal === 'function') el.showModal();
-    else el?.setAttribute('open', '');
+    if (el) {
+      if (typeof el.showModal === 'function') el.showModal();
+      if (!el.open) el.setAttribute('open', '');
+    }
     el?.querySelector<HTMLElement>('button')?.focus();
     return () => {
       mounted.current = false;
       if (el?.open && typeof el.close === 'function') el.close();
+      el?.removeAttribute('open');
       document.body.style.overflow = overflow;
       if (previous?.isConnected) previous.focus();
       else fallbackRef.current?.()?.focus();
@@ -72,6 +75,7 @@ export function CitizenAccountDialog({ onClose, fallbackFocus }: Props) {
         if (profile?.role !== 'citizen') { setAccount(null); setState('restricted'); return; }
         const phone = user.user_metadata?.phone;
         setAccount({
+          id: user.id,
           name: typeof profile.full_name === 'string' ? profile.full_name : '',
           email: user.email ?? '',
           phone: typeof phone === 'string' ? phone : '',
@@ -88,6 +92,8 @@ export function CitizenAccountDialog({ onClose, fallbackFocus }: Props) {
       sequence++;
       setAccount(null);
       setConfirmOthers(false);
+      setNotice(null);
+      setResetSent(false);
       if (!session) { setState('guest'); return; }
       setState('checking');
       timer = setTimeout(() => { if (active) void verify(); }, 0);
@@ -105,6 +111,8 @@ export function CitizenAccountDialog({ onClose, fallbackFocus }: Props) {
     setBusy(action);
     setNotice(null);
     try {
+      const { data: verified, error: verificationError } = await supabase.auth.getUser();
+      if (verificationError || verified.user?.id !== account.id) throw new Error('Session changed');
       const result = action === 'reset'
         ? await supabase.auth.resetPasswordForEmail(account.email, { redirectTo: window.location.origin + '/reset-password' })
         : await supabase.auth.signOut({ scope: action });
@@ -124,16 +132,16 @@ export function CitizenAccountDialog({ onClose, fallbackFocus }: Props) {
   };
 
   const button = 'min-h-11 rounded-xl border border-[#D9D5D1] px-4 py-2 text-sm font-semibold text-[#681822] hover:bg-[#F1E5E7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#681822] disabled:opacity-50';
-  const section = 'rounded-2xl border border-[#E5E1DE] bg-white p-4 sm:p-5 space-y-3 min-w-0';
-  const heading = 'flex items-center gap-2 text-base font-bold';
+  const section = 'rounded-2xl border border-[#E5E1DE] bg-white p-4 sm:p-5 space-y-3 min-w-0 shadow-[0_2px_10px_rgba(20,20,20,0.025)]';
+  const heading = 'flex items-center gap-2.5 text-base font-semibold tracking-tight [&>svg]:shrink-0 [&>svg]:text-[#681822]';
   const detail = 'text-sm leading-relaxed text-[#625D58]';
   const title = l('Your Awaaz-e-Awam Account', 'آپ کا آوازِ عوام اکاؤنٹ');
 
   return createPortal(
-    <dialog ref={dialog} dir={ur ? 'rtl' : 'ltr'} aria-labelledby="citizen-account-title"
+    <dialog ref={dialog} dir={ur ? 'rtl' : 'ltr'} aria-modal="true" aria-labelledby="citizen-account-title"
       onCancel={event => { event.preventDefault(); onClose(); }}
       onClick={event => { if (event.target === event.currentTarget) onClose(); }}
-      className="fixed inset-0 m-auto max-h-[calc(100dvh-24px)] w-[calc(100%-24px)] max-w-[760px] overflow-y-auto rounded-2xl border border-[#E5E1DE] bg-[#F7F6F3] p-0 text-[#141414] shadow-2xl backdrop:bg-black/50 font-ui sm:rounded-3xl"
+      className="fixed inset-0 m-auto max-h-[calc(100dvh-24px)] w-[calc(100%-24px)] max-w-[780px] overflow-y-auto rounded-2xl border border-[#E5E1DE] bg-[#F7F6F3] p-0 text-[#141414] shadow-2xl backdrop:bg-black/50 font-ui sm:rounded-3xl"
     >
       <div className="p-4 sm:p-7">
         <header className="flex items-center justify-between gap-3">
@@ -141,9 +149,14 @@ export function CitizenAccountDialog({ onClose, fallbackFocus }: Props) {
           <button type="button" aria-label={l('Close account', 'اکاؤنٹ بند کریں')} onClick={onClose} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#E5E1DE] bg-white hover:bg-[#F1E5E7] focus-visible:outline-2"><X size={20} aria-hidden="true" /></button>
         </header>
         <div className="mb-6 mt-2 flex flex-col items-center gap-2 text-center">
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#F1E5E7] text-[#681822]"><User size={30} aria-hidden="true" /></div>
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#681822] text-white ring-4 ring-[#F1E5E7]">
+            {account?.name.trim() ? <span className="text-2xl font-semibold" aria-hidden="true">{Array.from(account.name.trim())[0]?.toLocaleUpperCase()}</span> : <User size={28} aria-hidden="true" />}
+          </div>
           <h1 id="citizen-account-title" className="text-xl sm:text-2xl font-bold break-words">{title}</h1>
-          <p className={detail}>{l('Manage your account, security and privacy.', 'اپنا اکاؤنٹ، سیکیورٹی اور رازداری سنبھالیں۔')}</p>
+          {state === 'citizen' && account ? <div className="min-w-0 max-w-full space-y-1">
+            <p className="text-base font-semibold break-words" dir="auto">{account.name}</p>
+            <p className="text-sm text-[#625D58] break-all" dir="ltr">{account.email}</p>
+          </div> : <p className={detail}>{l('Manage your account, security and privacy.', 'اپنا اکاؤنٹ، سیکیورٹی اور رازداری سنبھالیں۔')}</p>}
         </div>
         {state === 'checking' && <p role="status" className={detail}>{l('Checking your secure session…', 'محفوظ سیشن کی جانچ جاری ہے…')}</p>}
         {state !== 'checking' && state !== 'citizen' && <section className={section}>
@@ -154,7 +167,7 @@ export function CitizenAccountDialog({ onClose, fallbackFocus }: Props) {
               ? l('Account verification is currently unavailable. Sign in when connected.', 'اکاؤنٹ کی تصدیق فی الحال دستیاب نہیں۔')
               : l('Sign in to view your personal information and security settings.', 'ذاتی معلومات اور سیکیورٹی کی ترتیبات کے لیے سائن ان کریں۔')}</p>
           <div className="flex flex-wrap gap-2">
-            <Link to="/login" onClick={onClose} className={button}>{l('Sign in', 'سائن ان')}</Link>
+            <Link to="/login" onClick={onClose} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#681822] px-5 py-2 text-sm font-semibold text-white hover:bg-[#52131b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#681822]">{l('Sign in', 'سائن ان')}</Link>
             <Link to="/register" onClick={onClose} className={button}>{l('Create account', 'اکاؤنٹ بنائیں')}</Link>
           </div>
         </section>}
@@ -185,7 +198,7 @@ export function CitizenAccountDialog({ onClose, fallbackFocus }: Props) {
         {notice && <p role={notice === 'error' ? 'alert' : 'status'} className="mt-3 rounded-xl border border-[#E5E1DE] bg-white p-3 text-sm">{notice === 'reset'
           ? l('Password reset request accepted. Check your email.', 'پاس ورڈ کی بحالی کی درخواست قبول ہو گئی۔ اپنا ای میل دیکھیں۔')
           : notice === 'others'
-            ? l('Other sessions have been signed out.', 'دیگر سیشن بند ہو گئے ہیں۔')
+            ? l('Other sessions have been revoked. Access tokens may remain valid until expiry.', 'دیگر سیشن منسوخ ہو گئے ہیں۔ ٹوکن اپنی مدت تک فعال رہ سکتے ہیں۔')
             : l('The request could not be confirmed. Please try again later.', 'درخواست کی تصدیق نہیں ہو سکی۔ بعد میں دوبارہ کوشش کریں۔')}</p>}
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <section className={section}>
