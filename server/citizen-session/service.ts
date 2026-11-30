@@ -65,7 +65,7 @@ export class CitizenSessionService {
     return { identifier, citizen };
   }
 
-  async authenticate(identifier: string): Promise<ActiveCitizenSession | null> {
+  async authenticate(identifier: string, activity = true): Promise<ActiveCitizenSession | null> {
     if (!isSessionIdentifier(identifier)) return null;
     const idHash = await hashIdentifier(identifier);
     const row = await this.store.read(idHash);
@@ -100,7 +100,7 @@ export class CitizenSessionService {
           return null;
         }
         const encrypted = await sealTokens(this.key,idHash,tokens);
-        if (!await this.store.finishRefresh(row,encrypted,this.clock(),idleLimit(remember))) {
+        if (!await this.store.finishRefresh(row,encrypted,this.clock(),idleLimit(remember),activity)) {
           await this.store.revokeVersion(idHash,row.version+1);
           return null;
         }
@@ -117,7 +117,11 @@ export class CitizenSessionService {
       await this.store.revokeVersion(idHash,row.version);
       return null;
     }
-    if (!await this.store.touch(row,this.clock(),idleLimit(remember))) throw new SessionUnavailable('Session changed');
+    const current = this.clock();
+    const valid = activity && current-row.last_seen_at>=60_000
+      ? await this.store.touch(row,current,idleLimit(remember))
+      : await this.store.isCurrent(row,current);
+    if (!valid) throw new SessionUnavailable('Session changed');
     return { idHash, deviceId: row.device_id, citizen, tokens, remember };
   }
 
