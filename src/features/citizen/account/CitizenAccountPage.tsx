@@ -110,8 +110,9 @@ export function CitizenAccountPage() {
     }
   };
 
-  const button = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[#CFC9C4] px-4 py-2 text-sm font-semibold text-[#681822] transition-colors hover:bg-[#F1E5E7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#681822] disabled:opacity-50';
-  const primary = button + ' border-[#681822] bg-[#681822] !text-white hover:bg-[#52131b]';
+  const control = 'inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-center text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#681822] disabled:cursor-not-allowed disabled:opacity-50';
+  const button = control + ' border-[#D9D5D1] bg-white text-[#681822] hover:bg-[#F1E5E7]';
+  const primary = control + ' border-[#681822] bg-[#681822] text-white hover:bg-[#52131b]';
   const detail = 'text-sm leading-relaxed text-[#625D58]';
   const signedIn = state === 'citizen' && !!account;
   const items: { id: Panel; label: string; icon: typeof User }[] = [
@@ -128,38 +129,39 @@ export function CitizenAccountPage() {
   const current = active.id;
 
   return (
-    <div dir={ur ? 'rtl' : 'ltr'} className="mx-auto w-full max-w-[1140px] px-4 pb-12 pt-5 text-[#141414] font-ui sm:px-8 sm:pt-10 lg:pt-14">
+    <div dir={ur ? 'rtl' : 'ltr'} className="mx-auto w-full max-w-[1240px] px-4 pb-12 pt-4 text-[#141414] font-ui sm:px-8 sm:pt-8 lg:px-10 lg:pt-10">
       <Link to="/" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-[#625D58] hover:text-[#681822] focus-visible:outline-2">
         <ArrowLeft size={16} className={ur ? 'rotate-180' : ''} aria-hidden="true" />{l('Back to home', 'ہوم پر واپس جائیں')}
       </Link>
-      <div className="mb-8 mt-5 border-b border-[#D9D5D1] pb-7 sm:mb-10 sm:pb-9">
-        <p className="mb-3 text-xs font-semibold tracking-[0.18em] text-[#681822]">{l('CITIZEN PORTAL', 'شہری پورٹل')}</p>
-        <h1 className="font-display text-[clamp(2.2rem,5vw,3.6rem)] font-black leading-[1.08] tracking-tight">{l('Your account', 'آپ کا اکاؤنٹ')}</h1>
-        <p className="mt-3 max-w-xl text-base leading-relaxed text-[#625D58]">{l('Manage your personal information, security and preferences.', 'اپنی ذاتی معلومات، سیکیورٹی اور ترجیحات سنبھالیں۔')}</p>
+      <div className="mb-7 mt-4 flex flex-wrap items-end justify-between gap-5 border-b border-[#D9D5D1] pb-6 sm:mb-9 sm:pb-8">
+        <div className="min-w-0"><p className="mb-2 flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-[#681822]"><span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#681822]" aria-hidden="true" />{l('CITIZEN PORTAL', 'شہری پورٹل')}</p>
+        <h1 className="font-display text-[clamp(2.25rem,4.5vw,3.5rem)] font-black leading-[1.08] tracking-tight">{l('Your account', 'آپ کا اکاؤنٹ')}</h1>
+        <p className="mt-3 max-w-xl text-base leading-relaxed text-[#625D58]">{l('Manage your personal information, security and preferences.', 'اپنی ذاتی معلومات، سیکیورٹی اور ترجیحات سنبھالیں۔')}</p></div>
+        {signedIn && <span className="inline-flex items-center gap-2 rounded-full border border-[#D9D5D1] px-3 py-2 text-xs font-medium text-[#45413D]"><Shield size={14} className="text-[#681822]" aria-hidden="true" />{l('Verified citizen session', 'تصدیق شدہ شہری سیشن')}</span>}
       </div>
-      <div className="grid min-w-0 gap-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-12">
-        <aside className="min-w-0">
-          <div className="flex min-w-0 items-center gap-3 border-b border-[#D9D5D1] pb-5">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#681822] text-lg font-semibold text-white" aria-hidden="true">
+      <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[270px_minmax(0,1fr)] lg:gap-9">
+        <aside className="min-w-0 rounded-[20px] border border-[#E4E0DB] bg-[#FCFBF9] p-3 sm:p-4 lg:p-5">
+          <div className="flex min-w-0 items-center gap-3 border-b border-[#E4E0DB] px-1 pb-4">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#681822] text-xl font-semibold text-white ring-4 ring-[#EFE4E5]" aria-hidden="true">
               {signedIn && account?.name.trim() ? Array.from(account.name.trim())[0]?.toLocaleUpperCase() : <User size={22} />}
             </div>
             <div className="min-w-0">
               <p className="break-words text-sm font-semibold" dir="auto">{signedIn ? account?.name || l('Citizen', 'شہری') : l('Citizen account', 'شہری اکاؤنٹ')}</p>
-              <p className="mt-1 text-xs text-[#625D58]">{signedIn ? l('Signed in', 'سائن ان ہے') : state === 'checking' ? l('Checking session…', 'سیشن کی جانچ…') : l('Not signed in', 'سائن ان نہیں ہے')}</p>
+              <p className="mt-1 text-xs text-[#625D58]">{signedIn ? l('Signed in', 'سائن ان ہے') : state === 'checking' ? l('Checking session…', 'سیشن کی جانچ…') : state === 'unavailable' ? l('Verification unavailable', 'تصدیق دستیاب نہیں') : l('Not signed in', 'سائن ان نہیں ہے')}</p>
             </div>
           </div>
-          <nav aria-label={l('Account settings', 'اکاؤنٹ کی ترتیبات')} className="mt-4 grid grid-cols-1 gap-1 sm:grid-cols-2 lg:grid-cols-1">
+          <nav aria-label={l('Account settings', 'اکاؤنٹ کی ترتیبات')} className="mt-3 grid grid-cols-1 gap-1 min-[420px]:grid-cols-2 lg:grid-cols-1">
             {items.map(item => <button key={item.id} type="button" aria-current={current === item.id ? 'page' : undefined}
-              onClick={() => select(item.id)} className={`flex min-h-12 min-w-0 items-center gap-3 rounded-lg px-3 py-3 text-start text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-[#681822] ${current === item.id ? 'bg-[#681822] text-white' : 'text-[#45413D] hover:bg-[#EAE7E2]'}`}>
-              <item.icon size={18} className="shrink-0" aria-hidden="true" /><span className="flex-1 break-words">{item.label}</span><ChevronRight size={16} className={`shrink-0 ${ur ? 'rotate-180' : ''}`} aria-hidden="true" />
+              onClick={() => select(item.id)} className={`flex min-h-12 min-w-0 items-center gap-3 rounded-lg px-3 py-3 text-start text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-[#681822] ${current === item.id ? 'bg-[#F1E5E7] text-[#681822] font-semibold' : 'text-[#45413D] hover:bg-[#EAE7E2]'}`}>
+              <item.icon size={18} className="shrink-0" aria-hidden="true" /><span className="flex-1 break-words">{item.label}</span><ChevronRight size={16} className={`shrink-0 ${current === item.id ? 'opacity-100' : 'opacity-40'} ${ur ? 'rotate-180' : ''}`} aria-hidden="true" />
             </button>)}
           </nav>
-          {signedIn && <button type="button" disabled={!!busy} onClick={() => void act('local')} className={button + ' mt-5 w-full justify-start'}><LogOut size={17} aria-hidden="true" />{l('Sign out', 'سائن آؤٹ')}</button>}
+          {signedIn && <button type="button" disabled={!!busy} onClick={() => void act('local')} className="mt-4 flex min-h-11 w-full items-center gap-3 border-t border-[#E4E0DB] px-3 pt-3 text-start text-sm font-semibold text-[#681822] hover:underline focus-visible:outline-2 disabled:opacity-50"><LogOut size={17} aria-hidden="true" />{l('Sign out', 'سائن آؤٹ')}</button>}
         </aside>
-        <section aria-labelledby="account-panel-heading" className="min-w-0 rounded-2xl border border-[#E0DCD6] bg-white px-5 py-6 sm:px-8 sm:py-8">
+        <section aria-labelledby="account-panel-heading" className="min-w-0 overflow-hidden rounded-[24px] border border-[#E0DCD6] bg-white px-5 py-6 shadow-[0_12px_40px_rgba(20,20,20,0.035)] sm:px-9 sm:py-9">
           <div className="mb-6 flex items-center gap-3 border-b border-[#E5E1DE] pb-5">
-            <active.icon size={24} className="shrink-0 text-[#681822]" aria-hidden="true" />
-            <h2 id="account-panel-heading" className="min-w-0 text-xl font-semibold tracking-tight sm:text-2xl">{active.label}</h2>
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F1E5E7] text-[#681822]"><active.icon size={21} aria-hidden="true" /></span>
+            <h2 id="account-panel-heading" className="min-w-0 break-words text-xl font-semibold tracking-tight sm:text-2xl">{active.label}</h2>
           </div>
           {current === 'profile' && <>
             {state === 'checking' && <p role="status" className={detail}>{l('Checking your secure session…', 'محفوظ سیشن کی جانچ جاری ہے…')}</p>}
@@ -170,8 +172,8 @@ export function CitizenAccountPage() {
             </div>}
             {signedIn && account && <>
               <p className={detail}>{l('Information associated with your citizen account.', 'آپ کے شہری اکاؤنٹ سے متعلق معلومات۔')}</p>
-              <dl className="mt-5 divide-y divide-[#E5E1DE]">
-                {[[l('Full name', 'پورا نام'), account.name], [l('Email address', 'ای میل ایڈریس'), account.email], [l('Phone number', 'فون نمبر'), account.phone]].map(([label,value]) => <div key={label} className="grid gap-2 py-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] sm:items-center"><dt className="text-sm text-[#625D58]">{label}</dt><dd dir="auto" className="min-w-0 break-all text-base font-medium">{value || l('Not provided', 'درج نہیں')}</dd></div>)}
+              <dl className="mt-5 divide-y divide-[#E5E1DE] border-y border-[#E5E1DE]">
+                {[[l('Full name', 'پورا نام'), account.name], [l('Email address', 'ای میل ایڈریس'), account.email], [l('Phone number', 'فون نمبر'), account.phone]].map(([label,value]) => <div key={label} className="grid gap-2 py-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] sm:items-center"><dt className="text-sm text-[#625D58]">{label}</dt><dd dir="auto" className="min-w-0 break-words text-base font-medium [overflow-wrap:anywhere]">{value || l('Not provided', 'درج نہیں')}</dd></div>)}
               </dl>
             </>}
           </>}
@@ -192,7 +194,7 @@ export function CitizenAccountPage() {
           </div>}
           {current === 'language' && <div className="space-y-4"><h3 className="text-lg font-semibold">{l('Display language', 'ظاہری زبان')}</h3><p className={detail}>{l('Choose the language used throughout the citizen portal.', 'شہری پورٹل کی زبان منتخب کریں۔')}</p><div className="flex flex-wrap gap-3"><button type="button" className={!ur ? primary : button} aria-pressed={!ur} onClick={() => setLanguage('en')}>English</button><button type="button" className={ur ? primary : button} aria-pressed={ur} onClick={() => setLanguage('ur')}>اردو</button></div></div>}
           {busy && <p role="status" className="mt-5 text-sm">{l('Processing request…', 'درخواست پر کارروائی جاری ہے…')}</p>}
-          {notice && <p role={notice === 'error' ? 'alert' : 'status'} className="mt-5 rounded-lg border border-[#E5E1DE] bg-[#F7F6F3] p-3 text-sm">{notice === 'reset' ? l('Password reset request accepted. Check your email.', 'پاس ورڈ کی بحالی کی درخواست قبول ہو گئی۔ اپنا ای میل دیکھیں۔') : notice === 'others' ? l('Other sessions have been revoked. Access tokens may remain valid until expiry.', 'دیگر سیشن منسوخ ہو گئے ہیں۔ ٹوکن اپنی مدت تک فعال رہ سکتے ہیں۔') : l('The request could not be confirmed. Please try again later.', 'درخواست کی تصدیق نہیں ہو سکی۔ بعد میں دوبارہ کوشش کریں۔')}</p>}
+          {notice && <p role={notice === 'error' ? 'alert' : 'status'} className="mt-5 rounded-xl border border-[#E5E1DE] bg-[#F7F6F3] p-4 text-sm leading-relaxed">{notice === 'reset' ? l('Password reset request accepted. Check your email.', 'پاس ورڈ کی بحالی کی درخواست قبول ہو گئی۔ اپنا ای میل دیکھیں۔') : notice === 'others' ? l('Other sessions have been revoked. Access tokens may remain valid until expiry.', 'دیگر سیشن منسوخ ہو گئے ہیں۔ ٹوکن اپنی مدت تک فعال رہ سکتے ہیں۔') : l('The request could not be confirmed. Please try again later.', 'درخواست کی تصدیق نہیں ہو سکی۔ بعد میں دوبارہ کوشش کریں۔')}</p>}
         </section>
       </div>
     </div>
