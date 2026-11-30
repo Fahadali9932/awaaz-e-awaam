@@ -8,9 +8,13 @@ import {
   sessionCookie, clearSessionCookie, readSessionCookie, isTrustedMutation,
   type ProviderTokens,
 } from '../../server/citizen-session/security';
-import { CitizenSessionStore, type SessionDatabase, type SessionStatement } from '../../server/citizen-session/store';
+import { CitizenSessionStore, CitizenRecoveryStore, CitizenEmailFlowStore, type SessionDatabase, type SessionStatement } from '../../server/citizen-session/store';
 import { CitizenSessionService, SessionUnavailable, SessionDenied, type CitizenIdentity } from '../../server/citizen-session/service';
 import { createCitizenSessionHandler } from '../../server/citizen-session/http';
+import { createCitizenDataHandler } from '../../server/citizen-session/data';
+import { createCitizenEmailHandler } from '../../server/citizen-session/email';
+import { allowCitizenRequest } from '../../server/citizen-session/rate-limit';
+import { handleCitizenRequest } from '../../server/citizen-session/runtime';
 
 const databases: DatabaseSync[] = [];
 afterEach(() => { while (databases.length) databases.pop()!.close(); });
@@ -43,7 +47,8 @@ const tokens = (suffix = 'one', expiry = START + 90 * 86_400_000): ProviderToken
 async function fixture() {
   let now = START;
   const key = await importSessionKey(randomIdentifier());
-  const store = new CitizenSessionStore(database());
+  const db = database();
+  const store = new CitizenSessionStore(db);
   const provider = {
     validateCitizen: vi.fn(async (token: string) => token.endsWith('other') ? OTHER : token.endsWith('staff') ? null : USER),
     refresh: vi.fn(async () => tokens('renewed')),
@@ -51,7 +56,7 @@ async function fixture() {
     signIn: vi.fn(async (_email: string,_password: string) => tokens()),
   };
   const service = new CitizenSessionService(store,provider,key,() => now);
-  return { store, service, provider, key, advance: (delta: number) => { now += delta; }, now: () => now };
+  return { db, store, service, provider, key, advance: (delta: number) => { now += delta; }, now: () => now };
 }
 function request(path: string, method = 'GET', id?: string, body?: object, origin = ORIGIN, csrf = '1'): Request {
   const headers = new Headers();
@@ -216,5 +221,120 @@ describe('Citizen session HTTP contract (not yet exposed in Pages)', () => {
     expect(response.status).toBe(401);
     expect(response.headers.get('Set-Cookie')).toBeNull();
     expect(provider.revoke).toHaveBeenCalledWith('access-staff');
+  });
+});
+
+function apiRequest(path:string,method='GET',cookies:string[]=[],body?:object,origin=ORIGIN):Request {
+  const headers=new Headers({'CF-Connecting-IP':'192.0.2.10'});
+  if(cookies.length)headers.set('Cookie',cookies.join('; '));
+  if(method!=='GET'){headers.set('Origin',origin);headers.set('X-Awaaz-CSRF','1');}
+  if(body)headers.set('Content-Type','application/json');
+  return new Request(ORIGIN+path,{method,headers,...(body?{body:JSON.stringify(body)}:{})});
+}
+function cookiePairs(response:Response):string[] {
+  return response.headers.getSetCookie().map(value=>value.split(';')[0]);
+}
+describe('Citizen data API boundary',()=>{
+  it('uses fixed projection, citizen ownership and server-only bearer tokens',async()=>{
+    const {service}=await fixture();
+    const issued=await service.issue(tokens(),false);
+    const upstream=vi.fn(async (_path:string,_token:string|undefined,_options?:RequestInit)=>new Response(JSON.stringify([{id:'one'}])));
+    const handler=createCitizenDataHandler(service,upstream,ORIGIN);
+    const cookies=[COOKIE_NAME+'='+issued.identifier];
+    expect((await handler(apiRequest('/api/citizen/data/complaints'))).status).toBe(401);
+    const res=await handler(apiRequest('/api/citizen/data/complaints?citizen_id=other&select=*','GET',cookies));
+    expect(res.status).toBe(200);
+    const [path,token]=upstream.mock.calls[0];
+    const url=new URL('https://example.invalid'+path);
+    expect(url.searchParams.get('citizen_id')).toBe('eq.'+USER.id);
+    expect(url.searchParams.get('select')).not.toMatch(/claim_code_hash|guest_tracking_hash/);
+    expect(token).toBe('access-one');
+    expect(await res.json()).toEqual([{id:'one'}]);
+    expect((await handler(apiRequest('/api/citizen/data/admin','GET',cookies))).status).toBe(404);
+    expect((await handler(apiRequest('/api/citizen/data/claim','POST',cookies,{reference:'ABC',claimHash:'a'.repeat(64)},'https://evil.example.invalid'))).status).toBe(403);
+    expect(upstream).toHaveBeenCalledTimes(1);
+  });
+  it('allows guest tracking without a citizen or staff token',async()=>{
+    const {service}=await fixture();
+    const upstream=vi.fn(async (_path:string,_token:string|undefined,_options?:RequestInit)=>new Response(JSON.stringify({found:false})));
+    const handler=createCitizenDataHandler(service,upstream,ORIGIN);
+    const res=await handler(apiRequest('/api/citizen/data/track','POST',[],{trackingHash:'a'.repeat(64)}));
+    expect(res.status).toBe(200);
+    expect(upstream.mock.calls[0][0]).toBe('/rest/v1/rpc/get_guest_complaint_status');
+    expect(upstream.mock.calls[0][1]).toBeUndefined();
+  });
+  it('does not extend idle expiry through background requests',async()=>{
+    const {service,advance}=await fixture();
+    const issued=await service.issue(tokens(),false);
+    advance(IDLE_SESSION_MS-60_000);
+    expect(await service.authenticate(issued.identifier,false)).not.toBeNull();
+    advance(60_000);
+    expect(await service.authenticate(issued.identifier,false)).toBeNull();
+  });
+});
+describe('Server-side email and password recovery',()=>{
+  async function emailFixture(){
+    const f=await fixture();
+    const provider={
+      ...f.provider,
+      register:vi.fn(async()=> 'verification' as const),
+      requestRecovery:vi.fn(async()=>{}),
+      exchangeCode:vi.fn(async()=>tokens()),
+      updatePassword:vi.fn(async()=>{}),
+      revokeAllProviderSessions:vi.fn(async()=>{}),
+    };
+    const handler=createCitizenEmailHandler(f.service,provider,new CitizenRecoveryStore(f.db),new CitizenEmailFlowStore(f.db),f.key,ORIGIN,f.now);
+    return {...f,handler,provider};
+  }
+  it('issues no session until a matching one-time PKCE signup exchange',async()=>{
+    const {handler,provider}=await emailFixture();
+    const res=await handler(apiRequest('/api/citizen/email/register','POST',[],{email:USER.email,password:'Example123!',fullName:'Citizen Test',phone:'03001234567'}));
+    expect(res.status).toBe(200);
+    const flow=cookiePairs(res);
+    expect(flow).toHaveLength(1);
+    expect(flow[0]).toMatch(/^__Host-awaaz-email-flow=signup\./);
+    expect(res.headers.get('Set-Cookie')).toContain('HttpOnly');
+    const invalid=await handler(apiRequest('/api/citizen/email/exchange','POST',flow,{code:'one-time-code',purpose:'recovery'}));
+    expect(invalid.status).toBe(400);
+    expect(provider.exchangeCode).not.toHaveBeenCalled();
+    const exchanged=await handler(apiRequest('/api/citizen/email/exchange','POST',flow,{code:'one-time-code',purpose:'signup'}));
+    expect(exchanged.status).toBe(200);
+    expect(await exchanged.json()).toEqual({state:'authenticated',citizen:USER});
+    expect(cookiePairs(exchanged).some(value=>value.startsWith(COOKIE_NAME+'='))).toBe(true);
+    expect((await handler(apiRequest('/api/citizen/email/exchange','POST',flow,{code:'one-time-code',purpose:'signup'}))).status).toBe(400);
+    expect(provider.exchangeCode).toHaveBeenCalledTimes(1);
+  });
+  it('isolates password-recovery cookies, consumes them once, and revokes citizen sessions',async()=>{
+    const {handler,provider,service}=await emailFixture();
+    const prior=await service.issue(tokens(),false);
+    const requested=await handler(apiRequest('/api/citizen/email/recover','POST',[],{email:USER.email}));
+    expect(requested.status).toBe(200);
+    const exchanged=await handler(apiRequest('/api/citizen/email/exchange','POST',cookiePairs(requested),{code:'recovery-code',purpose:'recovery'}));
+    expect(exchanged.status).toBe(200);
+    const cookies=cookiePairs(exchanged).filter(value=>value.startsWith('__Host-awaaz-recovery='));
+    expect(cookies).toHaveLength(1);
+    expect(cookiePairs(exchanged).some(value=>value.startsWith(COOKIE_NAME+'='))).toBe(false);
+    const password=await handler(apiRequest('/api/citizen/email/password','POST',cookies,{password:'NewPassword123!'}));
+    expect(password.status).toBe(200);
+    expect(await password.json()).toEqual({state:'password_changed',revocationConfirmed:true});
+    expect(await service.authenticate(prior.identifier)).toBeNull();
+    expect(provider.revokeAllProviderSessions).toHaveBeenCalledTimes(1);
+    expect((await handler(apiRequest('/api/citizen/email/password','POST',cookies,{password:'AnotherPassword123!'}))).status).toBe(401);
+    expect(provider.updatePassword).toHaveBeenCalledTimes(1);
+  });
+});
+describe('Citizen rate limits and release gate',()=>{
+  it('atomically rejects requests above the route-specific edge limit',async()=>{
+    const {db}=await fixture();
+    const secret=randomIdentifier();
+    const make=()=>apiRequest('/api/citizen/session/login','POST',[],{email:USER.email,password:'test'});
+    for(let i=0;i<8;i++)expect(await allowCitizenRequest(db,make(),secret,START)).toBe(true);
+    expect(await allowCitizenRequest(db,make(),secret,START)).toBe(false);
+    expect(await allowCitizenRequest(db,make(),secret,START+300_000)).toBe(true);
+  });
+  it('fails closed without explicit runtime configuration',async()=>{
+    const res=await handleCitizenRequest(apiRequest('/api/citizen/session'),{});
+    expect(res.status).toBe(503);
+    expect(res.headers.get('Set-Cookie')).toBeNull();
   });
 });
