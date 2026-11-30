@@ -37,6 +37,10 @@ function createAuthValue(overrides: Partial<DepartmentAuthContextType> = {}): De
 
 describe('V16 Comprehensive Workflows: Independent Intake, Advisory Linking, Staff Lifecycle & Flat Head UI', () => {
   beforeEach(() => {
+    // Freeze only Date, not async timers. Demo timestamps and PKT query windows
+    // must share a stable mid-day clock, even across a real midnight/month change.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-26T07:00:00.000Z'));
     sessionStorage.clear();
     localStorage.clear();
     caseOperationsService.resetToDefault();
@@ -44,6 +48,7 @@ describe('V16 Comprehensive Workflows: Independent Intake, Advisory Linking, Sta
 
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.useRealTimers();
   });
 
   describe('1. Duplicate Advisory & Candidate Edge Cases', () => {

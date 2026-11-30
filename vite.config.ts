@@ -115,6 +115,9 @@ export default defineConfig(({ mode }) => {
         'X-Frame-Options': 'DENY',
       },
     },
+    build: {
+      manifest: true,
+    },
     test: {
       globals: true,
       environment: 'jsdom',

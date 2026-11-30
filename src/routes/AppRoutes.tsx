@@ -1,25 +1,11 @@
 import React from 'react';
 import { Routes, Route, Navigate, useSearchParams } from 'react-router-dom';
 import { CitizenNotFoundPage, CitizenOfflineRoute } from '../features/citizen/errors/CitizenErrorPage';
+import { useLanguage } from '../context/LanguageContext';
 import { AppLayout } from '../components/layout/AppLayout';
 import { CitizenLayout } from '../components/layout/CitizenLayout';
 import { LandingPage } from '../features/landing/LandingPage';
-import { AboutPage } from '../features/information/pages/AboutPage';
-import { ContactPage } from '../features/information/pages/ContactPage';
-import { PrivacyPolicyPage } from '../features/information/pages/PrivacyPolicyPage';
-import { TermsOfUsePage } from '../features/information/pages/TermsOfUsePage';
-import { FaqPage } from '../features/information/pages/FaqPage';
-import { ComplaintForm } from '../features/citizen/ComplaintForm';
-import { ComplaintTracker } from '../features/citizen/ComplaintTracker';
-import { KarachiIssuesMapPage } from '../features/citizen/KarachiIssuesMapPage';
-import { CitizenAccountPage } from '../features/citizen/account/CitizenAccountPage';
-import { CitizenDashboard } from '../features/citizen/CitizenDashboard';
-import { LoginPage } from '../features/auth/LoginPage';
-import { RegisterPage } from '../features/auth/RegisterPage';
-import { ResetPasswordPage } from '../features/auth/ResetPasswordPage';
 import { CitizenRequiredRoute } from '../features/auth/CitizenRequiredRoute';
-import { DepartmentPortalLayout } from '../features/department/DepartmentPortalLayout';
-import { DepartmentDashboardPage } from '../features/department/DepartmentDashboardPage';
 // Legacy /department/login redirector: without role redirects to Homepage (/), otherwise routes to dedicated portal
 const LegacyDepartmentLoginRedirect: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -35,26 +21,48 @@ const LegacyDepartmentLoginRedirect: React.FC = () => {
   }
   return <Navigate to="/" replace />;
 };
-import { HodLoginPage } from '../features/department/auth/HodLoginPage';
-import { OfficerLoginPage } from '../features/department/auth/OfficerLoginPage';
-import { DepartmentRoleBoundary } from '../features/department/DepartmentRoleBoundary';
-import { StaffAccessRequestPage } from '../features/department/StaffAccessRequestPage';
-import { AdminLoginPage } from '../features/auth/pages/AdminLoginPage';
-import { AdminRequestsPage } from '../features/auth/pages/AdminRequestsPage';
-import { AdminAccessPage } from '../features/auth/pages/AdminAccessPage';
-import { AiControlCenterPage } from '../features/admin/ai/AiControlCenterPage';
-import { AdminDesktopGate } from '../features/admin/AdminDesktopGate';
+
+const AboutPage = React.lazy(() => import('../features/information/pages/AboutPage').then(module => ({ default: module.AboutPage })));
+const ContactPage = React.lazy(() => import('../features/information/pages/ContactPage').then(module => ({ default: module.ContactPage })));
+const PrivacyPolicyPage = React.lazy(() => import('../features/information/pages/PrivacyPolicyPage').then(module => ({ default: module.PrivacyPolicyPage })));
+const TermsOfUsePage = React.lazy(() => import('../features/information/pages/TermsOfUsePage').then(module => ({ default: module.TermsOfUsePage })));
+const FaqPage = React.lazy(() => import('../features/information/pages/FaqPage').then(module => ({ default: module.FaqPage })));
+const ComplaintForm = React.lazy(() => import('../features/citizen/ComplaintForm').then(module => ({ default: module.ComplaintForm })));
+const ComplaintTracker = React.lazy(() => import('../features/citizen/ComplaintTracker').then(module => ({ default: module.ComplaintTracker })));
+const KarachiIssuesMapPage = React.lazy(() => import('../features/citizen/KarachiIssuesMapPage').then(module => ({ default: module.KarachiIssuesMapPage })));
+const CitizenAccountPage = React.lazy(() => import('../features/citizen/account/CitizenAccountPage').then(module => ({ default: module.CitizenAccountPage })));
+const CitizenDashboard = React.lazy(() => import('../features/citizen/CitizenDashboard').then(module => ({ default: module.CitizenDashboard })));
+const LoginPage = React.lazy(() => import('../features/auth/LoginPage').then(module => ({ default: module.LoginPage })));
+const RegisterPage = React.lazy(() => import('../features/auth/RegisterPage').then(module => ({ default: module.RegisterPage })));
+const ResetPasswordPage = React.lazy(() => import('../features/auth/ResetPasswordPage').then(module => ({ default: module.ResetPasswordPage })));
+const DepartmentPortalLayout = React.lazy(() => import('../features/department/DepartmentPortalLayout').then(module => ({ default: module.DepartmentPortalLayout })));
+const DepartmentDashboardPage = React.lazy(() => import('../features/department/DepartmentDashboardPage').then(module => ({ default: module.DepartmentDashboardPage })));
+const HodLoginPage = React.lazy(() => import('../features/department/auth/HodLoginPage').then(module => ({ default: module.HodLoginPage })));
+const OfficerLoginPage = React.lazy(() => import('../features/department/auth/OfficerLoginPage').then(module => ({ default: module.OfficerLoginPage })));
+const DepartmentRoleBoundary = React.lazy(() => import('../features/department/DepartmentRoleBoundary').then(module => ({ default: module.DepartmentRoleBoundary })));
+const StaffAccessRequestPage = React.lazy(() => import('../features/department/StaffAccessRequestPage').then(module => ({ default: module.StaffAccessRequestPage })));
+const AdminLoginPage = React.lazy(() => import('../features/auth/pages/AdminLoginPage').then(module => ({ default: module.AdminLoginPage })));
+const AdminRequestsPage = React.lazy(() => import('../features/auth/pages/AdminRequestsPage').then(module => ({ default: module.AdminRequestsPage })));
+const AdminAccessPage = React.lazy(() => import('../features/auth/pages/AdminAccessPage').then(module => ({ default: module.AdminAccessPage })));
+const AiControlCenterPage = React.lazy(() => import('../features/admin/ai/AiControlCenterPage').then(module => ({ default: module.AiControlCenterPage })));
+const AdminDesktopGate = React.lazy(() => import('../features/admin/AdminDesktopGate').then(module => ({ default: module.AdminDesktopGate })));
 
 // Lazy, development-only chunk. The import is eliminated from production builds.
 const DevCitizenDashboard = import.meta.env.DEV
   ? React.lazy(() => import('../features/citizen/dev/DevCitizenDashboard'))
   : null;
 
+function RouteLoading() {
+  const { isRTL } = useLanguage();
+  return <div role="status" className="min-h-[45svh] grid place-items-center px-4 py-16 text-sm text-[#625D58]">{isRTL ? 'صفحہ کھل رہا ہے…' : 'Opening page…'}</div>;
+}
+
 export const AppRoutes: React.FC = () => {
   const portalTarget = (import.meta.env.VITE_PORTAL_TARGET || 'all').toLowerCase();
   const isCitizenOnly = portalTarget === 'citizen';
 
   return (
+    <React.Suspense fallback={<RouteLoading />}>
     <Routes>
       {/* Public Citizen Portal routes */}
       <Route element={<AppLayout />}>
@@ -133,5 +141,6 @@ export const AppRoutes: React.FC = () => {
       <Route path="/offline" element={<CitizenOfflineRoute />} />
       <Route path="*" element={<CitizenNotFoundPage />} />
     </Routes>
+    </React.Suspense>
   );
 };

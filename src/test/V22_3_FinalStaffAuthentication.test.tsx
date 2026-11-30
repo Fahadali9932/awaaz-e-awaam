@@ -411,7 +411,7 @@ describe('AWAAZ-E-AWAM — Phase V22.3: Final Staff Authentication Experience & 
       );
 
       // Successfully redirected to Homepage (landing page navigation elements present)
-      expect(screen.getByRole('link', { name: /Awaaz-e-Awam Home/i })).toBeInTheDocument();
+      expect(await screen.findByRole('link', { name: /Awaaz-e-Awam Home/i })).toBeInTheDocument();
       expect(screen.getByRole('link', { name: /Write Your Complaint/i })).toBeInTheDocument();
     });
 
@@ -425,7 +425,7 @@ describe('AWAAZ-E-AWAM — Phase V22.3: Final Staff Authentication Experience & 
         </MemoryRouter>
       );
 
-      expect(screen.getByTestId('hod-login-page')).toBeInTheDocument();
+      expect(await screen.findByTestId('hod-login-page')).toBeInTheDocument();
     });
 
     it('AppRoutes legacy /department/login?role=officer redirects to dedicated Officer login', async () => {
@@ -438,7 +438,7 @@ describe('AWAAZ-E-AWAM — Phase V22.3: Final Staff Authentication Experience & 
         </MemoryRouter>
       );
 
-      expect(screen.getByTestId('officer-login-page')).toBeInTheDocument();
+      expect(await screen.findByTestId('officer-login-page')).toBeInTheDocument();
     });
   });
 });
