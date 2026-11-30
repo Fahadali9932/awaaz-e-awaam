@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '../../components/common/Button';
 import { Input } from '../../components/common/Input';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
+import { citizenCookieSessionsEnabled, citizenSessionApi, exchangeCitizenLink } from '../../lib/citizenSessionApi';
 
 export const ResetPasswordPage: React.FC = () => {
   const navigate = useNavigate();
@@ -10,12 +11,36 @@ export const ResetPasswordPage: React.FC = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [checking, setChecking] = useState(citizenCookieSessionsEnabled && Boolean(new URLSearchParams(window.location.search).get('code')));
+  const [linkFailed, setLinkFailed] = useState(false);
+  useEffect(() => {
+    if (!citizenCookieSessionsEnabled) return;
+    const code = new URLSearchParams(window.location.search).get('code');
+    if (!code) return;
+    let active = true;
+    void exchangeCitizenLink(code,'recovery').then(() => {
+      if(active) window.history.replaceState(window.history.state,'',window.location.pathname);
+    }).catch(() => {
+      if(active) { setLinkFailed(true); setError('Open the reset link in the browser where you requested it, or request a new link.'); window.history.replaceState(window.history.state,'',window.location.pathname); }
+    }).finally(() => { if(active)setChecking(false); });
+    return () => { active=false; };
+  }, []);
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     setError('');
     if (password.length < 8) return setError('Use at least 8 characters for your new password.');
     if (password !== confirmPassword) return setError('The passwords do not match.');
+    if (citizenCookieSessionsEnabled) {
+      if (checking || linkFailed || saving) return;
+      setSaving(true);
+      try {
+        const result = await citizenSessionApi.updatePassword(password);
+        navigate('/login',{replace:true,state:{error:result.revocationConfirmed ? undefined : 'Password changed. Some previous session revocations could not be confirmed.'}});
+      } catch (err) { setError(err instanceof Error ? err.message : 'Request a new password reset link.'); }
+      finally { setSaving(false); }
+      return;
+    }
     if (!isSupabaseConfigured() || !supabase) return setError('Live password recovery is not configured.');
     setSaving(true);
     const { error: updateError } = await supabase.auth.updateUser({ password });
@@ -33,7 +58,7 @@ export const ResetPasswordPage: React.FC = () => {
           {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
           <Input id="new-password" label="New password" type="password" minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} />
           <Input id="confirm-password" label="Confirm new password" type="password" minLength={8} required value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} />
-          <Button type="submit" variant="primary" className="w-full" isLoading={saving}>Save new password</Button>
+          <Button type="submit" variant="primary" className="w-full" isLoading={saving} disabled={checking || linkFailed}>Save new password</Button>
         </form>
         <Link to="/login" className="mt-5 inline-block text-sm font-semibold text-[#681822] hover:underline">Back to sign in</Link>
       </div>
