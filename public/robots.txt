@@ -1,2 +1,12 @@
 User-agent: *
-Disallow: /
+Allow: /
+Disallow: /admin/
+Disallow: /department/
+Disallow: /dashboard
+Disallow: /login
+Disallow: /register
+Disallow: /reset-password
+Disallow: /submit
+Disallow: /track
+Disallow: /account
+Sitemap: https://awaaz-e-awam.pages.dev/sitemap.xml

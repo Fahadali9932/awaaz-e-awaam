@@ -10,7 +10,7 @@ const PRECACHE_ASSETS = [
   '/favicon.svg',
   '/pwa-icon.svg',
   '/pwa-icon-maskable.svg',
-  '/manifest.webmanifest',
+  '/citizen.webmanifest',
 ];
 
 // URLs and patterns that MUST NEVER be cached
