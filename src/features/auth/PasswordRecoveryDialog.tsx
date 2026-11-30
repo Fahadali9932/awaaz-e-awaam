@@ -4,6 +4,7 @@ import { AlertCircle, Mail, X } from 'lucide-react';
 
 type Props = {
   email: string;
+  mode?: 'recovery' | 'registration';
   error: string;
   isRTL: boolean;
   resetting: boolean;
@@ -13,8 +14,9 @@ type Props = {
 };
 
 export const PasswordRecoveryDialog: React.FC<Props> = ({
-  email, error, isRTL, resetting, retrySeconds, onClose, onResend,
+  email, mode = 'recovery', error, isRTL, resetting, retrySeconds, onClose, onResend,
 }) => {
+  const isRegistration = mode === 'registration';
   const panel = useRef<HTMLDivElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const closeRef = useRef(onClose);
@@ -71,15 +73,15 @@ export const PasswordRecoveryDialog: React.FC<Props> = ({
           {error ? <AlertCircle className="h-7 w-7" aria-hidden="true" /> : <Mail className="h-7 w-7" aria-hidden="true" />}
         </div>
         <h2 id="recovery-title" className="font-display text-xl font-black tracking-tight sm:text-2xl">
-          {error ? (isRTL ? 'پاس ورڈ کی بحالی' : 'Password recovery') : (isRTL ? 'اپنی ای میل چیک کریں' : 'Check your email')}
+          {isRegistration ? (isRTL ? 'اپنی ای میل کی تصدیق کریں' : 'Verify your email') : error ? (isRTL ? 'پاس ورڈ کی بحالی' : 'Password recovery') : (isRTL ? 'اپنی ای میل چیک کریں' : 'Check your email')}
         </h2>
         {error ? (
           <p id="recovery-description" role="alert" className="mt-3 text-sm leading-relaxed text-[#681822]">{error}</p>
         ) : (
           <div id="recovery-description" role="status" className="mt-3 space-y-2 text-sm leading-relaxed text-[#514B46]">
-            <p>{isRTL ? 'پاس ورڈ کی بحالی کی درخواست موصول ہو گئی ہے۔' : 'Password reset requested for:'}</p>
+            <p>{isRegistration ? (isRTL ? 'تصدیقی ای میل کی درخواست موصول ہو گئی ہے:' : 'Email verification requested for:') : (isRTL ? 'پاس ورڈ کی بحالی کی درخواست موصول ہو گئی ہے۔' : 'Password reset requested for:')}</p>
             <p dir="ltr" className="break-all font-semibold text-[#141414]">{email}</p>
-            <p>{isRTL ? 'بحالی کا لنک اپنے ان باکس یا اسپیم فولڈر میں دیکھیں۔' : 'Check your inbox or spam folder for the reset link.'}</p>
+            <p>{isRegistration ? (isRTL ? 'اپنا ان باکس اور اسپیم فولڈر چیک کریں اور تصدیقی لنک کھولیں۔' : 'Check your inbox and spam folder. Open the verification link to access your account.') : (isRTL ? 'بحالی کا لنک اپنے ان باکس یا اسپیم فولڈر میں دیکھیں۔' : 'Check your inbox or spam folder for the reset link.')}</p>
           </div>
         )}
         {!error && (
@@ -88,13 +90,13 @@ export const PasswordRecoveryDialog: React.FC<Props> = ({
             {isRTL ? 'Gmail کھولیں' : 'Open Gmail'}
           </a>
         )}
-        {email && (
+        {email && !isRegistration && (
           <button type="button" onClick={onResend} disabled={resetting || retrySeconds > 0}
             className="mt-3 min-h-[44px] w-full rounded-xl border border-[#E5E1DE] px-3 text-sm font-semibold text-[#681822] hover:bg-[#FAF9F7] disabled:cursor-not-allowed disabled:text-[#625D58] disabled:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#681822]">
             {resetting ? (isRTL ? 'درخواست بھیجی جا رہی ہے…' : 'Sending…') : retrySeconds > 0 ? (isRTL ? `دوبارہ بھیجیں (${retrySeconds})` : `Resend in ${retrySeconds}s`) : (isRTL ? 'دوبارہ لنک بھیجیں' : 'Resend reset email')}
           </button>
         )}
-        {!error && <p className="mt-3 text-xs leading-relaxed text-[#625D58]">{isRTL ? 'ای میل نہ ملے تو پتہ چیک کریں۔' : 'No email? Check the address or register.'}</p>}
+        {!error && <p className="mt-3 text-xs leading-relaxed text-[#625D58]">{isRegistration ? (isRTL ? 'پہلے سے اکاؤنٹ ہے؟ سائن ان کریں یا پاس ورڈ دوبارہ بنائیں۔' : 'Already registered? Sign in or reset your password.') : (isRTL ? 'ای میل نہ ملے تو پتہ چیک کریں۔' : 'No email? Check the address or register.')}</p>}
       </div>
     </div>,
     document.body,
