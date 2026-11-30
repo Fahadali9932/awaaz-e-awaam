@@ -13,7 +13,9 @@ import {
   AlertCircle,
   Search,
 } from 'lucide-react';
-import { complaintService } from '../../services';
+import { complaintService, citizenComplaintService } from '../../services';
+import { citizenCookieSessionsEnabled, citizenSessionApi, subscribeCitizenSession } from '../../lib/citizenSessionApi';
+import { CitizenSessionControls } from '../auth/CitizenSessionControls';
 import type { Complaint } from '../../types';
 import { ComplaintFolder } from '../../components/citizen/ComplaintFolder';
 import { ComplaintDetailModal } from '../../components/citizen/ComplaintDetailModal';
@@ -52,7 +54,7 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({ isDevHarness
       return;
     }
     try {
-      const data = await complaintService.getCitizenComplaints();
+      const data = await (citizenCookieSessionsEnabled ? citizenComplaintService : complaintService).getCitizenComplaints();
       setComplaints(data);
     } catch (err) {
       console.error('Failed to load citizen complaints:', err);
@@ -70,7 +72,7 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({ isDevHarness
     loadComplaints();
 
     let channel: any = null;
-    if (isSupabaseConfigured() && supabase) {
+    if (!citizenCookieSessionsEnabled && isSupabaseConfigured() && supabase) {
       channel = supabase
         .channel('citizen-complaints-live')
         .on(
@@ -88,7 +90,10 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({ isDevHarness
 
     const handleFocus = () => loadComplaints(true);
     window.addEventListener('focus', handleFocus);
-    const intervalId = setInterval(() => loadComplaints(true), 15000);
+    const intervalId = setInterval(() => { if (document.visibilityState === 'visible') void loadComplaints(true); }, citizenCookieSessionsEnabled ? 30000 : 15000);
+    const unsubscribe = citizenCookieSessionsEnabled ? subscribeCitizenSession(() => {
+      void citizenSessionApi.current().then(user => { if (!user) setComplaints([]); }).catch(() => setComplaints([]));
+    }) : undefined;
 
     return () => {
       if (channel && supabase) {
@@ -96,6 +101,7 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({ isDevHarness
       }
       window.removeEventListener('focus', handleFocus);
       clearInterval(intervalId);
+      unsubscribe?.();
     };
   }, [loadComplaints, isDevHarness]);
 
@@ -146,6 +152,7 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({ isDevHarness
 
   return (
     <div className="w-full text-start space-y-8 sm:space-y-10 font-ui civic-kinetic-page">
+      {!isDevHarness && citizenCookieSessionsEnabled && <CitizenSessionControls />}
       {/* Isolated Development & Academic Demonstration Notice */}
       {isDevHarness && (
         <div

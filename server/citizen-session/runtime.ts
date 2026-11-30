@@ -1,0 +1,57 @@
+import { createCitizenSessionHandler } from './http';
+import { createCitizenDataHandler, createCitizenUpstream } from './data';
+import { createCitizenEmailHandler } from './email';
+import { SupabaseCitizenProvider } from './provider';
+import { CitizenSessionService } from './service';
+import { CitizenRecoveryStore, CitizenSessionStore, CitizenEmailFlowStore, type SessionDatabase } from './store';
+import { importSessionKey, privateResponseHeaders, isTrustedMutation } from './security';
+import { allowCitizenRequest } from './rate-limit';
+import { createBotVerifier } from './bot';
+
+export type CitizenRuntime = {
+  CITIZEN_SESSIONS_ENABLED?: string;
+  CITIZEN_TURNSTILE_REQUIRED?:string;
+  CITIZEN_TURNSTILE_SECRET?:string;
+  CITIZEN_ORIGIN?: string;
+  CITIZEN_SESSION_KEY?: string;
+  CITIZEN_DB?: SessionDatabase;
+  CITIZEN_SUPABASE_ANON_KEY?: string;
+  VITE_SUPABASE_URL?: string;
+};
+
+function unavailable(): Response {
+  const headers=privateResponseHeaders();
+  headers.set('Content-Type','application/json; charset=utf-8');
+  return new Response(JSON.stringify({error:'Secure citizen sessions unavailable'}),{status:503,headers});
+}
+
+// This function cannot activate itself. Both server and client flags and
+// deployment-specific bindings must be explicitly configured.
+export async function handleCitizenRequest(request:Request,env:CitizenRuntime):Promise<Response> {
+  if(env.CITIZEN_SESSIONS_ENABLED!=='true'||!env.CITIZEN_DB||!env.CITIZEN_ORIGIN||
+     !env.CITIZEN_SESSION_KEY||!env.CITIZEN_SUPABASE_ANON_KEY||!env.VITE_SUPABASE_URL) return unavailable();
+  try {
+    const origin=env.CITIZEN_ORIGIN;
+    if(new URL(request.url).origin!==origin||new URL(origin).origin!==origin||!origin.startsWith('https://')) return unavailable();
+    if(request.method!=='GET'&&!isTrustedMutation(request,origin))return new Response(JSON.stringify({error:'Invalid origin'}),{status:403,headers:privateResponseHeaders()});
+    const key=await importSessionKey(env.CITIZEN_SESSION_KEY);
+    const verifyBot=env.CITIZEN_TURNSTILE_REQUIRED==='true'?createBotVerifier(env.CITIZEN_TURNSTILE_SECRET??'',new URL(origin).hostname):undefined;
+    if(!await allowCitizenRequest(env.CITIZEN_DB,request,env.CITIZEN_SESSION_KEY)) {
+      const headers=privateResponseHeaders();headers.set('Content-Type','application/json; charset=utf-8');headers.set('Retry-After','300');
+      return new Response(JSON.stringify({error:'Too many requests. Please try again later.'}),{status:429,headers});
+    }
+    const provider=new SupabaseCitizenProvider(env.VITE_SUPABASE_URL,env.CITIZEN_SUPABASE_ANON_KEY);
+    const store=new CitizenSessionStore(env.CITIZEN_DB);
+    const recovery=new CitizenRecoveryStore(env.CITIZEN_DB);
+    const flows=new CitizenEmailFlowStore(env.CITIZEN_DB);
+    const service=new CitizenSessionService(store,provider,key);
+    const path=new URL(request.url).pathname;
+    if(request.method==='POST'&&['/api/citizen/session/login','/api/citizen/email/register','/api/citizen/email/recover'].includes(path)) {
+      const now=Date.now();await Promise.all([store.purgeExpired(now),recovery.purgeExpired(now),flows.purgeExpired(now),store.purgeSecurityHistory(now)]);
+    }
+    if(path==='/api/citizen/session'||path.startsWith('/api/citizen/session/'))return await createCitizenSessionHandler(service,provider,origin,verifyBot)(request);
+    if(path.startsWith('/api/citizen/email/'))return await createCitizenEmailHandler(service,provider,recovery,flows,key,origin,Date.now,verifyBot)(request);
+    if(path.startsWith('/api/citizen/data/'))return await createCitizenDataHandler(service,createCitizenUpstream(env.CITIZEN_SUPABASE_ANON_KEY),origin)(request);
+    return new Response(null,{status:404,headers:privateResponseHeaders()});
+  } catch { return unavailable(); }
+}

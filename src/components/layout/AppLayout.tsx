@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { startCitizenActivity } from '../../lib/citizenSessionApi';
 import { Outlet, useLocation } from 'react-router-dom';
 import { PublicHeader } from './PublicHeader';
 import { PublicFooter } from './PublicFooter';
@@ -7,6 +8,7 @@ import { ScrollReveals } from './ScrollReveals';
 import { PageTransition } from './PageTransition';
 
 export const AppLayout: React.FC = () => {
+  useEffect(() => startCitizenActivity(), []);
   const location = useLocation();
   const isHome = location.pathname === '/';
   const isInfoPage = ['/about', '/contact', '/privacy-policy', '/terms-of-use', '/privacy', '/terms'].includes(

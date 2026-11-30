@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { startCitizenActivity } from '../../lib/citizenSessionApi';
 import { Outlet } from 'react-router-dom';
 import { PublicHeader } from './PublicHeader';
 import { PublicFooter } from './PublicFooter';
@@ -7,6 +8,7 @@ import { ScrollReveals } from './ScrollReveals';
 import { PageTransition } from './PageTransition';
 
 export const CitizenLayout: React.FC = () => {
+  useEffect(() => startCitizenActivity(), []);
   return (
     <div className="min-h-screen flex flex-col bg-[#F7F6F3] text-[#141414] w-full overflow-visible selection:bg-[#681822] selection:text-[#FFFFFF]">
       <PublicHeader />

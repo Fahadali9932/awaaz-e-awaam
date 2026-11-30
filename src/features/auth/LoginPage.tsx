@@ -7,9 +7,12 @@ import { useLanguage } from '../../context/LanguageContext';
 import { Mail, Lock, LogIn, ArrowRight, Eye, EyeOff, Shield, AlertCircle } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 import { PasswordRecoveryDialog } from './PasswordRecoveryDialog';
+import { citizenCookieSessionsEnabled, citizenSessionApi } from '../../lib/citizenSessionApi';
+import { useCitizenBotChallenge } from './CitizenBotChallenge';
 
 export const LoginPage: React.FC = () => {
   const { t, isRTL } = useLanguage();
+  const {verify:verifyBot,dialog:botDialog}=useCitizenBotChallenge(isRTL);
   const navigate = useNavigate();
   const location = useLocation();
   const returnTo = (location.state as { from?: string } | null)?.from || '/dashboard';
@@ -17,6 +20,7 @@ export const LoginPage: React.FC = () => {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [remember, setRemember] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState(initialError);
@@ -49,6 +53,11 @@ export const LoginPage: React.FC = () => {
     closeRecovery();
     setSubmitted(true);
     try {
+      if (citizenCookieSessionsEnabled) {
+        await citizenSessionApi.login(email.trim().toLowerCase(),password,remember,await verifyBot('login'));
+        navigate(returnTo, { replace: true });
+        return;
+      }
       if (!isSupabaseConfigured() || !supabase) throw new Error('Live sign-in is not configured.');
       const { data, error: authError } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
       if (authError) throw authError;
@@ -80,7 +89,7 @@ export const LoginPage: React.FC = () => {
       setRecoveryError(isRTL ? 'پہلے اپنا درست ای میل ایڈریس درج کریں۔' : 'Enter a valid email address first, then select “Forgot password?”.');
       return;
     }
-    if (!isSupabaseConfigured() || !supabase) {
+    if (!citizenCookieSessionsEnabled && (!isSupabaseConfigured() || !supabase)) {
       setRecoveryError(isRTL ? 'پاس ورڈ کی بحالی فی الحال دستیاب نہیں۔' : 'Live password recovery is not configured.');
       return;
     }
@@ -89,10 +98,11 @@ export const LoginPage: React.FC = () => {
     setRetrySeconds(15);
     setResetting(true);
     try {
-      const { error: resetError } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
-        redirectTo: `${window.location.origin}/reset-password`,
-      });
-      if (resetError) throw resetError;
+      if (citizenCookieSessionsEnabled) await citizenSessionApi.recover(normalizedEmail,await verifyBot('recover'));
+      else {
+        const { error: resetError } = await supabase!.auth.resetPasswordForEmail(normalizedEmail, { redirectTo: `${window.location.origin}/reset-password` });
+        if (resetError) throw resetError;
+      }
       if (!recoveryDismissed.current) {
         setRecoveryError('');
         setResetEmail(normalizedEmail);
@@ -119,6 +129,7 @@ export const LoginPage: React.FC = () => {
 
   return (
     <div className="py-4 sm:py-6">
+      {botDialog}
       {recoveryOpen && <PasswordRecoveryDialog email={resetEmail} error={recoveryError} isRTL={isRTL} resetting={resetting} retrySeconds={retrySeconds} onClose={closeRecovery} onResend={() => void handlePasswordReset(resetEmail)} />}
       <div className="w-full max-w-[540px] mx-auto px-4">
         <div className="text-center space-y-2 mb-5">
@@ -196,6 +207,8 @@ export const LoginPage: React.FC = () => {
               <label className="flex items-center gap-2 cursor-pointer select-none">
                 <input
                   type="checkbox"
+                  checked={remember}
+                  onChange={event => setRemember(event.target.checked)}
                   className="rounded border-[#D9D3CC] bg-white text-[#681822] focus:ring-[#681822] h-4 w-4"
                 />
                 <span className="font-medium">{t('authRememberMe')}</span>

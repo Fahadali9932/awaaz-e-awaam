@@ -206,6 +206,8 @@ export type ClarificationAnswer = { draftText: string } & (
 );
 
 export interface ComplaintSubmissionInput {
+  /** Optional expected identity for cookie-session submissions; never an authorization credential. */
+  expectedCitizenId?: string | null;
   /** Transient incident photograph, included atomically with live intake. */
   photo?: Blob;
   /** Optional user-confirmed incident location (not home address). */
