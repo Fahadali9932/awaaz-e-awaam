@@ -129,7 +129,9 @@ describe('Citizen server-side session lifecycle', () => {
       advance(23*60*60*1000);
       expect(await service.authenticate(remembered.identifier)).not.toBeNull();
     }
-    advance(30*60*60*1000);
+    advance(23*60*60*1000);
+    expect(await service.authenticate(remembered.identifier)).not.toBeNull();
+    advance(7*60*60*1000);
     expect(await service.authenticate(remembered.identifier)).toBeNull();
   });
 
