@@ -4,6 +4,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { type TranslationKey } from '../../i18n/translations';
 import { LanguageToggle } from '../common/LanguageToggle';
 import { AwaazLogo } from '../common/AwaazLogo';
+import { CitizenCookieNotice } from './CitizenCookieNotice';
 import { Menu, X, User, Home, HelpCircle, FolderOpen, PenTool, Search } from 'lucide-react';
 
 export interface NavItemConfig {
@@ -265,6 +266,7 @@ export const PublicHeader: React.FC = () => {
 
   return (
     <>
+      <CitizenCookieNotice />
       {/* ========================================================
           TOP HEADER: Brand (Left), Centered Pill Dock (Center),
           Language & Account Controls (Right)

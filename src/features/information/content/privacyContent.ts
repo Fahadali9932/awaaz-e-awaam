@@ -27,7 +27,7 @@ export const privacyContent: InfoDocumentContent = {
         id: 'storage-and-privacy',
         title: 'Storage and Privacy',
         paragraphs: [
-          'Submitted complaints and citizen account records are stored in the protected database. Limited in-progress draft information may remain in browser session storage. Your language preference is stored locally. We do not use advertising or tracking cookies.',
+          'Submitted complaints and citizen account records are stored in the protected database. Limited in-progress draft information may remain in browser session storage. Your language and cookie preferences are stored locally; cookie preferences expire after 180 days. You can reopen them from the footer. We do not use analytics, advertising or tracking cookies.',
           citizenCookieSessionsEnabled ? 'Essential authentication cookies keep your account session secure. They contain random session identifiers or short-lived verification data, not your password. Sessions expire automatically; you can sign out or revoke active sessions. Remember me makes your session persistent for up to 30 days, subject to inactivity expiry.' : 'Authentication uses browser-stored session credentials. Sign out after using a shared device.',
         ],
       },
@@ -72,7 +72,7 @@ export const privacyContent: InfoDocumentContent = {
         id: 'storage-and-privacy',
         title: 'ڈیٹا کا ذخیرہ اور رازداری',
         paragraphs: [
-          'جمع شدہ شکایات اور شہری اکاؤنٹس محفوظ ڈیٹا بیس میں رکھے جاتے ہیں۔ زیر تکمیل مسودے کی محدود معلومات براؤزر سیشن میں رہ سکتی ہیں۔ زبان کا انتخاب مقامی طور پر محفوظ کیا جاتا ہے۔ ہم اشتہاری یا ٹریکنگ کوکیز استعمال نہیں کرتے۔',
+          'جمع شدہ شکایات اور شہری اکاؤنٹس محفوظ ڈیٹا بیس میں رکھے جاتے ہیں۔ زیر تکمیل مسودے کی محدود معلومات براؤزر سیشن میں رہ سکتی ہیں۔ زبان اور کوکیز کی ترجیحات مقامی طور پر محفوظ ہوتی ہیں۔ کوکیز کی ترجیحات ۱۸۰ دن بعد ختم ہو جاتی ہیں۔ آپ صفحے کے آخر سے انہیں دوبارہ دیکھ سکتے ہیں۔ ہم تجزیاتی، اشتہاری یا ٹریکنگ کوکیز استعمال نہیں کرتے۔',
           citizenCookieSessionsEnabled ? 'ضروری تصدیقی کوکیز آپ کے اکاؤنٹ کے سیشن کو محفوظ رکھتی ہیں۔ ان میں بے ترتیب سیشن شناخت یا مختصر مدت کی تصدیقی معلومات ہوتی ہیں، پاس ورڈ نہیں۔ سیشن خودکار طور پر ختم ہوتے ہیں۔ آپ سائن آؤٹ کر سکتے ہیں یا فعال سیشن ختم کر سکتے ہیں۔ یاد رکھنے کا اختیار غیر فعالیت کی حد کے تحت زیادہ سے زیادہ ۳۰ دن تک سیشن برقرار رکھتا ہے۔' : 'تصدیق کے لیے براؤزر میں سیشن کی معلومات محفوظ ہوتی ہیں۔ مشترکہ ڈیوائس پر استعمال کے بعد سائن آؤٹ کریں۔',
         ],
       },
