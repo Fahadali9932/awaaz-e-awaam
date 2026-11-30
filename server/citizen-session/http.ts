@@ -83,11 +83,13 @@ export function createCitizenSessionHandler(
 
       const allowed = (path === API && method === 'GET') ||
         (path === API + '/devices' && method === 'GET') ||
-        (path === API + '/devices/revoke' && method === 'POST');
+        (path === API + '/devices/revoke' && method === 'POST') ||
+        (path === API + '/activity' && method === 'POST');
       if (!allowed) return json({ error: 'Not found' },404);
-      const active = identifier ? await service.authenticate(identifier) : null;
+      const active = identifier ? await service.authenticate(identifier, method === 'POST') : null;
       if (!active) return json({ error: 'Sign in required' },401,clearSessionCookie());
       if (path === API) return json({ citizen: active.citizen });
+      if (path === API + '/activity') return json({ success: true });
       if (path === API + '/devices') return json({ devices: await service.devices(active) });
       let body: Record<string,unknown>;
       try { body = await readJson(request); } catch { return json({ error: 'Invalid device request' },400); }
