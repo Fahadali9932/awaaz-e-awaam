@@ -6,6 +6,7 @@ import { CivicEmblem } from '../../components/common/CivicEmblem';
 import { useLanguage } from '../../context/LanguageContext';
 import { Mail, Lock, LogIn, ArrowRight, Eye, EyeOff, Shield, AlertCircle } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
+import { PasswordRecoveryDialog } from './PasswordRecoveryDialog';
 
 export const LoginPage: React.FC = () => {
   const { t, isRTL } = useLanguage();
@@ -20,6 +21,14 @@ export const LoginPage: React.FC = () => {
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState(initialError);
   const [resetEmail, setResetEmail] = useState('');
+  const [recoveryError, setRecoveryError] = useState('');
+  const recoveryDismissed = useRef(false);
+  const recoveryOpen = Boolean(resetEmail || recoveryError);
+  const closeRecovery = () => {
+    recoveryDismissed.current = true;
+    setResetEmail('');
+    setRecoveryError('');
+  };
   const [retrySeconds, setRetrySeconds] = useState(0);
   const retryDeadline = useRef(0);
   const [resetting, setResetting] = useState(false);
@@ -35,9 +44,9 @@ export const LoginPage: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (resetInFlight.current || submitted) return;
+    if (resetInFlight.current || submitted || recoveryOpen) return;
     setError('');
-    setResetEmail('');
+    closeRecovery();
     setSubmitted(true);
     try {
       if (!isSupabaseConfigured() || !supabase) throw new Error('Live sign-in is not configured.');
@@ -62,17 +71,17 @@ export const LoginPage: React.FC = () => {
     finally { setSubmitted(false); }
   };
 
-  const handlePasswordReset = async () => {
+  const handlePasswordReset = async (requestedEmail = email) => {
     if (resetInFlight.current || submitted || Date.now() < retryDeadline.current) return;
     setError('');
-    setResetEmail('');
-    const normalizedEmail = email.trim().toLowerCase();
+    recoveryDismissed.current = false;
+    const normalizedEmail = requestedEmail.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
-      setError(isRTL ? 'پہلے اپنا درست ای میل ایڈریس درج کریں۔' : 'Enter a valid email address first, then select “Forgot password?”.');
+      setRecoveryError(isRTL ? 'پہلے اپنا درست ای میل ایڈریس درج کریں۔' : 'Enter a valid email address first, then select “Forgot password?”.');
       return;
     }
     if (!isSupabaseConfigured() || !supabase) {
-      setError(isRTL ? 'پاس ورڈ کی بحالی فی الحال دستیاب نہیں۔' : 'Live password recovery is not configured.');
+      setRecoveryError(isRTL ? 'پاس ورڈ کی بحالی فی الحال دستیاب نہیں۔' : 'Live password recovery is not configured.');
       return;
     }
     resetInFlight.current = true;
@@ -84,16 +93,21 @@ export const LoginPage: React.FC = () => {
         redirectTo: `${window.location.origin}/reset-password`,
       });
       if (resetError) throw resetError;
-      setResetEmail(normalizedEmail);
+      if (!recoveryDismissed.current) {
+        setRecoveryError('');
+        setResetEmail(normalizedEmail);
+      }
     } catch (cause) {
+      if (recoveryDismissed.current) return;
+      setResetEmail(normalizedEmail);
       const failure = cause as { status?: number; code?: string; message?: string };
       const message = failure?.message || '';
       if (failure?.status === 429 || /rate.limit|too many|429/i.test(message) || /rate_limit/.test(failure?.code || '')) {
-        setError(isRTL
+        setRecoveryError(isRTL
           ? 'ای میل کی درخواستوں کی حد پوری ہو گئی ہے۔ کچھ دیر بعد دوبارہ کوشش کریں۔'
           : 'Too many email requests. Please wait before requesting another password-reset email.');
       } else {
-        setError(isRTL
+        setRecoveryError(isRTL
           ? 'پاس ورڈ کی بحالی کی ای میل ابھی نہیں بھیجی جا سکی۔ کچھ دیر بعد دوبارہ کوشش کریں۔'
           : 'We could not confirm that your password-reset email was sent. Please try again later.');
       }
@@ -105,6 +119,7 @@ export const LoginPage: React.FC = () => {
 
   return (
     <div className="py-4 sm:py-6">
+      {recoveryOpen && <PasswordRecoveryDialog email={resetEmail} error={recoveryError} isRTL={isRTL} resetting={resetting} retrySeconds={retrySeconds} onClose={closeRecovery} onResend={() => void handlePasswordReset(resetEmail)} />}
       <div className="w-full max-w-[540px] mx-auto px-4">
         <div className="text-center space-y-2 mb-5">
           <div className="inline-flex justify-center mb-1">
@@ -148,8 +163,8 @@ export const LoginPage: React.FC = () => {
                 >
                   {t('authPassword')} <span className="text-[#681822]">*</span>
                 </label>
-                <button type="button" onClick={handlePasswordReset} disabled={resetting || submitted || retrySeconds > 0} className="text-xs sm:text-sm font-semibold text-[#625D58] hover:text-[#681822] hover:underline cursor-pointer disabled:cursor-wait disabled:opacity-60">
-                  {resetting ? (isRTL ? 'درخواست بھیجی جا رہی ہے…' : 'Sending…') : retrySeconds > 0 ? (isRTL ? `دوبارہ بھیجیں (${retrySeconds})` : `Resend in ${retrySeconds}s`) : resetEmail ? (isRTL ? 'دوبارہ لنک بھیجیں' : 'Resend reset email') : t('authForgotPassword')}
+                <button type="button" onClick={() => void handlePasswordReset()} disabled={recoveryOpen || resetting || submitted || retrySeconds > 0} className="text-xs sm:text-sm font-semibold text-[#625D58] hover:text-[#681822] hover:underline cursor-pointer disabled:cursor-wait disabled:opacity-60">
+                  {recoveryOpen ? t('authForgotPassword') : resetting ? (isRTL ? 'درخواست بھیجی جا رہی ہے…' : 'Sending…') : retrySeconds > 0 ? (isRTL ? `دوبارہ بھیجیں (${retrySeconds})` : `Resend in ${retrySeconds}s`) : t('authForgotPassword')}
                 </button>
               </div>
               <Input
@@ -198,19 +213,6 @@ export const LoginPage: React.FC = () => {
             >
               Sign in securely
             </Button>
-            {resetEmail && (
-              <div role="status" className="space-y-3 rounded-xl border border-[#E5E1DE] bg-[#FAF9F7] p-4 text-sm text-[#514B46]">
-                <div className="flex items-center gap-2 font-semibold text-[#171717]">
-                  <Mail className="h-5 w-5 shrink-0 text-[#681822]" aria-hidden="true" />
-                  {isRTL ? 'اپنی ای میل چیک کریں' : 'Check your email'}
-                </div>
-                <p>{isRTL ? 'پاس ورڈ کی بحالی کی درخواست موصول ہو گئی ہے۔' : 'Password reset requested for:'}</p>
-                <p dir="ltr" className="break-all font-medium text-[#171717]">{resetEmail}</p>
-                <p>{isRTL ? 'بحالی کا لنک اپنے ان باکس یا اسپیم فولڈر میں دیکھیں۔ ای میل نہ ملے تو پتہ چیک کریں۔' : 'Look for the reset link in your inbox or spam folder. If no email arrives, check the address or register.'}</p>
-                <a href="https://mail.google.com/mail/" target="_blank" rel="noopener noreferrer" className="flex min-h-[44px] items-center justify-center rounded-lg bg-[#681822] px-3 font-semibold text-white hover:bg-[#52131b]">{isRTL ? 'Gmail کھولیں' : 'Open Gmail'}</a>
-              </div>
-            )}
-
             <div className="text-center pt-3 border-t border-[#EAE7E2]">
               <Link
                 to="/register"
