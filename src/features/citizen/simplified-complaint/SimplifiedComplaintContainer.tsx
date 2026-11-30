@@ -1,3 +1,4 @@
+import { DEFAULT_COOLDOWN_MS, rateLimitMessage } from '../security';
 import { useUnsavedComplaintWarning, classifyCitizenFailure } from '../reliability';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -199,6 +200,7 @@ export const SimplifiedComplaintContainer: React.FC = () => {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const isSubmittingRef = useRef(false);
+  const submitBlockedUntil = useRef(0);
   const [submission, setSubmission] = useState<SubmissionResult | null>(null);
   const [incidentPin, setIncidentPin] = useState<IncidentPin | null>(null);
   const [isLocatingLocation, setIsLocatingLocation] = useState(false);
@@ -468,6 +470,10 @@ export const SimplifiedComplaintContainer: React.FC = () => {
   };
   const submit = async (overrideAnswer?: ClarificationAnswer) => {
     if (isSubmittingRef.current || isSubmitting) return;
+    if (Date.now() < submitBlockedUntil.current) {
+      setErrors(current => ({ ...current, submit: rateLimitMessage(ur, Math.ceil((submitBlockedUntil.current - Date.now()) / 1000)), submitCode: 'RATE_LIMITED' }));
+      return;
+    }
     if (!validate(4)) return;
 
     if (!incidentPin) {
@@ -552,7 +558,8 @@ export const SimplifiedComplaintContainer: React.FC = () => {
       const failure = classifyCitizenFailure(error);
       const message = failure === 'offline' ? (ur ? 'انٹرنیٹ کنکشن چیک کریں۔' : 'Check your internet connection.') : failure === 'service' ? (ur ? 'جمع کرانے کی تصدیق نہیں ہو سکی۔ دوبارہ بھیجنے سے پہلے اپنی شکایات چیک کریں۔' : 'Submission could not be confirmed. Check your complaints before retrying to avoid a duplicate.') : error instanceof Error ? error.message : 'Unable to submit complaint.';
       const code = (error as { code?: string })?.code || '';
-      setErrors((current) => ({ ...current, submit: message, submitCode: code }));
+      if (code === 'RATE_LIMITED') submitBlockedUntil.current = Date.now() + DEFAULT_COOLDOWN_MS;
+      setErrors((current) => ({ ...current, submit: code === 'RATE_LIMITED' ? rateLimitMessage(ur) : message, submitCode: code }));
     } finally {
       isSubmittingRef.current = false;
       setIsSubmitting(false);
