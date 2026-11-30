@@ -30,7 +30,8 @@ describe('Citizen password recovery', () => {
   it('normalizes the email and requests the existing password-reset route', async () => {
     resetPasswordForEmail.mockResolvedValue({ error: null });
     requestRecovery();
-    expect(await screen.findByRole('status')).toHaveTextContent(/Password reset requested for:/i);
+    expect(await screen.findByRole('dialog', { name: 'Check your email' })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(/Password reset requested for:/i);
     expect(screen.getByRole('status')).toHaveTextContent('citizen@example.com');
     expect(screen.getByRole('button', { name: /Resend in \d+s/i })).toBeDisabled();
     expect(screen.getByRole('link', { name: 'Open Gmail' })).toHaveAttribute('href', 'https://mail.google.com/mail/');
@@ -39,10 +40,32 @@ describe('Citizen password recovery', () => {
     });
   });
 
+  it('closes the modal without clearing the resend cooldown or sending another request', async () => {
+    resetPasswordForEmail.mockResolvedValue({ error: null });
+    requestRecovery();
+    await screen.findByRole('dialog');
+    const close = screen.getByRole('button', { name: 'Close dialog' });
+    expect(close).toHaveFocus();
+    fireEvent.click(close);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Resend in \d+s/i })).toBeDisabled();
+    expect(resetPasswordForEmail).toHaveBeenCalledTimes(1);
+  });
+
+  it('dismisses the modal with Escape', async () => {
+    resetPasswordForEmail.mockResolvedValue({ error: null });
+    requestRecovery();
+    await screen.findByRole('dialog');
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
   it('explains a rate limit without claiming an email was delivered', async () => {
     resetPasswordForEmail.mockResolvedValue({ error: { status: 429, message: 'email rate limit exceeded' } });
     requestRecovery();
     expect(await screen.findByRole('alert')).toHaveTextContent(/Too many email requests/i);
+    expect(screen.getByRole('dialog', { name: 'Password recovery' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Open Gmail' })).not.toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
