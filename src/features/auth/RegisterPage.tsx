@@ -22,11 +22,12 @@ export const RegisterPage: React.FC = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [verificationEmail, setVerificationEmail] = useState('');
+  const [duplicateEmail, setDuplicateEmail] = useState('');
   const [error, setError] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (submitted || verificationEmail) return;
+    if (submitted || verificationEmail || duplicateEmail) return;
     setSubmitted(true);
     setError('');
     setVerificationEmail('');
@@ -64,7 +65,19 @@ export const RegisterPage: React.FC = () => {
         password,
         options: { data: { full_name: fullName.trim(), phone: phone.trim() }, emailRedirectTo: `${window.location.origin}/dashboard` },
       });
-      if (authError) throw authError;
+      // Supabase may return an obfuscated user with no identities for an existing confirmed account.
+      // Handle the Auth response itself; never expose an additional email-lookup endpoint.
+      if (authError) {
+        if (['user_already_exists', 'email_exists'].includes(authError.code ?? '') || /user already registered|email already (?:exists|registered)/i.test(authError.message)) {
+          setDuplicateEmail(normalizedEmail);
+          return;
+        }
+        throw authError;
+      }
+      if (!data.session && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+        setDuplicateEmail(normalizedEmail);
+        return;
+      }
       if (data.session) {
         navigate(returnTo, { replace: true });
       } else {
@@ -80,6 +93,7 @@ export const RegisterPage: React.FC = () => {
 
   return (
     <div className="w-full bg-[#F7F6F3] min-h-[calc(100svh-80px)] flex flex-col justify-center items-center py-6 sm:py-8 px-4">
+      {duplicateEmail && <PasswordRecoveryDialog mode="registration" email={duplicateEmail} error={isRTL ? 'یہ ای میل پہلے سے استعمال ہو رہی ہے۔ دوسری ای میل استعمال کریں یا اپنے موجودہ اکاؤنٹ میں سائن ان کریں۔' : 'This email is already being used. Please use another email address or sign in to your existing account.'} duplicateAccount isRTL={isRTL} resetting={false} retrySeconds={0} onClose={() => setDuplicateEmail('')} onResend={() => {}} />}
       {verificationEmail && <PasswordRecoveryDialog mode="registration" email={verificationEmail} error="" isRTL={isRTL} resetting={false} retrySeconds={0} onClose={() => setVerificationEmail('')} onResend={() => {}} />}
       {/* The monument leads on phones; the full-height form/art columns sit side by side on desktop. */}
       <div className="w-full max-w-[1060px] bg-white rounded-[24px] border border-[#EAE7E2] shadow-[0_16px_48px_rgba(20,20,20,0.06)] overflow-hidden grid grid-cols-1 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] items-start lg:items-stretch">
@@ -270,7 +284,7 @@ export const RegisterPage: React.FC = () => {
               <div className="pt-1">
                 <button
                   type="submit"
-                  disabled={submitted || Boolean(verificationEmail)}
+                  disabled={submitted || Boolean(verificationEmail || duplicateEmail)}
                   className="w-full min-h-[50px] rounded-xl bg-[#681822] hover:bg-[#52131b] active:scale-[0.99] text-white font-bold text-[15px] font-ui transition-all duration-200 cursor-pointer shadow-xs hover:shadow focus:ring-2 focus:ring-[#681822]/30 outline-none flex items-center justify-center gap-2"
                 >
                   {submitted ? (
