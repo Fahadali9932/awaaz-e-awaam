@@ -1,6 +1,7 @@
 // The preview gate is intentionally off unless explicitly enabled at build time.
 // Staff authentication continues using its original Supabase client.
 import { citizenCookieSessionsEnabled } from './portalSessionBoundary';
+import { migrateLegacyCitizenSession } from './legacyCitizenSession';
 export { citizenCookieSessionsEnabled };
 
 export type CookieCitizen = { id:string;email:string };
@@ -41,11 +42,16 @@ export function subscribeCitizenSession(callback:()=>void):()=>void {
 
 export const citizenSessionApi={
   async current():Promise<CookieCitizen|null> {
-    try { return (await request<{citizen:CookieCitizen}>('/session')).citizen; }
+    try {
+      const citizen=(await request<{citizen:CookieCitizen}>('/session')).citizen;
+      if(citizen?.id)void migrateLegacyCitizenSession(citizen.id);
+      return citizen;
+    }
     catch(err) { if(err instanceof CitizenApiError&&err.status===401)return null;throw err; }
   },
   async login(email:string,password:string,remember:boolean) {
     const result=await post<{citizen:CookieCitizen}>('/session/login',{email,password,remember});
+    void migrateLegacyCitizenSession(result.citizen.id);
     announceCitizenSession();
     return result.citizen;
   },
@@ -53,7 +59,10 @@ export const citizenSessionApi={
   recover:(email:string)=>post<{state:'verification'}>('/email/recover',{email}),
   async exchange(code:string,purpose:'signup'|'recovery') {
     const result=await post<{state:'authenticated'|'recovery';citizen?:CookieCitizen}>('/email/exchange',{code,purpose});
-    if(result.state==='authenticated')announceCitizenSession();
+    if(result.state==='authenticated') {
+      if(result.citizen?.id)void migrateLegacyCitizenSession(result.citizen.id);
+      announceCitizenSession();
+    }
     return result;
   },
   async updatePassword(password:string) {
