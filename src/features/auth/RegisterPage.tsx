@@ -20,13 +20,14 @@ export const RegisterPage: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [notice, setNotice] = useState('');
+  const [notice, setNotice] = useState(false);
   const [error, setError] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitted(true);
     setError('');
+    setNotice(false);
 
     const normalizedEmail = email.trim().toLowerCase();
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -65,7 +66,7 @@ export const RegisterPage: React.FC = () => {
       if (data.session) {
         navigate(returnTo, { replace: true });
       } else {
-        setNotice('If this address can be registered, a confirmation email has been sent. (Supabase free-tier rate limits email delivery to 2/hour).');
+        setNotice(true);
       }
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to create your account.'); }
     finally { setSubmitted(false); }
@@ -272,7 +273,9 @@ export const RegisterPage: React.FC = () => {
                   )}
                 </button>
               </div>
-              {notice && <p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-700">{notice}</p>}
+              {notice && <p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-700">{isRTL
+                ? 'اگر اس ای میل سے اکاؤنٹ بنایا جا سکتا ہے تو تصدیقی ای میل بھیج دی گئی ہے۔ اپنا ان باکس اور اسپیم فولڈر چیک کریں۔ اگر پہلے سے اکاؤنٹ ہے تو سائن ان کریں یا پاس ورڈ دوبارہ بنائیں۔'
+                : 'If this address can be registered, a confirmation email has been sent. Check your inbox and spam folder. If you already have an account, sign in or reset your password.'}</p>}
 
               {/* Divider & Secondary Action */}
               <div className="relative my-2 pt-0.5">
