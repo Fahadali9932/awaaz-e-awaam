@@ -5,6 +5,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import mazarDesktop from '../../assets/mazar-e-quaid-monochrome.jpg';
 import mazarMobile from '../../assets/mazar-e-quaid-mobile.jpg';
 import './PublicFooter.css';
+import { openCookiePreferences } from './CitizenCookieNotice';
 
 const copyrightYear = new Date().getFullYear();
 
@@ -332,6 +333,7 @@ export const PublicFooter: React.FC<PublicFooterProps> = ({ isHomePage, showMonu
                   <Link to="/privacy-policy" className="footer-link">
                     {t('footerNavPrivacy')}
                   </Link>
+                  <button type="button" onClick={openCookiePreferences} className="footer-link text-start">{ur ? 'کوکیز کی ترتیبات' : 'Cookie settings'}</button>
                   <Link to="/terms-of-use" className="footer-link">
                     {t('footerNavTerms')}
                   </Link>
