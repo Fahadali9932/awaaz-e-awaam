@@ -64,6 +64,7 @@ describe('Citizen registration confirmation notice', () => {
     fireEvent.click(close);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByLabelText(/^Email Address/i)).toHaveValue('citizen@example.com');
+    expect(screen.getByLabelText(/^Email Address/i)).toHaveFocus();
     expect(signUp).toHaveBeenCalledTimes(1);
   });
 

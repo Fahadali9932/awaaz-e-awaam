@@ -56,6 +56,18 @@ describe('PublicHeader Component', () => {
     expect(screen.queryByRole('dialog', { name: /mobile navigation/i })).not.toBeInTheDocument();
   });
 
+  it('moves focus into the drawer, traps reverse Tab and restores focus on Escape', () => {
+    renderWithProviders();
+    const trigger = screen.getByLabelText(/open navigation menu/i);
+    fireEvent.click(trigger);
+    const drawer = screen.getByRole('dialog', { name: /mobile navigation/i });
+    expect(within(drawer).getByRole('button', { name: /close navigation menu/i })).toHaveFocus();
+    fireEvent.keyDown(document, {key:'Tab', shiftKey:true});
+    expect(within(drawer).getByRole('link', {name:/account/i})).toHaveFocus();
+    fireEvent.keyDown(document, {key:'Escape'});
+    expect(trigger).toHaveFocus();
+  });
+
   it('closes mobile drawer when backdrop is clicked', () => {
     renderWithProviders();
 

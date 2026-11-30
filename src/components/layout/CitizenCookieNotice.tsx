@@ -73,7 +73,7 @@ export const CitizenCookieNotice: React.FC = () => {
   return createPortal(
     <div dir={ur ? 'rtl' : 'ltr'} className="font-ui text-[#141414]">
       {!choice && !manage && (
-        <section aria-label={ur ? 'کوکیز کا نوٹس' : 'Cookie notice'} className="fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-[65] mx-auto max-w-[960px] rounded-2xl border border-[#DDD9D5] bg-[#FAF9F7] p-4 shadow-[0_14px_50px_rgba(20,20,20,0.17)] sm:inset-x-6 sm:p-5">
+        <section aria-label={ur ? 'کوکیز کا نوٹس' : 'Cookie notice'} className="citizen-cookie-banner fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-[65] mx-auto max-w-[960px] rounded-2xl border border-[#DDD9D5] bg-[#FAF9F7] p-4 shadow-[0_14px_50px_rgba(20,20,20,0.17)] sm:inset-x-6 sm:p-5">
           <div className="flex flex-col gap-4 md:flex-row md:items-center">
             <div className="flex min-w-0 flex-1 items-start gap-3">
               <span className="hidden shrink-0 rounded-xl bg-[#F1E5E7] p-3 text-[#681822] sm:block"><Cookie size={22} aria-hidden="true" /></span>

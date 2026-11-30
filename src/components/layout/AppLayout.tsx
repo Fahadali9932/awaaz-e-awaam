@@ -17,9 +17,9 @@ export const AppLayout: React.FC = () => {
 
   if (location.pathname === '/account') {
     return (
-      <div className="flex min-h-screen w-full flex-col bg-[#F7F6F3] text-[#141414] selection:bg-[#681822] selection:text-white">
+      <div className="citizen-portal flex min-h-screen w-full flex-col bg-[#F7F6F3] text-[#141414] selection:bg-[#681822] selection:text-white">
         <PublicHeader />
-        <main className="w-full flex-1 pt-20 sm:pt-24">
+        <main id="citizen-main" tabIndex={-1} className="w-full flex-1 pt-20 sm:pt-24">
           <Outlet />
         </main>
         <footer className="mx-auto w-full max-w-[1000px] px-4 pb-6 text-sm text-[#625D58] sm:px-8">
@@ -31,9 +31,9 @@ export const AppLayout: React.FC = () => {
 
   if (isHome) {
     return (
-      <div className="min-h-screen flex flex-col w-full bg-[#F7F6F3] text-[#141414] overflow-visible selection:bg-[#681822] selection:text-[#FFFFFF]">
+      <div className="citizen-portal min-h-screen flex flex-col w-full bg-[#F7F6F3] text-[#141414] overflow-visible selection:bg-[#681822] selection:text-[#FFFFFF]">
         <PublicHeader />
-        <main className="flex-1 w-full overflow-visible p-0 m-0">
+        <main id="citizen-main" tabIndex={-1} className="flex-1 w-full overflow-visible p-0 m-0">
           <PageTransition>
             <Outlet />
           </PageTransition>
@@ -44,7 +44,7 @@ export const AppLayout: React.FC = () => {
 
   return (
     <div
-      className={`min-h-screen flex flex-col w-full selection:bg-[#681822] selection:text-[#FFFFFF] ${
+      className={`citizen-portal min-h-screen flex flex-col w-full selection:bg-[#681822] selection:text-[#FFFFFF] ${
         isInfoPage
           ? 'bg-[#141414] text-[#F7F6F3] overflow-visible'
           : 'bg-[#F7F6F3] text-[#141414] overflow-visible'
@@ -58,6 +58,7 @@ export const AppLayout: React.FC = () => {
           // Keep long-form text and input fields at native scale while reading.
           // The homepage owns continuous 3D; inner pages use settled entrances.
           recedeOnScroll={false}
+          id="citizen-main"
           as="main"
           className={`flex-1 w-full relative min-h-[100svh] ${
             isInfoPage

@@ -8,7 +8,7 @@ import { PageTransition } from './PageTransition';
 
 export const CitizenLayout: React.FC = () => {
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F6F3] text-[#141414] w-full overflow-visible selection:bg-[#681822] selection:text-[#FFFFFF]">
+    <div className="citizen-portal min-h-screen flex flex-col bg-[#F7F6F3] text-[#141414] w-full overflow-visible selection:bg-[#681822] selection:text-[#FFFFFF]">
       <PublicHeader />
       <ScrollReveals />
       <StackedScrollContainer as="div" className="flex-1 w-full flex flex-col">
@@ -16,6 +16,7 @@ export const CitizenLayout: React.FC = () => {
           depth={10}
           // Do not turn complaint forms into scaled GPU textures near the footer.
           recedeOnScroll={false}
+          id="citizen-main"
           as="main"
           className="flex-1 w-full min-h-[100svh] bg-[#F7F6F3] relative"
         >

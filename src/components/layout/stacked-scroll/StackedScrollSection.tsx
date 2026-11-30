@@ -67,6 +67,7 @@ export const StackedScrollSection: React.FC<StackedScrollSectionProps> = ({
     return (
       <Component
         id={id}
+        tabIndex={Component === 'main' ? -1 : undefined}
         ref={outerRef as any}
         aria-label={ariaLabel}
         style={{
@@ -94,6 +95,7 @@ export const StackedScrollSection: React.FC<StackedScrollSectionProps> = ({
     return (
       <Component
         id={id}
+        tabIndex={Component === 'main' ? -1 : undefined}
         ref={outerRef as any}
         aria-label={ariaLabel}
         style={{
@@ -120,6 +122,7 @@ export const StackedScrollSection: React.FC<StackedScrollSectionProps> = ({
   return (
     <Component
       id={id}
+      tabIndex={Component === 'main' ? -1 : undefined}
       ref={outerRef as any}
       aria-label={ariaLabel}
       style={{

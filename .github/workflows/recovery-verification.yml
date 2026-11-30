@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
       VITE_SUPABASE_URL: ""
@@ -56,6 +56,22 @@ jobs:
       - name: Measure initial JavaScript performance budget
         if: success() || failure()
         run: node scripts/check-initial-bundle.mjs
+      - name: Install isolated Chromium verification tools
+        run: |
+          npm install --prefix "$RUNNER_TEMP/awaaz-browser" --no-save --package-lock=false playwright@1.56.1
+          "$RUNNER_TEMP/awaaz-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Real browser citizen viewport and keyboard verification
+        env:
+          BROWSER_TEST_TOOLS: ${{ runner.temp }}/awaaz-browser
+        run: node scripts/verify-citizen-browser.mjs
+      - name: Upload browser verification screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: citizen-viewport-screenshots
+          path: browser-verification/
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Prepare and validate non-indexable hosting package
         env:
           VITE_SUPABASE_URL: https://jvbulmmdwovtgaxojxhn.supabase.co

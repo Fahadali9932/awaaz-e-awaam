@@ -130,6 +130,7 @@ export const ComplaintTracker: React.FC = () => {
               </label>
               <input
                 id="tracking-number-input"
+                dir="ltr"
                 value={trackingNumber}
                 onChange={(event) => onChange(event.target.value)}
                 type="text"
@@ -140,7 +141,7 @@ export const ComplaintTracker: React.FC = () => {
                 required
                 placeholder="0000 0000 0000 0000 0000 0000"
                 aria-describedby="tracking-help"
-                className="w-full min-h-[66px] rounded-2xl border-2 border-[#C9C0BA] bg-white px-4 py-4 font-mono text-[clamp(0.95rem,3.5vw,1.4rem)] font-black tracking-[0.07em] text-[#151515] placeholder:font-bold placeholder:text-[#716961] focus:border-[#681822] focus:outline-none focus:ring-4 focus:ring-[#681822]/10 sm:px-5"
+                className="w-full min-h-[66px] rounded-2xl border-2 border-[#C9C0BA] bg-white px-2 py-4 font-mono sm:px-4 text-[clamp(0.95rem,3.5vw,1.4rem)] font-black tracking-normal sm:tracking-[0.07em] text-[#151515] placeholder:font-bold placeholder:text-[#716961] focus:border-[#681822] focus:outline-none focus:ring-4 focus:ring-[#681822]/10 sm:px-5"
               />
               <p id="tracking-help" className="mt-2 flex items-start gap-2 text-sm font-medium leading-relaxed text-[#514A45]">
                 <ShieldCheck className="mt-0.5 size-4 shrink-0 text-[#681822]" aria-hidden="true" />

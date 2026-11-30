@@ -393,3 +393,43 @@
   border: 1px solid var(--card-border);
   color: var(--editorial-black);
 }
+
+
+/* Citizen-only mobile and keyboard ergonomics. Staff styles remain unchanged. */
+.citizen-skip-link {
+  position: fixed;
+  inset-block-start: 8px;
+  inset-inline-start: 12px;
+  z-index: 90;
+  padding: 12px 16px;
+  background: #681822;
+  color: #fff;
+  border-radius: 8px;
+  transform: translateY(-150%);
+}
+.citizen-skip-link:focus { transform: translateY(0); outline: 2px solid currentColor; }
+.citizen-mobile-drawer, .citizen-cookie-banner {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.citizen-cookie-banner { max-height: calc(100dvh - 24px); }
+.citizen-portal :is(a, button, input, textarea, select):focus-visible,
+.citizen-mobile-drawer :is(a, button):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.citizen-portal :is(input, textarea, select, button, a) {
+  scroll-margin-block: 88px 24px;
+}
+.citizen-portal #citizen-main { min-width: 0; scroll-margin-block-start: 80px; }
+@media (max-width: 767px) {
+  .citizen-portal :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]), textarea, select) {
+    font-size: 16px;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .citizen-portal :is(h1,h2,h3,p,dd) { overflow-wrap: anywhere; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .citizen-mobile-drawer, .citizen-skip-link { animation: none !important; transition: none !important; }
+}

@@ -770,6 +770,7 @@ export const SimplifiedComplaintContainer: React.FC = () => {
             <div
               className="h-3.5 sm:h-4 overflow-hidden rounded-full bg-[#EAE7E2]"
               role="progressbar"
+              aria-label={ur ? 'فارم کی پیش رفت' : 'Form progress'}
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={Math.round(progress)}
@@ -785,11 +786,14 @@ export const SimplifiedComplaintContainer: React.FC = () => {
                 const active = itemStage === stage;
                 const passed = itemStage < stage || complete[index];
                 return (
-                  <li key={label}>
+                  <li key={label} className="min-w-0">
                     <button
                       type="button"
+                      aria-label={label}
+                      aria-current={active ? 'step' : undefined}
+                      disabled={itemStage > stage && !complete[index]}
                       onClick={() => (itemStage <= stage || complete[index]) && setStage(itemStage)}
-                      className={`mx-auto flex min-h-9 items-center gap-1.5 sm:gap-2 rounded-full px-1.5 sm:px-2 text-xs sm:text-[13px] font-semibold transition ${
+                      className={`mx-auto flex min-h-11 min-w-11 max-w-full items-center justify-center gap-1.5 sm:gap-2 rounded-full px-1.5 sm:px-2 text-xs sm:text-[13px] font-semibold transition ${
                         active ? 'text-[#681822]' : 'text-[#817A73]'
                       } ${
                         itemStage <= stage || complete[index]
@@ -808,7 +812,7 @@ export const SimplifiedComplaintContainer: React.FC = () => {
                       >
                         {passed ? <Check className="h-3.5 w-3.5" /> : index + 1}
                       </span>
-                      <span className="hidden sm:inline truncate">{label}</span>
+                      <span className="hidden sm:inline min-w-0 truncate">{label}</span>
                     </button>
                   </li>
                 );
