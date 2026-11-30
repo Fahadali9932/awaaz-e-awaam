@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   local-auth:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -27,7 +27,7 @@ jobs:
           node-version: '24'
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 2.54.11
       - run: npm ci
       - name: Initialize disposable Supabase and Mailpit
         shell: bash
@@ -88,7 +88,7 @@ jobs:
           fi
   deployed-preview:
     if: github.event_name == 'pull_request' && github.head_ref == 'feature/citizen-secure-sessions'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
