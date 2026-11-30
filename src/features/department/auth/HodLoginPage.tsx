@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { AwaazLogo } from '../../../components/common/AwaazLogo';
 import { Eye, EyeOff, ArrowRight, ArrowLeft, Sun, Moon, ShieldAlert } from 'lucide-react';
 import { useDepartmentAuth } from '../../../context/DepartmentAuthContext';
-import { supabase } from '../../../lib/supabase';
+import { supabase, isSupabaseConfigured } from '../../../lib/supabase';
 import { useCivicTheme, useDepartmentAtmosphereEffect } from '../hooks/useCivicTheme';
 import {
   type AuthorizedDepartmentKey,
@@ -67,6 +67,8 @@ export const HodLoginPage: React.FC = () => {
 
   // Stage 2 -> Stage 1: Return to department selection
   const handleChangeDepartment = () => {
+    if (mfaStage !== 'none') signOut();
+    setMfaSecret(''); setMfaQr(''); setMfaFactorId(''); setTotpCode(''); setPassword('');
     setSearchParams({});
     setErrorMessage(null);
     setRoleMismatchError(null);
@@ -104,12 +106,13 @@ export const HodLoginPage: React.FC = () => {
 
       // Verify Role Separation at Boundary
       const authSession = (await import('../../../services/staffAuthService')).staffAuthService.getCurrentStaffSession();
-      if (authSession?.userId) {
+      if (!authSession?.userId) { signOut(); throw new Error('Unable to verify staff identity.'); }
+      {
         const verifiedRole = await fieldOperations.getMyRole(
           selectedDeptKey === 'gas' ? 'ssgc' : selectedDeptKey,
           authSession.userId
         );
-        if (verifiedRole === 'officer') {
+        if (verifiedRole === 'officer' || (isSupabaseConfigured() && verifiedRole !== 'head')) {
           signOut();
           setIsLoading(false);
           setRoleMismatchError(
@@ -609,6 +612,7 @@ export const HodLoginPage: React.FC = () => {
                   onClick={() => {
                     setMfaStage('none');
                     setTotpCode('');
+                    setMfaSecret(''); setMfaQr(''); setMfaFactorId('');
                     signOut();
                   }}
                   style={{
