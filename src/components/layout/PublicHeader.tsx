@@ -5,6 +5,7 @@ import { type TranslationKey } from '../../i18n/translations';
 import { LanguageToggle } from '../common/LanguageToggle';
 import { AwaazLogo } from '../common/AwaazLogo';
 import { CitizenCookieNotice } from './CitizenCookieNotice';
+import { CitizenAccountDialog } from '../../features/citizen/account/CitizenAccountDialog';
 import { Menu, X, User, Home, HelpCircle, FolderOpen, PenTool, Search } from 'lucide-react';
 
 export interface NavItemConfig {
@@ -75,6 +76,13 @@ export const PublicHeader: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const openAccount = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    setMobileMenuOpen(false);
+    setAccountOpen(true);
+  };
   const [scrollSection, setScrollSection] = useState<'home' | 'steps' | 'submit' | 'footer'>('home');
   const [darkHeaderActive, setDarkHeaderActive] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -267,6 +275,7 @@ export const PublicHeader: React.FC = () => {
   return (
     <>
       <CitizenCookieNotice />
+      {accountOpen && <CitizenAccountDialog onClose={() => setAccountOpen(false)} fallbackFocus={() => menuButtonRef.current} />}
       {/* ========================================================
           TOP HEADER: Brand (Left), Centered Pill Dock (Center),
           Language & Account Controls (Right)
@@ -365,6 +374,9 @@ export const PublicHeader: React.FC = () => {
 
             <Link
               to="/login"
+              onClick={openAccount}
+              aria-haspopup="dialog"
+              aria-expanded={accountOpen}
               className={`hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[13px] font-ui font-normal transition-colors select-none cursor-pointer ${
                 isDarkHeader
                   ? 'text-[#FFFFFF] hover:text-[#FAF9F7] hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white'
@@ -496,7 +508,9 @@ export const PublicHeader: React.FC = () => {
               <div className="pt-2 mt-1 border-t border-[#E5E3E0]/70">
                 <Link
                   to="/login"
-                  onClick={() => setMobileMenuOpen(false)}
+                  onClick={openAccount}
+                  aria-haspopup="dialog"
+                  aria-expanded={accountOpen}
                   className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-ui text-[#141414] bg-[#E5E3E0]/40 hover:bg-[#E5E3E0]/70 transition-colors"
                 >
                   <User className="w-4 h-4 text-[#323232]" />
