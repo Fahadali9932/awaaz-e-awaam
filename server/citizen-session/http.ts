@@ -3,6 +3,7 @@ import { CitizenSessionService, SessionDenied, SessionUnavailable, type CitizenA
 import { AuthRateLimited } from './provider';
 import type { ProviderTokens } from './security';
 import { describeDevice } from './device';
+import type { CitizenBotVerifier } from './bot';
 
 type LoginProvider = CitizenAuthProvider & { signIn(email: string, password: string): Promise<ProviderTokens> };
 const API = '/api/citizen/session';
@@ -39,7 +40,7 @@ async function readJson(request: Request): Promise<Record<string,unknown>> {
 // Deliberately not attached to production routing until registration, recovery,
 // complaint APIs, staff isolation and preview-browser checks are completed.
 export function createCitizenSessionHandler(
-  service: CitizenSessionService, provider: LoginProvider, trustedOrigin: string,
+  service: CitizenSessionService, provider: LoginProvider, trustedOrigin: string, verifyBot?:CitizenBotVerifier,
 ): (request: Request) => Promise<Response> {
   if (new URL(trustedOrigin).origin !== trustedOrigin || !trustedOrigin.startsWith('https://')) throw new Error('Invalid citizen origin');
   return async (request: Request) => {
@@ -58,6 +59,7 @@ export function createCitizenSessionHandler(
         if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
             typeof password !== 'string' || password.length === 0 || password.length > 1024 ||
             typeof body.remember !== 'boolean') return json({ error: 'Invalid sign-in request' },400);
+        if(verifyBot&&!await verifyBot(request,'login'))return json({error:'Security verification failed. Please try again.',code:'BOT_VERIFICATION_REQUIRED'},403);
         const tokens = await provider.signIn(email,password);
         let issued: Awaited<ReturnType<CitizenSessionService['issue']>>;
         try { issued = await service.issue(tokens,body.remember,describeDevice(request.headers.get('User-Agent'))); }

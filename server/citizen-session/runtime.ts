@@ -6,9 +6,12 @@ import { CitizenSessionService } from './service';
 import { CitizenRecoveryStore, CitizenSessionStore, CitizenEmailFlowStore, type SessionDatabase } from './store';
 import { importSessionKey, privateResponseHeaders, isTrustedMutation } from './security';
 import { allowCitizenRequest } from './rate-limit';
+import { createBotVerifier } from './bot';
 
 export type CitizenRuntime = {
   CITIZEN_SESSIONS_ENABLED?: string;
+  CITIZEN_TURNSTILE_REQUIRED?:string;
+  CITIZEN_TURNSTILE_SECRET?:string;
   CITIZEN_ORIGIN?: string;
   CITIZEN_SESSION_KEY?: string;
   CITIZEN_DB?: SessionDatabase;
@@ -32,6 +35,7 @@ export async function handleCitizenRequest(request:Request,env:CitizenRuntime):P
     if(new URL(request.url).origin!==origin||new URL(origin).origin!==origin||!origin.startsWith('https://')) return unavailable();
     if(request.method!=='GET'&&!isTrustedMutation(request,origin))return new Response(JSON.stringify({error:'Invalid origin'}),{status:403,headers:privateResponseHeaders()});
     const key=await importSessionKey(env.CITIZEN_SESSION_KEY);
+    const verifyBot=env.CITIZEN_TURNSTILE_REQUIRED==='true'?createBotVerifier(env.CITIZEN_TURNSTILE_SECRET??'',new URL(origin).hostname):undefined;
     if(!await allowCitizenRequest(env.CITIZEN_DB,request,env.CITIZEN_SESSION_KEY)) {
       const headers=privateResponseHeaders();headers.set('Content-Type','application/json; charset=utf-8');headers.set('Retry-After','300');
       return new Response(JSON.stringify({error:'Too many requests. Please try again later.'}),{status:429,headers});
@@ -45,8 +49,8 @@ export async function handleCitizenRequest(request:Request,env:CitizenRuntime):P
     if(request.method==='POST'&&['/api/citizen/session/login','/api/citizen/email/register','/api/citizen/email/recover'].includes(path)) {
       const now=Date.now();await Promise.all([store.purgeExpired(now),recovery.purgeExpired(now),flows.purgeExpired(now),store.purgeSecurityHistory(now)]);
     }
-    if(path==='/api/citizen/session'||path.startsWith('/api/citizen/session/'))return await createCitizenSessionHandler(service,provider,origin)(request);
-    if(path.startsWith('/api/citizen/email/'))return await createCitizenEmailHandler(service,provider,recovery,flows,key,origin)(request);
+    if(path==='/api/citizen/session'||path.startsWith('/api/citizen/session/'))return await createCitizenSessionHandler(service,provider,origin,verifyBot)(request);
+    if(path.startsWith('/api/citizen/email/'))return await createCitizenEmailHandler(service,provider,recovery,flows,key,origin,Date.now,verifyBot)(request);
     if(path.startsWith('/api/citizen/data/'))return await createCitizenDataHandler(service,createCitizenUpstream(env.CITIZEN_SUPABASE_ANON_KEY),origin)(request);
     return new Response(null,{status:404,headers:privateResponseHeaders()});
   } catch { return unavailable(); }

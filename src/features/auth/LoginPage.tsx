@@ -8,9 +8,11 @@ import { Mail, Lock, LogIn, ArrowRight, Eye, EyeOff, Shield, AlertCircle } from 
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 import { PasswordRecoveryDialog } from './PasswordRecoveryDialog';
 import { citizenCookieSessionsEnabled, citizenSessionApi } from '../../lib/citizenSessionApi';
+import { useCitizenBotChallenge } from './CitizenBotChallenge';
 
 export const LoginPage: React.FC = () => {
   const { t, isRTL } = useLanguage();
+  const {verify:verifyBot,dialog:botDialog}=useCitizenBotChallenge(isRTL);
   const navigate = useNavigate();
   const location = useLocation();
   const returnTo = (location.state as { from?: string } | null)?.from || '/dashboard';
@@ -52,7 +54,7 @@ export const LoginPage: React.FC = () => {
     setSubmitted(true);
     try {
       if (citizenCookieSessionsEnabled) {
-        await citizenSessionApi.login(email.trim().toLowerCase(),password,remember);
+        await citizenSessionApi.login(email.trim().toLowerCase(),password,remember,await verifyBot('login'));
         navigate(returnTo, { replace: true });
         return;
       }
@@ -96,7 +98,7 @@ export const LoginPage: React.FC = () => {
     setRetrySeconds(15);
     setResetting(true);
     try {
-      if (citizenCookieSessionsEnabled) await citizenSessionApi.recover(normalizedEmail);
+      if (citizenCookieSessionsEnabled) await citizenSessionApi.recover(normalizedEmail,await verifyBot('recover'));
       else {
         const { error: resetError } = await supabase!.auth.resetPasswordForEmail(normalizedEmail, { redirectTo: `${window.location.origin}/reset-password` });
         if (resetError) throw resetError;
@@ -127,6 +129,7 @@ export const LoginPage: React.FC = () => {
 
   return (
     <div className="py-4 sm:py-6">
+      {botDialog}
       {recoveryOpen && <PasswordRecoveryDialog email={resetEmail} error={recoveryError} isRTL={isRTL} resetting={resetting} retrySeconds={retrySeconds} onClose={closeRecovery} onResend={() => void handlePasswordReset(resetEmail)} />}
       <div className="w-full max-w-[540px] mx-auto px-4">
         <div className="text-center space-y-2 mb-5">

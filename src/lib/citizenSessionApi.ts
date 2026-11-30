@@ -28,7 +28,7 @@ async function request<T>(path:string,init:RequestInit={}):Promise<T> {
   }
   return body as T;
 }
-const post=<T>(path:string,body:unknown)=>request<T>(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+const post=<T>(path:string,body:unknown,botToken?:string)=>request<T>(path,{method:'POST',headers:{'Content-Type':'application/json',...(botToken?{'X-Awaaz-Bot-Token':botToken}:{})},body:JSON.stringify(body)});
 export function announceCitizenSession():void {
   window.dispatchEvent(new Event(EVENT));
   try { const channel=new BroadcastChannel(EVENT);channel.postMessage('changed');channel.close(); } catch { /* focus refresh remains available */ }
@@ -50,14 +50,14 @@ export const citizenSessionApi={
     }
     catch(err) { if(err instanceof CitizenApiError&&err.status===401)return null;throw err; }
   },
-  async login(email:string,password:string,remember:boolean) {
-    const result=await post<{citizen:CookieCitizen}>('/session/login',{email,password,remember});
+  async login(email:string,password:string,remember:boolean,botToken?:string) {
+    const result=await post<{citizen:CookieCitizen}>('/session/login',{email,password,remember},botToken);
     void migrateLegacyCitizenSession(result.citizen.id);
     announceCitizenSession();
     return result.citizen;
   },
-  register:(email:string,password:string,fullName:string,phone:string)=>post<{state:'verification'|'duplicate'}>('/email/register',{email,password,fullName,phone}),
-  recover:(email:string)=>post<{state:'verification'}>('/email/recover',{email}),
+  register:(email:string,password:string,fullName:string,phone:string,botToken?:string)=>post<{state:'verification'|'duplicate'}>('/email/register',{email,password,fullName,phone},botToken),
+  recover:(email:string,botToken?:string)=>post<{state:'verification'}>('/email/recover',{email},botToken),
   async exchange(code:string,purpose:'signup'|'recovery') {
     const result=await post<{state:'authenticated'|'recovery';citizen?:CookieCitizen}>('/email/exchange',{code,purpose});
     if(result.state==='authenticated') {

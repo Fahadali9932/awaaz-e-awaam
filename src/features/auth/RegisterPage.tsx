@@ -8,9 +8,11 @@ import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 import { PasswordRecoveryDialog } from './PasswordRecoveryDialog';
 import { PasswordStrength } from './PasswordStrength';
 import { citizenCookieSessionsEnabled, citizenSessionApi } from '../../lib/citizenSessionApi';
+import { useCitizenBotChallenge } from './CitizenBotChallenge';
 
 export const RegisterPage: React.FC = () => {
   const { t, isRTL } = useLanguage();
+  const {verify:verifyBot,dialog:botDialog}=useCitizenBotChallenge(isRTL);
   const navigate = useNavigate();
   const location = useLocation();
   const returnTo = (location.state as { from?: string } | null)?.from || '/dashboard';
@@ -62,7 +64,7 @@ export const RegisterPage: React.FC = () => {
 
     try {
       if (citizenCookieSessionsEnabled) {
-        const result = await citizenSessionApi.register(normalizedEmail,password,fullName,phone);
+        const result = await citizenSessionApi.register(normalizedEmail,password,fullName,phone,await verifyBot('register'));
         setPassword('');setConfirmPassword('');setShowPassword(false);setShowConfirmPassword(false);
         if (result.state === 'duplicate') setDuplicateEmail(normalizedEmail);
         else setVerificationEmail(normalizedEmail);
@@ -102,6 +104,7 @@ export const RegisterPage: React.FC = () => {
 
   return (
     <div className="w-full bg-[#F7F6F3] min-h-[calc(100svh-80px)] flex flex-col justify-center items-center py-6 sm:py-8 px-4">
+      {botDialog}
       {duplicateEmail && <PasswordRecoveryDialog mode="registration" email={duplicateEmail} error={isRTL ? 'یہ ای میل پہلے سے استعمال ہو رہی ہے۔ دوسری ای میل استعمال کریں یا اپنے موجودہ اکاؤنٹ میں سائن ان کریں۔' : 'This email is already being used. Please use another email address or sign in to your existing account.'} duplicateAccount isRTL={isRTL} resetting={false} retrySeconds={0} onClose={() => setDuplicateEmail('')} onResend={() => {}} />}
       {verificationEmail && <PasswordRecoveryDialog mode="registration" email={verificationEmail} error="" isRTL={isRTL} resetting={false} retrySeconds={0} onClose={() => setVerificationEmail('')} onResend={() => {}} />}
       {/* The monument leads on phones; the full-height form/art columns sit side by side on desktop. */}
