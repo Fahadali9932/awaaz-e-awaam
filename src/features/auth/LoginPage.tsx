@@ -6,13 +6,14 @@ import { CivicEmblem } from '../../components/common/CivicEmblem';
 import { useLanguage } from '../../context/LanguageContext';
 import { Mail, Lock, LogIn, ArrowRight, Eye, EyeOff, Shield, AlertCircle } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
+import { classifyCitizenFailure, safeCitizenReturn } from '../citizen/reliability';
 import { PasswordRecoveryDialog } from './PasswordRecoveryDialog';
 
 export const LoginPage: React.FC = () => {
   const { t, isRTL } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
-  const returnTo = (location.state as { from?: string } | null)?.from || '/dashboard';
+  const returnTo = safeCitizenReturn((location.state as { from?: string } | null)?.from);
   const initialError = (location.state as { error?: string } | null)?.error || '';
 
   const [email, setEmail] = useState('');
@@ -57,14 +58,16 @@ export const LoginPage: React.FC = () => {
         .select('role')
         .eq('id', data.user.id)
         .maybeSingle();
-      if (profileError || profile?.role !== 'citizen') {
+      if (profileError) throw profileError;
+      if (profile?.role !== 'citizen') {
         await supabase.auth.signOut();
         throw new Error('This is a department account. Please use the department sign-in page.');
       }
       navigate(returnTo, { replace: true });
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : 'Unable to sign in.';
-      setError(message === 'Invalid login credentials'
+      const failure = classifyCitizenFailure(cause);
+      setError(failure === 'offline' ? (isRTL ? 'انٹرنیٹ کنکشن چیک کریں۔' : 'Check your internet connection.') : failure === 'service' ? (isRTL ? 'سائن ان سروس فی الحال دستیاب نہیں۔' : 'Sign-in service is temporarily unavailable. Try again.') : message === 'Invalid login credentials'
         ? 'Email or password is incorrect. Try again, reset your password, or create an account.'
         : message);
     }

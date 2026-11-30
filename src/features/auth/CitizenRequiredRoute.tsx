@@ -1,4 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { CitizenNotice, retryClass } from '../../components/citizen/CitizenNotice';
+import { useLanguage } from '../../context/LanguageContext';
 import { Navigate, useLocation } from 'react-router-dom';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 
@@ -9,10 +11,14 @@ type CitizenRequiredRouteProps = {
 /** Prevents a public route from opening a live citizen workflow without a verified citizen role. */
 export const CitizenRequiredRoute: React.FC<CitizenRequiredRouteProps> = ({ children }) => {
   const location = useLocation();
-  const [state, setState] = useState<'checking' | 'authenticated' | 'unauthenticated' | 'wrong_portal'>('checking');
+  const { isRTL } = useLanguage();
+  const [retry, setRetry] = useState(0);
+  const hadSession = useRef(false);
+  const [state, setState] = useState<'checking' | 'authenticated' | 'unauthenticated' | 'wrong_portal' | 'unavailable'>('checking');
   const [notice, setNotice] = useState<string>('');
 
   useEffect(() => {
+    setState('checking');
     let active = true;
     let sequence = 0;
     let deferredCheck: ReturnType<typeof setTimeout> | undefined;
@@ -31,19 +37,22 @@ export const CitizenRequiredRoute: React.FC<CitizenRequiredRouteProps> = ({ chil
       const run = ++sequence;
       const isCurrent = () => active && run === sequence;
       try {
-        const { data: sessionData } = await client.auth.getSession();
+        const { data: sessionData, error: sessionError } = await client.auth.getSession();
+        if (sessionError) throw sessionError;
         const user = sessionData.session?.user;
         if (!user) {
           if (isCurrent()) setState('unauthenticated');
           return;
         }
 
-        const { data: profile } = await client
+        hadSession.current = true;
+        const { data: profile, error: profileError } = await client
           .from('profiles')
           .select('role')
           .eq('id', user.id)
           .maybeSingle();
 
+        if (profileError) throw profileError;
         if (!isCurrent()) return;
         if (profile?.role === 'citizen') {
           setState('authenticated');
@@ -59,17 +68,18 @@ export const CitizenRequiredRoute: React.FC<CitizenRequiredRouteProps> = ({ chil
           if (isCurrent()) setState('unauthenticated');
         }
       } catch {
-        if (isCurrent()) setState('unauthenticated');
+        if (isCurrent()) setState('unavailable');
       }
     };
 
     void checkRole();
 
-    const { data: listener } = client.auth.onAuthStateChange((_event, session) => {
+    const { data: listener } = client.auth.onAuthStateChange((event, session) => {
+      if (event === 'INITIAL_SESSION') return;
       if (deferredCheck !== undefined) clearTimeout(deferredCheck);
       if (!session) {
         sequence++;
-        if (active) setState('unauthenticated');
+        if (active) { if (hadSession.current) setNotice(isRTL ? 'آپ کا سیشن ختم ہو گیا ہے۔ دوبارہ سائن ان کریں۔' : 'Your session has ended. Please sign in again.'); setState('unauthenticated'); }
       } else {
         deferredCheck = setTimeout(() => { if (active) void checkRole(); }, 0);
       }
@@ -80,7 +90,7 @@ export const CitizenRequiredRoute: React.FC<CitizenRequiredRouteProps> = ({ chil
       if (deferredCheck !== undefined) clearTimeout(deferredCheck);
       listener.subscription.unsubscribe();
     };
-  }, []);
+  }, [retry, isRTL]);
 
   if (state === 'checking') {
     return (
@@ -89,6 +99,7 @@ export const CitizenRequiredRoute: React.FC<CitizenRequiredRouteProps> = ({ chil
       </div>
     );
   }
+  if (state === 'unavailable') return <CitizenNotice action={<button type="button" className={retryClass} onClick={() => setRetry(n => n + 1)}>{isRTL ? 'دوبارہ کوشش کریں' : 'Try again'}</button>}>{isRTL ? 'اکاؤنٹ کی تصدیق فی الحال دستیاب نہیں۔ دوبارہ کوشش کریں۔' : 'The account service is temporarily unavailable. Please try again.'}</CitizenNotice>;
   if (state === 'wrong_portal') {
     return (
       <Navigate

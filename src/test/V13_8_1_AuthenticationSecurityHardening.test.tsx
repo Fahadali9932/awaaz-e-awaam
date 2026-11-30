@@ -252,6 +252,24 @@ describe('AWAAZ-E-AWAM — PHASE V13.8.1: Authentication Security Hardening', ()
     });
   });
 
+  it('denies protected content and offers retry on a configured service outage', async () => {
+    mockIsConfigured = true;
+    mockSupabaseClient = {
+      auth: {
+        getSession: vi.fn().mockResolvedValue({ data: { session: null }, error: { status: 503, message: 'Service unavailable' } }),
+        onAuthStateChange: vi.fn().mockReturnValue({ data: { subscription: { unsubscribe: vi.fn() } } }),
+      },
+    };
+    render(<MemoryRouter initialEntries={['/dashboard']}><Routes>
+      <Route path="/dashboard" element={<CitizenRequiredRoute><ProtectedTarget /></CitizenRequiredRoute>} />
+      <Route path="/login" element={<RouteWatcher />} />
+    </Routes></MemoryRouter>);
+    expect(await screen.findByRole('alert')).toHaveTextContent('The account service is temporarily unavailable.');
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+    expect(screen.queryByTestId('protected-content')).toBeNull();
+    expect(screen.queryByTestId('current-path')).toBeNull();
+  });
+
   // -------------------------------------------------------------------------
   // Scenario 8: Legitimately authenticated citizen -> Authorized
   // -------------------------------------------------------------------------

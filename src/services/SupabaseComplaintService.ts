@@ -299,9 +299,7 @@ export class SupabaseComplaintService implements IComplaintService {
         p_tracking_hash: trackingHash,
       });
 
-      if (error) {
-        return fallback.trackGuestComplaint(trackingNumber);
-      }
+      if (error) throw error;
 
       if (!data || data.found !== true) {
         return {
@@ -322,10 +320,7 @@ export class SupabaseComplaintService implements IComplaintService {
         public_issues: data.public_issues,
       };
     } catch {
-      return {
-        found: false,
-        error: "We couldn't find a complaint with that number. Check it and try again.",
-      };
+      throw new Error('Tracking service unavailable. Please try again.');
     }
   }
 

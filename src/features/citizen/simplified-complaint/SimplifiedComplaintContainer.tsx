@@ -1,3 +1,4 @@
+import { useUnsavedComplaintWarning, classifyCitizenFailure } from '../reliability';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -205,6 +206,8 @@ export const SimplifiedComplaintContainer: React.FC = () => {
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
   const [evidenceNotice, setEvidenceNotice] = useState('');
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const dirty = !submission && Boolean(Object.values(formData.applicant).some(Boolean) || formData.complaint.description.trim() || formData.location.locality || formData.location.publicLocation || photo || incidentPin);
+  useUnsavedComplaintWarning(dirty, ur ? 'نامکمل شکایت چھوڑنے سے کچھ معلومات ضائع ہو سکتی ہیں۔ جاری رکھیں؟' : 'Leaving this unfinished complaint may lose some information. Continue?');
   const [searchParams] = useSearchParams();
   const [isTestMode, setIsTestMode] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
@@ -308,6 +311,9 @@ export const SimplifiedComplaintContainer: React.FC = () => {
         if (nextUid !== currentUserId) {
           // Cross-identity switch: Blank out all previous form data immediately
           setFormData(INITIAL_FORM);
+          setPhoto(null);
+          setPhotoPreviewUrl(null);
+          setIncidentPin(null);
           setErrors({});
           setCurrentUserId(nextUid);
           hydrateSafeDraft(nextUid);
@@ -543,7 +549,8 @@ export const SimplifiedComplaintContainer: React.FC = () => {
       setActiveClarification(null);
       setSubmission(result);
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Unable to submit complaint.';
+      const failure = classifyCitizenFailure(error);
+      const message = failure === 'offline' ? (ur ? 'انٹرنیٹ کنکشن چیک کریں۔' : 'Check your internet connection.') : failure === 'service' ? (ur ? 'جمع کرانے کی تصدیق نہیں ہو سکی۔ دوبارہ بھیجنے سے پہلے اپنی شکایات چیک کریں۔' : 'Submission could not be confirmed. Check your complaints before retrying to avoid a duplicate.') : error instanceof Error ? error.message : 'Unable to submit complaint.';
       const code = (error as { code?: string })?.code || '';
       setErrors((current) => ({ ...current, submit: message, submitCode: code }));
     } finally {
