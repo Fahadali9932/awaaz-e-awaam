@@ -1,4 +1,5 @@
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { citizenCookieSessionsEnabled, citizenDataApi, CitizenApiError } from '../lib/citizenSessionApi';
 import type {
   Complaint,
   ComplaintStatus,
@@ -138,11 +139,14 @@ const safeSubmissionError = async (cause: unknown): Promise<ComplaintSubmissionE
 };
 
 export class SupabaseComplaintService implements IComplaintService {
+  private readonly cookieSessions: boolean;
+  constructor(cookieSessions = false) { this.cookieSessions = cookieSessions; }
   async getComplaints(): Promise<Complaint[]> {
     return this.getCitizenComplaints();
   }
 
   async getCitizenComplaints(citizenId?: string): Promise<Complaint[]> {
+    if (this.cookieSessions) return (await citizenDataApi.list()).map(mapComplaintRow);
     if (!isSupabaseConfigured() || !supabase) return fallback.getCitizenComplaints(citizenId);
     try {
       let query: any = supabase
@@ -160,6 +164,10 @@ export class SupabaseComplaintService implements IComplaintService {
   }
 
   async getComplaintByReference(referenceNumber: string): Promise<Complaint | null> {
+    if (this.cookieSessions) {
+      const rows = await citizenDataApi.byReference(referenceNumber);
+      return rows.length ? mapComplaintRow(rows[0]) : null;
+    }
     if (!isSupabaseConfigured() || !supabase) return fallback.getComplaintByReference(referenceNumber);
     const cleaned = referenceNumber.trim();
     const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(cleaned);
@@ -177,7 +185,7 @@ export class SupabaseComplaintService implements IComplaintService {
   }
 
   async submitComplaint(input: ComplaintSubmissionInput): Promise<SubmissionResult> {
-    if (!isSupabaseConfigured() || !supabase) return fallback.submitComplaint(input);
+    if (!this.cookieSessions && (!isSupabaseConfigured() || !supabase)) return fallback.submitComplaint(input);
 
     const geoCheck = verifySindhLocation(input.incidentLatitude, input.incidentLongitude);
     if (!geoCheck.eligible) {
@@ -209,10 +217,19 @@ export class SupabaseComplaintService implements IComplaintService {
     const form = new FormData();
     form.append('payload', JSON.stringify(payload));
     form.append('photo', photo, 'incident.' + extension);
-    const { data, error } = await supabase.functions.invoke('submit-classified-complaint', { body: form });
-    if (error) {
-      const subError = await safeSubmissionError(error);
-      throw subError;
+    let data: any;
+    if (this.cookieSessions) {
+      try { data = await citizenDataApi.submit(form); }
+      catch (err) {
+        if (err instanceof CitizenApiError && err.status === 401) throw new ComplaintSubmissionError('Your session has expired. Sign in again before submitting.', 'AUTHENTICATION_REQUIRED');
+        if (err instanceof CitizenApiError && err.status === 403) throw new ComplaintSubmissionError('Please use a citizen account to submit a complaint.', 'CITIZEN_ACCOUNT_REQUIRED');
+        if (err instanceof CitizenApiError && [400,413].includes(err.status)) throw new ComplaintSubmissionError('Please review the complaint details and try again. Your entered details have not been cleared.', 'VALIDATION_FAILED');
+        throw new ComplaintSubmissionError('We could not submit the complaint right now. Your entered details are still here; please try again shortly.', 'SUBMISSION_UNAVAILABLE');
+      }
+    } else {
+      const result = await supabase!.functions.invoke('submit-classified-complaint', { body: form });
+      if (result.error) throw await safeSubmissionError(result.error);
+      data = result.data;
     }
     if (data?.error) {
       const serverCode = typeof data.code === 'string' ? data.code : 'SUBMISSION_UNAVAILABLE';
@@ -274,7 +291,7 @@ export class SupabaseComplaintService implements IComplaintService {
     }>;
     error?: string;
   }> {
-    if (!isSupabaseConfigured() || !supabase) {
+    if (!this.cookieSessions && (!isSupabaseConfigured() || !supabase)) {
       return fallback.trackGuestComplaint(trackingNumber);
     }
 
@@ -295,9 +312,9 @@ export class SupabaseComplaintService implements IComplaintService {
         .map((b) => b.toString(16).padStart(2, '0'))
         .join('');
 
-      const { data, error } = await supabase.rpc('get_guest_complaint_status', {
-        p_tracking_hash: trackingHash,
-      });
+      const { data, error } = this.cookieSessions
+        ? { data: await citizenDataApi.track(trackingHash), error: null }
+        : await supabase!.rpc('get_guest_complaint_status', { p_tracking_hash: trackingHash });
 
       if (error) {
         return fallback.trackGuestComplaint(trackingNumber);
@@ -333,12 +350,12 @@ export class SupabaseComplaintService implements IComplaintService {
     referenceNumber: string,
     claimCode: string
   ): Promise<{ success: boolean; complaintId?: string; referenceNumber?: string; error?: string }> {
-    if (!isSupabaseConfigured() || !supabase) {
+    if (!this.cookieSessions && (!isSupabaseConfigured() || !supabase)) {
       return fallback.claimComplaint(referenceNumber, claimCode);
     }
 
-    const { data: sessionData } = await supabase.auth.getSession();
-    if (!sessionData.session?.user) {
+    const sessionData = this.cookieSessions ? null : (await supabase!.auth.getSession()).data;
+    if (!this.cookieSessions && !sessionData?.session?.user) {
       return {
         success: false,
         error: 'Please sign in or create a citizen account before claiming a complaint.',
@@ -361,10 +378,15 @@ export class SupabaseComplaintService implements IComplaintService {
       claimCodeHash = cleanCode;
     }
 
-    const { data, error } = await supabase.rpc('claim_guest_complaint', {
-      p_reference_number: cleanRef,
-      p_claim_code_hash: claimCodeHash,
-    });
+    let data: any;
+    let error: { message?: string } | null = null;
+    if (this.cookieSessions) {
+      try { data = await citizenDataApi.claim(cleanRef,claimCodeHash); }
+      catch (err) { error = { message: err instanceof CitizenApiError && err.status === 401 ? 'Please sign in before claiming a complaint.' : 'Invalid reference number or claim code. Please check and try again.' }; }
+    } else {
+      const result = await supabase!.rpc('claim_guest_complaint', { p_reference_number: cleanRef, p_claim_code_hash: claimCodeHash });
+      data = result.data; error = result.error;
+    }
 
     if (error) {
       return {
@@ -604,3 +626,4 @@ export class SupabaseComplaintService implements IComplaintService {
 }
 
 export const supabaseComplaintService = new SupabaseComplaintService();
+export const citizenComplaintService = citizenCookieSessionsEnabled ? new SupabaseComplaintService(true) : supabaseComplaintService;
