@@ -53,6 +53,8 @@ jobs:
       - name: Production build
         if: success() || failure()
         run: npm run build
+      - name: Measure initial JavaScript performance budget
+        run: node scripts/check-initial-bundle.mjs
       - name: Prepare and validate non-indexable hosting package
         env:
           VITE_SUPABASE_URL: https://jvbulmmdwovtgaxojxhn.supabase.co
