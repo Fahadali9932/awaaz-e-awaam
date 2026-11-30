@@ -15,6 +15,20 @@ export const AppLayout: React.FC = () => {
 
   const isSubmit = location.pathname === '/submit' || location.pathname === '/write-complaint';
 
+  if (location.pathname === '/account') {
+    return (
+      <div className="flex min-h-screen w-full flex-col bg-[#F7F6F3] text-[#141414] selection:bg-[#681822] selection:text-white">
+        <PublicHeader />
+        <main className="w-full flex-1 pt-20 sm:pt-24">
+          <Outlet />
+        </main>
+        <footer className="mx-auto w-full max-w-[1000px] px-4 pb-6 text-sm text-[#625D58] sm:px-8">
+          <div className="border-t border-[#DEDAD5] pt-4">Awaaz-e-Awam</div>
+        </footer>
+      </div>
+    );
+  }
+
   if (isHome) {
     return (
       <div className="min-h-screen flex flex-col w-full bg-[#F7F6F3] text-[#141414] overflow-visible selection:bg-[#681822] selection:text-[#FFFFFF]">
