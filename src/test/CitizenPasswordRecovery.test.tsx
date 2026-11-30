@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { LanguageProvider } from '../context/LanguageContext';
 import { LoginPage } from '../features/auth/LoginPage';
@@ -17,6 +17,7 @@ describe('Citizen password recovery', () => {
   });
   afterEach(() => {
     cleanup();
+    vi.useRealTimers();
     localStorage.removeItem('preferred_language');
   });
 
@@ -29,7 +30,9 @@ describe('Citizen password recovery', () => {
   it('normalizes the email and requests the existing password-reset route', async () => {
     resetPasswordForEmail.mockResolvedValue({ error: null });
     requestRecovery();
-    expect(await screen.findByRole('status')).toHaveTextContent(/password-reset link has been sent/i);
+    expect(await screen.findByRole('status')).toHaveTextContent(/Password reset requested for:/i);
+    expect(screen.getByRole('status')).toHaveTextContent('citizen@example.com');
+    expect(screen.getByRole('button', { name: /Resend in \d+s/i })).toBeDisabled();
     expect(screen.getByRole('link', { name: 'Open Gmail' })).toHaveAttribute('href', 'https://mail.google.com/mail/');
     expect(resetPasswordForEmail).toHaveBeenCalledWith('citizen@example.com', {
       redirectTo: window.location.origin + '/reset-password',
@@ -50,6 +53,22 @@ describe('Citizen password recovery', () => {
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
+  it('keeps resend disabled for 15 seconds and allows a retry after the cooldown', async () => {
+    vi.useFakeTimers();
+    resetPasswordForEmail.mockResolvedValue({ error: null });
+    requestRecovery();
+    await act(async () => {});
+    expect(screen.getByRole('button', { name: 'Resend in 15s' })).toBeDisabled();
+    act(() => { vi.advanceTimersByTime(14_000); });
+    expect(screen.getByRole('button', { name: 'Resend in 1s' })).toBeDisabled();
+    act(() => { vi.advanceTimersByTime(1_000); });
+    const resend = screen.getByRole('button', { name: 'Resend reset email' });
+    expect(resend).toBeEnabled();
+    fireEvent.click(resend);
+    await act(async () => {});
+    expect(resetPasswordForEmail).toHaveBeenCalledTimes(2);
+  });
+
   it('blocks overlapping password-reset requests', async () => {
     let finish!: (result: { error: null }) => void;
     resetPasswordForEmail.mockReturnValue(new Promise(resolve => { finish = resolve; }));
@@ -58,7 +77,7 @@ describe('Citizen password recovery', () => {
     expect(pending).toBeDisabled();
     fireEvent.click(pending);
     expect(resetPasswordForEmail).toHaveBeenCalledTimes(1);
-    finish({ error: null });
-    await waitFor(() => expect(screen.getByRole('button', { name: /Forgot password/i })).toBeEnabled());
+    await act(async () => { finish({ error: null }); });
+    expect(screen.getByRole('button', { name: /Resend in \d+s/i })).toBeDisabled();
   });
 });
