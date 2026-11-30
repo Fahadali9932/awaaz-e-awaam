@@ -60,12 +60,14 @@ export const RegisterPage: React.FC = () => {
       const { data, error: authError } = await supabase.auth.signUp({
         email: normalizedEmail,
         password,
-        options: { data: { full_name: fullName.trim(), phone: phone.trim() }, emailRedirectTo: window.location.origin },
+        options: { data: { full_name: fullName.trim(), phone: phone.trim() }, emailRedirectTo: `${window.location.origin}/dashboard` },
       });
       if (authError) throw authError;
       if (data.session) {
         navigate(returnTo, { replace: true });
       } else {
+        setPassword('');
+        setConfirmPassword('');
         setNotice(true);
       }
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to create your account.'); }
@@ -89,13 +91,39 @@ export const RegisterPage: React.FC = () => {
 
             {/* Main Heading & Subtitle */}
             <h1 className="font-display font-black text-[clamp(1.85rem,5.8vw,2.45rem)] text-[#171717] tracking-[-0.035em] leading-[1.12] mb-2">
-              {t('authRegisterTitle')}
+              {notice ? (isRTL ? 'اپنی ای میل کی تصدیق کریں' : 'Verify your email') : t('authRegisterTitle')}
             </h1>
             <p className="text-base text-[#514B46] leading-relaxed mb-5 sm:mb-6">
-              {t('authRegisterSubtitle')}
+              {notice ? (isRTL ? 'اپنے اکاؤنٹ کی تصدیق مکمل کریں۔' : 'Complete your account verification.') : t('authRegisterSubtitle')}
             </p>
 
             {/* Registration Form */}
+            {notice ? (
+              <div className="space-y-5 py-2">
+                <div role="status" className="rounded-xl border border-[#E5E1DE] bg-[#FAF9F7] p-5 text-start">
+                  <Mail className="mb-3 h-6 w-6 text-[#681822]" aria-hidden="true" />
+                  <p className="text-sm font-semibold text-[#171717]">{isRTL ? 'تصدیقی ای میل چیک کریں' : 'Check your inbox'}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-[#514B46]">{isRTL
+                    ? 'اگر اس ای میل سے اکاؤنٹ بنایا جا سکتا ہے تو تصدیقی ای میل بھیج دی گئی ہے۔ ای میل میں دیا گیا تصدیقی لنک کھولیں تاکہ اپنے اکاؤنٹ میں داخل ہو سکیں۔'
+                    : 'If this address can be registered, a confirmation email has been sent. Open the verification link in your email to access your account.'}</p>
+                  <p className="mt-2 break-all text-sm font-medium text-[#171717]" dir="ltr">{email.trim().toLowerCase()}</p>
+                  <p className="mt-3 text-xs leading-relaxed text-[#625D58]">{isRTL
+                    ? 'اپنا ان باکس اور اسپیم فولڈر چیک کریں۔ اگر آپ Gmail استعمال کرتے ہیں تو درست اکاؤنٹ منتخب کریں۔'
+                    : 'Check your inbox and spam folder. If you use Gmail, select the correct account.'}</p>
+                </div>
+                <a href="https://mail.google.com/mail/" target="_blank" rel="noopener noreferrer" className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#681822] px-4 text-sm font-bold text-white transition-colors hover:bg-[#52131b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#681822]">
+                  <Mail className="h-4 w-4" aria-hidden="true" />
+                  {isRTL ? 'Gmail کھولیں' : 'Open Gmail'}
+                </a>
+                <p className="text-center text-xs leading-relaxed text-[#625D58]">{isRTL
+                  ? 'اگر پہلے سے اکاؤنٹ ہے تو سائن ان کریں یا پاس ورڈ دوبارہ بنائیں۔'
+                  : 'Already registered? Sign in or reset your password.'}</p>
+                <div className="flex flex-wrap items-center justify-center gap-4 text-sm font-semibold text-[#681822]">
+                  <button type="button" onClick={() => setNotice(false)} className="hover:underline">{isRTL ? 'ای میل تبدیل کریں' : 'Change email'}</button>
+                  <Link to="/login" className="hover:underline">{isRTL ? 'سائن ان کریں' : 'Sign in'}</Link>
+                </div>
+              </div>
+            ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">{error}</p>}
               {/* Full Name */}
@@ -273,9 +301,7 @@ export const RegisterPage: React.FC = () => {
                   )}
                 </button>
               </div>
-              {notice && <p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-700">{isRTL
-                ? 'اگر اس ای میل سے اکاؤنٹ بنایا جا سکتا ہے تو تصدیقی ای میل بھیج دی گئی ہے۔ اپنا ان باکس اور اسپیم فولڈر چیک کریں۔ اگر پہلے سے اکاؤنٹ ہے تو سائن ان کریں یا پاس ورڈ دوبارہ بنائیں۔'
-                : 'If this address can be registered, a confirmation email has been sent. Check your inbox and spam folder. If you already have an account, sign in or reset your password.'}</p>}
+
 
               {/* Divider & Secondary Action */}
               <div className="relative my-2 pt-0.5">
@@ -302,6 +328,7 @@ export const RegisterPage: React.FC = () => {
                 </p>
               </div>
             </form>
+            )}
           </div>
 
           {/* Account security note */}
