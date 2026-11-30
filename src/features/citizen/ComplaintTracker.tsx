@@ -3,7 +3,8 @@ import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { AlertCircle, ArrowRight, CheckCircle2, Clock3, FolderOpen, MapPinned, RotateCcw, Search, ShieldCheck } from 'lucide-react';
 import { Button } from '../../components/common/Button';
 import { useLanguage } from '../../context/LanguageContext';
-import { complaintService } from '../../services';
+import { complaintService, citizenComplaintService } from '../../services';
+import { citizenCookieSessionsEnabled } from '../../lib/citizenSessionApi';
 import {
   getConfirmedDepartments,
   getTrackingCopy,
@@ -48,7 +49,7 @@ export const ComplaintTracker: React.FC = () => {
     setError('');
     setRecord(null);
     try {
-      const result = await complaintService.trackGuestComplaint(digits);
+      const result = await (citizenCookieSessionsEnabled ? citizenComplaintService : complaintService).trackGuestComplaint(digits);
       if (result?.found) setRecord(result);
       else setError(result?.error || (ur ? 'یہ ٹریکنگ نمبر نہیں ملا۔ دوبارہ چیک کریں۔' : 'We could not find this complaint. Check the number and try again.'));
     } catch {
