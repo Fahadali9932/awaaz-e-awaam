@@ -61,6 +61,7 @@ export const citizenSessionApi={
     return result;
   },
   async logout() { await post('/session/logout',{});announceCitizenSession(); },
+  async activity() { await post('/session/activity',{}); },
   async devices() { return (await request<{devices:CitizenDevice[]}>('/session/devices')).devices; },
   async revoke(deviceId:string) { await post('/session/devices/revoke',{deviceId});announceCitizenSession(); },
 };
@@ -80,4 +81,25 @@ export function exchangeCitizenLink(code:string,purpose:'signup'|'recovery') {
   const promise=citizenSessionApi.exchange(code,purpose);
   inFlightExchange={code,purpose,promise};
   return promise;
+}
+
+// No background polling is counted as user activity. Input events are
+// coalesced to at most one authenticated activity call per minute.
+export function startCitizenActivity():()=>void {
+  if(!citizenCookieSessionsEnabled)return ()=>{};
+  let active=true,authenticated=false,last=0,sequence=0;
+  const check=()=>{
+    const run=++sequence;
+    void citizenSessionApi.current().then(user=>{if(active&&run===sequence)authenticated=Boolean(user);}).catch(()=>{if(active&&run===sequence)authenticated=false;});
+  };
+  const activity=(event:Event)=>{
+    if(!event.isTrusted||!authenticated||document.visibilityState!=='visible'||Date.now()-last<60_000)return;
+    last=Date.now();
+    void citizenSessionApi.activity().catch(err=>{if(err instanceof CitizenApiError&&err.status===401){authenticated=false;announceCitizenSession();}});
+  };
+  check();
+  const unsubscribe=subscribeCitizenSession(check);
+  document.addEventListener('pointerdown',activity,{passive:true});
+  document.addEventListener('keydown',activity);
+  return ()=>{active=false;unsubscribe();document.removeEventListener('pointerdown',activity);document.removeEventListener('keydown',activity);};
 }
