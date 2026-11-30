@@ -1,0 +1,74 @@
+// The preview gate is intentionally off unless explicitly enabled at build time.
+// Staff authentication continues using its original Supabase client.
+export const citizenCookieSessionsEnabled = import.meta.env.VITE_CITIZEN_COOKIE_SESSIONS === 'true';
+
+export type CookieCitizen = { id:string;email:string };
+export type CitizenDevice = {device_id:string;created_at:number;last_seen_at:number;absolute_expires_at:number;remember_me:0|1;current:boolean};
+export class CitizenApiError extends Error {
+  readonly status:number;
+  readonly code?:string;
+  constructor(message:string,status:number,code?:string) { super(message);this.status=status;this.code=code; }
+}
+const BASE='/api/citizen';
+const EVENT='awaaz:citizen-session-changed';
+
+async function request<T>(path:string,init:RequestInit={}):Promise<T> {
+  const headers=new Headers(init.headers);
+  if (init.method && init.method!=='GET') headers.set('X-Awaaz-CSRF','1');
+  const res=await fetch(BASE+path,{...init,headers,credentials:'same-origin',cache:'no-store',redirect:'error'});
+  let body:unknown;
+  try { body=await res.json(); } catch { throw new CitizenApiError('Secure citizen service unavailable',res.status); }
+  if (!res.ok) {
+    const details=body as {error?:string;code?:string}|null;
+    if (res.status===401 && path.startsWith('/data/')) announceCitizenSession();
+    throw new CitizenApiError(details?.error||'Citizen request failed',res.status,details?.code);
+  }
+  return body as T;
+}
+const post=<T>(path:string,body:unknown)=>request<T>(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+export function announceCitizenSession():void {
+  window.dispatchEvent(new Event(EVENT));
+  try { const channel=new BroadcastChannel(EVENT);channel.postMessage('changed');channel.close(); } catch { /* focus refresh remains available */ }
+}
+export function subscribeCitizenSession(callback:()=>void):()=>void {
+  window.addEventListener(EVENT,callback);
+  window.addEventListener('focus',callback);
+  let channel:BroadcastChannel|undefined;
+  try { channel=new BroadcastChannel(EVENT);channel.onmessage=callback; } catch { /* optional browser feature */ }
+  return ()=>{window.removeEventListener(EVENT,callback);window.removeEventListener('focus',callback);channel?.close();};
+}
+
+export const citizenSessionApi={
+  async current():Promise<CookieCitizen|null> {
+    try { return (await request<{citizen:CookieCitizen}>('/session')).citizen; }
+    catch(err) { if(err instanceof CitizenApiError&&err.status===401)return null;throw err; }
+  },
+  async login(email:string,password:string,remember:boolean) {
+    const result=await post<{citizen:CookieCitizen}>('/session/login',{email,password,remember});
+    announceCitizenSession();
+    return result.citizen;
+  },
+  register:(email:string,password:string,fullName:string,phone:string)=>post<{state:'verification'|'duplicate'}>('/email/register',{email,password,fullName,phone}),
+  recover:(email:string)=>post<{state:'verification'}>('/email/recover',{email}),
+  async exchange(code:string,purpose:'signup'|'recovery') {
+    const result=await post<{state:'authenticated'|'recovery';citizen?:CookieCitizen}>('/email/exchange',{code,purpose});
+    if(result.state==='authenticated')announceCitizenSession();
+    return result;
+  },
+  async updatePassword(password:string) {
+    const result=await post<{state:'password_changed';revocationConfirmed:boolean}>('/email/password',{password});
+    announceCitizenSession();
+    return result;
+  },
+  async logout() { await post('/session/logout',{});announceCitizenSession(); },
+  async devices() { return (await request<{devices:CitizenDevice[]}>('/session/devices')).devices; },
+  async revoke(deviceId:string) { await post('/session/devices/revoke',{deviceId});announceCitizenSession(); },
+};
+
+export const citizenDataApi={
+  list:()=>request<unknown[]>('/data/complaints'),
+  byReference:(reference:string)=>request<unknown[]>('/data/complaint?'+new URLSearchParams({reference})),
+  submit:(body:FormData)=>request<any>('/data/submit',{method:'POST',body}),
+  track:(trackingHash:string)=>post<any>('/data/track',{trackingHash}),
+  claim:(reference:string,claimHash:string)=>post<any>('/data/claim',{reference,claimHash}),
+};
