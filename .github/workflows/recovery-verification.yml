@@ -51,3 +51,7 @@ jobs:
       - name: Production build
         if: success() || failure()
         run: npm run build
+      - name: Prepare and validate non-indexable hosting package
+        env:
+          VITE_SUPABASE_URL: https://jvbulmmdwovtgaxojxhn.supabase.co
+        run: node scripts/prepare-recovered-hosting.mjs
