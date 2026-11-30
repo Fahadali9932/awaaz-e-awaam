@@ -62,11 +62,16 @@ export interface RecoveryStore {
 }
 type EmailProvider=Pick<SupabaseCitizenProvider,'register'|'requestRecovery'|'exchangeCode'|'validateCitizen'|'updatePassword'|'revokeAllProviderSessions'|'revoke'>;
 import { sealTokens, openTokens } from './security';
+import type { CitizenEmailFlowStore } from './store';
+async function emailHash(email:string):Promise<string> {
+  const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(email.trim().toLowerCase())));
+  return Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+}
 
 // PKCE callbacks must originate from the initiating browser. If the link is
 // opened elsewhere, signup can be followed by normal sign-in, and recovery
 // must be requested again on the intended device. Do not weaken PKCE.
-export function createCitizenEmailHandler(service:CitizenSessionService,provider:EmailProvider,recovery:RecoveryStore,key:CryptoKey,origin:string,clock=Date.now) {
+export function createCitizenEmailHandler(service:CitizenSessionService,provider:EmailProvider,recovery:RecoveryStore,flows:CitizenEmailFlowStore,key:CryptoKey,origin:string,clock=Date.now) {
   return async (request:Request):Promise<Response> => {
     const url=new URL(request.url);
     const path=url.pathname;
@@ -88,7 +93,9 @@ export function createCitizenEmailHandler(service:CitizenSessionService,provider
           const result=await provider.register(email,password,fullName.trim(),phone.trim(),challenge,origin+'/dashboard');
           if (result==='duplicate') return json({state:'duplicate'});
         } else await provider.requestRecovery(email,challenge,origin+'/reset-password');
-        return json({state:'verification'},200,[cookie(FLOW_COOKIE,(signup?'signup':'recovery')+'.'+verifier,MAX_FLOW_SECONDS)]);
+        const purpose=signup?'signup':'recovery';
+        await flows.create({id_hash:await hashIdentifier(verifier),purpose,email_hash:await emailHash(email),expires_at:clock()+MAX_FLOW_SECONDS*1000});
+        return json({state:'verification'},200,[cookie(FLOW_COOKIE,purpose+'.'+verifier,MAX_FLOW_SECONDS)]);
       }
       if (request.method==='POST' && path===ROOT+'/exchange') {
         let body:Record<string,unknown>;
@@ -96,9 +103,11 @@ export function createCitizenEmailHandler(service:CitizenSessionService,provider
         const flow=FLOW_PATTERN.exec(getCookie(request,FLOW_COOKIE));
         const code=body.code;
         if (!flow || typeof code!=='string'||!/^[A-Za-z0-9_-]{1,200}$/.test(code) || body.purpose!==flow[1]) return json({error:'Open the email link in the browser where you requested it, or request a new link.'},400);
+        const recorded=await flows.consume(await hashIdentifier(flow[2]),flow[1] as 'signup'|'recovery',clock());
+        if(!recorded)return json({error:'Email verification expired. Request a new link.'},400,[cookie(FLOW_COOKIE,'',0)]);
         const tokens=await provider.exchangeCode(code,flow[2]);
         const citizen=await provider.validateCitizen(tokens.accessToken);
-        if (!citizen) {
+        if (!citizen || await emailHash(citizen.email)!==recorded.email_hash) {
           try { await provider.revoke(tokens.accessToken); } catch { /* do not expose credentials */ }
           return json({error:'Citizen account required'},403,[cookie(FLOW_COOKIE,'',0)]);
         }
