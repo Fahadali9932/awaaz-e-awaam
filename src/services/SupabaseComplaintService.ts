@@ -219,7 +219,7 @@ export class SupabaseComplaintService implements IComplaintService {
     form.append('photo', photo, 'incident.' + extension);
     let data: any;
     if (this.cookieSessions) {
-      try { data = await citizenDataApi.submit(form); }
+      try { data = await citizenDataApi.submit(form,input.expectedCitizenId); }
       catch (err) {
         if (err instanceof CitizenApiError && err.status === 401) throw new ComplaintSubmissionError('Your session has expired. Sign in again before submitting.', 'AUTHENTICATION_REQUIRED');
         if (err instanceof CitizenApiError && err.status === 403) throw new ComplaintSubmissionError('Please use a citizen account to submit a complaint.', 'CITIZEN_ACCOUNT_REQUIRED');
