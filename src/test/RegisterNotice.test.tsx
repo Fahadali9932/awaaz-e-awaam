@@ -44,7 +44,13 @@ describe('Citizen registration confirmation notice', () => {
     expect(notice).toHaveTextContent(/If this address can be registered/i);
     expect(notice).toHaveTextContent(/Check your inbox and spam folder/i);
     expect(notice).not.toHaveTextContent(/Supabase|2\/hour/i);
+    expect(screen.getByRole('heading', { name: 'Verify your email' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Open Gmail' })).toHaveAttribute('href', 'https://mail.google.com/mail/');
+    expect(screen.queryByLabelText(/^Password/i)).not.toBeInTheDocument();
     expect(signUp).toHaveBeenCalledTimes(1);
+    expect(signUp).toHaveBeenCalledWith(expect.objectContaining({
+      options: expect.objectContaining({ emailRedirectTo: window.location.origin + '/dashboard' }),
+    }));
   });
 
   it('renders the notice in Urdu without internal provider limits', async () => {
