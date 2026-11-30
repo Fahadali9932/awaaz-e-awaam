@@ -91,6 +91,8 @@ export function createCitizenDataHandler(service: CitizenSessionService, upstrea
         }
         result = await upstream('/rest/v1/complaints?'+query.toString(),token);
       } else if (route === ROOT+'/submit') {
+        const expected = request.headers.get('X-Awaaz-Expected-Citizen');
+        if (expected !== (active?.citizen.id ?? 'guest')) return response({error:'Session identity changed. Verify the active account before submitting.',code:'AUTHENTICATION_REQUIRED'},401);
         const contentType = request.headers.get('Content-Type') ?? '';
         if (!contentType.toLowerCase().startsWith('multipart/form-data;')) return response({error:'Invalid submission'},400);
         let bytes: Uint8Array<ArrayBuffer>;
