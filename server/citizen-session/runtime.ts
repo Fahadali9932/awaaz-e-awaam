@@ -4,7 +4,8 @@ import { createCitizenEmailHandler } from './email';
 import { SupabaseCitizenProvider } from './provider';
 import { CitizenSessionService } from './service';
 import { CitizenRecoveryStore, CitizenSessionStore, CitizenEmailFlowStore, type SessionDatabase } from './store';
-import { importSessionKey, privateResponseHeaders } from './security';
+import { importSessionKey, privateResponseHeaders, isTrustedMutation } from './security';
+import { allowCitizenRequest } from './rate-limit';
 
 export type CitizenRuntime = {
   CITIZEN_SESSIONS_ENABLED?: string;
@@ -29,13 +30,21 @@ export async function handleCitizenRequest(request:Request,env:CitizenRuntime):P
   try {
     const origin=env.CITIZEN_ORIGIN;
     if(new URL(request.url).origin!==origin||new URL(origin).origin!==origin||!origin.startsWith('https://')) return unavailable();
+    if(request.method!=='GET'&&!isTrustedMutation(request,origin))return new Response(JSON.stringify({error:'Invalid origin'}),{status:403,headers:privateResponseHeaders()});
     const key=await importSessionKey(env.CITIZEN_SESSION_KEY);
+    if(!await allowCitizenRequest(env.CITIZEN_DB,request,env.CITIZEN_SESSION_KEY)) {
+      const headers=privateResponseHeaders();headers.set('Content-Type','application/json; charset=utf-8');headers.set('Retry-After','300');
+      return new Response(JSON.stringify({error:'Too many requests. Please try again later.'}),{status:429,headers});
+    }
     const provider=new SupabaseCitizenProvider(env.VITE_SUPABASE_URL,env.CITIZEN_SUPABASE_ANON_KEY);
     const store=new CitizenSessionStore(env.CITIZEN_DB);
     const recovery=new CitizenRecoveryStore(env.CITIZEN_DB);
     const flows=new CitizenEmailFlowStore(env.CITIZEN_DB);
     const service=new CitizenSessionService(store,provider,key);
     const path=new URL(request.url).pathname;
+    if(request.method==='POST'&&['/api/citizen/session/login','/api/citizen/email/register','/api/citizen/email/recover'].includes(path)) {
+      const now=Date.now();await Promise.all([store.purgeExpired(now),recovery.purgeExpired(now),flows.purgeExpired(now)]);
+    }
     if(path==='/api/citizen/session'||path.startsWith('/api/citizen/session/'))return await createCitizenSessionHandler(service,provider,origin)(request);
     if(path.startsWith('/api/citizen/email/'))return await createCitizenEmailHandler(service,provider,recovery,flows,key,origin)(request);
     if(path.startsWith('/api/citizen/data/'))return await createCitizenDataHandler(service,createCitizenUpstream(env.CITIZEN_SUPABASE_ANON_KEY),origin)(request);
