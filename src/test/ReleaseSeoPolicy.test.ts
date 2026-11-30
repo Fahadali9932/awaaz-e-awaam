@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getReleaseSeoPolicy, PUBLIC_INDEXABLE_PATHS } from '../services/releaseSeo';
+import { getReleaseSeoPolicy, PUBLIC_INDEXABLE_PATHS, PUBLIC_PAGE_DESCRIPTIONS, getWebsiteStructuredData } from '../services/releaseSeo';
 
 describe('release SEO policy', () => {
   it('allows indexing only for the selected public information routes', () => {
@@ -31,4 +31,14 @@ describe('release SEO policy', () => {
       });
     }
   });
+});
+
+it('provides distinct descriptions for every indexable route and a truthful homepage identity', () => {
+  const descriptions = PUBLIC_INDEXABLE_PATHS.map(path => PUBLIC_PAGE_DESCRIPTIONS[path]);
+  expect(descriptions.every(description => typeof description === 'string' && description.length > 30)).toBe(true);
+  expect(new Set(descriptions).size).toBe(PUBLIC_INDEXABLE_PATHS.length);
+  const schema = getWebsiteStructuredData('https://awaaz-e-awam.pages.dev');
+  expect(schema).toMatchObject({'@type':'WebSite', name:'Awaaz-e-Awam', url:'https://awaaz-e-awam.pages.dev/'});
+  expect(schema.alternateName).toContain('آوازِ عوام');
+  expect(schema.description).toContain('academic');
 });

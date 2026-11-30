@@ -4,12 +4,14 @@ import { createHash } from 'node:crypto';
 import { readFile, writeFile, readdir, stat, rm } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { loadEnv } from 'vite';
+import { PUBLIC_INDEXABLE_PATHS, PUBLIC_PAGE_DESCRIPTIONS, getWebsiteStructuredData } from '../src/services/releaseSeo.ts';
+import { PRIMARY_SITE_ORIGIN } from '../src/services/siteOrigin.ts';
 
 const dist = resolve('dist');
-const primarySiteOrigin = 'https://awaaz-e-awam.pages.dev';
+const primarySiteOrigin = PRIMARY_SITE_ORIGIN;
 const hostingTarget = process.env.HOSTING_TARGET || 'pages';
 assert.ok(['pages', 'worker'].includes(hostingTarget), 'HOSTING_TARGET must be pages or worker');
-const workerNoIndex = hostingTarget === 'worker';
+const workerNoIndex = hostingTarget === 'worker' || Boolean(process.env.CF_PAGES_BRANCH && process.env.CF_PAGES_BRANCH !== 'main');
 const index = await readFile(join(dist, 'index.html'), 'utf8');
 assert.match(index, /<title>Awaaz-e-Awam<\/title>/);
 assert.match(index, /<meta\s+name="robots"\s+content="index,follow"\s*\/?\s*>/i);
@@ -50,7 +52,13 @@ const headers = [
   '  Cross-Origin-Opener-Policy: same-origin-allow-popups',
   ...(workerNoIndex ? ['  X-Robots-Tag: noindex, nofollow, noarchive'] : []),
   '',
+  '/admin',
+  '  X-Robots-Tag: noindex, nofollow, noarchive',
+  '',
   '/admin/*',
+  '  X-Robots-Tag: noindex, nofollow, noarchive',
+  '',
+  '/department',
   '  X-Robots-Tag: noindex, nofollow, noarchive',
   '',
   '/department/*',
@@ -132,21 +140,42 @@ await writeFile(join(dist, 'robots.txt'), [
         'Disallow: /register',
         'Disallow: /reset-password',
         'Disallow: /submit',
+        'Disallow: /write-complaint',
+        'Disallow: /offline',
         'Disallow: /track',
         `Sitemap: ${primarySiteOrigin}/sitemap.xml`,
       ]),
   '',
 ].join('\n'));
-await writeFile(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>${primarySiteOrigin}/</loc></url>
-  <url><loc>${primarySiteOrigin}/about</loc></url>
-  <url><loc>${primarySiteOrigin}/contact</loc></url>
-  <url><loc>${primarySiteOrigin}/faq</loc></url>
-  <url><loc>${primarySiteOrigin}/privacy-policy</loc></url>
-  <url><loc>${primarySiteOrigin}/terms-of-use</loc></url>
-</urlset>
-`);
+// Static canonical metadata is visible even before JavaScript executes.
+// Existing public routes receive their own HTML shell; no additional routes are created.
+const escapeAttribute = value => value.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+for (const path of PUBLIC_INDEXABLE_PATHS) {
+  const canonical = primarySiteOrigin + path;
+  const description = escapeAttribute(PUBLIC_PAGE_DESCRIPTIONS[path]);
+  let page = index
+    .replace(/<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i, '<meta name="description" content="' + description + '" />')
+    .replace(/<meta property="og:description" content="[^"]*"\s*\/?>/i, '<meta property="og:description" content="' + description + '" />')
+    .replace(/<meta name="twitter:description" content="[^"]*"\s*\/?>/i, '<meta name="twitter:description" content="' + description + '" />')
+    .replace(/<link rel="canonical" href="[^"]*"\s*\/?>/i, '<link rel="canonical" href="' + canonical + '" />')
+    .replace(/<meta property="og:url" content="[^"]*"\s*\/?>/i, '<meta property="og:url" content="' + canonical + '" />');
+  if (workerNoIndex) page = page.replace('content="index,follow"', 'content="noindex,nofollow,noarchive"');
+  if (path === '/' && !workerNoIndex) {
+    const schema = JSON.stringify(getWebsiteStructuredData(primarySiteOrigin)).replaceAll('<', '\\u003c');
+    page = page.replace('</head>', '<script id="awaaz-website-schema" type="application/ld+json">' + schema + '</script>\n</head>');
+  }
+  assert.ok(page.includes('rel="canonical" href="' + canonical + '"'));
+  assert.ok(page.includes('name="description" content="' + description + '"'));
+  assert.equal(page.includes('id="awaaz-website-schema"'), path === '/' && !workerNoIndex);
+  assert.ok(page.includes('content="' + (workerNoIndex ? 'noindex,nofollow,noarchive' : 'index,follow') + '"'));
+  await writeFile(join(dist, path === '/' ? 'index.html' : path.slice(1) + '.html'), page);
+}
+const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+  (workerNoIndex ? '' : PUBLIC_INDEXABLE_PATHS.map(path => '  <url><loc>' + primarySiteOrigin + path + '</loc></url>').join('\n')) + '\n</urlset>\n';
+await writeFile(join(dist, 'sitemap.xml'), sitemap);
+for (const path of PUBLIC_INDEXABLE_PATHS) {
+  assert.equal(sitemap.includes('<loc>' + primarySiteOrigin + path + '</loc>'), !workerNoIndex);
+}
 const config = JSON.parse(await readFile('wrangler.jsonc', 'utf8'));
 assert.equal(config.name, 'awaaz-e-awam');
 assert.equal(config.assets.directory, './dist');
