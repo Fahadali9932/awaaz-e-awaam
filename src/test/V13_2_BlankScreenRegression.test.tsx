@@ -18,12 +18,12 @@ describe('V13.2 Blank Screen & Route Rendering Regression Prevention', () => {
     expect(screen.getByText(/YOUR COMPLAINT\./i)).toBeInTheDocument();
   });
 
-  it('renders complaint submission page (/submit) successfully', () => {
+  it('renders complaint submission page (/submit) successfully', async () => {
     window.history.pushState({}, '', '/submit');
     const { container } = render(<App />);
 
     expect(container.innerHTML).not.toBe('');
-    expect(screen.getByText(/LOCAL AI TEST MODE/i)).toBeInTheDocument();
+    expect(await screen.findByText(/LOCAL AI TEST MODE/i)).toBeInTheDocument();
     expect(screen.getByText(/V11 Champion \(Run004 • SHA: E4D04293\)/i)).toBeInTheDocument();
   });
 
@@ -32,7 +32,7 @@ describe('V13.2 Blank Screen & Route Rendering Regression Prevention', () => {
     render(<App />);
 
     // 1. Toggle Local AI Test Mode
-    const toggle = screen.getByLabelText(/Toggle Local AI Test Mode/i);
+    const toggle = await screen.findByLabelText(/Toggle Local AI Test Mode/i);
     expect(toggle).toBeInTheDocument();
     fireEvent.click(toggle);
 

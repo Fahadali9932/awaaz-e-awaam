@@ -54,6 +54,7 @@ jobs:
         if: success() || failure()
         run: npm run build
       - name: Measure initial JavaScript performance budget
+        if: success() || failure()
         run: node scripts/check-initial-bundle.mjs
       - name: Prepare and validate non-indexable hosting package
         env:

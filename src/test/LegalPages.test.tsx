@@ -7,7 +7,7 @@ import { privacyContent as privacyPolicyContent } from '../features/information/
 import { termsContent as termsOfUseContent } from '../features/information/content/termsContent';
 
 describe('Legal Pages (Privacy Policy & Terms of Use)', () => {
-  it('renders Privacy Policy at /privacy-policy with verified disclosures', () => {
+  it('renders Privacy Policy at /privacy-policy with verified disclosures', async () => {
     render(
       <LanguageProvider>
         <MemoryRouter initialEntries={['/privacy-policy']}>
@@ -17,7 +17,7 @@ describe('Legal Pages (Privacy Policy & Terms of Use)', () => {
     );
 
     // H1 check
-    expect(screen.getByRole('heading', { level: 1, name: /privacy policy/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: /privacy policy/i })).toBeInTheDocument();
 
     // Substantive section checks
     expect(screen.getByRole('heading', { level: 2, name: /information you share/i })).toBeInTheDocument();
@@ -30,7 +30,7 @@ describe('Legal Pages (Privacy Policy & Terms of Use)', () => {
     expect(termsLinks[0]).toHaveAttribute('href', '/terms-of-use');
   });
 
-  it('renders Terms of Use at /terms-of-use with prototype limitations', () => {
+  it('renders Terms of Use at /terms-of-use with prototype limitations', async () => {
     render(
       <LanguageProvider>
         <MemoryRouter initialEntries={['/terms-of-use']}>
@@ -40,7 +40,7 @@ describe('Legal Pages (Privacy Policy & Terms of Use)', () => {
     );
 
     // H1 check
-    expect(screen.getByRole('heading', { level: 1, name: /terms of use/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: /terms of use/i })).toBeInTheDocument();
 
     // Prototype status and limitation checks
     expect(screen.getByRole('heading', { level: 2, name: /about the service/i })).toBeInTheDocument();
@@ -53,7 +53,7 @@ describe('Legal Pages (Privacy Policy & Terms of Use)', () => {
     expect(privacyLinks[0]).toHaveAttribute('href', '/privacy-policy');
   });
 
-  it('redirects legacy /privacy to /privacy-policy', () => {
+  it('redirects legacy /privacy to /privacy-policy', async () => {
     render(
       <LanguageProvider>
         <MemoryRouter initialEntries={['/privacy']}>
@@ -62,10 +62,10 @@ describe('Legal Pages (Privacy Policy & Terms of Use)', () => {
       </LanguageProvider>
     );
 
-    expect(screen.getByRole('heading', { level: 1, name: /privacy policy/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: /privacy policy/i })).toBeInTheDocument();
   });
 
-  it('redirects legacy /terms to /terms-of-use', () => {
+  it('redirects legacy /terms to /terms-of-use', async () => {
     render(
       <LanguageProvider>
         <MemoryRouter initialEntries={['/terms']}>
@@ -74,10 +74,10 @@ describe('Legal Pages (Privacy Policy & Terms of Use)', () => {
       </LanguageProvider>
     );
 
-    expect(screen.getByRole('heading', { level: 1, name: /terms of use/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: /terms of use/i })).toBeInTheDocument();
   });
 
-  it('renders localized Urdu content for Privacy Policy and Terms of Use', () => {
+  it('renders localized Urdu content for Privacy Policy and Terms of Use', async () => {
     // Save Urdu preference in localStorage
     localStorage.setItem('preferred_language', 'ur');
 
@@ -90,7 +90,7 @@ describe('Legal Pages (Privacy Policy & Terms of Use)', () => {
     );
 
     // Urdu H1 and sections
-    expect(screen.getByRole('heading', { level: 1, name: /رازداری کی پالیسی/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: /رازداری کی پالیسی/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: /معلومات جو آپ فراہم کرتے ہیں/i })).toBeInTheDocument();
 
     // Restore to English

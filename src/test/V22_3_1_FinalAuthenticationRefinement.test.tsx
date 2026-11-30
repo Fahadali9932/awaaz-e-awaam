@@ -252,7 +252,7 @@ describe('AWAAZ-E-AWAM — V22.3.1: Final Authentication Design Refinement & Rol
         </MemoryRouter>
       );
 
-      expect(screen.getByRole('link', { name: /Awaaz-e-Awam Home/i })).toBeInTheDocument();
+      expect(await screen.findByRole('link', { name: /Awaaz-e-Awam Home/i })).toBeInTheDocument();
     });
 
     it('redirects /department/login?role=head to /department/head/login', async () => {
@@ -264,7 +264,7 @@ describe('AWAAZ-E-AWAM — V22.3.1: Final Authentication Design Refinement & Rol
         </MemoryRouter>
       );
 
-      expect(screen.getByTestId('hod-login-page')).toBeInTheDocument();
+      expect(await screen.findByTestId('hod-login-page')).toBeInTheDocument();
       expect(screen.getAllByText(/SBCA/i).length).toBeGreaterThanOrEqual(1);
     });
 
@@ -277,7 +277,7 @@ describe('AWAAZ-E-AWAM — V22.3.1: Final Authentication Design Refinement & Rol
         </MemoryRouter>
       );
 
-      expect(screen.getByTestId('officer-login-page')).toBeInTheDocument();
+      expect(await screen.findByTestId('officer-login-page')).toBeInTheDocument();
       expect(screen.getByText(/SSGC/i)).toBeInTheDocument();
     });
   });

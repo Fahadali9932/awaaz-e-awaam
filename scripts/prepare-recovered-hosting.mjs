@@ -1,7 +1,7 @@
 // Build-only preparation for the existing Cloudflare Worker. Never deploys.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFile, writeFile, readdir, stat } from 'node:fs/promises';
+import { readFile, writeFile, readdir, stat, rm } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { loadEnv } from 'vite';
 
@@ -151,6 +151,7 @@ const config = JSON.parse(await readFile('wrangler.jsonc', 'utf8'));
 assert.equal(config.name, 'awaaz-e-awam');
 assert.equal(config.assets.directory, './dist');
 assert.equal(config.assets.not_found_handling, 'single-page-application');
+await rm(join(dist, '.vite'), { recursive: true, force: true });
 let count = 0;
 async function check(dir) {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
