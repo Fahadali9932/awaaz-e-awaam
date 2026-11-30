@@ -72,3 +72,12 @@ export const citizenDataApi={
   track:(trackingHash:string)=>post<any>('/data/track',{trackingHash}),
   claim:(reference:string,claimHash:string)=>post<any>('/data/claim',{reference,claimHash}),
 };
+
+// React StrictMode may mount twice; exchange each one-use code only once per page.
+let inFlightExchange: {code:string;purpose:'signup'|'recovery';promise:ReturnType<typeof citizenSessionApi.exchange>}|undefined;
+export function exchangeCitizenLink(code:string,purpose:'signup'|'recovery') {
+  if(inFlightExchange?.code===code&&inFlightExchange.purpose===purpose)return inFlightExchange.promise;
+  const promise=citizenSessionApi.exchange(code,purpose);
+  inFlightExchange={code,purpose,promise};
+  return promise;
+}
