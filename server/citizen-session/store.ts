@@ -114,3 +114,18 @@ export class CitizenRecoveryStore {
     await this.db.prepare('DELETE FROM citizen_password_recoveries WHERE id_hash IN (SELECT id_hash FROM citizen_password_recoveries WHERE expires_at<=? LIMIT 200)').bind(now).run();
   }
 }
+
+export type EmailFlow = {id_hash:string;purpose:'signup'|'recovery';email_hash:string;expires_at:number};
+export class CitizenEmailFlowStore {
+  private readonly db:SessionDatabase;
+  constructor(db:SessionDatabase){this.db=db;}
+  async create(row:EmailFlow):Promise<void>{
+    await this.db.prepare('INSERT INTO citizen_email_flows (id_hash,purpose,email_hash,expires_at) VALUES (?,?,?,?)').bind(row.id_hash,row.purpose,row.email_hash,row.expires_at).run();
+  }
+  async consume(idHash:string,purpose:'signup'|'recovery',now:number):Promise<EmailFlow|null>{
+    return this.db.prepare('DELETE FROM citizen_email_flows WHERE id_hash=? AND purpose=? AND expires_at>? RETURNING id_hash,purpose,email_hash,expires_at').bind(idHash,purpose,now).first<EmailFlow>();
+  }
+  async purgeExpired(now:number):Promise<void>{
+    await this.db.prepare('DELETE FROM citizen_email_flows WHERE id_hash IN (SELECT id_hash FROM citizen_email_flows WHERE expires_at<=? LIMIT 200)').bind(now).run();
+  }
+}
