@@ -39,3 +39,11 @@ CREATE TABLE IF NOT EXISTS citizen_email_flows (
   expires_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS citizen_email_flow_expiry_idx ON citizen_email_flows(expires_at);
+
+-- Short-lived edge throttles; only keyed digests of IP addresses are retained.
+CREATE TABLE IF NOT EXISTS citizen_rate_limits (
+  bucket TEXT PRIMARY KEY,
+  hits INTEGER NOT NULL CHECK(hits>0),
+  expires_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS citizen_rate_limits_expiry_idx ON citizen_rate_limits(expires_at);
