@@ -11,6 +11,7 @@ import { FaqPage } from '../features/information/pages/FaqPage';
 import { ComplaintForm } from '../features/citizen/ComplaintForm';
 import { ComplaintTracker } from '../features/citizen/ComplaintTracker';
 import { KarachiIssuesMapPage } from '../features/citizen/KarachiIssuesMapPage';
+import { CitizenAccountPage } from '../features/citizen/account/CitizenAccountPage';
 import { CitizenDashboard } from '../features/citizen/CitizenDashboard';
 import { LoginPage } from '../features/auth/LoginPage';
 import { RegisterPage } from '../features/auth/RegisterPage';
@@ -72,6 +73,7 @@ export const AppRoutes: React.FC = () => {
         <Route path="/karachi-map" element={<KarachiIssuesMapPage />} />
         <Route path="/track/:referenceNumber" element={<ComplaintTracker />} />
         {/* Citizen Auth routes */}
+        <Route path="/account" element={<CitizenAccountPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />

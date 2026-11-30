@@ -106,31 +106,27 @@ describe('PublicHeader Component', () => {
 
     const accountLink = screen.getByRole('link', { name: /account/i });
     expect(accountLink).toBeInTheDocument();
-    expect(accountLink).toHaveAttribute('href', '/login');
+    expect(accountLink).toHaveAttribute('href', '/account');
 
     const brand = screen.getByText('Awaaz-e-Awam');
     expect(brand).toBeInTheDocument();
   });
 
-  it('opens account dialog from desktop without changing the current route', () => {
+  it('navigates to account from desktop', () => {
     renderWithProviders();
-    const before = window.location.pathname;
     fireEvent.click(screen.getByRole('link', { name: /account/i }));
-    const dialog = screen.getByRole('dialog', { name: /your awaaz-e-awam account/i });
-    expect(dialog).toBeInTheDocument();
-    expect(within(dialog).getByRole('link', { name: /sign in/i })).toHaveAttribute('href', '/login');
-    expect(window.location.pathname).toBe(before);
-    fireEvent.click(within(dialog).getByRole('button', { name: /close account/i }));
-    expect(screen.queryByRole('dialog', { name: /your awaaz-e-awam account/i })).not.toBeInTheDocument();
+    expect(window.location.pathname).toBe('/account');
+    window.history.replaceState(null, '', '/');
   });
 
-  it('opens account from mobile menu and closes the menu', () => {
+  it('navigates to account from mobile menu and closes the menu', () => {
     renderWithProviders();
     fireEvent.click(screen.getByLabelText(/open navigation menu/i));
     const mobile = screen.getByRole('dialog', { name: /mobile navigation/i });
     fireEvent.click(within(mobile).getByRole('link', { name: /account/i }));
     expect(screen.queryByRole('dialog', { name: /mobile navigation/i })).not.toBeInTheDocument();
-    expect(screen.getByRole('dialog', { name: /your awaaz-e-awam account/i })).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/account');
+    window.history.replaceState(null, '', '/');
   });
 
   it('renders navigation links in the exact required sequence: Home, How It Works, Write, My Complaints, Track', () => {
