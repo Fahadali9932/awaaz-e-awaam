@@ -26,7 +26,7 @@ export const privacyContent: InfoDocumentContent = {
         id: 'storage-and-privacy',
         title: 'Storage and Privacy',
         paragraphs: [
-          'Complaint text remains in your active browser session while you interact with the form and is not transmitted to a permanent remote database. We do not use tracking cookies. The only preference retained in your browser is your chosen interface language (English or Urdu) in local storage.',
+          'Submitted complaints and account information are stored in a protected database. Limited draft data may remain in browser session storage. Essential browser storage supports authentication, language and cookie preferences. Cookie preferences are remembered for up to 180 days. We do not use analytics, advertising or tracking cookies. You can review cookie settings in the footer.',
         ],
       },
       {
@@ -40,7 +40,7 @@ export const privacyContent: InfoDocumentContent = {
         id: 'questions-and-updates',
         title: 'Questions and Updates',
         paragraphs: [
-          'As an academic project at Greenwich University in Karachi, inquiries regarding this policy can be shared through authorized institutional academic channels. If persistent user accounts or live municipal routing are introduced in the future, this policy will be updated here prior to release.',
+          'As an academic project at Greenwich University in Karachi, inquiries regarding this policy can be shared through authorized institutional academic channels. This academic platform is not an official municipal complaint system. We will update this policy as data handling changes.',
         ],
       },
     ],
@@ -70,7 +70,7 @@ export const privacyContent: InfoDocumentContent = {
         id: 'storage-and-privacy',
         title: 'ڈیٹا کا ذخیرہ اور رازداری',
         paragraphs: [
-          'شکایت کا متن صرف فارم کے استعمال کے دوران آپ کے براؤزر سیشن میں رہتا ہے اور کسی بیرونی ڈیٹا بیس میں محفوظ نہیں ہوتا۔ ہم ٹریکنگ کوکیز استعمال نہیں کرتے۔ آپ کے براؤزر میں صرف زبان کا انتخاب (انگریزی یا اردو) محفوظ رہتا ہے۔',
+          'جمع شدہ شکایات اور اکاؤنٹ کی معلومات محفوظ ڈیٹا بیس میں رکھی جاتی ہیں۔ مسودے کی محدود معلومات براؤزر سیشن میں رہ سکتی ہیں۔ ضروری براؤزر اسٹوریج تصدیق، زبان اور کوکیز کی ترجیحات کے لیے استعمال ہوتی ہے۔ کوکیز کی ترجیحات زیادہ سے زیادہ ۱۸۰ دن محفوظ رہتی ہیں۔ ہم تجزیاتی، اشتہاری یا ٹریکنگ کوکیز استعمال نہیں کرتے۔ آپ صفحے کے آخر سے کوکیز کی ترتیبات دیکھ سکتے ہیں۔',
         ],
       },
       {
@@ -84,7 +84,7 @@ export const privacyContent: InfoDocumentContent = {
         id: 'questions-and-updates',
         title: 'سوالات اور ترامیم',
         paragraphs: [
-          'گرین وچ یونیورسٹی کے تعلیمی منصوبے کے تحت پالیسی سے متعلق سوالات تعلیمی ذرائع کے ذریعے پوچھے جا سکتے ہیں۔ مستقبل میں باقاعدہ اکاؤنٹس یا حکومتی پورٹل سے منسلک ہونے کی صورت میں اس پالیسی کو پہلے سے اپ ڈیٹ کر دیا جائے گا۔',
+          'گرین وچ یونیورسٹی کے تعلیمی منصوبے کے تحت پالیسی سے متعلق سوالات تعلیمی ذرائع کے ذریعے پوچھے جا سکتے ہیں۔ یہ تعلیمی پلیٹ فارم سرکاری بلدیاتی شکایتی نظام نہیں ہے۔ ڈیٹا کے استعمال میں تبدیلی کی صورت میں یہ پالیسی اپ ڈیٹ کی جائے گی۔',
         ],
       },
     ],
