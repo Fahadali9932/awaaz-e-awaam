@@ -1,4 +1,4 @@
-import { CitizenSessionStore, type StoredSession, type SessionDevice } from './store';
+import { CitizenSessionStore, type StoredSession, type SessionDevice, type SecurityEvent } from './store';
 import {
   MAX_SESSION_MS, REMEMBER_SESSION_MS, IDLE_SESSION_MS, REMEMBER_IDLE_MS, REFRESH_LEASE_MS,
   hashIdentifier, randomIdentifier, sealTokens, openTokens, type ProviderTokens, isSessionIdentifier,
@@ -40,7 +40,7 @@ export class CitizenSessionService {
 
   // Call only after a trusted server-side Auth exchange. An existing cookie is
   // never reused, even if the browser supplies one, preventing fixation.
-  async issue(tokens: ProviderTokens, remember: boolean): Promise<{ identifier: string; citizen: CitizenIdentity }> {
+  async issue(tokens: ProviderTokens, remember: boolean, deviceLabel = 'Unknown device'): Promise<{ identifier: string; citizen: CitizenIdentity }> {
     const citizen = await this.provider.validateCitizen(tokens.accessToken);
     if (!citizen) throw new SessionDenied('Citizen account required');
     const now = this.clock();
@@ -52,6 +52,7 @@ export class CitizenSessionService {
       id_hash: idHash,
       device_id: crypto.randomUUID(),
       user_id: citizen.id,
+      device_label: deviceLabel,
       encrypted_tokens: await sealTokens(this.key,idHash,tokens),
       created_at: now,
       last_seen_at: now,
@@ -153,6 +154,14 @@ export class CitizenSessionService {
   // Only call after a provider-verified password recovery for this citizen.
   async revokeCitizenSessions(userId: string): Promise<void> {
     await this.store.revokeAll(userId);
+  }
+
+  async securityEvents(active:ActiveCitizenSession):Promise<SecurityEvent[]> {
+    return this.store.securityEvents(active.citizen.id,this.clock());
+  }
+
+  async recordPasswordChange(userId:string,deviceLabel:string):Promise<void> {
+    await this.store.recordPasswordChange(userId,this.clock(),deviceLabel);
   }
 
   async revokeAll(active: ActiveCitizenSession): Promise<void> {

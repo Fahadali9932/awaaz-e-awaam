@@ -5,7 +5,8 @@ import { migrateLegacyCitizenSession } from './legacyCitizenSession';
 export { citizenCookieSessionsEnabled };
 
 export type CookieCitizen = { id:string;email:string };
-export type CitizenDevice = {device_id:string;created_at:number;last_seen_at:number;absolute_expires_at:number;remember_me:0|1;current:boolean};
+export type CitizenDevice = {device_id:string;device_label:string;created_at:number;last_seen_at:number;absolute_expires_at:number;remember_me:0|1;current:boolean};
+export type CitizenSecurityEvent={event_id:number;kind:'sign_in'|'session_ended'|'password_changed';device_label:string;occurred_at:number};
 export class CitizenApiError extends Error {
   readonly status:number;
   readonly code?:string;
@@ -72,6 +73,7 @@ export const citizenSessionApi={
   },
   async logout() { await post('/session/logout',{});announceCitizenSession(); },
   async activity() { await post('/session/activity',{}); },
+  async securityEvents() { return (await request<{events:CitizenSecurityEvent[]}>('/session/security-events')).events; },
   async devices() { return (await request<{devices:CitizenDevice[]}>('/session/devices')).devices; },
   async revoke(deviceId:string) { await post('/session/devices/revoke',{deviceId});announceCitizenSession(); },
 };

@@ -1,6 +1,7 @@
 import { randomIdentifier, isSessionIdentifier, hashIdentifier, privateResponseHeaders, isTrustedMutation, readSessionCookie, sessionCookie, clearSessionCookie } from './security';
 import { SessionDenied, type CitizenSessionService } from './service';
 import { AuthRateLimited, type SupabaseCitizenProvider } from './provider';
+import { describeDevice } from './device';
 
 const ROOT = '/api/citizen/email';
 const FLOW_COOKIE = '__Host-awaaz-email-flow';
@@ -117,7 +118,7 @@ export function createCitizenEmailHandler(service:CitizenSessionService,provider
           await recovery.create({id_hash:hash,user_id:citizen.id,encrypted_tokens:await sealTokens(key,hash,tokens),expires_at:clock()+MAX_RECOVERY_SECONDS*1000});
           return json({state:'recovery'},200,[cookie(FLOW_COOKIE,'',0),cookie(RECOVERY_COOKIE,identifier,MAX_RECOVERY_SECONDS)]);
         }
-        const issued=await service.issue(tokens,false);
+        const issued=await service.issue(tokens,false,describeDevice(request.headers.get('User-Agent')));
         const previous=readSessionCookie(request.headers.get('Cookie'));
         if (previous) {
           try { await service.logout(previous); }
@@ -146,6 +147,7 @@ export function createCitizenEmailHandler(service:CitizenSessionService,provider
         catch { return json({error:'Password could not be changed. Request a new link.'},400,[cookie(RECOVERY_COOKIE,'',0)]); }
         // Local sessions must be revoked even if provider global logout fails.
         let revoked=true;
+        try { await service.recordPasswordChange(citizen.id,describeDevice(request.headers.get('User-Agent'))); } catch { /* password already changed; do not misreport failure */ }
         try { await service.revokeCitizenSessions(citizen.id); } catch { revoked=false; }
         try { await provider.revokeAllProviderSessions(tokens.accessToken); } catch { revoked=false; }
         return json({state:'password_changed',revocationConfirmed:revoked},200,[cookie(RECOVERY_COOKIE,'',0),clearSessionCookie()]);

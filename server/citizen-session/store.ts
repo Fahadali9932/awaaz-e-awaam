@@ -13,6 +13,7 @@ export interface StoredSession {
   id_hash: string;
   device_id: string;
   user_id: string;
+  device_label?: string;
   encrypted_tokens: string;
   created_at: number;
   last_seen_at: number;
@@ -24,6 +25,7 @@ export interface StoredSession {
 }
 export interface SessionDevice {
   device_id: string;
+  device_label: string;
   created_at: number;
   last_seen_at: number;
   absolute_expires_at: number;
@@ -36,8 +38,8 @@ export class CitizenSessionStore {
 
   async create(row: StoredSession): Promise<void> {
     await this.db.prepare(
-      'INSERT INTO citizen_sessions (id_hash,device_id,user_id,encrypted_tokens,created_at,last_seen_at,idle_expires_at,absolute_expires_at,remember_me,version,refresh_lease_until) VALUES (?,?,?,?,?,?,?,?,?,?,?)'
-    ).bind(row.id_hash,row.device_id,row.user_id,row.encrypted_tokens,row.created_at,row.last_seen_at,row.idle_expires_at,row.absolute_expires_at,row.remember_me,row.version,row.refresh_lease_until).run();
+      'INSERT INTO citizen_sessions (id_hash,device_id,user_id,device_label,encrypted_tokens,created_at,last_seen_at,idle_expires_at,absolute_expires_at,remember_me,version,refresh_lease_until) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)'
+    ).bind(row.id_hash,row.device_id,row.user_id,row.device_label??'Unknown device',row.encrypted_tokens,row.created_at,row.last_seen_at,row.idle_expires_at,row.absolute_expires_at,row.remember_me,row.version,row.refresh_lease_until).run();
   }
 
   read(idHash: string): Promise<StoredSession | null> {
@@ -83,7 +85,7 @@ export class CitizenSessionStore {
 
   async listDevices(userId: string, now: number): Promise<SessionDevice[]> {
     const result = await this.db.prepare(
-      'SELECT device_id,created_at,last_seen_at,absolute_expires_at,remember_me FROM citizen_sessions WHERE user_id=? AND idle_expires_at>? AND absolute_expires_at>? ORDER BY last_seen_at DESC'
+      'SELECT device_id,device_label,created_at,last_seen_at,absolute_expires_at,remember_me FROM citizen_sessions WHERE user_id=? AND idle_expires_at>? AND absolute_expires_at>? ORDER BY last_seen_at DESC'
     ).bind(userId,now,now).all<SessionDevice>();
     return result.results;
   }
@@ -91,6 +93,19 @@ export class CitizenSessionStore {
   async revokeDevice(userId: string, deviceId: string): Promise<boolean> {
     const result = await this.db.prepare('DELETE FROM citizen_sessions WHERE user_id=? AND device_id=?').bind(userId,deviceId).run();
     return result.meta.changes === 1;
+  }
+
+  async securityEvents(userId:string,now:number):Promise<SecurityEvent[]> {
+    const result=await this.db.prepare('SELECT event_id,kind,device_label,occurred_at FROM citizen_security_events WHERE user_id=? AND occurred_at>=? ORDER BY occurred_at DESC,event_id DESC LIMIT 50').bind(userId,now-90*86400000).all<SecurityEvent>();
+    return result.results;
+  }
+
+  async recordPasswordChange(userId:string,now:number,deviceLabel:string):Promise<void> {
+    await this.db.prepare("INSERT INTO citizen_security_events(user_id,kind,device_label,occurred_at) VALUES(?,'password_changed',?,?)").bind(userId,deviceLabel,now).run();
+  }
+
+  async purgeSecurityHistory(now:number):Promise<void> {
+    await this.db.prepare('DELETE FROM citizen_security_events WHERE event_id IN (SELECT event_id FROM citizen_security_events WHERE occurred_at<? LIMIT 200)').bind(now-90*86400000).run();
   }
 
   async revokeAll(userId: string): Promise<void> {
@@ -134,3 +149,5 @@ export class CitizenEmailFlowStore {
     await this.db.prepare('DELETE FROM citizen_email_flows WHERE id_hash IN (SELECT id_hash FROM citizen_email_flows WHERE expires_at<=? LIMIT 200)').bind(now).run();
   }
 }
+
+export type SecurityEvent={event_id:number;kind:'sign_in'|'session_ended'|'password_changed';device_label:string;occurred_at:number};

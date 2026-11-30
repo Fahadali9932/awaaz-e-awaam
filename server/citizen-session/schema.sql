@@ -4,6 +4,7 @@ CREATE TABLE IF NOT EXISTS citizen_sessions (
   id_hash TEXT PRIMARY KEY CHECK (length(id_hash) = 64),
   device_id TEXT NOT NULL UNIQUE,
   user_id TEXT NOT NULL,
+  device_label TEXT NOT NULL DEFAULT 'Unknown device',
   encrypted_tokens TEXT NOT NULL,
   created_at INTEGER NOT NULL,
   last_seen_at INTEGER NOT NULL,
@@ -47,3 +48,28 @@ CREATE TABLE IF NOT EXISTS citizen_rate_limits (
   expires_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS citizen_rate_limits_expiry_idx ON citizen_rate_limits(expires_at);
+
+-- A compact user-visible security history, not a tracking or fingerprinting log.
+CREATE TABLE IF NOT EXISTS citizen_security_events (
+  event_id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK(kind IN ('sign_in','session_ended','password_changed')),
+  device_label TEXT NOT NULL DEFAULT 'Unknown device',
+  occurred_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS citizen_security_events_owner_idx
+  ON citizen_security_events(user_id, occurred_at DESC, event_id DESC);
+CREATE INDEX IF NOT EXISTS citizen_security_events_expiry_idx
+  ON citizen_security_events(occurred_at);
+CREATE TRIGGER IF NOT EXISTS citizen_security_sign_in
+AFTER INSERT ON citizen_sessions
+BEGIN
+  INSERT INTO citizen_security_events(user_id,kind,device_label,occurred_at)
+  VALUES(NEW.user_id,'sign_in',NEW.device_label,NEW.created_at);
+END;
+CREATE TRIGGER IF NOT EXISTS citizen_security_session_ended
+AFTER DELETE ON citizen_sessions
+BEGIN
+  INSERT INTO citizen_security_events(user_id,kind,device_label,occurred_at)
+  VALUES(OLD.user_id,'session_ended',OLD.device_label,CAST(strftime('%s','now') AS INTEGER)*1000);
+END;
