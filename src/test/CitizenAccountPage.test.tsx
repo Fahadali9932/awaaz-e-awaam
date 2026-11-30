@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, act } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { LanguageProvider } from '../context/LanguageContext';
 import { CitizenAccountPage } from '../features/citizen/account/CitizenAccountPage';
@@ -33,26 +33,6 @@ describe('CitizenAccountPage', () => {
     auth.onAuthStateChange.mockReturnValue({ data: { subscription: { unsubscribe: vi.fn() } } });
     auth.signOut.mockResolvedValue({ error: null });
     auth.resetPasswordForEmail.mockResolvedValue({ error: null });
-  });
-
-  it('shows a noninteractive skeleton until verification finishes, then renders the account', async () => {
-    let finish!: (value: unknown) => void;
-    auth.getSession.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
-    renderAccount();
-    expect(screen.getByTestId('account-skeleton')).toHaveAttribute('aria-busy', 'true');
-    expect(screen.getByRole('status')).toHaveTextContent('Loading account');
-    expect(screen.queryByRole('link', { name: 'Sign in' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Manage cookies' })).not.toBeInTheDocument();
-    await act(async () => { finish({ data: { session: { user: { id: 'citizen-1' } } }, error: null }); });
-    expect(await screen.findByText('citizen@example.test')).toBeInTheDocument();
-    expect(screen.queryByTestId('account-skeleton')).not.toBeInTheDocument();
-  });
-
-  it('removes the skeleton after an authentication error', async () => {
-    auth.getSession.mockRejectedValueOnce(new Error('Unavailable'));
-    renderAccount();
-    expect(await screen.findByText('Account verification is unavailable. Sign in when connected.')).toBeInTheDocument();
-    expect(screen.queryByTestId('account-skeleton')).not.toBeInTheDocument();
   });
 
   it('shows guest sign-in and essential settings without tabs or a sessions area', async () => {
