@@ -19,6 +19,7 @@ export const CitizenRequiredRoute: React.FC<CitizenRequiredRouteProps> = ({ chil
     let deferredCheck: ReturnType<typeof setTimeout> | undefined;
     if (citizenCookieSessionsEnabled) {
       const code = new URLSearchParams(window.location.search).get('code');
+      let initializing = true;
       const initialize = async () => {
         try {
           if (code) {
@@ -35,11 +36,11 @@ export const CitizenRequiredRoute: React.FC<CitizenRequiredRouteProps> = ({ chil
             setNotice('Open the verification link in the browser where you registered, or sign in after confirming your email.');
           } else setNotice('Secure session could not be verified. Please sign in again.');
           setState('unauthenticated');
-        }
+        } finally { initializing=false; }
       };
       void initialize();
       const unsubscribe = subscribeCitizenSession(() => {
-        if (code) return;
+        if (initializing) return;
         const run = ++sequence;
         void citizenSessionApi.current().then(user => {
           if (active && run === sequence) setState(user ? 'authenticated' : 'unauthenticated');
