@@ -56,6 +56,53 @@ export class SupabaseCitizenProvider implements CitizenAuthProvider {
     return { accessToken: data.access_token, refreshToken: data.refresh_token, expiresAt };
   }
 
+  // Use Supabase's PKCE exchange: the verifier is never delivered to browser JS.
+  exchangeCode(code: string, verifier: string): Promise<ProviderTokens> {
+    return this.exchange('pkce', { auth_code: code, code_verifier: verifier });
+  }
+
+  async register(email: string, password: string, fullName: string, phone: string, challenge: string, redirect: string): Promise<'verification' | 'duplicate'> {
+    const res = await this.call('/auth/v1/signup?redirect_to=' + encodeURIComponent(redirect), {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({
+        email,password,data:{full_name:fullName,phone},code_challenge:challenge,code_challenge_method:'s256',
+      }),
+    });
+    if (res.status === 429) throw new AuthRateLimited('Too many authentication requests');
+    if (res.status >= 500) throw new SessionUnavailable('Registration service unavailable');
+    const result = await res.json() as { code?: string; identities?: unknown[]; user?: {identities?:unknown[]}; access_token?: string };
+    if (['user_already_exists','email_exists'].includes(result.code ?? '')) return 'duplicate';
+    if (!res.ok) throw new SessionDenied('Registration could not be completed');
+    const identities = result.user?.identities ?? result.identities;
+    if (Array.isArray(identities) && identities.length === 0 && !result.access_token) return 'duplicate';
+    // This flow requires confirmation; never send immediate auth tokens to JS.
+    if (result.access_token) {
+      try { await this.revoke(result.access_token); } catch { /* never expose credentials */ }
+      throw new SessionUnavailable('Email confirmation configuration must be reviewed');
+    }
+    return 'verification';
+  }
+
+  async requestRecovery(email: string, challenge: string, redirect: string): Promise<void> {
+    const res = await this.call('/auth/v1/recover?redirect_to=' + encodeURIComponent(redirect),{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({email,code_challenge:challenge,code_challenge_method:'s256'}),
+    });
+    if (res.status === 429) throw new AuthRateLimited('Too many authentication requests');
+    if (!res.ok) throw new SessionUnavailable('Recovery request unavailable');
+  }
+
+  async updatePassword(accessToken: string, password: string): Promise<void> {
+    const res = await this.call('/auth/v1/user',{
+      method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({password}),
+    },accessToken);
+    if (!res.ok) throw new SessionDenied('Password change was not accepted');
+  }
+
+  async revokeAllProviderSessions(accessToken: string): Promise<void> {
+    const res = await this.call('/auth/v1/logout?scope=global',{method:'POST'},accessToken);
+    if (!res.ok) throw new SessionUnavailable('Provider session revocation could not be confirmed');
+  }
+
   signIn(email: string, password: string): Promise<ProviderTokens> {
     return this.exchange('password', { email, password });
   }
