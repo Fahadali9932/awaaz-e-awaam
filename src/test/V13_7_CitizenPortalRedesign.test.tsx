@@ -276,7 +276,7 @@ describe('V13.7 Citizen Portal Redesign & Secure Tracking', () => {
       fireEvent.submit(form);
 
       await waitFor(() => {
-        expect(screen.getByText(/too many tries. please wait a moment/i)).toBeInTheDocument();
+        expect(screen.getByText(/too many requests\. try again in \d+ seconds\./i)).toBeInTheDocument();
       });
     });
 
