@@ -25,6 +25,7 @@ vi.mock('react-router-dom', async () => {
 
 // Mock fieldOperations and CaseOperationsService
 vi.mock('../features/department/services/fieldOperations', () => ({
+  isLocalFieldDemo: () => true,
   fieldOperations: {
     orders: vi.fn().mockResolvedValue([]),
     officersDirectory: vi.fn().mockResolvedValue([]),
