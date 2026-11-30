@@ -1,4 +1,3 @@
-import { TrackingResultSkeleton } from '../../components/citizen/CitizenSkeleton';
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { AlertCircle, ArrowRight, CheckCircle2, Clock3, FolderOpen, MapPinned, RotateCcw, Search, ShieldCheck } from 'lucide-react';
@@ -131,7 +130,6 @@ export const ComplaintTracker: React.FC = () => {
                 spellCheck={false}
                 maxLength={29}
                 required
-                disabled={loading}
                 placeholder="0000 0000 0000 0000 0000 0000"
                 aria-describedby="tracking-help"
                 className="w-full min-h-[66px] rounded-2xl border-2 border-[#C9C0BA] bg-white px-4 py-4 font-mono text-[clamp(0.95rem,3.5vw,1.4rem)] font-black tracking-[0.07em] text-[#151515] placeholder:font-bold placeholder:text-[#716961] focus:border-[#681822] focus:outline-none focus:ring-4 focus:ring-[#681822]/10 sm:px-5"
@@ -180,7 +178,6 @@ export const ComplaintTracker: React.FC = () => {
           </section>
         )}
 
-        {loading && <TrackingResultSkeleton label={ur ? 'شکایت کی صورتحال لوڈ ہو رہی ہے…' : 'Loading complaint status…'} />}
         <div className="mt-8 flex flex-col gap-3 border-t border-[#EBE7E3] pt-5 text-sm font-bold sm:flex-row sm:items-center sm:justify-between">
           <Link to="/submit" className="inline-flex min-h-11 items-center gap-2 text-[#681822] hover:underline">{ur ? 'نئی شکایت درج کریں' : 'Submit a new complaint'}<ArrowRight className="size-4" /></Link>
           <Link to="/faq" className="inline-flex min-h-11 items-center text-[#413B38] hover:underline">{ur ? 'سوالات اور مدد' : 'Need help? Read FAQs'}</Link>

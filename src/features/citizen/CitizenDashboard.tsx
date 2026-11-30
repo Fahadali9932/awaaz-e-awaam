@@ -1,4 +1,3 @@
-import { ComplaintListSkeleton } from '../../components/citizen/CitizenSkeleton';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '../../components/common/Button';
@@ -214,9 +213,8 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({ isDevHarness
         </div>
       </div>
 
-      {/* Show no empty state until the initial request has finished. */}
       {isLoading && complaints.length === 0 ? (
-        <ComplaintListSkeleton label={ur ? 'شکایات لوڈ ہو رہی ہیں…' : 'Loading complaints…'} />
+        <div role="status" className="py-12 text-center text-sm text-[#625D58]">{ur ? 'شکایات لوڈ ہو رہی ہیں…' : 'Loading complaints…'}</div>
       ) : complaints.length > 0 ? (
         <div className="space-y-6">
           {/* Compact Overview Metrics Bar */}
