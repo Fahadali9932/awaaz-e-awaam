@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { AwaazLogo } from '../../../components/common/AwaazLogo';
+import { ArrowRight, ArrowLeft, Sun, Moon } from 'lucide-react';
 import {
   STAFF_DEPARTMENTS,
   type StaffDepartmentKey,
 } from '../services/departmentThemes';
 import '../v20-atmospheric.css';
-import { StaffLoginHeader } from './StaffLoginHeader';
+import { OfficerLoginHeader } from './OfficerLoginHeader';
 
 export interface StaffDepartmentSelectionProps {
   role: 'head' | 'officer';
@@ -36,6 +38,7 @@ export const StaffDepartmentSelection: React.FC<StaffDepartmentSelectionProps> =
   };
 
   const isHead = role === 'head';
+  const roleLabel = isHead ? 'Department Head' : 'Field Officer';
 
   return (
     <div
@@ -58,7 +61,107 @@ export const StaffDepartmentSelection: React.FC<StaffDepartmentSelectionProps> =
       <div className="v20-atmospheric-background" aria-hidden="true" />
 
       {/* 2. Top Header Navigation */}
-      <StaffLoginHeader role={role} themeMode={themeMode} onToggleTheme={onToggleTheme} />
+      {isHead ? (
+      <header
+        style={{
+          position: 'relative',
+          zIndex: 10,
+          width: '100%',
+          maxWidth: isHead ? '1120px' : '960px',
+          margin: '0 auto 40px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '16px',
+        }}
+      >
+        {/* Brand & Role Monogram */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <Link
+            to="/"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '8px',
+              textDecoration: 'none',
+              color: isLight ? '#171717' : '#F2EFE9',
+              fontWeight: 750,
+              fontSize: '17px',
+              letterSpacing: '-0.02em',
+            }}
+          >
+            <AwaazLogo size={28} />
+            <span>Awaaz-e-Awam</span>
+          </Link>
+
+          <span
+            style={{
+              padding: '4px 10px',
+              borderRadius: '9999px',
+              background: isLight ? 'rgba(0, 0, 0, 0.05)' : 'rgba(255, 255, 255, 0.08)',
+              border: isLight ? '1px solid rgba(0, 0, 0, 0.1)' : '1px solid rgba(255, 255, 255, 0.12)',
+              fontSize: '11px',
+              fontWeight: 700,
+              letterSpacing: '0.08em',
+              textTransform: 'uppercase',
+              color: isLight ? '#454545' : 'rgba(242, 239, 233, 0.8)',
+            }}
+          >
+            {roleLabel}
+          </span>
+        </div>
+
+        {/* Right Actions: Return home & Theme Toggle (Strictly zero cross-role switching links) */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <Link
+            to="/"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              fontSize: '13px',
+              fontWeight: 600,
+              color: isLight ? '#454545' : 'rgba(242, 239, 233, 0.72)',
+              textDecoration: 'none',
+              padding: '8px 14px',
+              borderRadius: '9999px',
+              background: isLight ? 'rgba(0, 0, 0, 0.04)' : 'rgba(255, 255, 255, 0.05)',
+              border: isLight ? '1px solid rgba(0, 0, 0, 0.08)' : '1px solid rgba(255, 255, 255, 0.1)',
+              transition: 'background 160ms ease, color 160ms ease',
+            }}
+          >
+            <ArrowLeft size={14} />
+            <span>Homepage</span>
+          </Link>
+
+          {onToggleTheme && (
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              aria-label={isLight ? 'Switch to dark mode' : 'Switch to light mode'}
+              data-testid="staff-selection-theme-toggle"
+              style={{
+                width: '38px',
+                height: '38px',
+                borderRadius: '50%',
+                background: isLight ? 'rgba(0, 0, 0, 0.04)' : 'rgba(255, 255, 255, 0.06)',
+                border: isLight ? '1px solid rgba(0, 0, 0, 0.08)' : '1px solid rgba(255, 255, 255, 0.1)',
+                color: isLight ? '#171717' : '#F2EFE9',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                transition: 'background 160ms ease',
+              }}
+            >
+              {isLight ? <Moon size={16} /> : <Sun size={16} />}
+            </button>
+          )}
+        </div>
+      </header>
+      ) : (
+        <OfficerLoginHeader themeMode={themeMode} onToggleTheme={onToggleTheme} />
+      )}
 
       {/* 3. Main Composition */}
       {isHead ? (
