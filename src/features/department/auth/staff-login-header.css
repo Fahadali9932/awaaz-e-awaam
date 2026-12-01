@@ -1,0 +1,91 @@
+/* Shared department selection and Officer login header, scoped to staff authentication. */
+.staff-login-header {
+  --header-ink: #F2EFE9;
+  --header-muted: rgba(242,239,233,.82);
+  --header-surface: rgba(255,255,255,.07);
+  --header-border: rgba(255,255,255,.14);
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.staff-login-header[data-staff-role="head"] { max-width: 1120px; }
+.staff-login-header[data-stage="credentials"] { margin-bottom: 36px; }
+.staff-login-header[data-stage="credentials"][data-staff-role="officer"] { max-width: 920px; }
+.staff-login-header[data-staff-theme="light"] {
+  --header-ink: #171717;
+  --header-muted: #454545;
+  --header-surface: rgba(0,0,0,.04);
+  --header-border: rgba(0,0,0,.12);
+}
+.staff-login-header__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 44px;
+  text-decoration: none;
+  color: var(--header-ink);
+  border-radius: 8px;
+}
+.staff-login-header__identity { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.staff-login-header__name { font-size: 17px; font-weight: 750; letter-spacing: -.02em; white-space: nowrap; line-height: 1.2; }
+.staff-login-header__role {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  line-height: 1.2;
+  white-space: nowrap;
+  padding: 5px 9px;
+  border: 1px solid var(--header-border);
+  background: var(--header-surface);
+  color: var(--header-muted);
+  border-radius: 999px;
+}
+.staff-login-header__actions { display: flex; flex: none; align-items: center; gap: 10px; }
+.staff-login-header__action, .staff-login-header__theme {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--header-border);
+  border-radius: 999px;
+  background: var(--header-surface);
+  color: var(--header-ink);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.staff-login-header__theme { width: 44px; height: 44px; padding: 0; }
+.staff-login-header__action-short { display: none; }
+.staff-login-header__action svg, .staff-login-header__theme svg { flex-shrink: 0; }
+.staff-login-header a:focus-visible, .staff-login-header button:focus-visible { outline: 2px solid var(--header-ink); outline-offset: 3px; }
+@media (max-width: 639px) {
+  .staff-login-header { gap: 10px; margin-bottom: 28px; }
+  .staff-login-header[data-stage="credentials"] { margin-bottom: 28px; }
+  .staff-login-header__brand { gap: 7px; }
+  .staff-login-header__identity { flex-direction: column; align-items: flex-start; gap: 3px; }
+  .staff-login-header__name { font-size: 15px; }
+  .staff-login-header__role { padding: 0; border: 0; background: transparent; font-size: 10px; }
+  .staff-login-header__actions { gap: 8px; }
+  .staff-login-header__action { padding: 0 12px; }
+  .staff-login-header__action-text { display: none; }
+  .staff-login-header__action-short { display: inline; }
+}
+@media (max-width: 359px) {
+  .staff-login-header__action { width: 44px; padding: 0; }
+  .staff-login-header__action-short { display: none; }
+}

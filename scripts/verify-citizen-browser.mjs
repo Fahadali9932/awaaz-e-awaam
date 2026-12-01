@@ -46,6 +46,10 @@ try {
         await page.locator('[data-home-snapshot]').waitFor({state:'detached',timeout:15000});
         await page.locator('#citizen-main h1').first().waitFor({state:'visible',timeout:15000});
         await page.locator('html[lang="'+language+'"]').waitFor({state:'attached'});
+        if(path==='/track'){
+          assert.equal(await page.locator('#citizen-main a[href="/karachi-map"]').count(),0,'Private tracking must not link to the public issue map');
+          assert.equal(await page.locator('#tracking-number-input').isVisible(),true,'Private tracking input retained');
+        }
         const header = page.getByTestId('citizen-header');
         await header.waitFor();
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 2);
@@ -80,7 +84,7 @@ try {
       await context.close();
     }
   }
-  // Officer-only sign-in and selection navigation, both themes and responsive widths.
+  // HOD and Officer selection plus Officer credentials, in both themes and responsive widths.
   for (const viewport of [{width:320,height:640},{width:390,height:844},{width:440,height:956},{width:768,height:1024},{width:1440,height:900}]) {
     for (const theme of ['light','dark']) {
       const context = await browser.newContext({viewport,reducedMotion:'reduce',hasTouch:viewport.width<768});
@@ -88,19 +92,24 @@ try {
       const page=await context.newPage();
       const errors=[];
       page.on('pageerror',error=>errors.push(error.message));
-      for(const role of ['officer']){
+      for(const role of ['head','officer']){
         const route='/department/'+role+'/login';
-        for(const stage of ['selection','credentials']){
+        for(const stage of role==='head'?['selection']:['selection','credentials']){
           await page.goto(base+route+(stage==='credentials'?'?dept=kmc':''),{waitUntil:'domcontentloaded'});
-          const header=page.getByTestId('officer-login-header');
+          const header=page.getByTestId('staff-login-header');
           await header.waitFor({state:'visible'});
           assert.equal(await header.getAttribute('data-stage'),stage);
           assert.equal(await header.getAttribute('data-staff-role'),role);
           assert.equal(await header.getAttribute('data-staff-theme'),theme);
+          assert.equal(await header.locator('.staff-login-header__role').innerText(),role==='head'?'Department Head':'Field Officer');
+          if(viewport.width<640){
+            const stacked=await header.evaluate(el=>{const name=el.querySelector('.staff-login-header__name').getBoundingClientRect(), role=el.querySelector('.staff-login-header__role').getBoundingClientRect();return role.top>=name.bottom&&Math.abs(role.left-name.left)<1;});
+            assert.equal(stacked,true,'Mobile role must sit under the brand');
+          }
           const metrics=await header.evaluate(el=>{
-            const nodes=[el.querySelector('.officer-login-header__brand'),el.querySelector('.officer-login-header__action'),el.querySelector('.officer-login-header__theme')];
+            const nodes=[el.querySelector('.staff-login-header__brand'),el.querySelector('.staff-login-header__action'),el.querySelector('.staff-login-header__theme')];
             const bounds=nodes.map(node=>{const r=node.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height};});
-            const name=el.querySelector('.officer-login-header__name'), roleText=el.querySelector('.officer-login-header__role');
+            const name=el.querySelector('.staff-login-header__name'), roleText=el.querySelector('.staff-login-header__role');
             return {bounds,textFits:[name,roleText].every(node=>node.scrollWidth<=node.clientWidth+1),overflow:document.documentElement.scrollWidth>innerWidth+2};
           });
           assert.equal(metrics.overflow,false,'Staff viewport overflow');
@@ -128,7 +137,7 @@ try {
         const role='officer';
         for(const dept of ['kmc','kelectric','kwsc','sswmb','gas','sbca']){
           await page.goto(base+'/department/'+role+'/login?dept='+dept,{waitUntil:'domcontentloaded'});
-          const header=page.getByTestId('officer-login-header');
+          const header=page.getByTestId('staff-login-header');
           await header.waitFor({state:'visible'});
           assert.equal(await header.getAttribute('data-stage'),'credentials');
           assert.equal(await header.getAttribute('data-staff-theme'),theme);
@@ -141,15 +150,12 @@ try {
           await page.screenshot({path:join(out,'staff-'+role+'-'+dept+'-'+viewport.width+'-'+theme+'.png')});
         }
       }
-      // Confirm the unchanged HOD route never mounts the Officer-only header.
-      await page.goto(base+'/department/head/login',{waitUntil:'domcontentloaded'});
-      await page.getByTestId('staff-department-selection-page').waitFor({state:'visible'});
-      assert.equal(await page.getByTestId('officer-login-header').count(),0);
+      // HOD credential entry must retain the existing desktop gate and original header.
       await page.goto(base+'/department/head/login?dept=kmc',{waitUntil:'domcontentloaded'});
       await page.getByTestId(viewport.width<1024?'v20-desktop-required-screen':'hod-login-page').waitFor({state:'visible'});
-      assert.equal(await page.getByTestId('officer-login-header').count(),0);
+      assert.equal(await page.getByTestId('staff-login-header').count(),0);
       assert.deepEqual(errors,[],'Staff browser errors');
-      console.log('PASS staff login headers '+viewport.width+' '+theme+' — Officer selection and credentials');
+      console.log('PASS staff login headers '+viewport.width+' '+theme+' — both selection screens and Officer credentials');
       await context.close();
     }
   }
