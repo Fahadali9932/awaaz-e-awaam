@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { LanguageProvider } from '../context/LanguageContext';
 import { AppRoutes } from '../routes/AppRoutes';
+import { ReleaseMetadata } from '../components/layout/ReleaseMetadata';
 import { privacyContent } from '../features/information/content/privacyContent';
 import { termsContent } from '../features/information/content/termsContent';
 import { aboutContent } from '../features/information/content/aboutContent';
@@ -11,6 +12,7 @@ import { contactContent } from '../features/information/content/contactContent';
 describe('Cinematic Information Pages Suite', () => {
   beforeEach(() => {
     localStorage.clear();
+    document.title = '';
     document.documentElement.setAttribute('dir', 'ltr');
     document.documentElement.setAttribute('lang', 'en');
   });
@@ -19,6 +21,7 @@ describe('Cinematic Information Pages Suite', () => {
     render(
       <LanguageProvider>
         <MemoryRouter initialEntries={['/about']}>
+          <ReleaseMetadata />
           <AppRoutes />
         </MemoryRouter>
       </LanguageProvider>
@@ -59,6 +62,7 @@ describe('Cinematic Information Pages Suite', () => {
     render(
       <LanguageProvider>
         <MemoryRouter initialEntries={['/contact']}>
+          <ReleaseMetadata />
           <AppRoutes />
         </MemoryRouter>
       </LanguageProvider>
@@ -85,6 +89,7 @@ describe('Cinematic Information Pages Suite', () => {
     render(
       <LanguageProvider>
         <MemoryRouter initialEntries={['/privacy-policy']}>
+          <ReleaseMetadata />
           <AppRoutes />
         </MemoryRouter>
       </LanguageProvider>
@@ -113,6 +118,7 @@ describe('Cinematic Information Pages Suite', () => {
     render(
       <LanguageProvider>
         <MemoryRouter initialEntries={['/terms-of-use']}>
+          <ReleaseMetadata />
           <AppRoutes />
         </MemoryRouter>
       </LanguageProvider>
@@ -141,6 +147,7 @@ describe('Cinematic Information Pages Suite', () => {
     render(
       <LanguageProvider>
         <MemoryRouter initialEntries={['/privacy']}>
+          <ReleaseMetadata />
           <AppRoutes />
         </MemoryRouter>
       </LanguageProvider>
@@ -153,6 +160,7 @@ describe('Cinematic Information Pages Suite', () => {
     render(
       <LanguageProvider>
         <MemoryRouter initialEntries={['/terms']}>
+          <ReleaseMetadata />
           <AppRoutes />
         </MemoryRouter>
       </LanguageProvider>
@@ -168,6 +176,7 @@ describe('Cinematic Information Pages Suite', () => {
     const { unmount: unmountAbout } = render(
       <LanguageProvider>
         <MemoryRouter initialEntries={['/about']}>
+          <ReleaseMetadata />
           <AppRoutes />
         </MemoryRouter>
       </LanguageProvider>
@@ -184,6 +193,7 @@ describe('Cinematic Information Pages Suite', () => {
     const { unmount: unmountContact } = render(
       <LanguageProvider>
         <MemoryRouter initialEntries={['/contact']}>
+          <ReleaseMetadata />
           <AppRoutes />
         </MemoryRouter>
       </LanguageProvider>
@@ -196,6 +206,7 @@ describe('Cinematic Information Pages Suite', () => {
     const { unmount: unmountPrivacy } = render(
       <LanguageProvider>
         <MemoryRouter initialEntries={['/privacy-policy']}>
+          <ReleaseMetadata />
           <AppRoutes />
         </MemoryRouter>
       </LanguageProvider>
@@ -208,6 +219,7 @@ describe('Cinematic Information Pages Suite', () => {
     render(
       <LanguageProvider>
         <MemoryRouter initialEntries={['/terms-of-use']}>
+          <ReleaseMetadata />
           <AppRoutes />
         </MemoryRouter>
       </LanguageProvider>
