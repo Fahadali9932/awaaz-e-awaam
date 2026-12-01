@@ -80,6 +80,54 @@ try {
       await context.close();
     }
   }
+  // Staff sign-in and selection navigation: both roles, both themes, mobile and desktop.
+  for (const viewport of [{width:320,height:640},{width:390,height:844},{width:440,height:956},{width:768,height:1024},{width:1440,height:900}]) {
+    for (const theme of ['light','dark']) {
+      const context = await browser.newContext({viewport,reducedMotion:'reduce',hasTouch:viewport.width<768});
+      await context.addInitScript(mode=>{localStorage.setItem('awaaz_dept_theme_mode',mode);localStorage.setItem('awaaz_cookie_preferences_v1',JSON.stringify({version:1,choice:'essential',savedAt:Date.now()}));},theme);
+      const page=await context.newPage();
+      const errors=[];
+      page.on('pageerror',error=>errors.push(error.message));
+      for(const role of ['head','officer']){
+        const route='/department/'+role+'/login';
+        for(const stage of ['selection','credentials']){
+          await page.goto(base+route+(stage==='credentials'?'?dept=kmc':''),{waitUntil:'domcontentloaded'});
+          const header=page.getByTestId('staff-login-header');
+          await header.waitFor({state:'visible'});
+          assert.equal(await header.getAttribute('data-stage'),stage);
+          assert.equal(await header.getAttribute('data-staff-role'),role);
+          assert.equal(await header.getAttribute('data-staff-theme'),theme);
+          const metrics=await header.evaluate(el=>{
+            const nodes=[el.querySelector('.staff-login-header__brand'),el.querySelector('.staff-login-header__action'),el.querySelector('.staff-login-header__theme')];
+            const bounds=nodes.map(node=>{const r=node.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height};});
+            const name=el.querySelector('.staff-login-header__name'), roleText=el.querySelector('.staff-login-header__role');
+            return {bounds,textFits:[name,roleText].every(node=>node.scrollWidth<=node.clientWidth+1),overflow:document.documentElement.scrollWidth>innerWidth+2};
+          });
+          assert.equal(metrics.overflow,false,'Staff viewport overflow');
+          assert.equal(metrics.textFits,true,'Staff brand or role clipped');
+          const [brand,back,toggle]=metrics.bounds;
+          for(const rect of metrics.bounds) assert.ok(rect.left>=0&&rect.right<=viewport.width+1&&rect.height>=44&&rect.width>=44,'Staff header target dimensions '+JSON.stringify(rect));
+          assert.ok(brand.right<=back.left&&back.right<=toggle.left,'Staff header overlaps '+JSON.stringify(metrics));
+          assert.ok(Math.abs((back.top+back.bottom)/2-(toggle.top+toggle.bottom)/2)<=1,'Staff actions vertically misaligned');
+          const themeButton=header.getByRole('button',{name:theme==='light'?'Switch to dark mode':'Switch to light mode'});
+          await themeButton.click();
+          await header.getByRole('button',{name:theme==='light'?'Switch to light mode':'Switch to dark mode'}).waitFor();
+          await header.getByRole('button',{name:theme==='light'?'Switch to light mode':'Switch to dark mode'}).click();
+          await header.getByRole('button',{name:theme==='light'?'Switch to dark mode':'Switch to light mode'}).waitFor();
+          await page.screenshot({path:join(out,'staff-'+role+'-'+stage+'-'+viewport.width+'-'+theme+'.png')});
+          if(stage==='credentials'){
+            await header.getByRole('button',{name:'Change department'}).click();
+            await page.getByTestId('staff-department-selection-page').waitFor({state:'visible'});
+          }else{
+            assert.equal(await header.getByRole('link',{name:'Homepage'}).getAttribute('href'),'/');
+          }
+        }
+      }
+      assert.deepEqual(errors,[],'Staff browser errors');
+      console.log('PASS staff login headers '+viewport.width+' '+theme+' — both roles and stages');
+      await context.close();
+    }
+  }
   const fresh = await browser.newContext({viewport:{width:320,height:480},hasTouch:true,reducedMotion:'reduce'});
   const page=await fresh.newPage();
   await page.goto(base,{waitUntil:'domcontentloaded'});
