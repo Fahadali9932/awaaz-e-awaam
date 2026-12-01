@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFile, writeFile, readdir, stat, rm } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { loadEnv } from 'vite';
-import { PUBLIC_INDEXABLE_PATHS, PUBLIC_PAGE_DESCRIPTIONS, getWebsiteStructuredData } from '../src/services/releaseSeo.ts';
+import { PUBLIC_INDEXABLE_PATHS, PUBLIC_PAGE_DESCRIPTIONS, getWebsiteStructuredData, getRouteTitle } from '../src/services/releaseSeo.ts';
 import { PRIMARY_SITE_ORIGIN } from '../src/services/siteOrigin.ts';
 import { renderHomepageSnapshot } from './render-homepage-snapshot.mjs';
 
@@ -116,6 +116,8 @@ const headers = [
   '/offline*',
   '  X-Robots-Tag: noindex, nofollow, noarchive',
   '',
+  // HTML is revalidated on navigation/retry; only content-hashed assets are immutable.
+  ...['/', '/index.html', ...PUBLIC_INDEXABLE_PATHS.filter(path => path !== '/').flatMap(path => [path, path + '.html'])].flatMap(path => [path, '  Cache-Control: no-cache, must-revalidate', '']),
   '/assets/*',
   '  Cache-Control: public, max-age=31536000, immutable',
   '',
@@ -156,6 +158,7 @@ for (const path of PUBLIC_INDEXABLE_PATHS) {
   const canonical = primarySiteOrigin + path;
   const description = escapeAttribute(PUBLIC_PAGE_DESCRIPTIONS[path]);
   let page = index
+    .replace(/<title>[^<]*<\/title>/, '<title>' + getRouteTitle(path) + '</title>')
     .replace(/<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i, '<meta name="description" content="' + description + '" />')
     .replace(/<meta property="og:description" content="[^"]*"\s*\/?>/i, '<meta property="og:description" content="' + description + '" />')
     .replace(/<meta name="twitter:description" content="[^"]*"\s*\/?>/i, '<meta name="twitter:description" content="' + description + '" />')

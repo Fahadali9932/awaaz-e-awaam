@@ -22,6 +22,7 @@ function ErrorScreen({ kind, retry }: { kind: 'missing' | 'offline' | 'unexpecte
       <p className="mt-4 max-w-lg text-base leading-relaxed text-[#625D58] sm:text-lg">{offline ? (ur ? 'اپنا انٹرنیٹ کنکشن چیک کریں اور دوبارہ کوشش کریں۔' : 'Check your internet connection and try again.') : unexpected ? (ur ? 'صفحہ دوبارہ کھولنے کی کوشش کریں۔' : 'We couldn’t display this page. Try again.') : (ur ? 'یہ صفحہ موجود نہیں یا اس کا پتہ تبدیل ہو گیا ہے۔' : 'The page you’re looking for doesn’t exist or may have moved.')}</p>
       <div className="mt-8 flex flex-wrap gap-3">
         {(offline || unexpected) ? <button type="button" onClick={retry} className={action}><RefreshCw size={17} aria-hidden="true"/>{ur ? 'دوبارہ کوشش کریں' : 'Try again'}</button> : <Link to="/" className={action}><ArrowLeft size={17} className={ur ? 'rotate-180' : ''} aria-hidden="true"/>{ur ? 'ہوم پر واپس جائیں' : 'Back to home'}</Link>}
+        {unexpected && <a href="/" className="inline-flex min-h-12 items-center justify-center rounded-full border border-[#D9D5D1] px-6 py-3 text-sm font-semibold text-[#681822] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#681822]">{ur ? 'ہوم پر واپس جائیں' : 'Back to home'}</a>}
       </div>
     </div>
     <div className="mx-auto w-full max-w-[1120px] border-t border-[#D9D5D1] pt-5 text-xs text-[#625D58]">{offline ? (ur ? 'کنکشن منقطع ہے' : 'No connection') : unexpected ? (ur ? 'صفحے کی خرابی' : 'Application error') : (ur ? 'خرابی 404' : 'Error 404')}</div>
@@ -64,7 +65,7 @@ class RenderRecovery extends Component<{ children: ReactNode; path: string }, { 
     if (this.state.failed && previous.path !== this.props.path) this.setState({ failed: false });
   }
   render() {
-    return this.state.failed ? <ErrorScreen kind="unexpected" retry={() => this.setState({ failed: false })} /> : this.props.children;
+    return this.state.failed ? <ErrorScreen kind="unexpected" retry={() => window.location.reload()} /> : this.props.children;
   }
 }
 

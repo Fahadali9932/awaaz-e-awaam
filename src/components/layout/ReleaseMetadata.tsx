@@ -1,6 +1,7 @@
-import { useEffect } from 'react';
+import { useLayoutEffect, useEffect } from 'react';
+import { useLanguage } from '../../context/LanguageContext';
 import { useLocation } from 'react-router-dom';
-import { getReleaseSeoPolicy, PUBLIC_PAGE_DESCRIPTIONS, PRIVATE_PAGE_DESCRIPTION, getWebsiteStructuredData } from '../../services/releaseSeo';
+import { getReleaseSeoPolicy, PUBLIC_PAGE_DESCRIPTIONS, PRIVATE_PAGE_DESCRIPTION, getWebsiteStructuredData, getRouteTitle } from '../../services/releaseSeo';
 import { PRIMARY_SITE_ORIGIN } from '../../services/siteOrigin';
 
 function setMeta(name: string, content: string, attribute: 'name' | 'property' = 'name') {
@@ -15,6 +16,12 @@ function setMeta(name: string, content: string, attribute: 'name' | 'property' =
 
 export function ReleaseMetadata() {
   const { pathname } = useLocation();
+  const { language } = useLanguage();
+
+  // Run outside the lazy route/error boundary so a failed route cannot leave a stale tab title.
+  useLayoutEffect(() => {
+    document.title = getRouteTitle(pathname, language);
+  }, [pathname, language]);
 
   useEffect(() => {
     const policy = getReleaseSeoPolicy(pathname);
