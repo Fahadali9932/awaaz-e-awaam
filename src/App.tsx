@@ -29,9 +29,9 @@ export const App: React.FC = () => {
   useCivicTheme();
   return (
     <BrowserRouter>
-      <ReleaseMetadata />
       <ScrollToTop />
       <LanguageProvider>
+        <ReleaseMetadata />
         <AdminAuthProvider>
           <DepartmentAuthProvider>
             <CitizenRenderBoundary><CitizenConnectivityBoundary><AppRoutes /></CitizenConnectivityBoundary></CitizenRenderBoundary>

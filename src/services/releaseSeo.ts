@@ -45,3 +45,30 @@ export function getWebsiteStructuredData(origin: string) {
     inLanguage: ['en', 'ur'],
   };
 }
+
+// Shared route titles for initial HTML and client navigation, with no private identifiers.
+const ROUTE_TITLES: Record<string, readonly [string, string]> = {
+  '/about': ['About Us', 'ہمارا تعارف'],
+  '/contact': ['Contact Us', 'ہم سے رابطہ'],
+  '/faq': ['FAQs', 'اکثر پوچھے جانے والے سوالات'],
+  '/privacy-policy': ['Privacy Policy', 'رازداری کی پالیسی'],
+  '/terms-of-use': ['Terms of Use', 'استعمال کے ضوابط'],
+  '/submit': ['Write Your Complaint', 'اپنی شکایت درج کریں'],
+  '/track': ['Track Your Complaint', 'اپنی شکایت ٹریک کریں'],
+  '/dashboard': ['My Complaints', 'میری شکایات'],
+  '/account': ['My Account', 'میرا اکاؤنٹ'],
+  '/login': ['Sign In', 'لاگ ان'],
+  '/register': ['Create Account', 'اکاؤنٹ بنائیں'],
+  '/reset-password': ['Reset Password', 'پاس ورڈ تبدیل کریں'],
+  '/karachi-map': ['Karachi Public Issue Map', 'کراچی کے عوامی مسائل کا نقشہ'],
+  '/offline': ['Offline', 'انٹرنیٹ دستیاب نہیں'],
+};
+export function getRouteTitle(pathname: string, language: 'en' | 'ur' = 'en'): string {
+  const path = pathname.replace(/\/+$/, '') || '/';
+  // Preserve the approved brand-only homepage and staff tab titles.
+  if (path === '/' || /^\/(department|admin)(\/|$)/i.test(path)) return 'Awaaz-e-Awam';
+  const canonical = path === '/privacy' ? '/privacy-policy' : path === '/terms' ? '/terms-of-use' : path === '/write-complaint' ? '/submit' : path.startsWith('/track/') ? '/track' : path;
+  const labels = ROUTE_TITLES[canonical];
+  if (!Array.isArray(labels)) return 'Awaaz-e-Awam';
+  return language === 'ur' ? labels[1] + ' — آوازِ عوام' : labels[0] + ' — Awaaz-e-Awam';
+}

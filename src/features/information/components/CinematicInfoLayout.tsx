@@ -12,12 +12,10 @@ interface CinematicInfoLayoutProps {
     en: LocalizedInfoDocument;
     ur: LocalizedInfoDocument;
   };
-  documentTitle: string;
 }
 
 export const CinematicInfoLayout: React.FC<CinematicInfoLayoutProps> = ({
   content,
-  documentTitle,
 }) => {
   const { language, isRTL } = useLanguage();
   const doc = content[language] || content.en;
@@ -27,11 +25,6 @@ export const CinematicInfoLayout: React.FC<CinematicInfoLayoutProps> = ({
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
-
-  // Synchronize browser document title
-  useEffect(() => {
-    document.title = documentTitle;
-  }, [documentTitle]);
 
   // Reduced motion media query listener
   useEffect(() => {

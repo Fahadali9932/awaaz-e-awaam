@@ -33,7 +33,7 @@ try {
     await context.close();
   }
   const widths = [{width:1440,height:900},{width:768,height:1024},{width:390,height:844},{width:320,height:640},{width:568,height:320}];
-  const paths = ['/', '/submit', '/track', '/login', '/register', '/account'];
+  const paths = ['/', '/submit', '/track', '/login', '/register', '/account', '/about', '/contact', '/faq', '/privacy-policy', '/terms-of-use'];
   for (const viewport of widths) {
     for (const language of viewport.width === 320 || viewport.width === 390 ? ['en', 'ur'] : ['en']) {
       const context = await browser.newContext({ viewport, reducedMotion:'reduce', hasTouch:viewport.width < 768 });
@@ -84,6 +84,60 @@ try {
       await context.close();
     }
   }
+  // Verify actual information-page navigation, with motion enabled, and browser history titles.
+  for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
+    for(const language of ['en','ur']){
+      const context=await browser.newContext({viewport,serviceWorkers:'block',reducedMotion:'no-preference'});
+      await context.addInitScript(lang=>{localStorage.setItem('preferred_language',lang);localStorage.setItem('awaaz_cookie_preferences_v1',JSON.stringify({version:1,choice:'essential',savedAt:Date.now()}));},language);
+      const page=await context.newPage();
+      const errors=[];
+      page.on('pageerror',error=>errors.push(error.message));
+      const aboutTitle=language==='ur'?'ہمارا تعارف — آوازِ عوام':'About Us — Awaaz-e-Awam';
+      const contactTitle=language==='ur'?'ہم سے رابطہ — آوازِ عوام':'Contact Us — Awaaz-e-Awam';
+      const aboutHeading=language==='ur'?'ہمارا تعارف':'ABOUT US.';
+      const contactHeading=language==='ur'?'ہم سے رابطہ':'CONTACT US.';
+      const expectInfo=async(heading,title)=>{
+        await page.locator('#cinematic-page-title').filter({hasText:heading}).waitFor({state:'visible'});
+        assert.equal(await page.title(),title,'Title must match committed page content');
+      };
+      await page.goto(base+'/about',{waitUntil:'domcontentloaded'});
+      await expectInfo(aboutHeading,aboutTitle);
+      await page.locator('article a[href="/contact"]').click();
+      await page.waitForURL('**/contact');
+      await expectInfo(contactHeading,contactTitle);
+      await page.goBack();
+      await page.waitForURL('**/about');
+      await expectInfo(aboutHeading,aboutTitle);
+      await page.goForward();
+      await page.waitForURL('**/contact');
+      await expectInfo(contactHeading,contactTitle);
+      await page.locator('article a[href="/about"]').click();
+      await page.waitForURL('**/about');
+      await expectInfo(aboutHeading,aboutTitle);
+      assert.deepEqual(errors,[],'Information route errors');
+      console.log('PASS information navigation and browser titles '+viewport.width+' '+language);
+      await context.close();
+    }
+  }
+  // Reproduce a failed dynamic route download, then prove Try again fetches a fresh document.
+  const recovery=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block',reducedMotion:'reduce'});
+  await recovery.addInitScript(()=>{localStorage.setItem('preferred_language','en');localStorage.setItem('awaaz_cookie_preferences_v1',JSON.stringify({version:1,choice:'essential',savedAt:Date.now()}));});
+  const recoveryPage=await recovery.newPage();
+  const failedChunk='**/assets/ComplaintTracker-*.js';
+  let blocked=0;
+  await recoveryPage.route(failedChunk,route=>{blocked++;return route.abort('failed');});
+  await recoveryPage.goto(base+'/track',{waitUntil:'domcontentloaded'});
+  await recoveryPage.getByRole('heading',{name:'Something went wrong.'}).waitFor({state:'visible'});
+  assert.ok(blocked>0,'Route chunk failure actually injected');
+  assert.equal(await recoveryPage.title(),'Track Your Complaint — Awaaz-e-Awam');
+  assert.equal(await recoveryPage.getByRole('link',{name:'Back to home'}).getAttribute('href'),'/');
+  await recoveryPage.unroute(failedChunk);
+  await Promise.all([recoveryPage.waitForEvent('framenavigated',{predicate:frame=>frame===recoveryPage.mainFrame()}),recoveryPage.getByRole('button',{name:'Try again'}).click()]);
+  await recoveryPage.locator('#tracking-number-input').waitFor({state:'visible'});
+  assert.equal(await recoveryPage.getByRole('heading',{name:'Something went wrong.'}).count(),0);
+  assert.equal(await recoveryPage.title(),'Track Your Complaint — Awaaz-e-Awam');
+  console.log('PASS fresh document reload recovers failed route chunk');
+  await recovery.close();
   // HOD and Officer selection plus Officer credentials, in both themes and responsive widths.
   for (const viewport of [{width:320,height:640},{width:390,height:844},{width:440,height:956},{width:768,height:1024},{width:1440,height:900}]) {
     for (const theme of ['light','dark']) {

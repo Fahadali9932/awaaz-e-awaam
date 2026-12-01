@@ -22,11 +22,11 @@ const LegacyDepartmentLoginRedirect: React.FC = () => {
   return <Navigate to="/" replace />;
 };
 
-const AboutPage = React.lazy(() => import('../features/information/pages/AboutPage').then(module => ({ default: module.AboutPage })));
-const ContactPage = React.lazy(() => import('../features/information/pages/ContactPage').then(module => ({ default: module.ContactPage })));
-const PrivacyPolicyPage = React.lazy(() => import('../features/information/pages/PrivacyPolicyPage').then(module => ({ default: module.PrivacyPolicyPage })));
-const TermsOfUsePage = React.lazy(() => import('../features/information/pages/TermsOfUsePage').then(module => ({ default: module.TermsOfUsePage })));
-const FaqPage = React.lazy(() => import('../features/information/pages/FaqPage').then(module => ({ default: module.FaqPage })));
+import { AboutPage } from '../features/information/pages/AboutPage';
+import { ContactPage } from '../features/information/pages/ContactPage';
+import { PrivacyPolicyPage } from '../features/information/pages/PrivacyPolicyPage';
+import { TermsOfUsePage } from '../features/information/pages/TermsOfUsePage';
+import { FaqPage } from '../features/information/pages/FaqPage';
 const ComplaintForm = React.lazy(() => import('../features/citizen/ComplaintForm').then(module => ({ default: module.ComplaintForm })));
 const ComplaintTracker = React.lazy(() => import('../features/citizen/ComplaintTracker').then(module => ({ default: module.ComplaintTracker })));
 const KarachiIssuesMapPage = React.lazy(() => import('../features/citizen/KarachiIssuesMapPage').then(module => ({ default: module.KarachiIssuesMapPage })));
