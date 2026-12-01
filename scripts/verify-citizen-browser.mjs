@@ -126,7 +126,7 @@ try {
       // Verify every service department with the shared credential header on the supported device.
       if(viewport.width===440||viewport.width===1440){
         const role='officer';
-        for(const dept of ['kmc','kelectric','kwsc','sswmb','ssgc','sbca']){
+        for(const dept of ['kmc','kelectric','kwsc','sswmb','gas','sbca']){
           await page.goto(base+'/department/'+role+'/login?dept='+dept,{waitUntil:'domcontentloaded'});
           const header=page.getByTestId('officer-login-header');
           await header.waitFor({state:'visible'});
