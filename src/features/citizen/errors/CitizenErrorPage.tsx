@@ -58,18 +58,18 @@ export function CitizenConnectivityBoundary({ children }: { children: ReactNode 
   </>;
 }
 
-class RenderRecovery extends Component<{ children: ReactNode; path: string }, { failed: boolean }> {
+class RenderRecovery extends Component<{ children: ReactNode; path: string; reloadPage: () => void }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
-  componentDidUpdate(previous: Readonly<{ children: ReactNode; path: string }>) {
+  componentDidUpdate(previous: Readonly<{ children: ReactNode; path: string; reloadPage: () => void }>) {
     if (this.state.failed && previous.path !== this.props.path) this.setState({ failed: false });
   }
   render() {
-    return this.state.failed ? <ErrorScreen kind="unexpected" retry={() => window.location.reload()} /> : this.props.children;
+    return this.state.failed ? <ErrorScreen kind="unexpected" retry={this.props.reloadPage} /> : this.props.children;
   }
 }
 
-export function CitizenRenderBoundary({ children }: { children: ReactNode }) {
+export function CitizenRenderBoundary({ children, reloadPage = () => window.location.reload() }: { children: ReactNode; reloadPage?: () => void }) {
   const { pathname } = useLocation();
-  return isStaff(pathname) ? <>{children}</> : <RenderRecovery path={pathname}>{children}</RenderRecovery>;
+  return isStaff(pathname) ? <>{children}</> : <RenderRecovery path={pathname} reloadPage={reloadPage}>{children}</RenderRecovery>;
 }

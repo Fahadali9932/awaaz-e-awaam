@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { CitizenRenderBoundary } from '../features/citizen/errors/CitizenErrorPage';
@@ -14,13 +14,19 @@ describe('Citizen reliability', () => {
     expect(classifyCitizenFailure({ status: 503 })).toBe('service');
     expect(classifyCitizenFailure({ status: 400 })).toBe('other');
   });
-  it('recovers from a citizen rendering exception on retry', () => {
+  it('requests a fresh document on retry after a citizen rendering exception', () => {
     let broken = true;
     function Page() { if (broken) throw new Error('test fault'); return <h1>Recovered</h1>; }
-    render(<MemoryRouter><CitizenRenderBoundary><Page /></CitizenRenderBoundary></MemoryRouter>);
+    const reloadPage = vi.fn();
+    const view = render(<MemoryRouter><CitizenRenderBoundary reloadPage={reloadPage}><Page /></CitizenRenderBoundary></MemoryRouter>);
     expect(screen.getByRole('heading', { name: 'Something went wrong.' })).toBeInTheDocument();
     broken = false;
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(reloadPage).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/');
+    // Simulate the new document mount; the real reload is exercised in Chromium.
+    view.unmount();
+    render(<MemoryRouter><CitizenRenderBoundary reloadPage={reloadPage}><Page /></CitizenRenderBoundary></MemoryRouter>);
     expect(screen.getByRole('heading', { name: 'Recovered' })).toBeInTheDocument();
   });
   it('blocks unload only while a complaint is unfinished', () => {
