@@ -64,9 +64,9 @@ const ROUTE_TITLES: Record<string, readonly [string, string]> = {
   '/offline': ['Offline', 'انٹرنیٹ دستیاب نہیں'],
 };
 export function getRouteTitle(pathname: string, language: 'en' | 'ur' = 'en'): string {
-  const path = pathname.replace(/\\/+$/, '') || '/';
+  const path = pathname.replace(/\/+$/, '') || '/';
   // Preserve the approved brand-only homepage and staff tab titles.
-  if (path === '/' || /^\\/(department|admin)(\\/|$)/i.test(path)) return 'Awaaz-e-Awam';
+  if (path === '/' || /^\/(department|admin)(\/|$)/i.test(path)) return 'Awaaz-e-Awam';
   const canonical = path === '/privacy' ? '/privacy-policy' : path === '/terms' ? '/terms-of-use' : path === '/write-complaint' ? '/submit' : path.startsWith('/track/') ? '/track' : path;
   const labels = ROUTE_TITLES[canonical];
   if (!Array.isArray(labels)) return 'Awaaz-e-Awam';
