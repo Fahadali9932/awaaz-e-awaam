@@ -101,7 +101,7 @@ try {
           assert.equal(await header.getAttribute('data-stage'),stage);
           assert.equal(await header.getAttribute('data-staff-role'),role);
           assert.equal(await header.getAttribute('data-staff-theme'),theme);
-          assert.equal(await header.locator('.staff-login-header__role').innerText(),role==='head'?'Department Head':'Field Officer');
+          assert.equal(await header.locator('.staff-login-header__role').textContent(),role==='head'?'Department Head':'Field Officer');
           if(viewport.width<640){
             const stacked=await header.evaluate(el=>{const name=el.querySelector('.staff-login-header__name').getBoundingClientRect(), role=el.querySelector('.staff-login-header__role').getBoundingClientRect();return role.top>=name.bottom&&Math.abs(role.left-name.left)<1;});
             assert.equal(stacked,true,'Mobile role must sit under the brand');
