@@ -12,7 +12,7 @@ import {
   STAFF_DEPARTMENTS,
 } from '../services/departmentThemes';
 import { StaffDepartmentSelection } from './StaffDepartmentSelection';
-import { OfficerLoginHeader } from './OfficerLoginHeader';
+import { StaffLoginHeader } from './StaffLoginHeader';
 import { fieldOperations } from '../services/fieldOperations';
 import '../v20-atmospheric.css';
 
@@ -250,7 +250,7 @@ export const OfficerLoginPage: React.FC = () => {
       <div className="v20-atmospheric-background" aria-hidden="true" />
 
       {/* 2. Top Header Bar */}
-      <OfficerLoginHeader themeMode={themeMode} onToggleTheme={toggleTheme} onChangeDepartment={handleChangeDepartment} />
+      <StaffLoginHeader role="officer" themeMode={themeMode} onToggleTheme={toggleTheme} onChangeDepartment={handleChangeDepartment} />
 
       {/* 3. Centered Layout */}
       <main

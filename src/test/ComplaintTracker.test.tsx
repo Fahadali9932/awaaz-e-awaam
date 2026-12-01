@@ -20,5 +20,7 @@ describe('ComplaintTracker Component', () => {
     expect(screen.getByLabelText(/24-digit tracking number/i)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /claim to account/i })).not.toBeInTheDocument();
     expect(screen.queryByLabelText(/private claim code/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /public issue map/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /submit a new complaint/i })).toHaveAttribute('href', '/submit');
   });
 });
