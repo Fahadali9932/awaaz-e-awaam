@@ -92,6 +92,19 @@ try {
         const route='/department/'+role+'/login';
         for(const stage of ['selection','credentials']){
           await page.goto(base+route+(stage==='credentials'?'?dept=kmc':''),{waitUntil:'domcontentloaded'});
+          // HOD selection works on phones, but credential entry is intentionally desktop-only.
+          // Verify the actual restriction instead of waiting for a header that must not render.
+          if(role==='head'&&stage==='credentials'&&viewport.width<1024){
+            const gate=page.getByTestId('v20-desktop-required-screen');
+            await gate.waitFor({state:'visible'});
+            assert.equal(await gate.getByRole('heading',{name:'Desktop access required.'}).isVisible(),true);
+            assert.equal(await page.locator('input[type="password"]').count(),0,'HOD device restriction must remain intact');
+            const home=gate.getByTestId('v20-restriction-home-btn');
+            const rect=await home.boundingBox();
+            assert.ok(rect&&rect.x>=0&&rect.x+rect.width<=viewport.width+1&&rect.height>=44,'HOD restriction home target fits');
+            await page.screenshot({path:join(out,'staff-head-desktop-required-'+viewport.width+'-'+theme+'.png')});
+            continue;
+          }
           const header=page.getByTestId('staff-login-header');
           await header.waitFor({state:'visible'});
           assert.equal(await header.getAttribute('data-stage'),stage);
@@ -121,6 +134,24 @@ try {
           }else{
             assert.equal(await header.getByRole('link',{name:'Homepage'}).getAttribute('href'),'/');
           }
+        }
+      }
+      // Verify every service department with the shared credential header on the supported device.
+      if(viewport.width===440||viewport.width===1440){
+        const role=viewport.width===440?'officer':'head';
+        for(const dept of ['kmc','kelectric','kwsc','sswmb','ssgc','sbca']){
+          await page.goto(base+'/department/'+role+'/login?dept='+dept,{waitUntil:'domcontentloaded'});
+          const header=page.getByTestId('staff-login-header');
+          await header.waitFor({state:'visible'});
+          assert.equal(await header.getAttribute('data-stage'),'credentials');
+          assert.equal(await header.getAttribute('data-staff-theme'),theme);
+          assert.equal(await page.getByTestId(role==='head'?'hod-login-page':'officer-login-page').getAttribute('data-dept'),dept);
+          const fits=await header.evaluate(el=>{
+            const controls=Array.from(el.querySelectorAll('a,button')).map(node=>node.getBoundingClientRect());
+            return controls.every((rect,i)=>rect.left>=0&&rect.right<=innerWidth+1&&rect.height>=44&&(i===0||controls[i-1].right<=rect.left));
+          });
+          assert.equal(fits,true,dept+' header overlap or clipping');
+          await page.screenshot({path:join(out,'staff-'+role+'-'+dept+'-'+viewport.width+'-'+theme+'.png')});
         }
       }
       assert.deepEqual(errors,[],'Staff browser errors');
