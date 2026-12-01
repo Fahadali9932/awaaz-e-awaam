@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
-import { useNavigate, useSearchParams, Link } from 'react-router-dom';
-import { AwaazLogo } from '../../../components/common/AwaazLogo';
-import { Eye, EyeOff, ArrowRight, ArrowLeft, Sun, Moon, ShieldAlert } from 'lucide-react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Eye, EyeOff, ArrowRight, ShieldAlert } from 'lucide-react';
 import { useDepartmentAuth } from '../../../context/DepartmentAuthContext';
 import { supabase, isSupabaseConfigured } from '../../../lib/supabase';
 import { useCivicTheme, useDepartmentAtmosphereEffect } from '../hooks/useCivicTheme';
@@ -13,6 +12,7 @@ import {
   STAFF_DEPARTMENTS,
 } from '../services/departmentThemes';
 import { StaffDepartmentSelection } from './StaffDepartmentSelection';
+import { OfficerLoginHeader } from './OfficerLoginHeader';
 import { fieldOperations } from '../services/fieldOperations';
 import '../v20-atmospheric.css';
 
@@ -250,99 +250,7 @@ export const OfficerLoginPage: React.FC = () => {
       <div className="v20-atmospheric-background" aria-hidden="true" />
 
       {/* 2. Top Header Bar */}
-      <header
-        style={{
-          position: 'relative',
-          zIndex: 10,
-          width: '100%',
-          maxWidth: '920px',
-          margin: '0 auto 36px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <Link
-            to="/"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-              textDecoration: 'none',
-              color: isLight ? '#171717' : '#F2EFE9',
-              fontWeight: 750,
-              fontSize: '17px',
-              letterSpacing: '-0.02em',
-            }}
-          >
-            <AwaazLogo size={28} />
-            <span>Awaaz-e-Awam</span>
-          </Link>
-
-          <span
-            style={{
-              fontSize: '11.5px',
-              fontWeight: 700,
-              letterSpacing: '0.04em',
-              textTransform: 'uppercase',
-              padding: '4px 9px',
-              borderRadius: '6px',
-              background: isLight ? 'rgba(0, 0, 0, 0.06)' : 'rgba(255, 255, 255, 0.08)',
-              color: isLight ? '#454545' : 'rgba(242, 239, 233, 0.78)',
-              border: isLight ? '1px solid rgba(0, 0, 0, 0.08)' : '1px solid rgba(255, 255, 255, 0.1)',
-            }}
-          >
-            Field Officer
-          </span>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <button
-            type="button"
-            onClick={handleChangeDepartment}
-            data-testid="officer-change-dept-header-btn"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              fontSize: '13px',
-              fontWeight: 650,
-              color: isLight ? '#454545' : 'rgba(242, 239, 233, 0.85)',
-              background: isLight ? 'rgba(0, 0, 0, 0.05)' : 'rgba(255, 255, 255, 0.08)',
-              border: isLight ? '1px solid rgba(0, 0, 0, 0.1)' : '1px solid rgba(255, 255, 255, 0.14)',
-              borderRadius: '9999px',
-              padding: '8px 14px',
-              cursor: 'pointer',
-              transition: 'background 160ms ease',
-            }}
-          >
-            <ArrowLeft size={14} />
-            <span>Change department</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={isLight ? 'Switch to dark mode' : 'Switch to light mode'}
-            data-testid="officer-login-theme-toggle"
-            style={{
-              width: '38px',
-              height: '38px',
-              borderRadius: '50%',
-              background: isLight ? 'rgba(0, 0, 0, 0.04)' : 'rgba(255, 255, 255, 0.06)',
-              border: isLight ? '1px solid rgba(0, 0, 0, 0.08)' : '1px solid rgba(255, 255, 255, 0.1)',
-              color: isLight ? '#171717' : '#F2EFE9',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer',
-            }}
-          >
-            {isLight ? <Moon size={16} /> : <Sun size={16} />}
-          </button>
-        </div>
-      </header>
+      <OfficerLoginHeader themeMode={themeMode} onToggleTheme={toggleTheme} onChangeDepartment={handleChangeDepartment} />
 
       {/* 3. Centered Layout */}
       <main

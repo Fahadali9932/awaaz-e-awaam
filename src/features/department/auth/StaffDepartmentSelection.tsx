@@ -7,6 +7,7 @@ import {
   type StaffDepartmentKey,
 } from '../services/departmentThemes';
 import '../v20-atmospheric.css';
+import { OfficerLoginHeader } from './OfficerLoginHeader';
 
 export interface StaffDepartmentSelectionProps {
   role: 'head' | 'officer';
@@ -60,6 +61,7 @@ export const StaffDepartmentSelection: React.FC<StaffDepartmentSelectionProps> =
       <div className="v20-atmospheric-background" aria-hidden="true" />
 
       {/* 2. Top Header Navigation */}
+      {isHead ? (
       <header
         style={{
           position: 'relative',
@@ -157,6 +159,9 @@ export const StaffDepartmentSelection: React.FC<StaffDepartmentSelectionProps> =
           )}
         </div>
       </header>
+      ) : (
+        <OfficerLoginHeader themeMode={themeMode} onToggleTheme={onToggleTheme} />
+      )}
 
       {/* 3. Main Composition */}
       {isHead ? (
