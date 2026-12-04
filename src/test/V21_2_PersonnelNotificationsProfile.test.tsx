@@ -174,13 +174,13 @@ describe('AWAAZ-E-AWAM V21.2 — Personnel, Notifications & Profile Refinement',
       expect(screen.getByText('Zubair Farooq')).toBeInTheDocument();
     });
 
-    it('provisions new officer with temporary credentials modal', async () => {
+    it('provisions new officer with permanent credentials modal', async () => {
       const onProvision = vi.fn().mockResolvedValue({
         officerUserId: 'user-new',
         employeeId: 'kmc-799',
         staffUsername: 'kmc-officer-799',
         temporaryAccessKey: 'TMP-KMC-9999',
-        mustChangePassword: true,
+        mustChangePassword: false,
       });
 
       render(
@@ -480,12 +480,11 @@ describe('AWAAZ-E-AWAM V21.2 — Personnel, Notifications & Profile Refinement',
 
       expect(screen.getByText('Account settings')).toBeInTheDocument();
       expect(screen.getByText('Change username')).toBeInTheDocument();
-      expect(screen.getByText('Change password')).toBeInTheDocument();
+      expect(screen.getByText('Access key')).toBeInTheDocument();
+      expect(screen.getByText('Managed by HOD')).toBeInTheDocument();
 
-      // Password modal trigger (first Change ↗ button)
-      const changeButtons = screen.getAllByRole('button', { name: /Change ↗/i });
-      fireEvent.click(changeButtons[1]); // Change password
-      expect(onOpenPassword).toHaveBeenCalled();
+      expect(screen.queryByTestId('officer-change-password-btn')).not.toBeInTheDocument();
+      expect(onOpenPassword).not.toHaveBeenCalled();
 
       // Sign out trigger
       fireEvent.click(screen.getByRole('button', { name: /Sign Out/i }));
