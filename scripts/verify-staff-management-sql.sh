@@ -12,3 +12,7 @@ for source in supabase/tests/v31_fixture.sql supabase/operations/v31_staff_manag
   docker exec -i "$name" psql -X -U postgres -v ON_ERROR_STOP=1 < "$source"
 done
 echo "PASS: disposable PostgreSQL staff-management lifecycle and authorization tests"
+
+# Apply V32 between its fixture and assertions in a single disposable transaction.
+{ sed '/^-- MIGRATION_INSERT$/,$d' supabase/tests/v32_staff_management_security.sql; cat supabase/operations/v32_compact_staff_pause_attendance.sql; sed -n '/^-- MIGRATION_INSERT$/,$p' supabase/tests/v32_staff_management_security.sql; } | docker exec -i "$name" psql -X -1 -U postgres -v ON_ERROR_STOP=1
+echo "PASS: V32 compact IDs, old aliases, and attendance pause"
