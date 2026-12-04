@@ -45,6 +45,7 @@ const AdminLoginPage = React.lazy(() => import('../features/auth/pages/AdminLogi
 const AdminRequestsPage = React.lazy(() => import('../features/auth/pages/AdminRequestsPage').then(module => ({ default: module.AdminRequestsPage })));
 const AdminAccessPage = React.lazy(() => import('../features/auth/pages/AdminAccessPage').then(module => ({ default: module.AdminAccessPage })));
 const AiControlCenterPage = React.lazy(() => import('../features/admin/ai/AiControlCenterPage').then(module => ({ default: module.AiControlCenterPage })));
+const UnclassifiedComplaintsPage = React.lazy(() => import('../features/admin/triage/UnclassifiedComplaintsPage').then(module => ({ default: module.UnclassifiedComplaintsPage })));
 const AdminDesktopGate = React.lazy(() => import('../features/admin/AdminDesktopGate').then(module => ({ default: module.AdminDesktopGate })));
 
 // Lazy, development-only chunk. The import is eliminated from production builds.
@@ -96,6 +97,7 @@ export const AppRoutes: React.FC = () => {
             <Route path="/admin/requests" element={<AdminRequestsPage />} />
             <Route path="/admin/access" element={<AdminAccessPage />} />
             <Route path="/admin/ai" element={<AiControlCenterPage />} />
+            <Route path="/admin/unclassified" element={<UnclassifiedComplaintsPage />} />
           </Route>
           <Route path="/admin/overview" element={<Navigate to="/admin/requests" replace />} />
           <Route path="/admin" element={<Navigate to="/admin/requests" replace />} />
