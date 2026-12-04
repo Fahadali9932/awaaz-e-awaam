@@ -19,3 +19,6 @@ echo "PASS: V32 compact IDs, old aliases, and attendance pause"
 
 { sed '/^-- MIGRATION_INSERT$/,$d' supabase/tests/v35_permanent_officer_credentials_security.sql; cat supabase/operations/v35_permanent_officer_credentials.sql; sed -n '/^-- MIGRATION_INSERT$/,$p' supabase/tests/v35_permanent_officer_credentials_security.sql; } | docker exec -i "$name" psql -X -1 -U postgres -v ON_ERROR_STOP=1
 echo "PASS: password-only officer scope and permanent credential reset"
+
+{ sed '/^-- MIGRATION_INSERT$/,$d' supabase/tests/v36_staff_credentials_security.sql; cat supabase/operations/v36_show_staff_credentials.sql; sed -n '/^-- MIGRATION_INSERT$/,$p' supabase/tests/v36_staff_credentials_security.sql; } | docker exec -i "$name" psql -X -1 -U postgres -v ON_ERROR_STOP=1
+echo "PASS: V36 scoped credential recovery"
