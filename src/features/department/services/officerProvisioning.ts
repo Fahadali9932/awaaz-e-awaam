@@ -19,9 +19,10 @@ export function validateOfficerProvisioning(input: OfficerProvisioningFields): s
 }
 
 // Do not derive usernames or employee IDs from a national identity number.
-// UUID randomness is sufficient for collision resistance; the server still checks uniqueness.
+// Ten base32 symbols provide 50 bits of random entropy; the server still checks uniqueness.
 export function generateOfficerEmployeeId(): string {
-  return 'off-' + crypto.randomUUID().replace(/-/g, '');
+  const alphabet = '0123456789abcdefghjkmnpqrstvwxyz';
+  return 'off-' + Array.from(crypto.getRandomValues(new Uint8Array(10)), byte => alphabet[byte & 31]).join('');
 }
 
 type FunctionFailure = { message?: unknown; context?: { status?: number; json?: () => Promise<unknown> } };
@@ -51,4 +52,9 @@ export async function officerProvisioningError(error: unknown, data?: unknown): 
   if (status === 400) return new Error('Officer details were rejected. Check the full name and email address, then try again.');
   if (status && status >= 500) return new Error('The officer creation service could not complete the request. Check the officer directory before retrying.');
   return new Error('Unable to confirm officer creation. Check your connection and the officer directory before retrying.');
+}
+
+/** A directory label only. Never use a shortened display string for authentication. */
+export function officerDirectoryId(value: string): string {
+  return value.length > 18 ? value.slice(0, 10) + '…' + value.slice(-4) : value;
 }

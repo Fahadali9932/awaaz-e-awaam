@@ -879,7 +879,7 @@ class FieldOperationsService {
   }): Promise<ResetOfficerCredentialsResult> {
     if (isLocalFieldDemo()) {
       const off = devTeam.find((o) => o.user_id === input.targetUserId);
-      if (!off || off.staff_role !== 'officer') throw new Error('Officer not found in your department.');
+      if (!off || off.staff_role !== 'officer' || off.membership_status === 'revoked' || (off.department_id && off.department_id !== input.departmentId)) throw new Error('Officer not found in your department.');
       off.must_change_password = true;
       return {
         officerUserId: input.targetUserId,
@@ -890,7 +890,16 @@ class FieldOperationsService {
     const { data, error } = await requireSupabase().functions.invoke('manage-department-officers', {
       body: { action: 'reset_credentials', departmentId: input.departmentId, targetUserId: input.targetUserId },
     });
-    if (error || data?.error) throw new Error(data?.error || error?.message || 'Unable to reset officer credentials.');
+    if (error || data?.error) {
+      const failure = error as { context?: { status?: number } } | null;
+      const status = failure?.context?.status;
+      if (status === 401 || status === 403 || status === 429) throw await officerProvisioningError(error, data);
+      throw new Error('Unable to confirm the credential reset. Contact the administrator before retrying.');
+    }
+    if (data?.success !== true || data.officerUserId !== input.targetUserId ||
+        typeof data.temporaryAccessKey !== 'string' || !data.temporaryAccessKey || data.mustChangePassword !== true) {
+      throw new Error('Unable to confirm the credential reset. Contact the administrator before retrying.');
+    }
     return data as ResetOfficerCredentialsResult;
   }
 

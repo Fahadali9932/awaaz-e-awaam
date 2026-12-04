@@ -1,9 +1,12 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { validateOfficerProvisioning } from '../../services/officerProvisioning';
+import { officerDirectoryId, validateOfficerProvisioning } from '../../services/officerProvisioning';
+import { OfficerCredentialPanel } from './OfficerCredentialPanel';
+import './hod-officer-credentials.css';
 import {
   type DepartmentOfficer,
   type DepartmentWorkOrder,
   type ProvisionOfficerResult,
+  type ResetOfficerCredentialsResult,
   type OfficerProfileDetails,
   fieldOperations,
   isLocalFieldDemo,
@@ -36,6 +39,7 @@ export interface HodOfficersViewProps {
     cnic: string;
     phoneNumber: string;
   }) => Promise<ProvisionOfficerResult>;
+  onResetCredentials?: (officerId: string) => Promise<ResetOfficerCredentialsResult>;
   onToggleSuspension: (officerId: string, currentStatus: string, reason?: string) => Promise<void>;
   onIssueWarning: (officerId: string, reason: string) => Promise<void>;
   onExtendDeadline?: (orderId: string, additionalHours: number) => Promise<void>;
@@ -47,6 +51,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
   officers,
   orders,
   onProvisionOfficer,
+  onResetCredentials,
   onToggleSuspension,
   onIssueWarning,
   onExtendDeadline,
@@ -74,6 +79,11 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
   const [isSubmittingAdd, setIsSubmittingAdd] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
   const addInFlight = useRef(false);
+  const [resetTarget, setResetTarget] = useState<DepartmentOfficer | null>(null);
+  const [resetResult, setResetResult] = useState<ResetOfficerCredentialsResult | null>(null);
+  const [resetError, setResetError] = useState<string | null>(null);
+  const [isResetting, setIsResetting] = useState(false);
+  const resetInFlight = useRef(false);
 
   // Warning Modal State
   const [isWarningOpen, setIsWarningOpen] = useState(false);
@@ -227,6 +237,36 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
     } finally {
       addInFlight.current = false;
       setIsSubmittingAdd(false);
+    }
+  };
+
+  const closeAdd = () => {
+    if (addInFlight.current) return;
+    setIsAddOpen(false);
+    setProvisionResult(null);
+    setAddError(null);
+  };
+
+  const closeReset = () => {
+    if (resetInFlight.current) return;
+    setResetTarget(null);
+    setResetResult(null);
+    setResetError(null);
+  };
+
+  const handleResetCredentials = async () => {
+    if (!resetTarget || !onResetCredentials || resetInFlight.current || resetResult) return;
+    resetInFlight.current = true;
+    setIsResetting(true);
+    setResetError(null);
+    try {
+      const result = await onResetCredentials(resetTarget.user_id);
+      setResetResult(result);
+    } catch (error: unknown) {
+      setResetError(error instanceof Error ? error.message : 'Unable to confirm credential reset.');
+    } finally {
+      resetInFlight.current = false;
+      setIsResetting(false);
     }
   };
 
@@ -429,7 +469,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
             }}
           >
             <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '24px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '26px' }}>
+              <div className="hod-officer-profile-identity" style={{ display: 'flex', alignItems: 'center', gap: '26px' }}>
                 {/* Large 92px Avatar with Photo or Initials */}
                 <div
                   style={{
@@ -578,6 +618,8 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                       display: 'flex',
                       alignItems: 'center',
                       gap: '16px',
+                      flexWrap: 'wrap',
+                      overflowWrap: 'anywhere',
                       marginTop: '8px',
                       color: 'var(--v20-text-secondary)',
                       fontSize: '13.5px',
@@ -619,7 +661,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                 <FileText size={16} style={{ color: 'var(--v20-text-muted)' }} />
                 <div>
                   <div style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--v20-text-muted)' }}>Employee ID</div>
-                  <div style={{ color: 'var(--v20-text-primary)', fontWeight: 600 }}>{activeOfficer.employee_id || activeOfficer.staff_username}</div>
+                  <div className="hod-officer-full-id" style={{ color: 'var(--v20-text-primary)', fontWeight: 600 }}>{activeOfficer.employee_id || activeOfficer.staff_username}</div>
                 </div>
               </div>
 
@@ -642,6 +684,24 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
               </div>
             </div>
           </div>
+
+          {onResetCredentials && activeOfficer.staff_role === 'officer' && (
+            <section className="v19-glass-card hod-officer-access-section">
+              <div>
+                <h3>Login credentials</h3>
+                <div className="hod-officer-username-label">Staff username</div>
+                <div className="hod-officer-full-id">{activeOfficer.staff_username || 'Not available'}</div>
+                <p>Passwords are not stored in readable form. Generate a replacement if the access key is lost.</p>
+              </div>
+              {activeOfficer.membership_status !== 'revoked' && (
+                <button type="button" className="v19-nav-tab" onClick={() => {
+                  setResetResult(null);
+                  setResetError(null);
+                  setResetTarget(activeOfficer);
+                }}>Reset access key</button>
+              )}
+            </section>
+          )}
 
           {/* Section 3: Performance Overview (Standalone Prominent Numerical Values) */}
           <div
@@ -1290,7 +1350,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                           </span>
                         </div>
                         <div style={{ fontSize: '12px', color: 'var(--v20-text-muted)', fontFamily: 'var(--v20-font-number, monospace)', marginTop: '4px' }}>
-                          ID: {profile.employee_id} · {departmentCode.toUpperCase()}
+                          <span className="hod-officer-full-id">ID: {profile.employee_id} · {departmentCode.toUpperCase()}</span>
                         </div>
                         <div style={{ fontSize: '11.5px', color: 'var(--v20-text-muted)', marginTop: '2px' }}>
                           Submitted: {new Date(profile.submitted_at || profile.updated_at).toLocaleString()}
@@ -1372,7 +1432,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
               </div>
             ) : (
               filteredOfficers.map((off, index) => {
-                const isSuspended = off.membership_status === 'suspended';
+                const isSuspended = off.membership_status === 'suspended' || off.membership_status === 'revoked';
                 const rating = calculateRating(off);
 
                 return (
@@ -1380,6 +1440,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                     key={off.user_id}
                     className="v20-officer-card-wrapper"
                     style={{
+                      minWidth: 0,
                       position: 'relative',
                       zIndex: index + 1,
                     }}
@@ -1406,9 +1467,9 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                       }}
                       data-testid={`v20-officer-card-${off.user_id}`}
                     >
-                      {/* Top Row: 84px Circular Avatar, Name, ID, Presence Badge */}
-                      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '16px' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '18px' }}>
+                      {/* Keep identity and status in separate shrinkable rows. */}
+                      <div className="hod-officer-card-heading">
+                        <div className="hod-officer-card-identity">
                           {/* Enlarged 84px Avatar */}
                           <div
                             style={{
@@ -1430,9 +1491,10 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                             {off.display_name[0]?.toUpperCase() || 'O'}
                           </div>
 
-                          <div>
+                          <div className="hod-officer-card-text">
                             <div
                               style={{
+                                overflowWrap: 'anywhere',
                                 fontSize: '19px',
                                 fontWeight: 700,
                                 color: 'var(--v20-text-primary, #F0ECE3)',
@@ -1443,6 +1505,8 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                               {off.display_name}
                             </div>
                             <div
+                              className="hod-officer-full-id"
+                              title={off.employee_id || off.staff_username || 'OFFICER'}
                               style={{
                                 fontSize: '12.5px',
                                 color: 'var(--v20-text-muted)',
@@ -1450,13 +1514,14 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                                 fontFamily: 'var(--v20-font-display, sans-serif)',
                               }}
                             >
-                              ID: {off.employee_id || off.staff_username || 'OFFICER'}
+                              ID: {officerDirectoryId(off.employee_id || off.staff_username || 'OFFICER')}
                             </div>
                           </div>
                         </div>
 
-                        {/* Status / Presence Capsule */}
+                        {/* Account status, not a live presence signal. */}
                         <span
+                          className="hod-officer-card-status"
                           style={{
                             fontSize: '11px',
                             fontWeight: 700,
@@ -1473,7 +1538,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                           }}
                         >
                           <span>{isSuspended ? '✕' : '●'}</span>
-                          <span>{isSuspended ? 'Suspended' : 'Online'}</span>
+                          <span>{off.membership_status === 'revoked' ? 'Revoked' : isSuspended ? 'Suspended' : 'Active'}</span>
                         </span>
                       </div>
 
@@ -1590,7 +1655,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
           role="dialog"
           aria-label="Add new officer"
           aria-modal="true"
-          onClick={() => !isSubmittingAdd && setIsAddOpen(false)}
+          onClick={closeAdd}
         >
           <div
             className="v19-glass-card"
@@ -1617,7 +1682,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                 className="v19-action-icon-btn"
                 style={{ width: '28px', height: '28px', cursor: 'pointer' }}
                 disabled={isSubmittingAdd}
-                onClick={() => setIsAddOpen(false)}
+                onClick={closeAdd}
                 aria-label="Close add officer dialog"
               >
                 <X size={14} />
@@ -1735,7 +1800,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                     type="button"
                     className="v19-nav-tab"
                     disabled={isSubmittingAdd}
-                    onClick={() => setIsAddOpen(false)}
+                    onClick={closeAdd}
                     style={{ padding: '8px 16px', fontSize: '13px', cursor: 'pointer' }}
                   >
                     Cancel
@@ -1757,47 +1822,44 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                   <span style={{ fontSize: '15px', fontWeight: 650 }}>Temporary Credentials Generated</span>
                 </div>
 
-                <div
-                  style={{
-                    background: 'rgba(0, 0, 0, 0.35)',
-                    padding: '16px',
-                    borderRadius: '14px',
-                    border: '1px solid rgba(255, 255, 255, 0.08)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '10px',
-                    fontSize: '13px',
-                  }}
-                >
-                  <div>
-                    <span style={{ color: 'var(--v20-text-muted)' }}>Staff Username: </span>
-                    <strong style={{ color: 'var(--v20-text-primary)' }}>{provisionResult.staffUsername}</strong>
-                  </div>
-                  <div>
-                    <span style={{ color: 'var(--v20-text-muted)' }}>Employee ID: </span>
-                    <strong style={{ color: 'var(--v20-text-primary)' }}>{provisionResult.employeeId}</strong>
-                  </div>
-                  <div>
-                    <span style={{ color: 'var(--v20-text-muted)' }}>Temporary Passkey: </span>
-                    <strong style={{ color: '#F59E0B', fontFamily: 'var(--v20-font-display, monospace)', fontSize: '14px' }}>
-                      {provisionResult.temporaryAccessKey}
-                    </strong>
-                  </div>
-                </div>
-
-                <p style={{ fontSize: '12px', color: 'var(--v20-text-muted)', margin: 0 }}>
-                  Deliver these temporary credentials securely to the officer. The officer will be required to configure their personal password on initial sign-in.
-                </p>
+                <OfficerCredentialPanel username={provisionResult.staffUsername} employeeId={provisionResult.employeeId} accessKey={provisionResult.temporaryAccessKey} />
 
                 <button
                   type="button"
                   className="v20-landing-btn v20-landing-btn-primary"
                   style={{ width: '100%', justifyContent: 'center', cursor: 'pointer' }}
-                  onClick={() => setIsAddOpen(false)}
+                  onClick={closeAdd}
                 >
                   Done
                 </button>
               </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {resetTarget && (
+        <div className="v19-lightbox-backdrop" role="dialog" aria-modal="true" aria-label="Reset officer access key" onClick={closeReset}>
+          <div className="v19-glass-card hod-officer-reset-dialog" onClick={event => event.stopPropagation()}>
+            <div className="hod-officer-dialog-header">
+              <h3>{resetResult ? 'Replacement credentials' : 'Reset access key'}</h3>
+              <button type="button" className="v19-action-icon-btn" aria-label="Close reset dialog" disabled={isResetting} onClick={closeReset}><X size={16} /></button>
+            </div>
+            {resetResult ? (
+              <>
+                <div role="status">New temporary access key generated.</div>
+                <OfficerCredentialPanel username={resetTarget.staff_username || ''} employeeId={resetTarget.employee_id || ''} accessKey={resetResult.temporaryAccessKey} />
+                <button type="button" className="v20-landing-btn v20-landing-btn-primary" onClick={closeReset}>Done</button>
+              </>
+            ) : (
+              <>
+                <p>Generate a new temporary access key for <strong>{resetTarget.display_name}</strong>? This replaces the existing password. The officer will need to set a new personal password. Their account, username and assignments will remain unchanged.</p>
+                {resetError && <p role="alert">{resetError}</p>}
+                <div className="hod-officer-dialog-actions">
+                  <button type="button" className="v19-nav-tab" disabled={isResetting} onClick={closeReset}>Cancel</button>
+                  <button type="button" className="v20-landing-btn v20-landing-btn-primary" disabled={isResetting} onClick={handleResetCredentials}>{isResetting ? 'Generating…' : 'Generate new access key'}</button>
+                </div>
+              </>
             )}
           </div>
         </div>
