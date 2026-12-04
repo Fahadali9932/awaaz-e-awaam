@@ -22,3 +22,20 @@
 .staff-remove-btn{color:#ef5350;border-color:rgba(239,83,80,.4)}
 .staff-personnel-section [role="alert"],.staff-personnel-form [role="alert"]{color:#ef5350}
 @media(max-width:500px){.staff-personnel-section{padding:18px}.staff-personnel-actions{width:100%}}
+
+/* Staff credential dialogs, independent of attendance. */
+.staff-personnel-section h3{font-size:19px;font-weight:650}
+.staff-personnel-actions button,.staff-remove-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;border-radius:12px;border:1px solid var(--v20-input-border)}
+.staff-personnel-danger .staff-remove-btn{color:#ef5350;border-color:rgba(239,83,80,.55)}
+.staff-credential-dialog{width:min(100%,480px);padding:28px;gap:20px}
+.staff-credential-dialog .hod-officer-dialog-header h3{font-size:21px;font-weight:650}
+.staff-authenticator{display:flex;flex-direction:column;gap:9px;padding:18px;border:1px solid var(--v20-input-border);border-radius:16px;color:var(--v20-text-primary);background:var(--v20-input-bg)}
+.staff-authenticator label{color:var(--v20-text-primary);font-size:14px}
+.staff-authenticator p{margin:0}
+.staff-personnel-form .staff-otp-input{width:100%;height:64px;padding:12px;text-align:center;letter-spacing:.45em;font-family:monospace;font-size:25px;font-weight:650;font-variant-numeric:tabular-nums;border:1px solid var(--v20-text-muted);border-radius:12px}
+.staff-personnel-form .staff-otp-input:focus{outline:2px solid var(--v20-text-primary);outline-offset:2px}
+.staff-otp-input::placeholder{opacity:.35}
+.staff-key-empty{display:flex;flex-direction:column;align-items:flex-start;gap:12px;border:1px solid var(--v20-input-border);border-radius:16px;padding:18px;color:var(--v20-text-primary)}
+.staff-key-empty h4{margin:0;font-size:17px}.staff-key-empty p{margin:0}
+.staff-key-empty button{min-height:42px;padding:10px 14px;border:1px solid var(--v20-input-border);border-radius:10px}
+@media(max-width:500px){.staff-credential-dialog{padding:20px}.staff-personnel-actions button{flex:1 1 auto}.staff-personnel-form .staff-otp-input{letter-spacing:.28em}}
