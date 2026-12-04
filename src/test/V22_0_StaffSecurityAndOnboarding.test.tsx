@@ -282,6 +282,7 @@ describe('AWAAZ-E-AWAM Phase V22.0 — Staff Security, GPS Verification & Office
       const clearMustChangePassword = vi.fn();
       const completeSpy = vi.spyOn(fieldOperations, 'completeFirstLoginPassword').mockResolvedValue();
       const otpSpy = vi.spyOn(fieldOperations, 'verifyOnboardingOtp');
+      const sendSpy = vi.spyOn(fieldOperations, 'requestOnboardingOtp').mockResolvedValue({success:true,message:'Verification email accepted for delivery.',cooldownSeconds:60});
 
       const mockSession: DepartmentAuthSession = {
         userId: 'test-officer-onboarding-1',
@@ -319,6 +320,12 @@ describe('AWAAZ-E-AWAM Phase V22.0 — Staff Security, GPS Verification & Office
 
       const gate = await screen.findByTestId('forced-password-change-gate');
       expect(within(gate).getByRole('heading', { name: /Update temporary access key/i })).toBeInTheDocument();
+
+      expect(gate.querySelector('main')).toHaveStyle({position:'relative',zIndex:'1'});
+      fireEvent.click(within(gate).getByRole('button', {name:'Send verification code'}));
+      await waitFor(() => expect(sendSpy).toHaveBeenCalledTimes(1));
+      await waitFor(() => expect(within(gate).getByText('Verification email accepted for delivery.')).toBeInTheDocument());
+      expect(within(gate).getByRole('button',{name:/Resend code in/})).toBeDisabled();
 
       // Verify 6-digit OTP fields in 2 groups of 3
       const otpGroup1 = within(gate).getByTestId('onboarding-otp-group-1');
