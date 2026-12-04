@@ -111,9 +111,8 @@ export const DepartmentAuthProvider: React.FC<{ children: ReactNode }> = ({ chil
     (async () => {
       try {
       const auth = await supabase.auth.getUser();
-      const assurance = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
       if (canceled) return;
-      if (auth.error || !auth.data.user || assurance.error) {
+      if (auth.error || !auth.data.user) {
         setLiveVerified(false);
         setIsCheckingSession(false);
         return;
@@ -122,7 +121,8 @@ export const DepartmentAuthProvider: React.FC<{ children: ReactNode }> = ({ chil
       const { data } = await supabase.from('department_memberships').select('id, must_change_password, staff_role')
         .eq('user_id', auth.data.user.id).eq('department_id', session.departmentId).eq('status','active').maybeSingle();
       const officerAccess = data?.staff_role === 'officer' ? await supabase.rpc('v16_staff_operational_access', {p_user:auth.data.user.id,p_department:session.departmentId,p_required_role:'officer'}) : null;
-      const permitted = data?.staff_role === 'officer' ? officerAccess?.data === true && !officerAccess.error : data?.staff_role === 'head' && assurance.data?.currentLevel === 'aal2';
+      const assurance = data?.staff_role === 'head' ? await supabase.auth.mfa.getAuthenticatorAssuranceLevel() : null;
+      const permitted = data?.staff_role === 'officer' ? officerAccess?.data === true && !officerAccess.error : data?.staff_role === 'head' && !assurance?.error && assurance?.data?.currentLevel === 'aal2';
       if (!canceled) {
         if (permitted && data && Boolean(data.must_change_password) !== Boolean(session.mustChangePassword)) {
           const next = { ...session, mustChangePassword: Boolean(data.must_change_password) };
