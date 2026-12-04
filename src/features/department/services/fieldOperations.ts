@@ -801,9 +801,9 @@ class FieldOperationsService {
         phone: input.phone || null,
         joining_date: joining,
         department_id: input.departmentId,
-        onboarding_status: 'otp_required',
+        onboarding_status: 'onboarded',
         membership_status: 'active',
-        must_change_password: true,
+        must_change_password: false,
       });
 
       // Synchronize directly into officer profile store
@@ -826,7 +826,7 @@ class FieldOperationsService {
         employeeId: cleanEmp,
         staffUsername: `${input.departmentId}-${cleanEmp}`,
         temporaryAccessKey: key,
-        mustChangePassword: true,
+        mustChangePassword: false,
       };
     }
     const { data, error } = await requireSupabase().functions.invoke('manage-department-officers', {
@@ -843,7 +843,7 @@ class FieldOperationsService {
     if (error || data?.error) throw await officerProvisioningError(error, data);
     if (data?.success !== true || typeof data.officerUserId !== 'string' || !data.officerUserId ||
         typeof data.employeeId !== 'string' || !data.employeeId || typeof data.staffUsername !== 'string' || !data.staffUsername ||
-        typeof data.temporaryAccessKey !== 'string' || !data.temporaryAccessKey || data.mustChangePassword !== true) {
+        typeof data.temporaryAccessKey !== 'string' || !data.temporaryAccessKey || data.mustChangePassword !== false) {
       throw new Error('Officer creation could not be confirmed. Check the officer directory before retrying.');
     }
     return data as ProvisionOfficerResult;
@@ -888,11 +888,11 @@ class FieldOperationsService {
     if (isLocalFieldDemo()) {
       const off = devTeam.find((o) => o.user_id === input.targetUserId);
       if (!off || off.staff_role !== 'officer' || off.membership_status === 'revoked' || (off.department_id && off.department_id !== input.departmentId)) throw new Error('Officer not found in your department.');
-      off.must_change_password = true;
+      off.must_change_password = false;
       return {
         officerUserId: input.targetUserId,
         temporaryAccessKey: `RST-${crypto.randomUUID().replace(/-/g, '').slice(0, 14).toUpperCase()}`,
-        mustChangePassword: true,
+        mustChangePassword: false,
       };
     }
     const { data, error } = await requireSupabase().functions.invoke('manage-department-officers', {
@@ -905,7 +905,7 @@ class FieldOperationsService {
       throw new Error('Unable to confirm the credential reset. Contact the administrator before retrying.');
     }
     if (data?.success !== true || data.officerUserId !== input.targetUserId ||
-        typeof data.temporaryAccessKey !== 'string' || !data.temporaryAccessKey || data.mustChangePassword !== true) {
+        typeof data.temporaryAccessKey !== 'string' || !data.temporaryAccessKey || data.mustChangePassword !== false) {
       throw new Error('Unable to confirm the credential reset. Contact the administrator before retrying.');
     }
     return data as ResetOfficerCredentialsResult;
