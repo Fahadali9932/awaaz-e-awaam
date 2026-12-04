@@ -19,10 +19,10 @@ export function validateOfficerProvisioning(input: OfficerProvisioningFields): s
 }
 
 // Do not derive usernames or employee IDs from a national identity number.
-// Ten base32 symbols provide 50 bits of random entropy; the server still checks uniqueness.
+// Eight base32 symbols provide 40 bits of random entropy; the server still checks uniqueness.
 export function generateOfficerEmployeeId(): string {
   const alphabet = '0123456789abcdefghjkmnpqrstvwxyz';
-  return 'off-' + Array.from(crypto.getRandomValues(new Uint8Array(10)), byte => alphabet[byte & 31]).join('');
+  return 'off-' + Array.from(crypto.getRandomValues(new Uint8Array(8)), byte => alphabet[byte & 31]).join('');
 }
 
 type FunctionFailure = { message?: unknown; context?: { status?: number; json?: () => Promise<unknown> } };
