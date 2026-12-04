@@ -244,7 +244,7 @@ describe('AWAAZ-E-AWAM Phase V22.0 — Staff Security, GPS Verification & Office
 
       expect(provisionRes.employeeId).toBe('emp-v22-99');
       expect(provisionRes.staffUsername).toBe('kmc-emp-v22-99');
-      expect(provisionRes.mustChangePassword).toBe(true);
+      expect(provisionRes.mustChangePassword).toBe(false);
 
       // Fetch profile
       const prof = await fieldOperations.fetchOfficerProfile(provisionRes.officerUserId);
@@ -270,13 +270,13 @@ describe('AWAAZ-E-AWAM Phase V22.0 — Staff Security, GPS Verification & Office
       expect(screen.getByTestId('officer-personnel-file-card')).toBeInTheDocument();
       expect(screen.getByText(/Official personnel file/i)).toBeInTheDocument();
       expect(screen.getByText('Asadullah Khan')).toBeInTheDocument();
-      expect(screen.getByText('Change password')).toBeInTheDocument();
+      expect(screen.getByText('Access key')).toBeInTheDocument();
       expect(screen.getByText('Sign out')).toBeInTheDocument();
     });
   });
 
-  describe('5. Mandatory First-Login Email OTP Onboarding Gate', () => {
-    it('validates 6-digit email OTP and enforces password update before granting access', async () => {
+  describe('5. Permanent Officer Credentials', () => {
+    it('opens the workspace without email OTP or forced password update', async () => {
       Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: 1280 });
       vi.spyOn(fieldOperations, 'getMyRole').mockResolvedValue('officer');
       const clearMustChangePassword = vi.fn();
@@ -318,35 +318,13 @@ describe('AWAAZ-E-AWAM Phase V22.0 — Staff Security, GPS Verification & Office
         </MemoryRouter>
       );
 
-      const gate = await screen.findByTestId('forced-password-change-gate');
-      expect(within(gate).getByRole('heading', { name: /Update temporary access key/i })).toBeInTheDocument();
-
-      expect(gate.querySelector('main')).toHaveStyle({position:'relative',zIndex:'1'});
-      fireEvent.click(within(gate).getByRole('button', {name:'Send verification code'}));
-      await waitFor(() => expect(sendSpy).toHaveBeenCalledTimes(1));
-      await waitFor(() => expect(within(gate).getByText('Verification email accepted for delivery.')).toBeInTheDocument());
-      expect(within(gate).getByRole('button',{name:/Resend code in/})).toBeDisabled();
-
-      // Verify 6-digit OTP fields in 2 groups of 3
-      const otpGroup1 = within(gate).getByTestId('onboarding-otp-group-1');
-      const otpGroup2 = within(gate).getByTestId('onboarding-otp-group-2');
-      expect(otpGroup1).toBeInTheDocument();
-      expect(otpGroup2).toBeInTheDocument();
-
-      fireEvent.change(otpGroup1, { target: { value: '987' } });
-      fireEvent.change(otpGroup2, { target: { value: '654' } });
-
-      // Enter compliant 15+ char password
-      fireEvent.change(within(gate).getByLabelText(/New passphrase/i), { target: { value: 'Karachi_FieldSecure#2026' } });
-      fireEvent.change(within(gate).getByLabelText(/Confirm passphrase/i), { target: { value: 'Karachi_FieldSecure#2026' } });
-
-      fireEvent.click(within(gate).getByRole('button', { name: /Set personal passphrase/i }));
-
-      await waitFor(() => {
-        expect(otpSpy).toHaveBeenCalledWith('987654');
-        expect(completeSpy).toHaveBeenCalledWith('Karachi_FieldSecure#2026');
-        expect(clearMustChangePassword).toHaveBeenCalledTimes(1);
-      });
+      expect(await screen.findByTestId('department-workspace')).toBeInTheDocument();
+      expect(screen.queryByTestId('forced-password-change-gate')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('onboarding-otp-group-1')).not.toBeInTheDocument();
+      expect(sendSpy).not.toHaveBeenCalled();
+      expect(otpSpy).not.toHaveBeenCalled();
+      expect(completeSpy).not.toHaveBeenCalled();
+      expect(clearMustChangePassword).not.toHaveBeenCalled();
     });
   });
 });
