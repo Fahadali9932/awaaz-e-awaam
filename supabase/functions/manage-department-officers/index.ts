@@ -38,8 +38,8 @@ function decodeClaims(jwt: string): { aal?: string } {
   }
 }
 
-/** Cryptographically random, high-entropy 18-character temporary access key. Never stored in plaintext. */
-function generateTemporaryAccessKey(): string {
+/** Cryptographically random, high-entropy 18-character permanent access key. Never stored in plaintext. */
+function generateAccessKey(): string {
   const upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
   const lower = "abcdefghijkmnopqrstuvwxyz";
   const digits = "23456789";
@@ -66,28 +66,6 @@ function normalizeEmployeeId(raw: unknown): string | null {
   const cleaned = raw.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
   if (cleaned.length < 2 || cleaned.length > 40) return null;
   return cleaned;
-}
-
-async function hashOtp(salt: string, code: string, serverSecret: string): Promise<string> {
-  const enc = new TextEncoder();
-  const key = await crypto.subtle.importKey("raw", enc.encode(serverSecret), {name:"HMAC",hash:"SHA-256"}, false, ["sign"]);
-  const buffer = await crypto.subtle.sign("HMAC", key, enc.encode("awaaz-officer-otp-v1:" + salt + ":" + code));
-  return Array.from(new Uint8Array(buffer)).map(b => b.toString(16).padStart(2,"0")).join("");
-}
-
-function generateSalt(): string {
-  const arr = new Uint8Array(16);
-  crypto.getRandomValues(arr);
-  return Array.from(arr)
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
-}
-
-function generateOtpCode(): string {
-  const arr = new Uint32Array(1);
-  crypto.getRandomValues(arr);
-  const num = 100000 + (arr[0] % 900000);
-  return num.toString();
 }
 
 Deno.serve(async (request) => {
@@ -133,101 +111,6 @@ Deno.serve(async (request) => {
 
   if (isRateLimited(callerData.user.id)) {
     return json({ error: "Too many credential requests. Wait a minute before retrying." }, 429);
-  }
-
-  // Self-service forced first-login password update (any active officer whose must_change_password = true)
-  if (action === "complete_first_login_password") {
-    const newPassword = typeof body.newPassword === "string" ? body.newPassword : "";
-    if (newPassword.length < 15 || newPassword.length > 128) {
-      return json({ error: "New passphrase must be 15 to 128 characters long." }, 400);
-    }
-    const { data: mem, error: memErr } = await admin
-      .from("department_memberships")
-      .select("id, department_id, status, staff_role, must_change_password")
-      .eq("user_id", callerData.user.id)
-      .eq("status", "active")
-      .maybeSingle();
-
-    if (memErr || !mem || mem.staff_role !== "officer" || !mem.must_change_password) {
-      return json({ error: "Pending officer password setup required." }, 403);
-    }
-
-    // Update via caller's authenticated AAL2 session directly against GoTrue /auth/v1/user
-    // so the current token stays valid rather than revoking all sessions via admin.updateUserById.
-    const pwRes = await fetch(`${url}/auth/v1/user`, {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: anonKey,
-        Authorization: `Bearer ${jwt}`,
-      },
-      body: JSON.stringify({ password: newPassword }),
-    });
-    if (!pwRes.ok) {
-      return json({ error: "Unable to update account passphrase." }, 400);
-    }
-
-    const { error: updErr } = await admin
-      .from("department_memberships")
-      .update({
-        must_change_password: false,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", mem.id);
-    if (updErr) {
-      return json({ error: "Passphrase updated but membership unlock failed." }, 500);
-    }
-
-    await admin.from("access_audit_log").insert({
-      action: "officer_password_changed",
-      target_user_id: callerData.user.id,
-      target_email: callerData.user.email || "officer@awaaz-e-awam.org",
-      department_id: mem.department_id,
-      actor_id: callerData.user.id,
-      details: { source: "manage-department-officers", mustChangePasswordCleared: true },
-    });
-
-    await admin.rpc("v31_forget_officer_key",{p_department:mem.department_id,p_target:callerData.user.id});
-    return json({ success: true, mustChangePassword: false }, 200);
-  }
-
-  // Actual officer email verification. Never report delivery without provider acceptance.
-  if (action === "send_onboarding_otp") {
-    const apiKey = Deno.env.get("BREVO_API_KEY");
-    const sender = Deno.env.get("BREVO_SENDER_EMAIL");
-    if (!apiKey || !sender) return json({error:"Email verification is not configured. Contact your supervisor."},503);
-    const code = generateOtpCode();
-    const salt = generateSalt();
-    const digest = await hashOtp(salt,code,Deno.env.get("OFFICER_OTP_HMAC_SECRET") || serviceRoleKey);
-    const {data: challenge,error: reserveError}=await admin.rpc("v23_reserve_officer_otp",{p_user:callerData.user.id,p_hash:digest,p_salt:salt});
-    if(reserveError || !challenge?.id || !challenge?.email) return json({error:"Unable to request a verification code. Check your contact email or retry after the cooldown."},429);
-    let accepted=false;
-    try {
-      const result=await fetch("https://api.brevo.com/v3/smtp/email",{
-        method:"POST",headers:{"api-key":apiKey,"Content-Type":"application/json","Accept":"application/json"},
-        body:JSON.stringify({sender:{name:"Awaaz-e-Awam",email:sender},to:[{email:challenge.email}],subject:"Officer email verification",textContent:"Your Awaaz-e-Awam verification code is "+code+". It expires in five minutes. Do not share it."})
-      });
-      accepted=result.ok;
-    } catch { accepted=false; }
-    if(!accepted){
-      await admin.from("officer_onboarding_otps").update({expires_at:new Date().toISOString()}).eq("id",challenge.id);
-      return json({error:"Email could not be sent. Please retry after the cooldown."},503);
-    }
-    const {error: markError}=await admin.from("officer_onboarding_otps").update({dispatched_at:new Date().toISOString()}).eq("id",challenge.id);
-    if(markError) return json({error:"Verification could not be recorded. Please request a fresh code."},503);
-    return json({success:true,message:"Verification email accepted for delivery.",cooldownSeconds:60});
-  }
-
-  if (action === "verify_onboarding_otp") {
-    const code=typeof body.code==="string"?body.code.trim():"";
-    if(!/^[0-9]{6}$/.test(code)) return json({error:"Enter the six-digit verification code."},400);
-    const {data: challenge,error: readError}=await admin.from("officer_onboarding_otps").select("id,salt")
-      .eq("user_id",callerData.user.id).order("created_at",{ascending:false}).limit(1).maybeSingle();
-    if(readError || !challenge) return json({error:"Request a verification code first."},400);
-    const candidate=await hashOtp(challenge.salt,code,Deno.env.get("OFFICER_OTP_HMAC_SECRET") || serviceRoleKey);
-    const {data: result,error: verifyError}=await admin.rpc("v23_verify_officer_otp",{p_user:callerData.user.id,p_id:challenge.id,p_candidate_hash:candidate});
-    if(verifyError || !result?.success) return json({error:result?.message || "Verification failed.",attemptsRemaining:result?.attemptsRemaining},400);
-    return json({success:true,message:"Email verified."});
   }
 
   // All remaining actions strictly require an active Department Head managing ONLY their own department officers.
@@ -276,8 +159,7 @@ Deno.serve(async (request) => {
       return json({ error: `Employee ID '${employeeId}' is already registered in this department.` }, 409);
     }
 
-    const issuedAt = new Date().toISOString();
-    const tempKey = generateTemporaryAccessKey();
+    const tempKey = generateAccessKey();
     const { data: created, error: createErr } = await admin.auth.admin.createUser({
       email: officerAuthEmail,
       password: tempKey,
@@ -320,8 +202,8 @@ Deno.serve(async (request) => {
       staff_role: "officer",
       employee_id: employeeId,
       staff_username: staffUsername,
-      must_change_password: true,
-      requires_officer_onboarding: true,
+      must_change_password: false,
+      requires_officer_onboarding: false,
       approved_by: callerData.user.id,
       approved_at: new Date().toISOString(),
     });
@@ -354,9 +236,6 @@ Deno.serve(async (request) => {
       details: { employee_id: employeeId, staff_username: staffUsername, staff_role: "officer" },
     });
 
-    // Escrow only the unused bootstrap key via the private Vault wrapper. Failure leaves a valid one-time key.
-    const escrow = await admin.rpc("v31_store_officer_key",{p_department:departmentId,p_target:newUserId,p_key:tempKey,p_issued_at:issuedAt});
-    const recoverable = !escrow.error && escrow.data === true;
     return json({
       success: true,
       officerUserId: newUserId,
@@ -364,8 +243,8 @@ Deno.serve(async (request) => {
       staffUsername,
       contactEmail: hasValidContactEmail ? cleanContactEmail : null,
       temporaryAccessKey: tempKey,
-      recoverable,
-      mustChangePassword: true,
+      recoverable: false,
+      mustChangePassword: false,
     }, 201);
   }
 
@@ -400,40 +279,23 @@ Deno.serve(async (request) => {
     return json({ error: "Administrators cannot be modified by department heads." }, 403);
   }
 
-  if (action === "reveal_credentials") {
-    const revealed = await callerClient.rpc("v31_reveal_officer_key",{p_department:departmentId,p_target:targetUserId});
-    if (revealed.error) return json({error:"Fresh authenticator verification and department authorization required."},403);
-    if (revealed.data?.available !== true) return json({success:true,available:false});
-    return json({success:true,available:true,temporaryAccessKey:revealed.data.temporaryAccessKey,expiresAt:revealed.data.expiresAt});
-  }
-
   if (action === "reset_credentials") {
     const stepup = await callerClient.rpc("v31_assert_credential_stepup",{p_department:departmentId});
     if(stepup.error || stepup.data!==true) return json({error:"Fresh authenticator MFA verification required."},403);
-    const issuedAt = new Date().toISOString();
-    const newTempKey = generateTemporaryAccessKey();
-    const { error: pwErr } = await admin.auth.admin.updateUserById(targetUserId, {
-      password: newTempKey,
-    });
-    if (pwErr) return json({ error: "Failed to rotate officer credentials." }, 500);
-
-    try {
-      await admin.auth.admin.signOut(targetUserId, "global");
-    } catch {
-      // Best-effort token revocation; must_change_password flag immediately blocks DB operations
-    }
-
-    const {error: rotationFlagError} = await admin
-      .from("department_memberships")
-      .update({
-        must_change_password: true,
-        credential_reset_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", targetMem.id);
+    const newTempKey = generateAccessKey();
+    // Fail closed during rotation; invalidate prior sessions using the DB reset timestamp.
+    const {error: lockError} = await admin.from("department_memberships").update({
+      must_change_password: true, credential_reset_at: new Date().toISOString(), updated_at: new Date().toISOString()
+    }).eq("id",targetMem.id);
+    if(lockError) return json({error:"Credential rotation could not be started."},500);
+    const { error: pwErr } = await admin.auth.admin.updateUserById(targetUserId, { password: newTempKey });
+    if (pwErr) return json({ error: "Credential rotation failed. Retry from the HOD portal; officer access is temporarily blocked." }, 500);
+    await admin.rpc("v31_forget_officer_key",{p_department:departmentId,p_target:targetUserId});
+    const {error: rotationFlagError} = await admin.from("department_memberships").update({
+      must_change_password: false, requires_officer_onboarding: false,
+      credential_reset_at: new Date().toISOString(), updated_at: new Date().toISOString()
+    }).eq("id", targetMem.id);
     if(rotationFlagError) return json({error:"Credential rotation requires administrator recovery."},500);
-    const escrow = await admin.rpc("v31_store_officer_key",{p_department:departmentId,p_target:targetUserId,p_key:newTempKey,p_issued_at:issuedAt});
-    const recoverable = !escrow.error && escrow.data===true;
 
     await admin.from("access_audit_log").insert({
       action: "officer_credentials_reset",
@@ -448,8 +310,8 @@ Deno.serve(async (request) => {
       success: true,
       officerUserId: targetUserId,
       temporaryAccessKey: newTempKey,
-      recoverable,
-      mustChangePassword: true,
+      recoverable: false,
+      mustChangePassword: false,
     }, 200);
   }
 
