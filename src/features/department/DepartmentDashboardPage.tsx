@@ -113,6 +113,30 @@ export const DepartmentDashboardPage: React.FC = () => {
   const [otpGroup1, setOtpGroup1] = useState(() => isSupabaseConfigured() || import.meta.env.PROD ? '' : '123');
   const [otpGroup2, setOtpGroup2] = useState(() => isSupabaseConfigured() || import.meta.env.PROD ? '' : '456');
   const otpInput2Ref = useRef<HTMLInputElement>(null);
+  const [otpRequest, setOtpRequest] = useState<{ status: 'idle' | 'sending' | 'sent' | 'error'; message: string }>({ status: 'idle', message: '' });
+  const [otpCooldownUntil, setOtpCooldownUntil] = useState(0);
+  const [otpNow, setOtpNow] = useState(Date.now);
+  const otpSending = useRef(false);
+  useEffect(() => {
+    if (!otpCooldownUntil) return;
+    const timer = window.setInterval(() => setOtpNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [otpCooldownUntil]);
+  const otpSeconds = Math.max(0, Math.ceil((otpCooldownUntil - otpNow) / 1000));
+  const requestOfficerOtp = async () => {
+    if (otpSending.current || otpSeconds > 0) return;
+    otpSending.current = true;
+    setOtpRequest({ status: 'sending', message: '' });
+    try {
+      const result = await fieldOperations.requestOnboardingOtp();
+      const now = Date.now();
+      setOtpNow(now);
+      setOtpCooldownUntil(now + Math.max(60, result.cooldownSeconds || 60) * 1000);
+      setOtpRequest({ status: 'sent', message: result.message || 'Verification email accepted for delivery.' });
+    } catch (error: unknown) {
+      setOtpRequest({ status: 'error', message: error instanceof Error ? error.message : 'Unable to request verification code.' });
+    } finally { otpSending.current = false; }
+  };
   const [passwordStatus, setPasswordStatus] = useState<{
     type: 'idle' | 'loading' | 'success' | 'error';
     message?: string;
@@ -864,7 +888,7 @@ export const DepartmentDashboardPage: React.FC = () => {
             Sign out
           </button>
         </header>
-        <main className="v15-restriction-card" aria-labelledby="forced-pw-heading">
+        <main className="v15-restriction-card" aria-labelledby="forced-pw-heading" style={{ position: 'relative', zIndex: 1, boxSizing: 'border-box', width: 'min(calc(100% - 32px), 480px)' }}>
           <h1 id="forced-pw-heading" style={{ margin: 0, fontSize: '22px', fontWeight: 600, color: 'var(--v15-ink)' }}>
             Update temporary access key
           </h1>
@@ -910,12 +934,17 @@ export const DepartmentDashboardPage: React.FC = () => {
               </div>
             )}
 
+            <button type="button" className="v15-surface-btn" onClick={requestOfficerOtp} disabled={otpRequest.status === 'sending' || otpSeconds > 0 || passwordStatus.type === 'loading'}>
+              {otpRequest.status === 'sending' ? 'Sending verification code…' : otpSeconds > 0 ? 'Resend code in ' + otpSeconds + 's' : otpRequest.status === 'sent' ? 'Resend verification code' : 'Send verification code'}
+            </button>
+            {otpRequest.message && <div role={otpRequest.status === 'error' ? 'alert' : 'status'} style={{ fontSize: '13px', color: otpRequest.status === 'error' ? 'var(--v15-danger)' : 'var(--v15-ink)' }}>{otpRequest.message}</div>}
+
             {/* Step 1: Email OTP Verification (6 digits in 2 groups of 3) */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
               <label style={{ fontSize: '13px', fontWeight: 600, color: 'var(--v15-ink)' }}>
                 Official email verification code
               </label>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                 <input
                   type="text"
                   inputMode="numeric"
@@ -923,7 +952,7 @@ export const DepartmentDashboardPage: React.FC = () => {
                   maxLength={3}
                   aria-label="First 3 digits of verification code"
                   data-testid="onboarding-otp-group-1"
-                  placeholder="123"
+                  placeholder="000"
                   value={otpGroup1}
                   onChange={(e) => {
                     const val = e.target.value.replace(/[^0-9]/g, '').slice(0, 3);
@@ -956,7 +985,7 @@ export const DepartmentDashboardPage: React.FC = () => {
                   maxLength={3}
                   aria-label="Last 3 digits of verification code"
                   data-testid="onboarding-otp-group-2"
-                  placeholder="456"
+                  placeholder="000"
                   value={otpGroup2}
                   onChange={(e) => {
                     const val = e.target.value.replace(/[^0-9]/g, '').slice(0, 3);
@@ -1024,7 +1053,7 @@ export const DepartmentDashboardPage: React.FC = () => {
             </button>
           </form>
         </main>
-        <footer style={{ fontSize: '12px', color: 'var(--v15-muted)' }}>Awaaz-e-Awam · Staff security</footer>
+        <footer style={{ position: 'relative', zIndex: 1, fontSize: '12px', color: 'var(--v15-muted)' }}>Awaaz-e-Awam · Staff security</footer>
       </div>
     );
   }

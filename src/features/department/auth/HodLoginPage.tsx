@@ -14,6 +14,7 @@ import {
 } from '../services/departmentThemes';
 import { StaffDepartmentSelection } from './StaffDepartmentSelection';
 import { fieldOperations } from '../services/fieldOperations';
+import { StaffMfaSessionExpired, verifyStaffAuthenticator } from './staffMfaVerification';
 import { useDeviceSupport, DesktopRequiredScreen } from '../device';
 import '../v20-atmospheric.css';
 
@@ -89,15 +90,7 @@ export const HodLoginPage: React.FC = () => {
     try {
       if (!supabase) throw new Error('Supabase authentication client is not available.');
 
-      const challengeRes = await supabase.auth.mfa.challenge({ factorId: mfaFactorId });
-      if (challengeRes.error) throw challengeRes.error;
-
-      const verifyRes = await supabase.auth.mfa.verify({
-        factorId: mfaFactorId,
-        challengeId: challengeRes.data.id,
-        code: cleanTotp,
-      });
-      if (verifyRes.error) throw verifyRes.error;
+      await verifyStaffAuthenticator(mfaFactorId, cleanTotp);
 
       const completion = await completeMfaSignIn();
       if (!completion.success) {
@@ -126,6 +119,10 @@ export const HodLoginPage: React.FC = () => {
       navigate('/department/head', { replace: true });
     } catch (err: any) {
       setIsLoading(false);
+      if (err instanceof StaffMfaSessionExpired) {
+        setMfaStage('none');
+        setMfaFactorId(''); setMfaSecret(''); setMfaQr(''); setTotpCode(''); setPassword('');
+      }
       setErrorMessage(err.message || 'Invalid or expired authenticator code.');
     }
   };

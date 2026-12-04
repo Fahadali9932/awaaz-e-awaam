@@ -854,7 +854,13 @@ class FieldOperationsService {
     const { data, error } = await requireSupabase().functions.invoke('manage-department-officers', {
       body: { action: 'send_onboarding_otp' },
     });
-    if (error || data?.error) throw new Error(data?.error || error?.message || 'Unable to send verification code.');
+    if (error || data?.error) {
+      const status = (error as { context?: { status?: number } } | null)?.context?.status;
+      if (status === 429) throw new Error('Please wait before requesting another code. Check the officer email with your department head if the issue persists.');
+      if (status === 401 || status === 403) throw new Error('Your authenticated session is no longer valid. Sign in again.');
+      throw new Error('Unable to send verification code. Check your connection or ask your supervisor to verify the email.');
+    }
+    if (data?.success !== true) throw new Error('Verification email delivery could not be confirmed.');
     return data;
   }
 

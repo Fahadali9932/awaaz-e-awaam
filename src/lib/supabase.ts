@@ -25,6 +25,26 @@ export const isSupabaseConfigured = (): boolean => {
   );
 };
 
+/** Staff sessions are scoped to their portal and browser tab. Citizen persistence is unchanged. */
+export function staffPortalScope(pathname: string): 'head' | 'officer' | 'department' | null {
+  if (/^\/department\/head(?:\/|$)/.test(pathname)) return 'head';
+  if (/^\/department\/officer(?:\/|$)/.test(pathname)) return 'officer';
+  if (/^\/department(?:\/|$)/.test(pathname)) return 'department';
+  return null;
+}
+
+export const initialStaffPortalScope = typeof window !== 'undefined' ? staffPortalScope(window.location.pathname) : null;
+
+export function staffAuthStorage(scope: NonNullable<ReturnType<typeof staffPortalScope>>) {
+  // Keep a stable, unique namespace through refreshes. Separate namespaces also prevent
+  // Supabase BroadcastChannel from synchronizing different staff portals.
+  const tabKey = 'awaaz_staff_auth_tab_' + scope;
+  const storage = window.sessionStorage;
+  let tab = storage.getItem(tabKey);
+  if (!tab) { tab = crypto.randomUUID(); storage.setItem(tabKey, tab); }
+  return { storage, storageKey: 'awaaz-staff-' + scope + '-' + tab, detectSessionInUrl: false };
+}
+
 export const supabase: SupabaseClient | null = isSupabaseConfigured()
-  ? createClient(supabaseUrl, supabaseAnonKey)
+  ? createClient(supabaseUrl, supabaseAnonKey, initialStaffPortalScope ? { auth: staffAuthStorage(initialStaffPortalScope) } : undefined)
   : null;
