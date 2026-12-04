@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Eye, EyeOff, ArrowRight, ShieldAlert } from 'lucide-react';
 import { useDepartmentAuth } from '../../../context/DepartmentAuthContext';
-import { supabase, isSupabaseConfigured } from '../../../lib/supabase';
+import { isSupabaseConfigured } from '../../../lib/supabase';
 import { useCivicTheme, useDepartmentAtmosphereEffect } from '../hooks/useCivicTheme';
 import {
   type AuthorizedDepartmentKey,
@@ -14,14 +14,12 @@ import {
 import { StaffDepartmentSelection } from './StaffDepartmentSelection';
 import { StaffLoginHeader } from './StaffLoginHeader';
 import { fieldOperations } from '../services/fieldOperations';
-import { StaffMfaSessionExpired, verifyStaffAuthenticator } from './staffMfaVerification';
-import { prepareStaffMfa, enrollStaffAuthenticator, StaffPortalRoleMismatch } from './staffMfaPreparation';
 import '../v20-atmospheric.css';
 
 export const OfficerLoginPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { signInWithCredentials, signOut, completeMfaSignIn } = useDepartmentAuth();
+  const { signInWithCredentials, signOut } = useDepartmentAuth();
   const { theme: themeMode, toggleTheme } = useCivicTheme();
 
   // Check if a valid service department is explicitly selected via URL
@@ -46,12 +44,6 @@ export const OfficerLoginPage: React.FC = () => {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [roleMismatchError, setRoleMismatchError] = useState<string | null>(null);
 
-  // Authenticator MFA State (AAL2 Step-Up)
-  const [mfaStage, setMfaStage] = useState<'none' | 'challenge' | 'setup' | 'enroll'>('none');
-  const [totpCode, setTotpCode] = useState('');
-  const [mfaFactorId, setMfaFactorId] = useState('');
-  const [mfaQr, setMfaQr] = useState('');
-
   const isLight = themeMode === 'light';
   const atmosphere = DEPARTMENT_ATMOSPHERES[selectedDeptKey] || DEPARTMENT_ATMOSPHERES.selection;
   const currentDeptMeta = STAFF_DEPARTMENTS.find((d) => d.key === selectedDeptKey);
@@ -65,81 +57,10 @@ export const OfficerLoginPage: React.FC = () => {
 
   // Stage 2 -> Stage 1: Return to department selection
   const handleChangeDepartment = () => {
-    if (mfaStage !== 'none') signOut();
-    setMfaStage('none'); setMfaQr(''); setTotpCode(''); setMfaFactorId(''); setPassword('');
+    setPassword('');
     setSearchParams({});
     setErrorMessage(null);
     setRoleMismatchError(null);
-  };
-
-  const handleAuthenticatorSetup = async () => {
-    if (isLoading || mfaStage !== 'setup') return;
-    setIsLoading(true); setErrorMessage(null);
-    try {
-      const next = await enrollStaffAuthenticator(selectedDeptKey === 'gas' ? 'ssgc' : selectedDeptKey, 'officer');
-      setMfaFactorId(next.factorId);
-      setMfaQr(next.stage === 'enroll' ? next.qr : '');
-      setMfaStage(next.stage);
-    } catch (err) {
-      signOut(); setMfaStage('none'); setMfaQr(''); setMfaFactorId(''); setTotpCode(''); setPassword('');
-      setErrorMessage(err instanceof Error ? err.message : 'Authenticator setup could not be completed.');
-    } finally { setIsLoading(false); }
-  };
-
-  const handleMfaSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (isLoading || (mfaStage !== 'challenge' && mfaStage !== 'enroll') || !mfaFactorId) return;
-    const cleanTotp = totpCode.trim().replace(/[^0-9]/g, '');
-    if (cleanTotp.length !== 6) {
-      setErrorMessage('Please enter a 6-digit authenticator verification code.');
-      return;
-    }
-
-    setIsLoading(true);
-    setErrorMessage(null);
-
-    try {
-      if (!supabase) throw new Error('Supabase authentication client is not available.');
-
-      await verifyStaffAuthenticator(mfaFactorId, cleanTotp);
-
-      const completion = await completeMfaSignIn();
-      if (!completion.success) {
-        signOut();
-        throw new StaffMfaSessionExpired();
-      }
-
-      // Verify Role Separation at Boundary
-      const authSession = (await import('../../../services/staffAuthService')).staffAuthService.getCurrentStaffSession();
-      if (!authSession?.userId) { signOut(); throw new Error('Unable to verify staff identity.'); }
-      {
-        const verifiedRole = await fieldOperations.getMyRole(
-          selectedDeptKey === 'gas' ? 'ssgc' : selectedDeptKey,
-          authSession.userId
-        );
-        if (verifiedRole !== 'officer') {
-          signOut(); setMfaStage('none'); setMfaQr(''); setMfaFactorId(''); setTotpCode('');
-          setIsLoading(false);
-          setRoleMismatchError(
-            'This account is not authorized for the Field Officer workspace.'
-          );
-          return;
-        }
-      }
-
-      setMfaQr('');
-      setTotpCode('');
-      setMfaQr(''); setMfaFactorId(''); setTotpCode('');
-      setIsLoading(false);
-      navigate('/department/officer', { replace: true });
-    } catch (err: any) {
-      setIsLoading(false);
-      if (err instanceof StaffMfaSessionExpired) {
-        setMfaStage('none');
-        setMfaFactorId(''); setMfaQr(''); setTotpCode(''); setPassword('');
-      }
-      setErrorMessage(err.message || 'Invalid or expired authenticator code.');
-    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -162,13 +83,8 @@ export const OfficerLoginPage: React.FC = () => {
 
       if (!res.success) {
         if (res.status === 'mfa_required') {
-          const next = await prepareStaffMfa(selectedDeptKey === 'gas' ? 'ssgc' : selectedDeptKey, 'officer');
-          setPassword('');
-          setTotpCode('');
-          setMfaQr('');
-          setMfaFactorId(next.stage === 'challenge' ? next.factorId : '');
-          setMfaStage(next.stage);
-          setIsLoading(false);
+          signOut(); setPassword(''); setIsLoading(false);
+          setRoleMismatchError('This account belongs to the Department Head portal.');
           return;
         }
 
@@ -211,10 +127,9 @@ export const OfficerLoginPage: React.FC = () => {
       setIsLoading(false);
       navigate('/department/officer', { replace: true });
     } catch (err: any) {
-      signOut(); setMfaStage('none'); setMfaQr(''); setMfaFactorId(''); setTotpCode(''); setPassword('');
+      signOut(); setPassword('');
       setIsLoading(false);
-      if (err instanceof StaffPortalRoleMismatch) setRoleMismatchError(err.message);
-      else setErrorMessage(err.message || 'An unexpected authentication error occurred.');
+      setErrorMessage(err.message || 'An unexpected authentication error occurred.');
     }
   };
 
@@ -381,163 +296,6 @@ export const OfficerLoginPage: React.FC = () => {
             </span>
           </div>
 
-          {mfaStage !== 'none' ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }} data-testid="officer-mfa-container">
-              <div>
-                <h2
-                  style={{
-                    fontFamily: 'var(--v20-font-display, "Inter", sans-serif)',
-                    fontSize: '22px',
-                    fontWeight: 700,
-                    letterSpacing: '-0.02em',
-                    margin: '0 0 6px 0',
-                    color: isLight ? '#171717' : '#F2EFE9',
-                  }}
-                >
-                  {mfaStage === 'setup' ? 'Set up your authenticator' : mfaStage === 'enroll' ? 'Scan your setup QR code' : 'Authenticator verification'}
-                </h2>
-                <p
-                  style={{
-                    fontSize: '13.5px',
-                    color: isLight ? '#626262' : 'rgba(242, 239, 233, 0.65)',
-                    margin: 0,
-                  }}
-                >
-                  {mfaStage === 'setup'
-                    ? 'Your credentials are verified. This account needs a one-time authenticator setup.'
-                    : mfaStage === 'enroll'
-                    ? 'Scan this private QR code using your authenticator app, then enter its six-digit code. Do not share or screenshot it.'
-                    : 'Enter the six-digit code from your existing authenticator app.'}
-                </p>
-              </div>
-
-              {errorMessage && (
-                <div
-                  role="alert"
-                  style={{
-                    padding: '12px 14px',
-                    borderRadius: '12px',
-                    background: 'rgba(224, 86, 86, 0.14)',
-                    border: '1px solid rgba(224, 86, 86, 0.3)',
-                    color: '#E05656',
-                    fontSize: '13px',
-                    lineHeight: 1.45,
-                  }}
-                >
-                  {errorMessage}
-                </div>
-              )}
-
-              {mfaStage === 'enroll' && (
-                <div
-                  style={{
-                    padding: '16px',
-                    borderRadius: '14px',
-                    background: isLight ? 'rgba(0, 0, 0, 0.04)' : 'rgba(255, 255, 255, 0.05)',
-                    border: isLight ? '1px solid rgba(0, 0, 0, 0.08)' : '1px solid rgba(255, 255, 255, 0.1)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    gap: '12px',
-                  }}
-                >
-                  {mfaQr && (
-                    <img
-                      src={mfaQr}
-                      alt="Authenticator QR Code"
-                      style={{ width: '150px', height: '150px', borderRadius: '8px', background: '#FFFFFF', padding: '6px' }}
-                    />
-                  )}
-                </div>
-              )}
-
-              {mfaStage === 'setup' ? <>
-                <button type="button" className="v20-field-btn primary" disabled={isLoading} onClick={()=>void handleAuthenticatorSetup()}>{isLoading ? 'Preparing…' : 'Set up authenticator'}</button>
-                <button type="button" className="v20-field-btn" disabled={isLoading} onClick={()=>{signOut();setMfaStage('none');setPassword('');}}>Cancel and use different credentials</button>
-              </> : <form onSubmit={handleMfaSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  <label
-                    htmlFor="officer-totp-code"
-                    style={{
-                      fontSize: '11.5px',
-                      fontWeight: 650,
-                      letterSpacing: '0.06em',
-                      textTransform: 'uppercase',
-                      color: isLight ? '#454545' : 'rgba(242, 239, 233, 0.72)',
-                    }}
-                  >
-                    6-Digit Security Code
-                  </label>
-                  <input
-                    id="officer-totp-code"
-                    type="text"
-                    inputMode="numeric"
-                    pattern="[0-9]*"
-                    maxLength={6}
-                    autoComplete="one-time-code"
-                    value={totpCode}
-                    onChange={(e) => setTotpCode(e.target.value.replace(/[^0-9]/g, ''))}
-                    placeholder="000 000"
-                    data-testid="officer-mfa-code-input"
-                    className="v20-auth-input"
-                    style={{ textAlign: 'center', fontSize: '20px', letterSpacing: '0.25em' }}
-                    autoFocus
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={isLoading || totpCode.trim().length !== 6}
-                  data-testid="officer-mfa-submit-button"
-                  className="v20-field-btn primary"
-                  style={{
-                    width: '100%',
-                    minHeight: '48px',
-                    fontSize: '14.5px',
-                    fontWeight: 650,
-                    cursor: isLoading || totpCode.trim().length !== 6 ? 'not-allowed' : 'pointer',
-                    opacity: isLoading || totpCode.trim().length !== 6 ? 0.6 : 1,
-                    background: isLight ? '#171717' : '#F0ECE3',
-                    color: isLight ? '#FFFFFF' : '#101216',
-                    border: 'none',
-                    borderRadius: '12px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '8px',
-                  }}
-                >
-                  {isLoading ? <span>Verifying code…</span> : (
-                    <>
-                      <span>Verify & Enter Officer Workspace</span>
-                      <ArrowRight size={16} />
-                    </>
-                  )}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMfaStage('none');
-                    setTotpCode('');
-                    setMfaQr(''); setMfaFactorId('');
-                    signOut();
-                  }}
-                  style={{
-                    background: 'transparent',
-                    border: 'none',
-                    color: isLight ? '#666' : 'rgba(242, 239, 233, 0.6)',
-                    fontSize: '13px',
-                    cursor: 'pointer',
-                    padding: '8px',
-                    textAlign: 'center',
-                  }}
-                >
-                  Cancel and use different credentials
-                </button>
-              </form>}
-            </div>
-          ) : (
           <form
             onSubmit={handleSubmit}
             style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}
@@ -705,7 +463,6 @@ export const OfficerLoginPage: React.FC = () => {
               )}
             </button>
           </form>
-          )}
 
           {/* Concise Footer Notice */}
           <div
