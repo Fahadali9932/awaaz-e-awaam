@@ -301,10 +301,12 @@ describe('AWAAZ-E-AWAM V21.3 Final Personnel & Interaction Corrections', () => {
       expect(screen.getByText('My profile')).toBeInTheDocument();
       expect(screen.getByText('Account settings')).toBeInTheDocument();
       expect(screen.getByText('Change username')).toBeInTheDocument();
-      expect(screen.getByText('Change password')).toBeInTheDocument();
+      expect(screen.getByText('Access key')).toBeInTheDocument();
+      expect(screen.getByText('Managed by HOD')).toBeInTheDocument();
+      expect(screen.queryByTestId('officer-change-password-btn')).not.toBeInTheDocument();
 
-      // Click Change password
-      fireEvent.click(screen.getByTestId('officer-change-password-btn'));
+      // Username placeholder retains its existing modal
+      fireEvent.click(screen.getByTestId('officer-change-username-btn'));
       expect(screen.getByText('Coming soon')).toBeInTheDocument();
 
       // Dismiss via Enter key

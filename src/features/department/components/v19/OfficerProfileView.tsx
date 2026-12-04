@@ -461,30 +461,14 @@ export const OfficerProfileView: React.FC<OfficerProfileViewProps> = ({
             <KeyRound size={18} style={{ color: '#4E9CFF' }} />
             <div>
               <div style={{ fontSize: '14px', fontWeight: 650, color: 'var(--v20-text-primary, #F0ECE3)' }}>
-                Change password
+                Access key
               </div>
               <div style={{ fontSize: '12px', color: 'var(--v20-text-muted)' }}>
-                Update individual operational access credentials
+                Contact your department head to reset your access key.
               </div>
             </div>
           </div>
-          <button
-            type="button"
-            className="v19-nav-tab"
-            style={{
-              padding: '6px 16px',
-              fontSize: '12.5px',
-              borderRadius: '9999px',
-              background: 'rgba(255, 255, 255, 0.08)',
-              border: '1px solid rgba(255, 255, 255, 0.12)',
-              color: 'var(--v20-text-primary, #F0ECE3)',
-              cursor: 'pointer',
-            }}
-            onClick={(e) => handleOpenComingSoon(e.currentTarget)}
-            data-testid="officer-change-password-btn"
-          >
-            Change ↗
-          </button>
+          <span style={{fontSize:'12px',color:'var(--v20-text-muted)'}}>Managed by HOD</span>
         </div>
 
         {/* Option 3: Sign Out */}

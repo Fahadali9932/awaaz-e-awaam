@@ -1778,7 +1778,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: '#3BC977' }}>
                   <CheckCircle2 size={24} />
-                  <span style={{ fontSize: '15px', fontWeight: 650 }}>Temporary Credentials Generated</span>
+                  <span style={{ fontSize: '15px', fontWeight: 650 }}>Officer Credentials Generated</span>
                 </div>
 
                 <OfficerCredentialPanel username={provisionResult.staffUsername} employeeId={provisionResult.employeeId} accessKey={provisionResult.temporaryAccessKey} recoverable={provisionResult.recoverable} />

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useDepartmentAuth } from '../../context/DepartmentAuthContext';
 import { complaintService } from '../../services';
@@ -28,7 +28,6 @@ import { HeadHomePage } from './components/HeadHomePage';
 import { HeadComplaintsPage } from './components/HeadComplaintsPage';
 import { V19HodPortalView } from './components/v19/V19HodPortalView';
 import { V19OfficerPortalView } from './components/v19/V19OfficerPortalView';
-import { ProfilePhotoSetupPage } from './components/v22/ProfilePhotoSetupPage';
 import './v19-unified.css';
 import { LiquidGlassRibbon, type RibbonMetrics } from './components/glass/LiquidGlassRibbon';
 import { FieldOperationsDesk } from './components/FieldOperationsDesk';
@@ -66,7 +65,7 @@ import './apple-liquid-glass.css';
 import './v18-reference-fidelity.css';
 
 export const DepartmentDashboardPage: React.FC = () => {
-  const { departmentId, departmentMeta, session, isAuthenticated, isCheckingSession, checkRevocationStatus, signOut, clearMustChangePassword } =
+  const { departmentId, departmentMeta, session, isAuthenticated, isCheckingSession, checkRevocationStatus, signOut } =
     useDepartmentAuth();
   const navigate = useNavigate();
   const { referenceNumber: urlRef } = useParams<{ referenceNumber?: string }>();
@@ -110,33 +109,6 @@ export const DepartmentDashboardPage: React.FC = () => {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [otpGroup1, setOtpGroup1] = useState(() => isSupabaseConfigured() || import.meta.env.PROD ? '' : '123');
-  const [otpGroup2, setOtpGroup2] = useState(() => isSupabaseConfigured() || import.meta.env.PROD ? '' : '456');
-  const otpInput2Ref = useRef<HTMLInputElement>(null);
-  const [otpRequest, setOtpRequest] = useState<{ status: 'idle' | 'sending' | 'sent' | 'error'; message: string }>({ status: 'idle', message: '' });
-  const [otpCooldownUntil, setOtpCooldownUntil] = useState(0);
-  const [otpNow, setOtpNow] = useState(Date.now);
-  const otpSending = useRef(false);
-  useEffect(() => {
-    if (!otpCooldownUntil) return;
-    const timer = window.setInterval(() => setOtpNow(Date.now()), 1000);
-    return () => window.clearInterval(timer);
-  }, [otpCooldownUntil]);
-  const otpSeconds = Math.max(0, Math.ceil((otpCooldownUntil - otpNow) / 1000));
-  const requestOfficerOtp = async () => {
-    if (otpSending.current || otpSeconds > 0) return;
-    otpSending.current = true;
-    setOtpRequest({ status: 'sending', message: '' });
-    try {
-      const result = await fieldOperations.requestOnboardingOtp();
-      const now = Date.now();
-      setOtpNow(now);
-      setOtpCooldownUntil(now + Math.max(60, result.cooldownSeconds || 60) * 1000);
-      setOtpRequest({ status: 'sent', message: result.message || 'Verification email accepted for delivery.' });
-    } catch (error: unknown) {
-      setOtpRequest({ status: 'error', message: error instanceof Error ? error.message : 'Unable to request verification code.' });
-    } finally { otpSending.current = false; }
-  };
   const [passwordStatus, setPasswordStatus] = useState<{
     type: 'idle' | 'loading' | 'success' | 'error';
     message?: string;
@@ -229,28 +201,6 @@ export const DepartmentDashboardPage: React.FC = () => {
   const [isWorkspaceMenuOpen, setIsWorkspaceMenuOpen] = useState(false);
   const [staffPosition, setStaffPosition] = useState<StaffPosition | null>(null);
   const [staffRoleError, setStaffRoleError] = useState<string | null>(null);
-  const liveOfficer = isSupabaseConfigured() && staffPosition === 'officer';
-  const [onboardingCheck, setOnboardingCheck] = useState<{ userId: string; state: 'ready' | 'photograph_required' | 'awaiting_approval' | 'retake_required' | 'unavailable' } | null>(null);
-  const [onboardingRefresh, setOnboardingRefresh] = useState(0);
-  useEffect(() => {
-    if (!liveOfficer || !session?.userId || !departmentId || !isAuthenticated || session.mustChangePassword || !supabase) return;
-    const user = session.userId;
-    const client = supabase;
-    let active = true;
-    const check = async () => {
-      try {
-        const { data, error } = await client.rpc('v16_staff_operational_access', { p_user: user, p_department: departmentId, p_required_role: 'officer' });
-        if (error) throw error;
-        if (data === true) { if (active) setOnboardingCheck({ userId: user, state: 'ready' }); return; }
-        const profile = await fieldOperations.fetchOfficerProfile(user);
-        const state = profile?.approval_status;
-        if (active) setOnboardingCheck({ userId: user, state: !profile || state === 'approved' ? 'unavailable' : state === 'awaiting_approval' || state === 'retake_required' ? state : 'photograph_required' });
-      } catch { if (active) setOnboardingCheck({ userId: user, state: 'unavailable' }); }
-    };
-    void check();
-    const interval = window.setInterval(check, 15000);
-    return () => { active = false; window.clearInterval(interval); };
-  }, [liveOfficer, session?.userId, session?.mustChangePassword, departmentId, isAuthenticated, onboardingRefresh]);
   const [queueSavedViewOverride, setQueueSavedViewOverride] = useState<
     'needs' | 'unassigned' | 'mine' | 'all' | 'completed' | null
   >(null);
@@ -869,209 +819,6 @@ export const DepartmentDashboardPage: React.FC = () => {
     );
   }
 
-  if (session?.mustChangePassword && staffPosition) {
-    const canonicalDept = canonicalizeDepartmentKey(departmentId);
-    return (
-      <div
-        className={`v20-portal-root ${themeMode === 'light' ? 'v20-light-mode' : ''} v15-restriction-shell`}
-        data-dept={canonicalDept}
-        data-theme={themeMode}
-        data-testid="forced-password-change-gate"
-        style={{ minHeight: '100vh', position: 'relative' }}
-      >
-        <div className="v20-atmospheric-background" aria-hidden="true" style={{ position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none' }} />
-        <header className="v15-restriction-topbar" style={{ position: 'relative', zIndex: 1 }}>
-          <span style={{ fontSize: '14px', fontWeight: 600, color: 'var(--v15-ink)' }}>
-            Awaaz-e-Awam · First-login verification &amp; setup
-          </span>
-          <button type="button" className="v15-surface-btn" onClick={() => signOut()}>
-            Sign out
-          </button>
-        </header>
-        <main className="v15-restriction-card" aria-labelledby="forced-pw-heading" style={{ position: 'relative', zIndex: 1, boxSizing: 'border-box', width: 'min(calc(100% - 32px), 480px)' }}>
-          <h1 id="forced-pw-heading" style={{ margin: 0, fontSize: '22px', fontWeight: 600, color: 'var(--v15-ink)' }}>
-            Update temporary access key
-          </h1>
-          <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.6, color: 'var(--v15-muted)' }}>
-            Your account was issued temporary credentials. Verify your 6-digit email code and establish a secure personal password (minimum 15 characters) before accessing operational records.
-          </p>
-          <form
-            style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '16px' }}
-            onSubmit={async (e) => {
-              e.preventDefault();
-              const fullOtp = (otpGroup1 + otpGroup2).trim();
-              if (fullOtp.length !== 6) {
-                setPasswordStatus({ type: 'error', message: 'Please enter all 6 digits of your official email verification code.' });
-                return;
-              }
-              if (newPassword.length < 15) {
-                setPasswordStatus({ type: 'error', message: 'Password must be at least 15 characters long.' });
-                return;
-              }
-              if (newPassword !== confirmPassword) {
-                setPasswordStatus({ type: 'error', message: 'Password and confirmation do not match.' });
-                return;
-              }
-              try {
-                setPasswordStatus({ type: 'loading', message: 'Verifying credentials and updating password…' });
-                await fieldOperations.verifyOnboardingOtp(fullOtp);
-                await fieldOperations.completeFirstLoginPassword(newPassword);
-                clearMustChangePassword?.();
-                setNewPassword('');
-                setConfirmPassword('');
-                setPasswordStatus({ type: 'idle' });
-              } catch (err) {
-                setPasswordStatus({
-                  type: 'error',
-                  message: err instanceof Error ? err.message : 'Unable to complete onboarding.',
-                });
-              }
-            }}
-          >
-            {passwordStatus.type === 'error' && (
-              <div role="alert" style={{ color: 'var(--v15-danger)', fontSize: '13px' }}>
-                {passwordStatus.message}
-              </div>
-            )}
-
-            <button type="button" className="v15-surface-btn" onClick={requestOfficerOtp} disabled={otpRequest.status === 'sending' || otpSeconds > 0 || passwordStatus.type === 'loading'}>
-              {otpRequest.status === 'sending' ? 'Sending verification code…' : otpSeconds > 0 ? 'Resend code in ' + otpSeconds + 's' : otpRequest.status === 'sent' ? 'Resend verification code' : 'Send verification code'}
-            </button>
-            {otpRequest.message && <div role={otpRequest.status === 'error' ? 'alert' : 'status'} style={{ fontSize: '13px', color: otpRequest.status === 'error' ? 'var(--v15-danger)' : 'var(--v15-ink)' }}>{otpRequest.message}</div>}
-
-            {/* Step 1: Email OTP Verification (6 digits in 2 groups of 3) */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <label style={{ fontSize: '13px', fontWeight: 600, color: 'var(--v15-ink)' }}>
-                Official email verification code
-              </label>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  pattern="[0-9]*"
-                  maxLength={3}
-                  aria-label="First 3 digits of verification code"
-                  data-testid="onboarding-otp-group-1"
-                  placeholder="000"
-                  value={otpGroup1}
-                  onChange={(e) => {
-                    const val = e.target.value.replace(/[^0-9]/g, '').slice(0, 3);
-                    setOtpGroup1(val);
-                    if (val.length === 3 && otpInput2Ref.current) {
-                      otpInput2Ref.current.focus();
-                    }
-                  }}
-                  style={{
-                    width: '74px',
-                    textAlign: 'center',
-                    fontSize: '17px',
-                    fontWeight: 700,
-                    letterSpacing: '0.15em',
-                    fontFamily: 'monospace',
-                    padding: '8px 10px',
-                    borderRadius: '8px',
-                    border: '1px solid var(--v15-border)',
-                    background: 'var(--v15-surface)',
-                    color: 'var(--v15-ink)',
-                    outline: 'none',
-                  }}
-                />
-                <span style={{ fontSize: '18px', fontWeight: 700, color: 'var(--v15-muted)' }}>—</span>
-                <input
-                  ref={otpInput2Ref}
-                  type="text"
-                  inputMode="numeric"
-                  pattern="[0-9]*"
-                  maxLength={3}
-                  aria-label="Last 3 digits of verification code"
-                  data-testid="onboarding-otp-group-2"
-                  placeholder="000"
-                  value={otpGroup2}
-                  onChange={(e) => {
-                    const val = e.target.value.replace(/[^0-9]/g, '').slice(0, 3);
-                    setOtpGroup2(val);
-                  }}
-                  style={{
-                    width: '74px',
-                    textAlign: 'center',
-                    fontSize: '17px',
-                    fontWeight: 700,
-                    letterSpacing: '0.15em',
-                    fontFamily: 'monospace',
-                    padding: '8px 10px',
-                    borderRadius: '8px',
-                    border: '1px solid var(--v15-border)',
-                    background: 'var(--v15-surface)',
-                    color: 'var(--v15-ink)',
-                    outline: 'none',
-                  }}
-                />
-                <span style={{ fontSize: '12px', color: 'var(--v15-muted)' }}>
-                  6 digits in 2 groups of 3
-                </span>
-              </div>
-            </div>
-
-            {/* Step 2: Set Personal Password (NIST 800-63B compliant) */}
-            <label style={{ fontSize: '13px', fontWeight: 500, color: 'var(--v15-ink)' }}>
-              New password
-              <span className="sr-only" style={{ position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0, 0, 0, 0)', whiteSpace: 'nowrap', border: 0 }}>
-                (New passphrase)
-              </span>
-              <input
-                aria-label="New passphrase"
-                type="password"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                minLength={15}
-                required
-                placeholder="At least 15 characters"
-                style={{ width: '100%', marginTop: '6px', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--v15-border)', background: 'var(--v15-surface)', color: 'var(--v15-ink)' }}
-              />
-            </label>
-            <label style={{ fontSize: '13px', fontWeight: 500, color: 'var(--v15-ink)' }}>
-              Confirm password
-              <span className="sr-only" style={{ position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0, 0, 0, 0)', whiteSpace: 'nowrap', border: 0 }}>
-                (Confirm passphrase)
-              </span>
-              <input
-                aria-label="Confirm passphrase"
-                type="password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                minLength={15}
-                required
-                placeholder="Confirm new password"
-                style={{ width: '100%', marginTop: '6px', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--v15-border)', background: 'var(--v15-surface)', color: 'var(--v15-ink)' }}
-              />
-            </label>
-            <button type="submit" className="v15-primary-btn" disabled={passwordStatus.type === 'loading'}>
-              {passwordStatus.type === 'loading' ? 'Updating…' : 'Set personal password'}
-              <span className="sr-only" style={{ position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0, 0, 0, 0)', whiteSpace: 'nowrap', border: 0 }}>
-                Set personal passphrase
-              </span>
-            </button>
-          </form>
-        </main>
-        <footer style={{ position: 'relative', zIndex: 1, fontSize: '12px', color: 'var(--v15-muted)' }}>Awaaz-e-Awam · Staff security</footer>
-      </div>
-    );
-  }
-
-  if (liveOfficer && session?.userId && departmentId && !session.mustChangePassword && (onboardingCheck?.userId !== session.userId || onboardingCheck.state !== 'ready')) {
-    const state = onboardingCheck?.userId === session.userId ? onboardingCheck.state : null;
-    if (state === 'photograph_required' || state === 'retake_required') {
-      return <ProfilePhotoSetupPage key={session.userId + ':' + state} userId={session.userId} departmentId={departmentId}
-        departmentName={departmentMeta?.name} onPhotoSubmitted={() => { setOnboardingCheck({ userId: session.userId!, state: 'awaiting_approval' }); setOnboardingRefresh(v => v + 1); }} onCancel={signOut} />;
-    }
-    return <main className="v15-restriction-shell"><section className="v15-restriction-card">
-      <h1>{state === 'awaiting_approval' ? 'Profile awaiting supervisor approval' : state === 'unavailable' ? 'Staff onboarding verification unavailable' : 'Verifying staff onboarding…'}</h1>
-      <p>{state === 'awaiting_approval' ? 'Your department head must approve the submitted photograph before work access is enabled.' : 'Operational access requires a verified staff account and completed onboarding.'}</p>
-      <button type="button" className="v15-surface-btn" onClick={() => setOnboardingRefresh(v => v + 1)}>Check status</button>
-      <button type="button" className="v15-surface-btn" onClick={signOut}>Sign out</button>
-    </section></main>;
-  }
-
   const isHeadDesktopShell = staffPosition === 'head';
   const isV19Head = isHeadDesktopShell && searchParams.get('legacy') !== 'true' && (import.meta.env.MODE !== 'test' || searchParams.get('v19') === 'true');
   const isV19Officer = staffPosition === 'officer' && searchParams.get('legacy') !== 'true' && (import.meta.env.MODE !== 'test' || searchParams.get('v19') === 'true');
@@ -1097,7 +844,7 @@ export const DepartmentDashboardPage: React.FC = () => {
             signOut();
             navigate(staffPosition ? `/department/${staffPosition}/login?dept=${departmentId}` : `/department/head/login?dept=${departmentId}`);
           }}
-          onOpenPasswordModal={() => setIsPasswordModalOpen(true)}
+          onOpenPasswordModal={() => { if (staffPosition === 'head') setIsPasswordModalOpen(true); }}
         />
       </div>
     );
@@ -1124,7 +871,7 @@ export const DepartmentDashboardPage: React.FC = () => {
             signOut();
             navigate(staffPosition ? `/department/${staffPosition}/login?dept=${departmentId}` : `/department/head/login?dept=${departmentId}`);
           }}
-          onOpenPasswordModal={() => setIsPasswordModalOpen(true)}
+          onOpenPasswordModal={() => {}}
           initialTab={searchParams.get('tab') || undefined}
         />
       </div>
@@ -1167,7 +914,7 @@ export const DepartmentDashboardPage: React.FC = () => {
             setSelectedReference(null);
           }}
           onToggleTheme={() => handleSetTheme(themeMode === 'light' ? 'dark' : 'light')}
-          onOpenPasswordModal={() => setIsPasswordModalOpen(true)}
+          onOpenPasswordModal={() => { if (staffPosition === 'head') setIsPasswordModalOpen(true); }}
           onSignOut={() => {
             signOut();
             navigate(`/department/head/login?dept=${departmentId}`);
@@ -1302,7 +1049,7 @@ export const DepartmentDashboardPage: React.FC = () => {
             }}
             themeMode={themeMode}
             onToggleTheme={() => handleSetTheme(themeMode === 'light' ? 'dark' : 'light')}
-            onOpenPasswordModal={() => setIsPasswordModalOpen(true)}
+            onOpenPasswordModal={() => {}}
             onSignOut={() => {
               signOut();
               navigate(staffPosition ? `/department/${staffPosition}/login?dept=${departmentId}` : `/department/head/login?dept=${departmentId}`);
@@ -1394,7 +1141,7 @@ export const DepartmentDashboardPage: React.FC = () => {
               username={session?.username || 'roads-01'}
               themeMode={themeMode}
               onToggleTheme={() => handleSetTheme(themeMode === 'light' ? 'dark' : 'light')}
-              onOpenPasswordModal={() => setIsPasswordModalOpen(true)}
+              onOpenPasswordModal={() => { if (staffPosition === 'head') setIsPasswordModalOpen(true); }}
               onNavigate={(sec, options) => {
                 setQueueSavedViewOverride(options?.queueView ?? null);
                 setCurrentSection(sec);
@@ -1724,7 +1471,7 @@ export const DepartmentDashboardPage: React.FC = () => {
       )}
 
       {/* Modal: Change Password (NIST 800-63B Compliant) */}
-      {isPasswordModalOpen && (
+      {isPasswordModalOpen && staffPosition === 'head' && (
         <div
           className="modal-overlay"
           role="dialog"

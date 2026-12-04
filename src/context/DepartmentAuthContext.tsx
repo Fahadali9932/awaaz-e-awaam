@@ -111,23 +111,25 @@ export const DepartmentAuthProvider: React.FC<{ children: ReactNode }> = ({ chil
     (async () => {
       try {
       const auth = await supabase.auth.getUser();
-      const assurance = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
       if (canceled) return;
-      if (auth.error || !auth.data.user || assurance.error || assurance.data?.currentLevel !== 'aal2') {
+      if (auth.error || !auth.data.user) {
         setLiveVerified(false);
         setIsCheckingSession(false);
         return;
       }
       if (session?.userId !== auth.data.user.id) { setLiveVerified(false); setIsCheckingSession(false); return; }
-      const { data } = await supabase.from('department_memberships').select('id, must_change_password')
+      const { data } = await supabase.from('department_memberships').select('id, must_change_password, staff_role')
         .eq('user_id', auth.data.user.id).eq('department_id', session.departmentId).eq('status','active').maybeSingle();
+      const officerAccess = data?.staff_role === 'officer' ? await supabase.rpc('v16_staff_operational_access', {p_user:auth.data.user.id,p_department:session.departmentId,p_required_role:'officer'}) : null;
+      const assurance = data?.staff_role === 'head' ? await supabase.auth.mfa.getAuthenticatorAssuranceLevel() : null;
+      const permitted = data?.staff_role === 'officer' ? officerAccess?.data === true && !officerAccess.error : data?.staff_role === 'head' && !assurance?.error && assurance?.data?.currentLevel === 'aal2';
       if (!canceled) {
-        if (data && Boolean(data.must_change_password) !== Boolean(session.mustChangePassword)) {
+        if (permitted && data && Boolean(data.must_change_password) !== Boolean(session.mustChangePassword)) {
           const next = { ...session, mustChangePassword: Boolean(data.must_change_password) };
           setSession(next);
           try { sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(next)); } catch { /* ignore */ }
         }
-        setLiveVerified(Boolean(data));
+        setLiveVerified(Boolean(permitted));
         setIsCheckingSession(false);
       }
       } catch {
@@ -240,11 +242,26 @@ export const DepartmentAuthProvider: React.FC<{ children: ReactNode }> = ({ chil
       };
 
       if (isSupabaseConfigured() && supabase) {
+        const membership = await supabase.from('department_memberships').select('staff_role').eq('user_id',newSession.userId).eq('department_id',deptId).eq('status','active').maybeSingle();
+        if (membership.error || !membership.data || !['head','officer'].includes(membership.data.staff_role)) {
+          await supabase.auth.signOut(); staffAuthService.signOutStaff();
+          return {success:false,status:'unavailable',error:'Unable to verify staff authorization.'};
+        }
+        if (membership.data.staff_role === 'officer') {
+          const access = await supabase.rpc('v16_staff_operational_access',{p_user:newSession.userId,p_department:deptId,p_required_role:'officer'});
+          if (access.error || access.data !== true) {
+            await supabase.auth.signOut(); staffAuthService.signOutStaff();
+            return {success:false,status:'unavailable',error:'Officer access is unavailable. Contact your department head.'};
+          }
+          newSession.mustChangePassword = false;
+          setPendingMfa(null);
+        } else {
         const assurance = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
         if (assurance.error || assurance.data?.currentLevel !== 'aal2') {
           setPendingMfa(newSession);
           setLiveVerified(false);
           return { success:false,status:'mfa_required',error:'Complete your authenticator verification to enter the department workspace.' };
+        }
         }
       }
 
@@ -276,9 +293,9 @@ export const DepartmentAuthProvider: React.FC<{ children: ReactNode }> = ({ chil
     if (assurance.error || assurance.data?.currentLevel !== 'aal2' || user.data.user?.id !== pendingMfa.userId) {
       return { success:false,error:'Authenticator verification is still required.' };
     }
-    const { data, error } = await supabase.from('department_memberships').select('id, must_change_password')
+    const { data, error } = await supabase.from('department_memberships').select('id, must_change_password, staff_role')
       .eq('user_id',pendingMfa.userId).eq('department_id',pendingMfa.departmentId).eq('status','active').maybeSingle();
-    if (error || !data) return { success:false,error:'Department authorization could not be verified.' };
+    if (error || !data || data.staff_role !== 'head') return { success:false,error:'Department head authorization could not be verified.' };
     const updated = { ...pendingMfa, mustChangePassword: Boolean(data.must_change_password) };
     setSession(updated); setLiveVerified(true);
     sessionStorage.setItem(SESSION_STORAGE_KEY,JSON.stringify(updated));
