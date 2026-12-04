@@ -7,7 +7,7 @@ import { LogOut, Globe, Moon, Sun } from 'lucide-react';
 import '../admin-portal.css';
 
 interface AdminHeaderProps {
-  activeTab: 'overview' | 'complaints' | 'requests' | 'access' | 'ai';
+  activeTab: 'overview' | 'complaints' | 'requests' | 'access' | 'ai' | 'triage';
 }
 
 /**
@@ -103,6 +103,15 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({ activeTab }) => {
             <span className="inline md:hidden">
               {language === 'ur' ? 'رسائی' : 'Permissions'}
             </span>
+          </NavLink>
+
+          <NavLink
+            to="/admin/unclassified"
+            data-testid="admin-nav-unclassified"
+            className={`v3-nav-tab whitespace-nowrap ${activeTab === 'triage' ? 'is-active' : ''}`}
+            style={{ padding: '0 13px', fontSize: '13px' }}
+          >
+            {language === 'ur' ? 'غیر درجہ بند شکایات' : 'Unclassified'}
           </NavLink>
 
           <NavLink
