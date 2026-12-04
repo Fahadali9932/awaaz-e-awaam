@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { HodOfficersView } from '../features/department/components/v19/HodOfficersView';
 import { StaffNotificationsView, type StaffNotificationItem } from '../features/department/components/v19/StaffNotificationsView';
 import { HodProfileView } from '../features/department/components/v19/HodProfileView';
@@ -128,9 +128,12 @@ describe('AWAAZ-E-AWAM V21.2 — Personnel, Notifications & Profile Refinement',
       expect(screen.getByText(/ID: kmc-701/i)).toBeInTheDocument();
       expect(screen.getByText(/ID: kmc-702/i)).toBeInTheDocument();
 
-      // Presence & Status indicators
-      expect(screen.getByText('Online')).toBeInTheDocument();
-      expect(screen.getByText('Suspended')).toBeInTheDocument();
+      // Membership status is not a real-time presence signal.
+      const activeCard = within(screen.getByTestId('v20-officer-card-off-01'));
+      const suspendedCard = within(screen.getByTestId('v20-officer-card-off-02'));
+      expect(activeCard.getByText('Active')).toBeInTheDocument();
+      expect(activeCard.queryByText('Online')).not.toBeInTheDocument();
+      expect(suspendedCard.getByText('Suspended')).toBeInTheDocument();
 
       // Standalone metrics (Assigned, Resolved, Overdue)
       expect(screen.getAllByText('Assigned').length).toBeGreaterThan(0);

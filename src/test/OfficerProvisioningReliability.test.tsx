@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { HodOfficersView } from '../features/department/components/v19/HodOfficersView';
-import { generateOfficerEmployeeId, officerProvisioningError, validateOfficerProvisioning } from '../features/department/services/officerProvisioning';
+import { generateOfficerEmployeeId, officerDirectoryId, officerProvisioningError, validateOfficerProvisioning } from '../features/department/services/officerProvisioning';
 
 const fields = { fullName: 'Test Officer', email: 'test-officer@example.test', cnic: '42101-1234567-1', phoneNumber: '0300-1234567' };
 
@@ -9,7 +9,7 @@ describe('HOD officer provisioning reliability', () => {
   it('generates private, collision-resistant IDs unrelated to CNIC', () => {
     const ids = Array.from({ length: 100 }, generateOfficerEmployeeId);
     expect(new Set(ids).size).toBe(100);
-    expect(ids.every(id => /^off-[a-f0-9]{32}$/.test(id))).toBe(true);
+    expect(ids.every(id => /^off-[0-9a-hjkmnp-tv-z]{10}$/.test(id))).toBe(true);
   });
 
   it('validates required identity fields and optional phone', () => {
@@ -55,5 +55,44 @@ describe('HOD officer provisioning reliability', () => {
     await waitFor(() => expect(dialog.getByText('TMP-TEST-ONLY')).toBeInTheDocument());
     expect(onProvision).toHaveBeenCalledTimes(2);
     expect(dialog.queryByRole('alert')).not.toBeInTheDocument();
+  });
+});
+
+
+describe('HOD card and credential recovery', () => {
+  const legacyId = 'off-' + 'a'.repeat(32);
+  const officer = { user_id: 'test-long-id', display_name: 'A very long officer name for layout testing', staff_role: 'officer' as const, active_cases: 0, verified_cases: 0, on_time_cases: 0, overdue_cases: 0, disputed_cases: 0, employee_id: legacyId, staff_username: 'kmc-' + legacyId, membership_status: 'active' as const };
+
+  it('shortens only the directory label and retains full identifiers in the profile', async () => {
+    expect(officerDirectoryId(legacyId)).toBe('off-aaaaaa…aaaa');
+    expect(officerDirectoryId('off-0123456789')).toBe('off-0123456789');
+    render(<HodOfficersView departmentCode="KMC" officers={[officer]} orders={[]} onProvisionOfficer={vi.fn()} onResetCredentials={vi.fn()} onToggleSuspension={vi.fn()} onIssueWarning={vi.fn()} />);
+    const card = screen.getByTestId('v20-officer-card-test-long-id');
+    expect(within(card).getByTitle(legacyId)).toHaveTextContent('off-aaaaaa…aaaa');
+    fireEvent.click(within(card).getByRole('button', {name: /View profile/}));
+    expect(screen.getByText(officer.staff_username)).toBeInTheDocument();
+  });
+
+  it('requires confirmation, shows reset failures, then displays a replacement key only until closed', async () => {
+    const reset = vi.fn().mockRejectedValueOnce(new Error('Reset unavailable.')).mockResolvedValueOnce({officerUserId: officer.user_id, temporaryAccessKey: 'REPLACEMENT-TEST-ONLY', mustChangePassword: true});
+    render(<HodOfficersView departmentCode="KMC" officers={[officer]} orders={[]} onProvisionOfficer={vi.fn()} onResetCredentials={reset} onToggleSuspension={vi.fn()} onIssueWarning={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', {name: /View profile/}));
+    fireEvent.click(screen.getByRole('button', {name: 'Reset access key'}));
+    const dialog = within(screen.getByRole('dialog', {name: 'Reset officer access key'}));
+    expect(reset).not.toHaveBeenCalled();
+    fireEvent.click(dialog.getByRole('button', {name: 'Cancel'}));
+    expect(reset).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', {name: 'Reset access key'}));
+    const current = within(screen.getByRole('dialog', {name: 'Reset officer access key'}));
+    fireEvent.click(current.getByRole('button', {name: 'Generate new access key'}));
+    await waitFor(() => expect(current.getByRole('alert')).toHaveTextContent('Reset unavailable.'));
+    fireEvent.click(current.getByRole('button', {name: 'Generate new access key'}));
+    await waitFor(() => expect(current.getByText('REPLACEMENT-TEST-ONLY')).toBeInTheDocument());
+    expect(reset).toHaveBeenLastCalledWith(officer.user_id);
+    expect(current.getByRole('button', {name: 'Copy temporary access key'})).toBeInTheDocument();
+    fireEvent.click(current.getByRole('button', {name: 'Done'}));
+    expect(screen.queryByText('REPLACEMENT-TEST-ONLY')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', {name: 'Reset access key'}));
+    expect(screen.queryByText('REPLACEMENT-TEST-ONLY')).not.toBeInTheDocument();
   });
 });

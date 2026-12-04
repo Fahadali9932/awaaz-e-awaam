@@ -225,6 +225,12 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
     return res;
   };
 
+  const handleResetOfficerCredentials = async (officerId: string) => {
+    const result = await fieldOperations.resetOfficerCredentials({ departmentId, targetUserId: officerId });
+    setReloadKey((k) => k + 1);
+    return result;
+  };
+
   const handleToggleSuspension = async (officerId: string, currentStatus: string, reason?: string) => {
     if (currentStatus === 'suspended') {
       await fieldOperations.reactivateOfficer({ departmentId, targetUserId: officerId });
@@ -462,6 +468,7 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
           officers={officers}
           orders={orders}
           onProvisionOfficer={handleProvisionOfficer}
+          onResetCredentials={handleResetOfficerCredentials}
           onToggleSuspension={handleToggleSuspension}
           onIssueWarning={handleIssueWarning}
           onExtendDeadline={handleExtendDeadline}
