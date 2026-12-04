@@ -73,12 +73,14 @@ export interface ProvisionOfficerResult {
   staffUsername: string;
   temporaryAccessKey: string;
   mustChangePassword: boolean;
+  recoverable?: boolean;
 }
 
 export interface ResetOfficerCredentialsResult {
   officerUserId: string;
   temporaryAccessKey: string;
   mustChangePassword: boolean;
+  recoverable?: boolean;
 }
 
 export interface DepartmentWorkOrder {

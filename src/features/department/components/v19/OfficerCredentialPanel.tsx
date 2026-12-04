@@ -5,10 +5,11 @@ interface Props {
   username: string;
   employeeId: string;
   accessKey: string;
+  recoverable?: boolean;
 }
 
 /** Only mounted while the one-time provisioning/reset result is displayed. */
-export function OfficerCredentialPanel({ username, employeeId, accessKey }: Props) {
+export function OfficerCredentialPanel({ username, employeeId, accessKey, recoverable }: Props) {
   const [feedback, setFeedback] = useState('');
   const copy = async (value: string, label: string) => {
     try {
@@ -34,7 +35,7 @@ export function OfficerCredentialPanel({ username, employeeId, accessKey }: Prop
           <button type="button" className="v19-action-icon-btn" aria-label={'Copy ' + field.label.toLowerCase()} onClick={() => copy(field.value, field.label)}><Copy size={16} /></button>
         </div>
       ))}
-      <p>Save these details securely now. The key is shown only once. A lost key must be reset from the officer profile.</p>
+      {accessKey?<p>{recoverable?'Share this temporary key securely. It can be revealed with the HOD authenticator for up to 24 hours, only before the officer signs in.':'Save this temporary key securely now. It cannot be recovered later; reset it if necessary.'}</p>:<p>Share the new username with the officer. Their registered email and password have not changed.</p>}
       <div role="status" className="hod-officer-copy-feedback">{feedback}</div>
     </div>
   );

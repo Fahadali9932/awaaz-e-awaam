@@ -33,6 +33,7 @@ import './v19-unified.css';
 import { LiquidGlassRibbon, type RibbonMetrics } from './components/glass/LiquidGlassRibbon';
 import { FieldOperationsDesk } from './components/FieldOperationsDesk';
 import { fieldOperations, type StaffPosition } from './services/fieldOperations';
+import { staffManagement } from './services/staffManagement';
 import { canonicalizeDepartmentKey } from './services/departmentThemes';
 import { StatusUpdateModal } from './components/StatusUpdateModal';
 import { ReviewAssignmentModal } from './components/ReviewAssignmentModal';
@@ -230,6 +231,11 @@ export const DepartmentDashboardPage: React.FC = () => {
   const [staffPosition, setStaffPosition] = useState<StaffPosition | null>(null);
   const [staffRoleError, setStaffRoleError] = useState<string | null>(null);
   const liveOfficer = isSupabaseConfigured() && staffPosition === 'officer';
+  useEffect(()=>{
+    if(!liveOfficer||!session?.userId||!departmentId||!isAuthenticated)return;
+    // The database verifies the current session and signed MFA timestamp; never infer presence locally.
+    void staffManagement.recordAttendance(departmentId).catch(()=>{/* Do not claim a check-in when the server is unavailable. */});
+  },[liveOfficer,session?.userId,departmentId,isAuthenticated]);
   const [onboardingCheck, setOnboardingCheck] = useState<{ userId: string; state: 'ready' | 'photograph_required' | 'awaiting_approval' | 'retake_required' | 'unavailable' } | null>(null);
   const [onboardingRefresh, setOnboardingRefresh] = useState(0);
   useEffect(() => {
