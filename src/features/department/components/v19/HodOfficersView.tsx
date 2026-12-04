@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { officerDirectoryId, validateOfficerProvisioning } from '../../services/officerProvisioning';
 import { OfficerCredentialPanel } from './OfficerCredentialPanel';
-import { OfficerAttendanceSection } from './OfficerAttendanceSection';
 import { OfficerPersonnelControls } from './OfficerPersonnelControls';
 import './staff-personnel-management.css';
 import './hod-officer-credentials.css';
@@ -85,7 +84,6 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
   const [isSubmittingAdd, setIsSubmittingAdd] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
   const addInFlight = useRef(false);
-  const [attendanceStatus, setAttendanceStatus] = useState('Not recorded');
   const [removedOfficerIds, setRemovedOfficerIds] = useState<Set<string>>(new Set());
 
   // Warning Modal State
@@ -656,22 +654,12 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                 </div>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', color: 'var(--v20-text-secondary)', fontSize: '13px' }}>
-                <Clock size={16} style={{ color: 'var(--v20-text-muted)' }} />
-                <div>
-                  <div style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--v20-text-muted)' }}>Attendance</div>
-                  <div style={{ color: 'var(--v20-text-primary)', fontWeight: 600 }}>{attendanceStatus}</div>
-                </div>
-              </div>
             </div>
           </div>
 
-          {departmentId && activeOfficer.staff_role==='officer' && (
-            <OfficerAttendanceSection key={activeOfficer.user_id} departmentId={departmentId} officerId={activeOfficer.user_id} onStatus={setAttendanceStatus}/>
-          )}
           {onResetCredentials && activeOfficer.staff_role==='officer' && activeOfficer.membership_status!=='revoked' && (
             <OfficerPersonnelControls key={activeOfficer.user_id} departmentId={departmentId||departmentCode.toLowerCase()} officer={activeOfficer} onReset={onResetCredentials}
-              onChanged={()=>onRosterChanged?.()} onRemoved={()=>{setRemovedOfficerIds(prev=>new Set([...prev,activeOfficer.user_id]));setSelectedOfficerId(null);onRosterChanged?.();}}/>
+              onRemoved={()=>{setRemovedOfficerIds(prev=>new Set([...prev,activeOfficer.user_id]));setSelectedOfficerId(null);onRosterChanged?.();}}/>
           )}
 
           {/* Section 3: Performance Overview (Standalone Prominent Numerical Values) */}
