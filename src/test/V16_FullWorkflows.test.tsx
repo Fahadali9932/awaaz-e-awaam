@@ -152,8 +152,8 @@ describe('V16 Comprehensive Workflows: Independent Intake, Advisory Linking, Sta
     });
   });
 
-  describe('3. Staff Officer Provisioning, First-Login Gate & Suspension Protection', () => {
-    it('generates a one-time temporary key without persisting it in localStorage/sessionStorage and keeps suspended officer open orders intact', async () => {
+  describe('3. Staff Officer Provisioning, Permanent Keys & Suspension Protection', () => {
+    it('generates a permanent key shown once without persisting it in localStorage/sessionStorage and keeps suspended officer open orders intact', async () => {
       const empId = `t${Date.now()}`;
       const created = await fieldOperations.provisionOfficer({
         departmentId: 'kmc',
@@ -162,7 +162,7 @@ describe('V16 Comprehensive Workflows: Independent Intake, Advisory Linking, Sta
       });
 
       expect(created.staffUsername).toBe(`kmc-${empId}`);
-      expect(created.mustChangePassword).toBe(true);
+      expect(created.mustChangePassword).toBe(false);
       expect(created.temporaryAccessKey).toMatch(/^TMP-/);
 
       const allStorage = JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage });
@@ -181,7 +181,7 @@ describe('V16 Comprehensive Workflows: Independent Intake, Advisory Linking, Sta
         targetUserId: created.officerUserId,
       });
       expect(reset.temporaryAccessKey).toMatch(/^RST-/);
-      expect(reset.mustChangePassword).toBe(true);
+      expect(reset.mustChangePassword).toBe(false);
 
       await fieldOperations.suspendOfficer({
         departmentId: 'kmc',
@@ -208,7 +208,7 @@ describe('V16 Comprehensive Workflows: Independent Intake, Advisory Linking, Sta
       expect(teamAfterReactivate.some((m) => m.user_id === 'local-officer-b')).toBe(true);
     });
 
-    it('enforces mandatory first-login passphrase update before mounting operational workspace', async () => {
+    it('opens the officer workspace without a mandatory passphrase update', async () => {
       Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: 1280 });
       vi.spyOn(fieldOperations, 'getMyRole').mockResolvedValue('officer');
       const completeSpy = vi.spyOn(fieldOperations, 'completeFirstLoginPassword').mockResolvedValue();
@@ -235,17 +235,10 @@ describe('V16 Comprehensive Workflows: Independent Intake, Advisory Linking, Sta
         </MemoryRouter>
       );
 
-      const gate = await screen.findByTestId('forced-password-change-gate');
-      expect(within(gate).getByRole('heading', { name: /Update temporary access key/i })).toBeInTheDocument();
-
-      fireEvent.change(within(gate).getByLabelText(/New passphrase/i), { target: { value: 'KarachiField#2026_Secure' } });
-      fireEvent.change(within(gate).getByLabelText(/Confirm passphrase/i), { target: { value: 'KarachiField#2026_Secure' } });
-      fireEvent.click(within(gate).getByRole('button', { name: /Set personal passphrase/i }));
-
-      await waitFor(() => {
-        expect(completeSpy).toHaveBeenCalledWith('KarachiField#2026_Secure');
-        expect(clearMustChangePassword).toHaveBeenCalledTimes(1);
-      });
+      expect(await screen.findByTestId('department-workspace')).toBeInTheDocument();
+      expect(screen.queryByTestId('forced-password-change-gate')).not.toBeInTheDocument();
+      expect(completeSpy).not.toHaveBeenCalled();
+      expect(clearMustChangePassword).not.toHaveBeenCalled();
     });
   });
 
