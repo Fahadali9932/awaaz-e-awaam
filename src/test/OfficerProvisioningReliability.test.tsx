@@ -36,7 +36,7 @@ describe('HOD officer provisioning reliability', () => {
   it.each(['KMC','KELECTRIC','KWSC','SSWMB','SSGC','SBCA'])('shows rejection and permits successful retry in %s without losing input', async departmentCode => {
     const onProvision = vi.fn()
       .mockRejectedValueOnce(new Error('This email is already registered.'))
-      .mockResolvedValueOnce({ officerUserId: 'test-new-officer', employeeId: 'off-test', staffUsername: 'test-staff', temporaryAccessKey: 'TMP-TEST-ONLY', mustChangePassword: true });
+      .mockResolvedValueOnce({ officerUserId: 'test-new-officer', employeeId: 'off-test', staffUsername: 'test-staff', temporaryAccessKey: 'TMP-TEST-ONLY', mustChangePassword: false });
     render(<HodOfficersView departmentCode={departmentCode} officers={[]} orders={[]} onProvisionOfficer={onProvision} onToggleSuspension={vi.fn()} onIssueWarning={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: /Add New Officer/i }));
     const dialog = within(screen.getByRole('dialog', { name: 'Add new officer' }));
@@ -60,7 +60,7 @@ describe('HOD officer provisioning reliability', () => {
 });
 
 
-describe('HOD card and credential recovery', () => {
+describe('HOD card and credential rotation', () => {
   const legacyId = 'off-' + 'a'.repeat(32);
   const officer = { user_id: 'test-long-id', display_name: 'A very long officer name for layout testing', staff_role: 'officer' as const, active_cases: 0, verified_cases: 0, on_time_cases: 0, overdue_cases: 0, disputed_cases: 0, employee_id: legacyId, staff_username: 'kmc-' + legacyId, membership_status: 'active' as const };
 
@@ -73,12 +73,13 @@ describe('HOD card and credential recovery', () => {
     fireEvent.click(within(card).getByRole('button', {name: /View profile/}));
     expect(screen.getByText(officer.staff_username)).toBeInTheDocument();
     expect(screen.queryByRole('button',{name:'Shorten staff username'})).not.toBeInTheDocument();
+    expect(screen.queryByRole('button',{name:'View access key'})).not.toBeInTheDocument();
     expect(screen.queryByText('Attendance',{exact:true})).not.toBeInTheDocument();
   });
 
   it('requires confirmation, shows reset failures, then displays a replacement key only until closed', async () => {
     const verification = vi.spyOn(staffManagement,'verifyHeadAuthenticator').mockResolvedValue();
-    const reset = vi.fn().mockRejectedValueOnce(new Error('Reset unavailable.')).mockResolvedValueOnce({officerUserId: officer.user_id, temporaryAccessKey: 'REPLACEMENT-TEST-ONLY', mustChangePassword: true});
+    const reset = vi.fn().mockRejectedValueOnce(new Error('Reset unavailable.')).mockResolvedValueOnce({officerUserId: officer.user_id, temporaryAccessKey: 'REPLACEMENT-TEST-ONLY', mustChangePassword: false});
     render(<HodOfficersView departmentCode="KMC" officers={[officer]} orders={[]} onProvisionOfficer={vi.fn()} onResetCredentials={reset} onToggleSuspension={vi.fn()} onIssueWarning={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', {name: /View profile/}));
     fireEvent.click(screen.getByRole('button', {name: 'Reset access key'}));
@@ -98,7 +99,7 @@ describe('HOD card and credential recovery', () => {
     await waitFor(() => expect(current.getByText('REPLACEMENT-TEST-ONLY')).toBeInTheDocument());
     expect(verification).toHaveBeenCalledTimes(2);
     expect(reset).toHaveBeenLastCalledWith(officer.user_id);
-    expect(current.getByRole('button', {name: 'Copy temporary access key'})).toBeInTheDocument();
+    expect(current.getByRole('button', {name: 'Copy access key'})).toBeInTheDocument();
     fireEvent.click(current.getByRole('button', {name: 'Done'}));
     expect(screen.queryByText('REPLACEMENT-TEST-ONLY')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', {name: 'Reset access key'}));
