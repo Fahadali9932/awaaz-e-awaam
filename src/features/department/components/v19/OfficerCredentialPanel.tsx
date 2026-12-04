@@ -6,10 +6,12 @@ interface Props {
   employeeId: string;
   accessKey: string;
   recoverable?: boolean;
+  officialEmail?: string;
+  viewing?: boolean;
 }
 
 /** Only mounted while the one-time provisioning/reset result is displayed. */
-export function OfficerCredentialPanel({ username, employeeId, accessKey }: Props) {
+export function OfficerCredentialPanel({ username, employeeId, accessKey, recoverable, officialEmail, viewing }: Props) {
   const [feedback, setFeedback] = useState('');
   const copy = async (value: string, label: string) => {
     try {
@@ -22,6 +24,7 @@ export function OfficerCredentialPanel({ username, employeeId, accessKey }: Prop
   const fields = [
     { label: 'Staff username', value: username },
     { label: 'Employee ID', value: employeeId },
+    { label: 'Official email', value: officialEmail || '' },
     { label: 'Access key', value: accessKey },
   ].filter(field => field.value);
   return (
@@ -35,7 +38,7 @@ export function OfficerCredentialPanel({ username, employeeId, accessKey }: Prop
           <button type="button" className="v19-action-icon-btn" aria-label={'Copy ' + field.label.toLowerCase()} onClick={() => copy(field.value, field.label)}><Copy size={16} /></button>
         </div>
       ))}
-      {accessKey?<p>Share this permanent access key securely. It remains valid until reset by the department head. It is shown only once.</p>:<p>Share the new username with the officer. Their registered email and password have not changed.</p>}
+      {accessKey?<p>{viewing?'Keep these credentials private. The key remains valid until reset.':recoverable?'Share this permanent access key securely. Authorized department heads can view it again after authenticator verification.':'Save this permanent key securely now. It could not be stored for later viewing; reset it if needed.'}</p>:null}
       <div role="status" className="hod-officer-copy-feedback">{feedback}</div>
     </div>
   );
