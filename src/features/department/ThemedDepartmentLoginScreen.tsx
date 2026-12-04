@@ -40,7 +40,6 @@ export const ThemedDepartmentLoginScreen: React.FC<ThemedDepartmentLoginScreenPr
   const [mfaStep, setMfaStep] = useState(false);
   const [mfaFactor, setMfaFactor] = useState('');
   const [mfaQr, setMfaQr] = useState('');
-  const [mfaSecret, setMfaSecret] = useState('');
   const [mfaCode, setMfaCode] = useState('');
 
   const theme = DEPARTMENT_THEMES[departmentId] || DEPARTMENT_THEMES.kmc;
@@ -150,7 +149,6 @@ export const ThemedDepartmentLoginScreen: React.FC<ThemedDepartmentLoginScreenPr
             }
             setMfaFactor(setup.data.id);
             setMfaQr(setup.data.totp.qr_code);
-            setMfaSecret(setup.data.totp.secret);
           }
           setMfaStep(true);
           return;
@@ -364,7 +362,7 @@ export const ThemedDepartmentLoginScreen: React.FC<ThemedDepartmentLoginScreenPr
               </p>
               <img src={mfaQr} alt="Authenticator setup QR code" className="mx-auto h-48 w-48" />
               <p className="mt-2 break-all text-[12px]" style={{ color: 'var(--v3-muted)' }}>
-                Manual setup key: {mfaSecret}
+                Keep this QR code private. Do not share or screenshot it.
               </p>
             </div>
           )}
