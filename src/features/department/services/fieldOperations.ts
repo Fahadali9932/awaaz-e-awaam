@@ -1,4 +1,5 @@
 import { isSupabaseConfigured, supabase } from '../../../lib/supabase';
+import { officerProvisioningError } from './officerProvisioning';
 import { getLocalDemoStaffRole } from '../auth/departmentIdentities';
 import { findAdvisoryIncidentMatches, type IncidentPin } from './incidentMatching';
 import { syntheticImageDetector, type ForensicScreeningReport, type EvidenceIntegrityStatus } from '../../../services/syntheticImageDetector';
@@ -837,7 +838,12 @@ class FieldOperationsService {
         joiningDate: input.joiningDate,
       },
     });
-    if (error || data?.error) throw new Error(data?.error || error?.message || 'Unable to provision field officer.');
+    if (error || data?.error) throw await officerProvisioningError(error, data);
+    if (data?.success !== true || typeof data.officerUserId !== 'string' || !data.officerUserId ||
+        typeof data.employeeId !== 'string' || !data.employeeId || typeof data.staffUsername !== 'string' || !data.staffUsername ||
+        typeof data.temporaryAccessKey !== 'string' || !data.temporaryAccessKey || data.mustChangePassword !== true) {
+      throw new Error('Officer creation could not be confirmed. Check the officer directory before retrying.');
+    }
     return data as ProvisionOfficerResult;
   }
 

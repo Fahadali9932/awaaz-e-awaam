@@ -7,6 +7,7 @@ import '../../v20-atmospheric.css';
 import { HodComplaintsView } from './HodComplaintsView';
 import { HodVerificationView } from './HodVerificationView';
 import { HodOfficersView } from './HodOfficersView';
+import { generateOfficerEmployeeId } from '../../services/officerProvisioning';
 import { HodProfileView } from './HodProfileView';
 import { StaffNotificationsView, type StaffNotificationItem } from './StaffNotificationsView';
 import { useDepartmentAuth } from '../../../../context/DepartmentAuthContext';
@@ -200,7 +201,7 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
     cnic: string;
     phoneNumber: string;
   }) => {
-    const cleanEmp = data.cnic.replace(/[^0-9]/g, '').slice(-6) || `off-${Date.now().toString().slice(-4)}`;
+    const cleanEmp = generateOfficerEmployeeId();
     const res = await fieldOperations.provisionOfficer({
       departmentId,
       fullName: data.fullName,

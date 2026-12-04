@@ -1,0 +1,59 @@
+import { describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { HodOfficersView } from '../features/department/components/v19/HodOfficersView';
+import { generateOfficerEmployeeId, officerProvisioningError, validateOfficerProvisioning } from '../features/department/services/officerProvisioning';
+
+const fields = { fullName: 'Test Officer', email: 'test-officer@example.test', cnic: '42101-1234567-1', phoneNumber: '0300-1234567' };
+
+describe('HOD officer provisioning reliability', () => {
+  it('generates private, collision-resistant IDs unrelated to CNIC', () => {
+    const ids = Array.from({ length: 100 }, generateOfficerEmployeeId);
+    expect(new Set(ids).size).toBe(100);
+    expect(ids.every(id => /^off-[a-f0-9]{32}$/.test(id))).toBe(true);
+  });
+
+  it('validates required identity fields and optional phone', () => {
+    expect(validateOfficerProvisioning(fields)).toBeNull();
+    expect(validateOfficerProvisioning({ ...fields, cnic: '4210112345671', phoneNumber: '' })).toBeNull();
+    expect(validateOfficerProvisioning({ ...fields, cnic: 'abc123' })).toMatch(/13-digit CNIC/);
+    expect(validateOfficerProvisioning({ ...fields, email: 'bad' })).toMatch(/valid officer email/);
+    expect(validateOfficerProvisioning({ ...fields, phoneNumber: 'abc' })).toMatch(/valid phone/);
+    expect(validateOfficerProvisioning({ ...fields, fullName: ' ' })).toMatch(/full name/);
+  });
+
+  it('extracts and translates actual HTTP error response bodies', async () => {
+    const http = (status: number, error: string) => ({ context: { status, json: async () => ({ error }) } });
+    expect((await officerProvisioningError(http(409, "Employee ID 'existing' is already registered in this department."))).message).toMatch(/generated employee ID/);
+    expect((await officerProvisioningError(http(409, 'A user with this email address has already been registered'))).message).toMatch(/email is already registered/);
+    expect((await officerProvisioningError(http(403, 'Authenticator MFA verification (AAL2) required.'))).message).toMatch(/authenticator verification/);
+    expect((await officerProvisioningError(http(401, 'Invalid session.'))).message).toMatch(/session has expired/);
+    expect((await officerProvisioningError(http(429, 'Too many requests'))).message).toMatch(/Wait a minute/);
+    expect((await officerProvisioningError(http(500, 'private debug details'))).message).not.toContain('private debug details');
+    expect((await officerProvisioningError({context: { status: 409, json: async () => { throw new Error('invalid JSON'); } }})).message).toMatch(/account conflict/);
+  });
+
+  it.each(['KMC','KELECTRIC','KWSC','SSWMB','SSGC','SBCA'])('shows rejection and permits successful retry in %s without losing input', async departmentCode => {
+    const onProvision = vi.fn()
+      .mockRejectedValueOnce(new Error('This email is already registered.'))
+      .mockResolvedValueOnce({ officerUserId: 'test-new-officer', employeeId: 'off-test', staffUsername: 'test-staff', temporaryAccessKey: 'TMP-TEST-ONLY', mustChangePassword: true });
+    render(<HodOfficersView departmentCode={departmentCode} officers={[]} orders={[]} onProvisionOfficer={onProvision} onToggleSuspension={vi.fn()} onIssueWarning={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: /Add New Officer/i }));
+    const dialog = within(screen.getByRole('dialog', { name: 'Add new officer' }));
+    const submit = () => fireEvent.click(dialog.getByRole('button', { name: /Generate Credentials/i }));
+    submit();
+    expect(dialog.getByRole('alert')).toHaveTextContent(/full name/);
+    expect(onProvision).not.toHaveBeenCalled();
+    fireEvent.change(dialog.getByLabelText(/Full Name/i), { target: { value: fields.fullName } });
+    fireEvent.change(dialog.getByLabelText(/Official Email/i), { target: { value: fields.email } });
+    fireEvent.change(dialog.getByLabelText(/CNIC/i), { target: { value: fields.cnic } });
+    submit();
+    await waitFor(() => expect(dialog.getByRole('alert')).toHaveTextContent(/email is already registered/));
+    expect(dialog.getByLabelText(/Official Email/i)).toHaveValue(fields.email);
+    expect(dialog.getByLabelText(/CNIC/i)).toHaveValue(fields.cnic);
+    fireEvent.change(dialog.getByLabelText(/Official Email/i), { target: { value: 'another@example.test' } });
+    submit();
+    await waitFor(() => expect(dialog.getByText('TMP-TEST-ONLY')).toBeInTheDocument());
+    expect(onProvision).toHaveBeenCalledTimes(2);
+    expect(dialog.queryByRole('alert')).not.toBeInTheDocument();
+  });
+});
