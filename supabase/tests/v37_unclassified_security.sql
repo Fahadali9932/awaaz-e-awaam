@@ -20,7 +20,7 @@ ALTER TABLE public.complaint_issues ADD COLUMN IF NOT EXISTS status text;
 ALTER TABLE public.complaint_issues ADD COLUMN IF NOT EXISTS updated_at timestamptz DEFAULT now();
 CREATE TABLE IF NOT EXISTS public.complaint_timeline_events(complaint_id uuid,status text,title text,title_urdu text,description text,description_urdu text,actor_role text,actor_id uuid);
 CREATE TABLE IF NOT EXISTS public.complaint_audit_logs(complaint_id uuid,actor_user_id uuid,action text,previous_state jsonb,new_state jsonb);
-CREATE OR REPLACE FUNCTION public.is_main_admin(p_user uuid) RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT p_user='00000000-0000-4000-8000-000000000005'::uuid $$;
+UPDATE public.profiles SET role='main_admin' WHERE id='00000000-0000-4000-8000-000000000005';
 UPDATE auth.sessions SET aal='aal2',not_after=now()+interval '1 hour' WHERE user_id='00000000-0000-4000-8000-000000000005';
 INSERT INTO public.complaints(id,reference_number,status,assigned_department_id,assigned_department_ids,sanitized_description,prediction_confidence,redaction_flags,is_demonstration,has_hazard) VALUES
 ('37000000-0000-4000-8000-000000000001','TEST-37-01','under_review',null,'{}','Gali mein pani aur kachra. Contact test@example.invalid',0.2,'{"multi_department_routing":{"review_reason":"NO_DEPARTMENT_MET_THRESHOLD","departments":["kmc"]}}',false,false),
