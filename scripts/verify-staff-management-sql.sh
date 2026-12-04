@@ -16,3 +16,6 @@ echo "PASS: disposable PostgreSQL staff-management lifecycle and authorization t
 # Apply V32 between its fixture and assertions in a single disposable transaction.
 { sed '/^-- MIGRATION_INSERT$/,$d' supabase/tests/v32_staff_management_security.sql; cat supabase/operations/v32_compact_staff_pause_attendance.sql; sed -n '/^-- MIGRATION_INSERT$/,$p' supabase/tests/v32_staff_management_security.sql; } | docker exec -i "$name" psql -X -1 -U postgres -v ON_ERROR_STOP=1
 echo "PASS: V32 compact IDs, old aliases, and attendance pause"
+
+{ sed '/^-- MIGRATION_INSERT$/,$d' supabase/tests/v35_permanent_officer_credentials_security.sql; cat supabase/operations/v35_permanent_officer_credentials.sql; sed -n '/^-- MIGRATION_INSERT$/,$p' supabase/tests/v35_permanent_officer_credentials_security.sql; } | docker exec -i "$name" psql -X -1 -U postgres -v ON_ERROR_STOP=1
+echo "PASS: password-only officer scope and permanent credential reset"
