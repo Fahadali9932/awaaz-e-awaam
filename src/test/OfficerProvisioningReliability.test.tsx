@@ -106,4 +106,24 @@ describe('HOD card and credential rotation', () => {
     expect(screen.queryByText('REPLACEMENT-TEST-ONLY')).not.toBeInTheDocument();
     verification.mockRestore();
   });
+  it('shows the officer credentials only after HOD verification and clears them on close', async () => {
+    const verify=vi.spyOn(staffManagement,'verifyHeadAuthenticator').mockResolvedValue();
+    const show=vi.spyOn(staffManagement,'showStaffCredentials').mockResolvedValue({staffUsername:officer.staff_username,employeeId:legacyId,officialEmail:'officer@example.test',available:true,accessKey:'TEST-ISSUED-KEY'});
+    render(<HodOfficersView departmentCode="KMC" officers={[officer]} orders={[]} onProvisionOfficer={vi.fn()} onResetCredentials={vi.fn()} onToggleSuspension={vi.fn()} onIssueWarning={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button',{name:/View profile/}));
+    fireEvent.click(screen.getByRole('button',{name:'Show staff credentials'}));
+    const dialog=within(screen.getByRole('dialog',{name:'Show staff credentials'}));
+    expect(show).not.toHaveBeenCalled();
+    expect(dialog.queryByText('TEST-ISSUED-KEY')).not.toBeInTheDocument();
+    fireEvent.change(dialog.getByLabelText('HOD authenticator code'),{target:{value:'123456'}});
+    fireEvent.click(dialog.getByRole('button',{name:'Show staff credentials'}));
+    await waitFor(()=>expect(dialog.getByText('TEST-ISSUED-KEY')).toBeInTheDocument());
+    expect(verify).toHaveBeenCalledWith('123456');
+    expect(show).toHaveBeenCalledWith('kmc',officer.user_id);
+    expect(dialog.getByText('officer@example.test')).toBeInTheDocument();
+    fireEvent.click(dialog.getByRole('button',{name:'Done'}));
+    expect(screen.queryByText('TEST-ISSUED-KEY')).not.toBeInTheDocument();
+    verify.mockRestore();show.mockRestore();
+  });
+
 });
