@@ -1,7 +1,7 @@
 -- Only run against v31_fixture.sql in a disposable database.
 \set ON_ERROR_STOP on
 begin;
-do $begin
+do $$begin
  if has_function_privilege('anon','public.v31_officer_attendance_summary(text,uuid)','execute') or
  has_function_privilege('anon','public.v31_remove_officer(text,uuid,text)','execute') or
  has_table_privilege('authenticated','app_private.v31_officer_attendance','select') or
