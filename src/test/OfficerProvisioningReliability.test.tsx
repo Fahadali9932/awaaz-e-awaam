@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { HodOfficersView } from '../features/department/components/v19/HodOfficersView';
+import { staffManagement } from '../features/department/services/staffManagement';
 import { generateOfficerEmployeeId, officerDirectoryId, officerProvisioningError, validateOfficerProvisioning } from '../features/department/services/officerProvisioning';
 
 const fields = { fullName: 'Test Officer', email: 'test-officer@example.test', cnic: '42101-1234567-1', phoneNumber: '0300-1234567' };
@@ -74,25 +75,30 @@ describe('HOD card and credential recovery', () => {
   });
 
   it('requires confirmation, shows reset failures, then displays a replacement key only until closed', async () => {
+    const verification = vi.spyOn(staffManagement,'verifyHeadAuthenticator').mockResolvedValue();
     const reset = vi.fn().mockRejectedValueOnce(new Error('Reset unavailable.')).mockResolvedValueOnce({officerUserId: officer.user_id, temporaryAccessKey: 'REPLACEMENT-TEST-ONLY', mustChangePassword: true});
     render(<HodOfficersView departmentCode="KMC" officers={[officer]} orders={[]} onProvisionOfficer={vi.fn()} onResetCredentials={reset} onToggleSuspension={vi.fn()} onIssueWarning={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', {name: /View profile/}));
     fireEvent.click(screen.getByRole('button', {name: 'Reset access key'}));
-    const dialog = within(screen.getByRole('dialog', {name: 'Reset officer access key'}));
+    const dialog = within(screen.getByRole('dialog', {name: 'Reset access key'}));
     expect(reset).not.toHaveBeenCalled();
     fireEvent.click(dialog.getByRole('button', {name: 'Cancel'}));
     expect(reset).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', {name: 'Reset access key'}));
-    const current = within(screen.getByRole('dialog', {name: 'Reset officer access key'}));
+    const current = within(screen.getByRole('dialog', {name: 'Reset access key'}));
+    fireEvent.change(current.getByLabelText('HOD authenticator code'),{target:{value:'123456'}});
     fireEvent.click(current.getByRole('button', {name: 'Generate new access key'}));
     await waitFor(() => expect(current.getByRole('alert')).toHaveTextContent('Reset unavailable.'));
+    fireEvent.change(current.getByLabelText('HOD authenticator code'),{target:{value:'654321'}});
     fireEvent.click(current.getByRole('button', {name: 'Generate new access key'}));
     await waitFor(() => expect(current.getByText('REPLACEMENT-TEST-ONLY')).toBeInTheDocument());
+    expect(verification).toHaveBeenCalledTimes(2);
     expect(reset).toHaveBeenLastCalledWith(officer.user_id);
     expect(current.getByRole('button', {name: 'Copy temporary access key'})).toBeInTheDocument();
     fireEvent.click(current.getByRole('button', {name: 'Done'}));
     expect(screen.queryByText('REPLACEMENT-TEST-ONLY')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', {name: 'Reset access key'}));
     expect(screen.queryByText('REPLACEMENT-TEST-ONLY')).not.toBeInTheDocument();
+    verification.mockRestore();
   });
 });
