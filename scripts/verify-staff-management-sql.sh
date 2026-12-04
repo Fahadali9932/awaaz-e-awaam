@@ -22,3 +22,6 @@ echo "PASS: password-only officer scope and permanent credential reset"
 
 { sed '/^-- MIGRATION_INSERT$/,$d' supabase/tests/v36_staff_credentials_security.sql; cat supabase/operations/v36_show_staff_credentials.sql; sed -n '/^-- MIGRATION_INSERT$/,$p' supabase/tests/v36_staff_credentials_security.sql; } | docker exec -i "$name" psql -X -1 -U postgres -v ON_ERROR_STOP=1
 echo "PASS: V36 scoped credential recovery"
+
+{ sed '/^-- MIGRATION_INSERT$/,$d' supabase/tests/v37_unclassified_security.sql; cat supabase/operations/v37_unclassified_complaints.sql; sed -n '/^-- MIGRATION_INSERT$/,$p' supabase/tests/v37_unclassified_security.sql; } | docker exec -i "$name" psql -X -1 -U postgres -v ON_ERROR_STOP=1
+echo "PASS: V37 unclassified complaint privacy and atomic administrator routing"
