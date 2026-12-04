@@ -1,0 +1,24 @@
+/* Scoped staff profile attendance and personnel operations. */
+.staff-personnel-section{padding:26px 32px;border-radius:26px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.staff-personnel-section h3{font-size:16px;color:var(--v20-text-primary);margin:0 0 8px}
+.staff-personnel-section p,.staff-personnel-form p{font-size:12.5px;color:var(--v20-text-secondary);margin:4px 0;line-height:1.55;overflow-wrap:anywhere}
+.staff-personnel-heading,.staff-attendance-schedule,.staff-personnel-danger{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.staff-personnel-heading>div:first-child{min-width:0;flex:1 1 220px}
+.staff-personnel-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.staff-personnel-actions button,.staff-remove-btn{padding:9px 14px;border-radius:9999px;min-height:36px;background:var(--v20-input-bg);border:1px solid var(--v20-input-border);color:var(--v20-text-primary)}
+.staff-attendance-schedule{padding:14px;border:1px solid var(--v20-glass-border);border-radius:12px}
+.staff-attendance-schedule form,.staff-personnel-form{display:flex;flex-direction:column;gap:10px}
+.staff-attendance-schedule form label,.staff-personnel-form label{font-size:13px;font-weight:600;color:var(--v20-text-secondary)}
+.staff-personnel-form label{display:flex;flex-direction:column;gap:6px}
+.staff-attendance-schedule input,.staff-personnel-form input,.staff-personnel-form textarea{padding:10px 12px;border:1px solid var(--v20-input-border);border-radius:10px;background:var(--v20-input-bg);color:var(--v20-text-primary);font-size:16px;min-width:0;box-sizing:border-box}
+.staff-personnel-form textarea{min-height:85px;resize:vertical}
+.staff-attendance-scroll{max-width:100%;max-height:340px;overflow:auto;border-radius:12px;border:1px solid var(--v20-glass-border)}
+.staff-attendance-table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap;color:var(--v20-text-primary)}
+.staff-attendance-table th,.staff-attendance-table td{text-align:left;padding:12px;border-bottom:1px solid var(--v20-glass-border)}
+.staff-attendance-table th{position:sticky;top:0;background:var(--v20-glass-surface);color:var(--v20-text-secondary)}
+.staff-attendance-table [data-attendance="present"]{color:#43a047}.staff-attendance-table [data-attendance="late"]{color:#c9852e}.staff-attendance-table [data-attendance="absent"]{color:#ef5350}
+.staff-personnel-danger{border-top:1px solid var(--v20-glass-border);padding-top:16px}
+.staff-personnel-danger>div{flex:1 1 240px;min-width:0}
+.staff-remove-btn{color:#ef5350;border-color:rgba(239,83,80,.4)}
+.staff-personnel-section [role="alert"],.staff-personnel-form [role="alert"]{color:#ef5350}
+@media(max-width:500px){.staff-personnel-section{padding:18px}.staff-personnel-actions{width:100%}}

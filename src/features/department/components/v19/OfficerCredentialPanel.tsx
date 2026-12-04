@@ -34,7 +34,7 @@ export function OfficerCredentialPanel({ username, employeeId, accessKey }: Prop
           <button type="button" className="v19-action-icon-btn" aria-label={'Copy ' + field.label.toLowerCase()} onClick={() => copy(field.value, field.label)}><Copy size={16} /></button>
         </div>
       ))}
-      <p>Save these details securely now. The key is shown only once. A lost key must be reset from the officer profile.</p>
+      <p>{accessKey?'Save these details securely now. The key is shown only once. A lost key must be reset from the officer profile.':'Share the new username with the officer. Their registered email and password are unchanged.'}</p>
       <div role="status" className="hod-officer-copy-feedback">{feedback}</div>
     </div>
   );
