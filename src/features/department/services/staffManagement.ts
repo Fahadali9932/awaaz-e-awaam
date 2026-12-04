@@ -60,11 +60,9 @@ export const staffManagement = {
     const result=await rpc('v31_remove_officer',{p_department:departmentId,p_target:officerId,p_reason:reason.trim()});
     if(result?.success!==true||result.status!=='revoked') throw new Error('Officer removal could not be confirmed.');
   },
-  async revealKey(departmentId:string,officerId:string):Promise<{available:boolean;temporaryAccessKey?:string;expiresAt?:string}> {
-    const {data,error}=await client().functions.invoke('manage-department-officers',{body:{action:'reveal_credentials',departmentId,targetUserId:officerId}});
-    if(error||data?.error) throw new Error('Unable to securely retrieve the temporary access key. Verify your authenticator and try again.');
-    if(data?.available===false) return {available:false};
-    if(data?.available!==true||typeof data.temporaryAccessKey!=='string'||!data.temporaryAccessKey) throw new Error('Temporary key recovery could not be confirmed.');
-    return {available:true,temporaryAccessKey:data.temporaryAccessKey,expiresAt:data.expiresAt};
+  async showStaffCredentials(departmentId:string,officerId:string):Promise<{staffUsername:string;employeeId:string;officialEmail:string;available:boolean;accessKey?:string}> {
+    const {data,error}=await client().functions.invoke('manage-department-officers',{body:{action:'show_staff_credentials',departmentId,targetUserId:officerId}});
+    if(error||data?.success!==true||typeof data.staffUsername!=='string'||typeof data.employeeId!=='string'||typeof data.officialEmail!=='string'||typeof data.available!=='boolean'||(data.available&&(typeof data.accessKey!=='string'||!data.accessKey))) throw new Error('Unable to securely retrieve staff credentials. Verify your authenticator and try again.');
+    return {staffUsername:data.staffUsername,employeeId:data.employeeId,officialEmail:data.officialEmail,available:data.available,accessKey:data.available?data.accessKey:undefined};
   },
 };
