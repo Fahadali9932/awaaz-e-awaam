@@ -871,7 +871,7 @@ export const DepartmentDashboardPage: React.FC = () => {
             signOut();
             navigate(staffPosition ? `/department/${staffPosition}/login?dept=${departmentId}` : `/department/head/login?dept=${departmentId}`);
           }}
-          onOpenPasswordModal={() => { if (staffPosition === 'head') setIsPasswordModalOpen(true); }}
+          onOpenPasswordModal={() => {}}
           initialTab={searchParams.get('tab') || undefined}
         />
       </div>
@@ -1049,7 +1049,7 @@ export const DepartmentDashboardPage: React.FC = () => {
             }}
             themeMode={themeMode}
             onToggleTheme={() => handleSetTheme(themeMode === 'light' ? 'dark' : 'light')}
-            onOpenPasswordModal={() => { if (staffPosition === 'head') setIsPasswordModalOpen(true); }}
+            onOpenPasswordModal={() => {}}
             onSignOut={() => {
               signOut();
               navigate(staffPosition ? `/department/${staffPosition}/login?dept=${departmentId}` : `/department/head/login?dept=${departmentId}`);
