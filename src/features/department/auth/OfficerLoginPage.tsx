@@ -15,6 +15,7 @@ import { StaffDepartmentSelection } from './StaffDepartmentSelection';
 import { StaffLoginHeader } from './StaffLoginHeader';
 import { fieldOperations } from '../services/fieldOperations';
 import { StaffMfaSessionExpired, verifyStaffAuthenticator } from './staffMfaVerification';
+import { prepareStaffMfa, enrollStaffAuthenticator, StaffPortalRoleMismatch } from './staffMfaPreparation';
 import '../v20-atmospheric.css';
 
 export const OfficerLoginPage: React.FC = () => {
@@ -46,10 +47,9 @@ export const OfficerLoginPage: React.FC = () => {
   const [roleMismatchError, setRoleMismatchError] = useState<string | null>(null);
 
   // Authenticator MFA State (AAL2 Step-Up)
-  const [mfaStage, setMfaStage] = useState<'none' | 'challenge' | 'enroll'>('none');
+  const [mfaStage, setMfaStage] = useState<'none' | 'challenge' | 'setup' | 'enroll'>('none');
   const [totpCode, setTotpCode] = useState('');
   const [mfaFactorId, setMfaFactorId] = useState('');
-  const [mfaSecret, setMfaSecret] = useState('');
   const [mfaQr, setMfaQr] = useState('');
 
   const isLight = themeMode === 'light';
@@ -66,14 +66,29 @@ export const OfficerLoginPage: React.FC = () => {
   // Stage 2 -> Stage 1: Return to department selection
   const handleChangeDepartment = () => {
     if (mfaStage !== 'none') signOut();
-    setMfaStage('none'); setMfaSecret(''); setMfaQr(''); setTotpCode(''); setMfaFactorId(''); setPassword('');
+    setMfaStage('none'); setMfaQr(''); setTotpCode(''); setMfaFactorId(''); setPassword('');
     setSearchParams({});
     setErrorMessage(null);
     setRoleMismatchError(null);
   };
 
+  const handleAuthenticatorSetup = async () => {
+    if (isLoading || mfaStage !== 'setup') return;
+    setIsLoading(true); setErrorMessage(null);
+    try {
+      const next = await enrollStaffAuthenticator(selectedDeptKey === 'gas' ? 'ssgc' : selectedDeptKey, 'officer');
+      setMfaFactorId(next.factorId);
+      setMfaQr(next.stage === 'enroll' ? next.qr : '');
+      setMfaStage(next.stage);
+    } catch (err) {
+      signOut(); setMfaStage('none'); setMfaQr(''); setMfaFactorId(''); setTotpCode(''); setPassword('');
+      setErrorMessage(err instanceof Error ? err.message : 'Authenticator setup could not be completed.');
+    } finally { setIsLoading(false); }
+  };
+
   const handleMfaSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isLoading || (mfaStage !== 'challenge' && mfaStage !== 'enroll') || !mfaFactorId) return;
     const cleanTotp = totpCode.trim().replace(/[^0-9]/g, '');
     if (cleanTotp.length !== 6) {
       setErrorMessage('Please enter a 6-digit authenticator verification code.');
@@ -90,7 +105,8 @@ export const OfficerLoginPage: React.FC = () => {
 
       const completion = await completeMfaSignIn();
       if (!completion.success) {
-        throw new Error(completion.error || 'Authenticator verification could not be finalized.');
+        signOut();
+        throw new StaffMfaSessionExpired();
       }
 
       // Verify Role Separation at Boundary
@@ -102,7 +118,7 @@ export const OfficerLoginPage: React.FC = () => {
           authSession.userId
         );
         if (verifiedRole !== 'officer') {
-          signOut();
+          signOut(); setMfaStage('none'); setMfaQr(''); setMfaFactorId(''); setTotpCode('');
           setIsLoading(false);
           setRoleMismatchError(
             'This account is not authorized for the Field Officer workspace.'
@@ -111,16 +127,16 @@ export const OfficerLoginPage: React.FC = () => {
         }
       }
 
-      setMfaSecret('');
       setMfaQr('');
       setTotpCode('');
+      setMfaQr(''); setMfaFactorId(''); setTotpCode('');
       setIsLoading(false);
       navigate('/department/officer', { replace: true });
     } catch (err: any) {
       setIsLoading(false);
       if (err instanceof StaffMfaSessionExpired) {
         setMfaStage('none');
-        setMfaFactorId(''); setMfaSecret(''); setMfaQr(''); setTotpCode(''); setPassword('');
+        setMfaFactorId(''); setMfaQr(''); setTotpCode(''); setPassword('');
       }
       setErrorMessage(err.message || 'Invalid or expired authenticator code.');
     }
@@ -146,25 +162,16 @@ export const OfficerLoginPage: React.FC = () => {
 
       if (!res.success) {
         if (res.status === 'mfa_required') {
-          if (!supabase) throw new Error('Authentication service unavailable.');
-          const { data, error } = await supabase.auth.mfa.listFactors();
-          if (error || !data) throw new Error('Authenticator verification unavailable.');
-          const verified = data.totp.find(factor => factor.status === 'verified');
-          if (verified) {
-            setMfaFactorId(verified.id);
-            setMfaStage('challenge');
-          } else {
-            const enrollment = await supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Awaaz-e-Awam' });
-            if (enrollment.error || !enrollment.data) throw new Error('Unable to enroll authenticator.');
-            setMfaFactorId(enrollment.data.id);
-            setMfaSecret(enrollment.data.totp.secret);
-            setMfaQr(enrollment.data.totp.qr_code);
-            setMfaStage('enroll');
-          }
+          const next = await prepareStaffMfa(selectedDeptKey === 'gas' ? 'ssgc' : selectedDeptKey, 'officer');
           setPassword('');
+          setTotpCode('');
+          setMfaQr('');
+          setMfaFactorId(next.stage === 'challenge' ? next.factorId : '');
+          setMfaStage(next.stage);
           setIsLoading(false);
           return;
         }
+
         setIsLoading(false);
         if (res.status === 'wrong_department') {
           setErrorMessage('This staff account is not authorized for the selected department.');
@@ -204,8 +211,10 @@ export const OfficerLoginPage: React.FC = () => {
       setIsLoading(false);
       navigate('/department/officer', { replace: true });
     } catch (err: any) {
+      signOut(); setMfaStage('none'); setMfaQr(''); setMfaFactorId(''); setTotpCode(''); setPassword('');
       setIsLoading(false);
-      setErrorMessage(err.message || 'An unexpected authentication error occurred.');
+      if (err instanceof StaffPortalRoleMismatch) setRoleMismatchError(err.message);
+      else setErrorMessage(err.message || 'An unexpected authentication error occurred.');
     }
   };
 
@@ -385,7 +394,7 @@ export const OfficerLoginPage: React.FC = () => {
                     color: isLight ? '#171717' : '#F2EFE9',
                   }}
                 >
-                  {mfaStage === 'enroll' ? 'Enroll Authenticator MFA' : 'Authenticator Verification'}
+                  {mfaStage === 'setup' ? 'Set up your authenticator' : mfaStage === 'enroll' ? 'Scan your setup QR code' : 'Authenticator verification'}
                 </h2>
                 <p
                   style={{
@@ -394,9 +403,11 @@ export const OfficerLoginPage: React.FC = () => {
                     margin: 0,
                   }}
                 >
-                  {mfaStage === 'enroll'
-                    ? 'Scan the code with your authenticator app (Google Authenticator, Microsoft Authenticator) to establish AAL2 protection.'
-                    : 'Enter the 6-digit code generated by your authenticator app to reach AAL2 authorization.'}
+                  {mfaStage === 'setup'
+                    ? 'Your credentials are verified. This account needs a one-time authenticator setup.'
+                    : mfaStage === 'enroll'
+                    ? 'Scan this private QR code using your authenticator app, then enter its six-digit code. Do not share or screenshot it.'
+                    : 'Enter the six-digit code from your existing authenticator app.'}
                 </p>
               </div>
 
@@ -437,15 +448,13 @@ export const OfficerLoginPage: React.FC = () => {
                       style={{ width: '150px', height: '150px', borderRadius: '8px', background: '#FFFFFF', padding: '6px' }}
                     />
                   )}
-                  {mfaSecret && (
-                    <div style={{ fontSize: '12px', color: isLight ? '#555' : 'rgba(242, 239, 233, 0.75)', textAlign: 'center' }}>
-                      Secret Key: <code style={{ letterSpacing: '0.08em', fontWeight: 600 }}>{mfaSecret}</code>
-                    </div>
-                  )}
                 </div>
               )}
 
-              <form onSubmit={handleMfaSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              {mfaStage === 'setup' ? <>
+                <button type="button" className="v20-field-btn primary" disabled={isLoading} onClick={()=>void handleAuthenticatorSetup()}>{isLoading ? 'Preparing…' : 'Set up authenticator'}</button>
+                <button type="button" className="v20-field-btn" disabled={isLoading} onClick={()=>{signOut();setMfaStage('none');setPassword('');}}>Cancel and use different credentials</button>
+              </> : <form onSubmit={handleMfaSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                   <label
                     htmlFor="officer-totp-code"
@@ -511,7 +520,7 @@ export const OfficerLoginPage: React.FC = () => {
                   onClick={() => {
                     setMfaStage('none');
                     setTotpCode('');
-                    setMfaSecret(''); setMfaQr(''); setMfaFactorId('');
+                    setMfaQr(''); setMfaFactorId('');
                     signOut();
                   }}
                   style={{
@@ -526,7 +535,7 @@ export const OfficerLoginPage: React.FC = () => {
                 >
                   Cancel and use different credentials
                 </button>
-              </form>
+              </form>}
             </div>
           ) : (
           <form
