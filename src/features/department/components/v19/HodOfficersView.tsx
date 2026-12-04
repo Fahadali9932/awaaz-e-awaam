@@ -1,6 +1,9 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { officerDirectoryId, validateOfficerProvisioning } from '../../services/officerProvisioning';
 import { OfficerCredentialPanel } from './OfficerCredentialPanel';
+import { OfficerAttendanceSection } from './OfficerAttendanceSection';
+import { OfficerPersonnelControls } from './OfficerPersonnelControls';
+import './staff-personnel-management.css';
 import './hod-officer-credentials.css';
 import {
   type DepartmentOfficer,
@@ -40,6 +43,7 @@ export interface HodOfficersViewProps {
     phoneNumber: string;
   }) => Promise<ProvisionOfficerResult>;
   onResetCredentials?: (officerId: string) => Promise<ResetOfficerCredentialsResult>;
+  onRosterChanged?: () => void;
   onToggleSuspension: (officerId: string, currentStatus: string, reason?: string) => Promise<void>;
   onIssueWarning: (officerId: string, reason: string) => Promise<void>;
   onExtendDeadline?: (orderId: string, additionalHours: number) => Promise<void>;
@@ -47,11 +51,13 @@ export interface HodOfficersViewProps {
 }
 
 export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
+  departmentId,
   departmentCode,
   officers,
   orders,
   onProvisionOfficer,
   onResetCredentials,
+  onRosterChanged,
   onToggleSuspension,
   onIssueWarning,
   onExtendDeadline,
@@ -79,11 +85,8 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
   const [isSubmittingAdd, setIsSubmittingAdd] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
   const addInFlight = useRef(false);
-  const [resetTarget, setResetTarget] = useState<DepartmentOfficer | null>(null);
-  const [resetResult, setResetResult] = useState<ResetOfficerCredentialsResult | null>(null);
-  const [resetError, setResetError] = useState<string | null>(null);
-  const [isResetting, setIsResetting] = useState(false);
-  const resetInFlight = useRef(false);
+  const [attendanceStatus, setAttendanceStatus] = useState('Not recorded');
+  const [removedOfficerIds, setRemovedOfficerIds] = useState<Set<string>>(new Set());
 
   // Warning Modal State
   const [isWarningOpen, setIsWarningOpen] = useState(false);
@@ -115,6 +118,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
   const extensionRequests = officerOrders.filter((o) => Boolean(o.extension_requested_due_at));
 
   const filteredOfficers = officers.filter((o) => {
+    if (removedOfficerIds.has(o.user_id)) return false;
     if (!searchQuery.trim()) return true;
     const q = searchQuery.toLowerCase();
     return (
@@ -245,29 +249,6 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
     setIsAddOpen(false);
     setProvisionResult(null);
     setAddError(null);
-  };
-
-  const closeReset = () => {
-    if (resetInFlight.current) return;
-    setResetTarget(null);
-    setResetResult(null);
-    setResetError(null);
-  };
-
-  const handleResetCredentials = async () => {
-    if (!resetTarget || !onResetCredentials || resetInFlight.current || resetResult) return;
-    resetInFlight.current = true;
-    setIsResetting(true);
-    setResetError(null);
-    try {
-      const result = await onResetCredentials(resetTarget.user_id);
-      setResetResult(result);
-    } catch (error: unknown) {
-      setResetError(error instanceof Error ? error.message : 'Unable to confirm credential reset.');
-    } finally {
-      resetInFlight.current = false;
-      setIsResetting(false);
-    }
   };
 
   const handleIssueWarningSubmit = async () => {
@@ -678,29 +659,19 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px', color: 'var(--v20-text-secondary)', fontSize: '13px' }}>
                 <Clock size={16} style={{ color: 'var(--v20-text-muted)' }} />
                 <div>
-                  <div style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--v20-text-muted)' }}>Last Active Time</div>
-                  <div style={{ color: 'var(--v20-text-primary)', fontWeight: 600 }}>Heartbeat Verified (Today)</div>
+                  <div style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--v20-text-muted)' }}>Attendance</div>
+                  <div style={{ color: 'var(--v20-text-primary)', fontWeight: 600 }}>{attendanceStatus}</div>
                 </div>
               </div>
             </div>
           </div>
 
-          {onResetCredentials && activeOfficer.staff_role === 'officer' && (
-            <section className="v19-glass-card hod-officer-access-section">
-              <div>
-                <h3>Login credentials</h3>
-                <div className="hod-officer-username-label">Staff username</div>
-                <div className="hod-officer-full-id">{activeOfficer.staff_username || 'Not available'}</div>
-                <p>Passwords are not stored in readable form. Generate a replacement if the access key is lost.</p>
-              </div>
-              {activeOfficer.membership_status !== 'revoked' && (
-                <button type="button" className="v19-nav-tab" onClick={() => {
-                  setResetResult(null);
-                  setResetError(null);
-                  setResetTarget(activeOfficer);
-                }}>Reset access key</button>
-              )}
-            </section>
+          {departmentId && activeOfficer.staff_role==='officer' && (
+            <OfficerAttendanceSection key={activeOfficer.user_id} departmentId={departmentId} officerId={activeOfficer.user_id} onStatus={setAttendanceStatus}/>
+          )}
+          {onResetCredentials && activeOfficer.staff_role==='officer' && activeOfficer.membership_status!=='revoked' && (
+            <OfficerPersonnelControls key={activeOfficer.user_id} departmentId={departmentId||departmentCode.toLowerCase()} officer={activeOfficer} onReset={onResetCredentials}
+              onChanged={()=>onRosterChanged?.()} onRemoved={()=>{setRemovedOfficerIds(prev=>new Set([...prev,activeOfficer.user_id]));setSelectedOfficerId(null);onRosterChanged?.();}}/>
           )}
 
           {/* Section 3: Performance Overview (Standalone Prominent Numerical Values) */}
@@ -1822,7 +1793,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                   <span style={{ fontSize: '15px', fontWeight: 650 }}>Temporary Credentials Generated</span>
                 </div>
 
-                <OfficerCredentialPanel username={provisionResult.staffUsername} employeeId={provisionResult.employeeId} accessKey={provisionResult.temporaryAccessKey} />
+                <OfficerCredentialPanel username={provisionResult.staffUsername} employeeId={provisionResult.employeeId} accessKey={provisionResult.temporaryAccessKey} recoverable={provisionResult.recoverable} />
 
                 <button
                   type="button"
@@ -1833,33 +1804,6 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                   Done
                 </button>
               </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {resetTarget && (
-        <div className="v19-lightbox-backdrop" role="dialog" aria-modal="true" aria-label="Reset officer access key" onClick={closeReset}>
-          <div className="v19-glass-card hod-officer-reset-dialog" onClick={event => event.stopPropagation()}>
-            <div className="hod-officer-dialog-header">
-              <h3>{resetResult ? 'Replacement credentials' : 'Reset access key'}</h3>
-              <button type="button" className="v19-action-icon-btn" aria-label="Close reset dialog" disabled={isResetting} onClick={closeReset}><X size={16} /></button>
-            </div>
-            {resetResult ? (
-              <>
-                <div role="status">New temporary access key generated.</div>
-                <OfficerCredentialPanel username={resetTarget.staff_username || ''} employeeId={resetTarget.employee_id || ''} accessKey={resetResult.temporaryAccessKey} />
-                <button type="button" className="v20-landing-btn v20-landing-btn-primary" onClick={closeReset}>Done</button>
-              </>
-            ) : (
-              <>
-                <p>Generate a new temporary access key for <strong>{resetTarget.display_name}</strong>? This replaces the existing password. The officer will need to set a new personal password. Their account, username and assignments will remain unchanged.</p>
-                {resetError && <p role="alert">{resetError}</p>}
-                <div className="hod-officer-dialog-actions">
-                  <button type="button" className="v19-nav-tab" disabled={isResetting} onClick={closeReset}>Cancel</button>
-                  <button type="button" className="v20-landing-btn v20-landing-btn-primary" disabled={isResetting} onClick={handleResetCredentials}>{isResetting ? 'Generating…' : 'Generate new access key'}</button>
-                </div>
-              </>
             )}
           </div>
         </div>

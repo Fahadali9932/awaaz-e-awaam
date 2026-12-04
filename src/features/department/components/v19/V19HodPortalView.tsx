@@ -469,6 +469,7 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
           orders={orders}
           onProvisionOfficer={handleProvisionOfficer}
           onResetCredentials={handleResetOfficerCredentials}
+          onRosterChanged={()=>setReloadKey(k=>k+1)}
           onToggleSuspension={handleToggleSuspension}
           onIssueWarning={handleIssueWarning}
           onExtendDeadline={handleExtendDeadline}
