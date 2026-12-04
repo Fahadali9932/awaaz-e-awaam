@@ -10,7 +10,7 @@ describe('HOD officer provisioning reliability', () => {
   it('generates private, collision-resistant IDs unrelated to CNIC', () => {
     const ids = Array.from({ length: 100 }, generateOfficerEmployeeId);
     expect(new Set(ids).size).toBe(100);
-    expect(ids.every(id => /^off-[0-9a-hjkmnp-tv-z]{10}$/.test(id))).toBe(true);
+    expect(ids.every(id => /^off-[0-9a-hjkmnp-tv-z]{8}$/.test(id))).toBe(true);
   });
 
   it('validates required identity fields and optional phone', () => {
@@ -72,6 +72,8 @@ describe('HOD card and credential recovery', () => {
     expect(within(card).getByTitle(legacyId)).toHaveTextContent('off-aaaaaa…aaaa');
     fireEvent.click(within(card).getByRole('button', {name: /View profile/}));
     expect(screen.getByText(officer.staff_username)).toBeInTheDocument();
+    expect(screen.queryByRole('button',{name:'Shorten staff username'})).not.toBeInTheDocument();
+    expect(screen.queryByText('Attendance',{exact:true})).not.toBeInTheDocument();
   });
 
   it('requires confirmation, shows reset failures, then displays a replacement key only until closed', async () => {
@@ -82,6 +84,8 @@ describe('HOD card and credential recovery', () => {
     fireEvent.click(screen.getByRole('button', {name: 'Reset access key'}));
     const dialog = within(screen.getByRole('dialog', {name: 'Reset access key'}));
     expect(reset).not.toHaveBeenCalled();
+    expect(dialog.getByLabelText('HOD authenticator code')).toHaveAttribute('type','text');
+    expect(dialog.getByLabelText('HOD authenticator code')).toHaveAttribute('autocomplete','one-time-code');
     fireEvent.click(dialog.getByRole('button', {name: 'Cancel'}));
     expect(reset).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', {name: 'Reset access key'}));
