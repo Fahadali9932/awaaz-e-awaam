@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { validateOfficerProvisioning } from '../../services/officerProvisioning';
 import {
   type DepartmentOfficer,
   type DepartmentWorkOrder,
@@ -71,6 +72,8 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
   const [phone, setPhone] = useState('');
   const [provisionResult, setProvisionResult] = useState<ProvisionOfficerResult | null>(null);
   const [isSubmittingAdd, setIsSubmittingAdd] = useState(false);
+  const [addError, setAddError] = useState<string | null>(null);
+  const addInFlight = useRef(false);
 
   // Warning Modal State
   const [isWarningOpen, setIsWarningOpen] = useState(false);
@@ -205,21 +208,24 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
 
   const handleAddSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!fullName.trim() || !email.trim() || !cnic.trim()) return;
+    if (addInFlight.current) return;
+    const details = { fullName: fullName.trim(), email: email.trim().toLowerCase(), cnic: cnic.trim(), phoneNumber: phone.trim() };
+    const validationError = validateOfficerProvisioning(details);
+    setAddError(validationError);
+    if (validationError) return;
+    addInFlight.current = true;
     setIsSubmittingAdd(true);
     try {
-      const res = await onProvisionOfficer({
-        fullName: fullName.trim(),
-        email: email.trim(),
-        cnic: cnic.trim(),
-        phoneNumber: phone.trim(),
-      });
+      const res = await onProvisionOfficer(details);
       setProvisionResult(res);
       setFullName('');
       setEmail('');
       setCnic('');
       setPhone('');
+    } catch (error: unknown) {
+      setAddError(error instanceof Error ? error.message : 'Unable to create officer. Check the directory before retrying.');
     } finally {
+      addInFlight.current = false;
       setIsSubmittingAdd(false);
     }
   };
@@ -1164,6 +1170,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                   }}
                   onClick={() => {
                     setProvisionResult(null);
+                    setAddError(null);
                     setIsAddOpen(true);
                   }}
                 >
@@ -1609,6 +1616,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                 type="button"
                 className="v19-action-icon-btn"
                 style={{ width: '28px', height: '28px', cursor: 'pointer' }}
+                disabled={isSubmittingAdd}
                 onClick={() => setIsAddOpen(false)}
                 aria-label="Close add officer dialog"
               >
@@ -1617,13 +1625,15 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
             </div>
 
             {!provisionResult ? (
-              <form onSubmit={handleAddSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              <form noValidate onSubmit={handleAddSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                {addError && <div role="alert" style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', border: '1px solid var(--v20-input-border)', borderRadius: '12px', padding: '12px', color: 'var(--v20-text-primary)', background: 'var(--v20-input-bg)' }}><AlertTriangle size={17} aria-hidden="true" style={{ flexShrink: 0 }} /><span>{addError}</span></div>}
                 <div>
                   <label htmlFor="hod-add-name" style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: 'var(--v20-text-secondary)', marginBottom: '6px' }}>
                     Full Name *
                   </label>
                   <input
                     id="hod-add-name"
+                    disabled={isSubmittingAdd}
                     type="text"
                     required
                     placeholder="e.g. Tariq Mehmood"
@@ -1649,6 +1659,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                   </label>
                   <input
                     id="hod-add-email"
+                    disabled={isSubmittingAdd}
                     type="email"
                     required
                     placeholder="e.g. officer@kmc.gos.pk"
@@ -1674,6 +1685,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                   </label>
                   <input
                     id="hod-add-cnic"
+                    disabled={isSubmittingAdd}
                     type="text"
                     required
                     placeholder="42101-XXXXXXX-X"
@@ -1699,6 +1711,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                   </label>
                   <input
                     id="hod-add-phone"
+                    disabled={isSubmittingAdd}
                     type="tel"
                     placeholder="0300-XXXXXXX"
                     value={phone}
@@ -1721,6 +1734,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                   <button
                     type="button"
                     className="v19-nav-tab"
+                    disabled={isSubmittingAdd}
                     onClick={() => setIsAddOpen(false)}
                     style={{ padding: '8px 16px', fontSize: '13px', cursor: 'pointer' }}
                   >
