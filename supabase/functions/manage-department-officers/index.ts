@@ -236,6 +236,8 @@ Deno.serve(async (request) => {
       details: { employee_id: employeeId, staff_username: staffUsername, staff_role: "officer" },
     });
 
+    const escrow = await admin.rpc("v36_store_issued_officer_key",{p_department:departmentId,p_target:newUserId,p_key:tempKey});
+    const recoverable = !escrow.error && escrow.data===true;
     return json({
       success: true,
       officerUserId: newUserId,
@@ -243,7 +245,7 @@ Deno.serve(async (request) => {
       staffUsername,
       contactEmail: hasValidContactEmail ? cleanContactEmail : null,
       temporaryAccessKey: tempKey,
-      recoverable: false,
+      recoverable,
       mustChangePassword: false,
     }, 201);
   }
@@ -279,6 +281,12 @@ Deno.serve(async (request) => {
     return json({ error: "Administrators cannot be modified by department heads." }, 403);
   }
 
+  if (action === "show_staff_credentials") {
+    const result = await callerClient.rpc("v36_show_staff_credentials",{p_department:departmentId,p_target:targetUserId});
+    if (result.error || result.data?.success!==true) return json({error:"Fresh HOD authenticator verification and department authorization required."},403);
+    return json(result.data);
+  }
+
   if (action === "reset_credentials") {
     const stepup = await callerClient.rpc("v31_assert_credential_stepup",{p_department:departmentId});
     if(stepup.error || stepup.data!==true) return json({error:"Fresh authenticator MFA verification required."},403);
@@ -296,6 +304,8 @@ Deno.serve(async (request) => {
       credential_reset_at: new Date().toISOString(), updated_at: new Date().toISOString()
     }).eq("id", targetMem.id);
     if(rotationFlagError) return json({error:"Credential rotation requires administrator recovery."},500);
+    const escrow = await admin.rpc("v36_store_issued_officer_key",{p_department:departmentId,p_target:targetUserId,p_key:newTempKey});
+    const recoverable = !escrow.error && escrow.data===true;
 
     await admin.from("access_audit_log").insert({
       action: "officer_credentials_reset",
@@ -310,7 +320,7 @@ Deno.serve(async (request) => {
       success: true,
       officerUserId: targetUserId,
       temporaryAccessKey: newTempKey,
-      recoverable: false,
+      recoverable,
       mustChangePassword: false,
     }, 200);
   }
