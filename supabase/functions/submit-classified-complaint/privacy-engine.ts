@@ -653,8 +653,8 @@ export function generateHeading(
     /\b(?:pani|paani|water)\s+(?:bhi\s+)?(?:nahi|nahin|nhi|nai|ni)\s+(?:aa\s*rah[ai]|arh[ai]|arha|ara|mil\w*)\b|\b(?:no water|water shortage)\b/i.test(normalized);
   if (missingCover && waterLineFault) return "Open Manhole and Damaged Water Line";
   if (missingCover && waterShortage) return "Open Manhole and Water Supply Shortage";
-  if (missingCover) return "Open Manhole or Missing Cover";
-  if (waterLineFault) return "Damaged Water Supply Line";
+  if (missingCover && /\b(?:gatar|gutar)\b/i.test(normalized)) return "Open Manhole Hazard";
+  if (waterLineFault && /\b(?:kharab|khrab)\b/i.test(normalized)) return "Damaged Water Supply Line";
   const facts = extractComplaintFacts(text);
   const dur = facts.durationLabel ? ` ${facts.durationLabel}` : "";
   const cleanLoc = locality && locality.trim() && !/^(none|null|n\/a|-|nan|undefined)$/i.test(locality)
