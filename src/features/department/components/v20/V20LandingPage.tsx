@@ -27,6 +27,7 @@ function greetingFor(date: Date): string {
 export const V20LandingPage: React.FC<V20LandingPageProps> = ({
   departmentCode,
   departmentName,
+  role,
   staffName,
   onNavigateToDashboard,
   onNavigateToComplaints,
@@ -47,7 +48,7 @@ export const V20LandingPage: React.FC<V20LandingPageProps> = ({
     staffName.toLowerCase().startsWith('kda-') ||
     staffName.toLowerCase().startsWith('water-') ||
     staffName.toLowerCase().startsWith('waste-');
-  const resolvedDisplayName = isGenericOrTechnical ? 'Admin' : staffName;
+  const resolvedDisplayName = role === 'head' ? 'Head of Department' : (isGenericOrTechnical ? 'Field Officer' : staffName);
 
   return (
     <main className="landing v20-landing-container" data-testid="v20-landing-page">
