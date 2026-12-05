@@ -426,7 +426,7 @@ describe('AWAAZ-E-AWAM V21.2 — Personnel, Notifications & Profile Refinement',
       expect(localStorage.getItem('awaaz_display_name_user-hod-1')).toBe('Engr. Tariq Mahmood');
     });
 
-    it('Landing page immediately displays edited display name, and falls back to Admin if empty', () => {
+    it('Landing page immediately displays edited display name, and falls back to the head role if empty', () => {
       // 1. When custom name is supplied
       const { rerender } = render(
         <V20LandingPage
@@ -438,7 +438,7 @@ describe('AWAAZ-E-AWAM V21.2 — Personnel, Notifications & Profile Refinement',
       );
       expect(screen.getByTestId('v20-landing-staff-name').textContent).toBe('Engr. Tariq Mahmood');
 
-      // 2. When empty or generic technical name is supplied, falls back to approved "Admin"
+      // 2. When empty or generic technical name is supplied, falls back to Head of Department
       rerender(
         <V20LandingPage
           departmentCode="KMC"
@@ -447,7 +447,7 @@ describe('AWAAZ-E-AWAM V21.2 — Personnel, Notifications & Profile Refinement',
           staffName=""
         />
       );
-      expect(screen.getByTestId('v20-landing-staff-name').textContent).toBe('Admin');
+      expect(screen.getByTestId('v20-landing-staff-name').textContent).toBe('Head of Department');
 
       rerender(
         <V20LandingPage
@@ -457,7 +457,7 @@ describe('AWAAZ-E-AWAM V21.2 — Personnel, Notifications & Profile Refinement',
           staffName="roads-head-01"
         />
       );
-      expect(screen.getByTestId('v20-landing-staff-name').textContent).toBe('Admin');
+      expect(screen.getByTestId('v20-landing-staff-name').textContent).toBe('Head of Department');
     });
 
     it('preserves honest account controls in officer profile without fake settings', () => {

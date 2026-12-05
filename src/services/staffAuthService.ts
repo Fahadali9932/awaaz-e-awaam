@@ -425,7 +425,7 @@ class StaffAuthService {
             userId: authData.user.id,
             email: resolvedEmail,
             username: active.staff_username || cleanId,
-            fullName: authData.user.user_metadata?.full_name || 'Field Officer',
+            fullName: authData.user.user_metadata?.full_name || (active.staff_role === 'head' ? 'Head of Department' : 'Field Officer'),
             role: 'department_staff',
             departmentId: active.department_id,
             departmentName: active.departments?.name,

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useLanguage } from '../../../context/LanguageContext';
 import { useAdminAuth } from '../../../context/AdminAuthContext';
 import { StaffAuthLayout } from '../components/StaffAuthLayout';
@@ -9,6 +9,9 @@ export const AdminLoginPage: React.FC = () => {
   const { language, isRTL } = useLanguage();
   const { signIn, submitMfaCode, enrollMfa, getMfaFactors, cancelLoginFlow } = useAdminAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const next = searchParams.get('next');
+  const destination = next === 'unclassified' ? '/admin/unclassified' : next === 'flagged-review' ? '/admin/ai?view=review_queue' : '/admin/requests';
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -53,7 +56,7 @@ export const AdminLoginPage: React.FC = () => {
       const res = await signIn(email.trim(), password);
       if (res.success) {
         setPassword('');
-        navigate('/admin/requests');
+        navigate(destination);
       } else if (res.status === 'mfa_required') {
         const factors = await getMfaFactors();
         if (factors && factors.length > 0) {
@@ -99,7 +102,7 @@ export const AdminLoginPage: React.FC = () => {
     try {
       const res = await submitMfaCode(mfaFactorId, cleanCode);
       if (res.success) {
-        navigate('/admin/requests');
+        navigate(destination);
       } else {
         setError(res.error || 'Invalid verification code. Please check your authenticator app.');
       }

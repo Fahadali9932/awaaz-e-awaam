@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef, type ReactNode } from 'react';
 import { type DepartmentId, type Department } from '../types';
 import { KARACHI_DEPARTMENTS } from '../mocks/complaints';
 import { staffAuthService } from '../services/staffAuthService';
@@ -59,6 +59,7 @@ export const DepartmentAuthContext = createContext<DepartmentAuthContextType | u
 export const DepartmentAuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [liveVerified, setLiveVerified] = useState(!isSupabaseConfigured() && !import.meta.env.PROD);
   const [isCheckingSession, setIsCheckingSession] = useState(isSupabaseConfigured());
+  const verificationEpoch = useRef(0);
   const [pendingMfa, setPendingMfa] = useState<DepartmentAuthSession | null>(null);
   const [session, setSession] = useState<DepartmentAuthSession | null>(() => {
     try {
@@ -107,11 +108,18 @@ export const DepartmentAuthProvider: React.FC<{ children: ReactNode }> = ({ chil
 
   useEffect(() => {
     if (!isSupabaseConfigured() || !supabase) return;
+    if (!session?.userId) { setIsCheckingSession(false); return; }
     let canceled = false;
+    const epoch = verificationEpoch.current;
+    const stale = () => canceled || verificationEpoch.current !== epoch;
+    setIsCheckingSession(true);
     (async () => {
       try {
-      const auth = await supabase.auth.getUser();
-      if (canceled) return;
+      let auth = await supabase.auth.getUser();
+      if (auth.error && (auth.error.name === 'AuthRetryableFetchError' || auth.error.status === 0 || (auth.error.status ?? 0) >= 500) && !stale()) {
+        auth = await supabase.auth.getUser();
+      }
+      if (stale()) return;
       if (auth.error || !auth.data.user) {
         setLiveVerified(false);
         setIsCheckingSession(false);
@@ -123,7 +131,7 @@ export const DepartmentAuthProvider: React.FC<{ children: ReactNode }> = ({ chil
       const officerAccess = data?.staff_role === 'officer' ? await supabase.rpc('v16_staff_operational_access', {p_user:auth.data.user.id,p_department:session.departmentId,p_required_role:'officer'}) : null;
       const assurance = data?.staff_role === 'head' ? await supabase.auth.mfa.getAuthenticatorAssuranceLevel() : null;
       const permitted = data?.staff_role === 'officer' ? officerAccess?.data === true && !officerAccess.error : data?.staff_role === 'head' && !assurance?.error && assurance?.data?.currentLevel === 'aal2';
-      if (!canceled) {
+      if (!stale()) {
         if (permitted && data && Boolean(data.must_change_password) !== Boolean(session.mustChangePassword)) {
           const next = { ...session, mustChangePassword: Boolean(data.must_change_password) };
           setSession(next);
@@ -133,7 +141,7 @@ export const DepartmentAuthProvider: React.FC<{ children: ReactNode }> = ({ chil
         setIsCheckingSession(false);
       }
       } catch {
-        if (!canceled) { setLiveVerified(false); setIsCheckingSession(false); }
+        if (!stale()) { setLiveVerified(false); setIsCheckingSession(false); }
       }
     })();
     return () => { canceled = true; };
@@ -190,6 +198,11 @@ export const DepartmentAuthProvider: React.FC<{ children: ReactNode }> = ({ chil
     if (import.meta.env.PROD && !isSupabaseConfigured()) {
       return { success:false,status:'unavailable',error:'Secure department authentication is not configured.' };
     }
+    // Supersede a pending restoration check before beginning a new sign-in.
+    verificationEpoch.current++;
+    setIsCheckingSession(false);
+    setPendingMfa(null);
+    setLiveVerified(false);
     // Live staff sign in with their unique invited email. Legacy demo usernames
     // are permitted only in the explicitly unconfigured local demonstration.
     let res =
@@ -265,8 +278,10 @@ export const DepartmentAuthProvider: React.FC<{ children: ReactNode }> = ({ chil
         }
       }
 
+      verificationEpoch.current++;
       setSession(newSession);
       setLiveVerified(true);
+      setIsCheckingSession(false);
       try {
         if (typeof window !== 'undefined' && window.sessionStorage) {
           sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(newSession));
@@ -297,8 +312,9 @@ export const DepartmentAuthProvider: React.FC<{ children: ReactNode }> = ({ chil
       .eq('user_id',pendingMfa.userId).eq('department_id',pendingMfa.departmentId).eq('status','active').maybeSingle();
     if (error || !data || data.staff_role !== 'head') return { success:false,error:'Department head authorization could not be verified.' };
     const updated = { ...pendingMfa, mustChangePassword: Boolean(data.must_change_password) };
+    verificationEpoch.current++;
     setSession(updated); setLiveVerified(true);
-    sessionStorage.setItem(SESSION_STORAGE_KEY,JSON.stringify(updated));
+    try { sessionStorage.setItem(SESSION_STORAGE_KEY,JSON.stringify(updated)); } catch { /* in-memory session remains valid */ }
     setPendingMfa(null);
     setIsCheckingSession(false);
     return { success:true };
@@ -347,6 +363,8 @@ export const DepartmentAuthProvider: React.FC<{ children: ReactNode }> = ({ chil
   };
 
   const signOut = () => {
+    verificationEpoch.current++;
+    setIsCheckingSession(false);
     setSession(null);
     setPendingMfa(null);
     setLiveVerified(!isSupabaseConfigured() && !import.meta.env.PROD);

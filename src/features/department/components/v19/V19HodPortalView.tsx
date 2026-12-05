@@ -136,6 +136,7 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
     { id: 'home', label: 'Home' },
     { id: 'dashboard', label: 'Dashboard' },
     { id: 'complaints', label: 'Complaints', badge: unassignedCount },
+    { id: 'routing-review', label: 'Routing review' },
     { id: 'verification', label: 'Verification', badge: verificationPendingCount },
     { id: 'officers', label: 'Officers' },
     { id: 'profile', label: 'Profile' },
@@ -446,6 +447,15 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
           onAssignComplaint={handleAssignComplaint}
           isLoading={isLoading}
         />
+      )}
+
+      {activeTab === 'routing-review' && (
+        <section className="v19-glass-card" style={{ padding: '28px', maxWidth: '740px', margin: '0 auto' }}>
+          <h2 style={{ fontSize: '24px', margin: '0 0 12px' }}>Complaints awaiting routing</h2>
+          <p style={{ color: 'var(--v20-text-secondary)', lineHeight: 1.6 }}>Complaints without a confirmed department are held in a shared review queue. An authorized administrator can inspect the privacy-safe complaint and select the responsible department before it appears in the departmental inbox.</p>
+          <a className="v20-landing-btn v20-landing-btn-primary" href="/admin/unclassified" target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', marginTop: '20px' }}>Open routing review ↗</a>
+          <p style={{ fontSize: '13px', marginTop: '14px', color: 'var(--v20-text-secondary)' }}>Separate administrator sign-in and authenticator verification are required. Your HOD workspace remains open.</p>
+        </section>
       )}
 
       {activeTab === 'verification' && (

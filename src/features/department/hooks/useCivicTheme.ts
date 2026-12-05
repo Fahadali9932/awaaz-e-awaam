@@ -31,14 +31,13 @@ export function useDepartmentAtmosphereEffect(departmentCode?: string | null) {
 
 export function useCivicTheme() {
   const [theme, setThemeState] = useState<CivicThemeMode>(() => {
-    if (typeof window !== 'undefined' && window.localStorage) {
-      const saved = localStorage.getItem(THEME_STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
-      if (saved === 'dark' || saved === 'light') return saved;
-      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-        return 'dark';
+    try {
+      if (typeof window !== 'undefined') {
+        const saved = window.localStorage.getItem(THEME_STORAGE_KEY) || window.localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (saved === 'dark' || saved === 'light') return saved;
       }
-    }
-    return 'light';
+    } catch { /* storage may be blocked in private browsers */ }
+    return 'dark';
   });
 
   const applyTheme = useCallback((mode: CivicThemeMode) => {
@@ -50,10 +49,12 @@ export function useCivicTheme() {
 
   useEffect(() => {
     applyTheme(theme);
-    if (typeof window !== 'undefined' && window.localStorage) {
-      localStorage.setItem(THEME_STORAGE_KEY, theme);
-      localStorage.setItem(LEGACY_STORAGE_KEY, theme);
-    }
+    try {
+      if (typeof window !== 'undefined') {
+        window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+        window.localStorage.setItem(LEGACY_STORAGE_KEY, theme);
+      }
+    } catch { /* theme still works without persistence */ }
   }, [theme, applyTheme]);
 
   const toggleTheme = useCallback(() => {

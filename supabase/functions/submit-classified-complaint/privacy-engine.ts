@@ -640,6 +640,21 @@ export function generateHeading(
   _departmentId?: string | null,
   locality?: string | null
 ): string {
+  // Identify independently stated defects before the legacy single-topic
+  // heading. A sewer cover and water supply line are different issues even
+  // when they route to the same department. Do not infer drinking-water use.
+  const normalized = text.normalize("NFKC").toLowerCase().replace(/\s+/g, " ");
+  const missingCover =
+    /\b(?:gatar|gutter|gutar|manhole|sewer)(?:\s+(?:ka|ki|ke|the)){0,2}\s+(?:dhakkan|dhakan|cover|lid)\s+(?:(?:is|bhi|bilkul)\s+){0,2}(?:nahi|nahin|nhi|nai|ni|missing|absent|broken|toot\w*|gayab)\b/i.test(normalized) ||
+    /\b(?:open|uncovered)\s+manhole\b|\b(?:khula|khuli)\s+(?:gatar|gutter|manhole)\b/i.test(normalized);
+  const waterLineFault =
+    /\b(?:pani|paani|water)(?:\s+ki)?\s+(?:line|pipe|pipeline)\s+(?:(?:is|bhi|bohot)\s+){0,2}(?:kharab|khrab|toot\w*|phat\w*|leak\w*|burst|broken|damaged)\b/i.test(normalized);
+  const waterShortage =
+    /\b(?:pani|paani|water)\s+(?:bhi\s+)?(?:nahi|nahin|nhi|nai|ni)\s+(?:aa\s*rah[ai]|arh[ai]|arha|ara|mil\w*)\b|\b(?:no water|water shortage)\b/i.test(normalized);
+  if (missingCover && waterLineFault) return "Open Manhole and Damaged Water Line";
+  if (missingCover && waterShortage) return "Open Manhole and Water Supply Shortage";
+  if (missingCover && /\b(?:gatar|gutar)\b/i.test(normalized)) return "Open Manhole Hazard";
+  if (waterLineFault && /\b(?:kharab|khrab)\b/i.test(normalized)) return "Damaged Water Supply Line";
   const facts = extractComplaintFacts(text);
   const dur = facts.durationLabel ? ` ${facts.durationLabel}` : "";
   const cleanLoc = locality && locality.trim() && !/^(none|null|n\/a|-|nan|undefined)$/i.test(locality)
