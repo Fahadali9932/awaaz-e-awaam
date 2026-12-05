@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { AwaazLogo } from '../../../components/common/AwaazLogo';
 import { Eye, EyeOff, ArrowRight, ArrowLeft, Sun, Moon, ShieldAlert } from 'lucide-react';
@@ -44,6 +44,7 @@ export const HodLoginPage: React.FC = () => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const credentialInFlight = useRef(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [roleMismatchError, setRoleMismatchError] = useState<string | null>(null);
@@ -146,11 +147,13 @@ export const HodLoginPage: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (credentialInFlight.current || isLoading) return;
     if (!username.trim() || !password) {
       setErrorMessage('Please enter both your username or email and password.');
       return;
     }
 
+    credentialInFlight.current = true;
     setIsLoading(true);
     setErrorMessage(null);
     setRoleMismatchError(null);
@@ -217,7 +220,7 @@ export const HodLoginPage: React.FC = () => {
       setIsLoading(false);
       if (err instanceof StaffPortalRoleMismatch) setRoleMismatchError(err.message);
       else setErrorMessage(err.message || 'An unexpected authentication error occurred.');
-    }
+    } finally { credentialInFlight.current = false; }
   };
 
   // =========================================================================
