@@ -27,7 +27,7 @@ describe('V21.1 Navigation Engineering & Landing Refinement Suite', () => {
       expect(staffNameEl).toHaveClass('v20-landing-staff-name');
     });
 
-    it('falls back to "Admin" when staffName is missing, empty, or generic handle', () => {
+    it('falls back to the actual staff role when staffName is missing, empty, or generic handle', () => {
       const { rerender } = render(
         <V20LandingPage
           departmentCode="roads"
@@ -37,7 +37,7 @@ describe('V21.1 Navigation Engineering & Landing Refinement Suite', () => {
         />
       );
 
-      expect(screen.getByTestId('v20-landing-staff-name').textContent).toBe('Admin');
+      expect(screen.getByTestId('v20-landing-staff-name').textContent).toBe('Head of Department');
 
       rerender(
         <V20LandingPage
@@ -47,7 +47,7 @@ describe('V21.1 Navigation Engineering & Landing Refinement Suite', () => {
           staffName="roads-01"
         />
       );
-      expect(screen.getByTestId('v20-landing-staff-name').textContent).toBe('Admin');
+      expect(screen.getByTestId('v20-landing-staff-name').textContent).toBe('Head of Department');
 
       rerender(
         <V20LandingPage
@@ -57,7 +57,7 @@ describe('V21.1 Navigation Engineering & Landing Refinement Suite', () => {
           staffName="roads-officer-01"
         />
       );
-      expect(screen.getByTestId('v20-landing-staff-name').textContent).toBe('Admin');
+      expect(screen.getByTestId('v20-landing-staff-name').textContent).toBe('Field Officer');
 
       rerender(
         <V20LandingPage
@@ -67,7 +67,7 @@ describe('V21.1 Navigation Engineering & Landing Refinement Suite', () => {
           staffName="kda-02"
         />
       );
-      expect(screen.getByTestId('v20-landing-staff-name').textContent).toBe('Admin');
+      expect(screen.getByTestId('v20-landing-staff-name').textContent).toBe('Head of Department');
     });
 
     it('triggers navigation callbacks for Dashboard and Complaints CTA buttons', () => {
