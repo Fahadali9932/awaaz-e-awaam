@@ -10,7 +10,8 @@ export const AdminLoginPage: React.FC = () => {
   const { signIn, submitMfaCode, enrollMfa, getMfaFactors, cancelLoginFlow } = useAdminAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const destination = searchParams.get('next') === 'unclassified' ? '/admin/unclassified' : '/admin/requests';
+  const next = searchParams.get('next');
+  const destination = next === 'unclassified' ? '/admin/unclassified' : next === 'flagged-review' ? '/admin/ai?view=review_queue' : '/admin/requests';
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
