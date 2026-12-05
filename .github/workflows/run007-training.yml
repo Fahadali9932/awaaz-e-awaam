@@ -1,0 +1,45 @@
+name: Run007 isolated dual-complaint training
+on:
+  push:
+    branches: [experiment/run007-dual-complaints]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: run007-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  train:
+    if: github.ref == 'refs/heads/experiment/run007-dual-complaints'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PYTHONHASHSEED: '0'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install pinned CPU training dependencies
+        run: python -m pip install numpy==2.2.6 scipy==1.15.3 scikit-learn==1.6.1 joblib==1.5.1 threadpoolctl==3.6.0
+      - name: Preserve production artifact and train candidate
+        run: |
+          test "$(git hash-object supabase/functions/submit-classified-complaint/v11_model.json)" = 4c850fd5c7339b38c6c7a6bd202557a3c0277c86
+          python -m tools.ai_factory.run007.train
+      - name: Evaluate via production engine and routing guard
+        run: node --experimental-strip-types tools/ai_factory/run007/evaluate.mjs
+      - name: Archive candidate and reproducibility evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: run007-research-only
+          path: run007-output/
+          if-no-files-found: ignore
+          retention-days: 14
