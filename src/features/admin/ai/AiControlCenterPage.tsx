@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAdminAuth } from '../../../context/AdminAuthContext';
 import { AdminHeader } from '../../auth/components/AdminHeader';
 import {
@@ -38,19 +38,20 @@ const DEPARTMENTS: { id: DepartmentId; name: string }[] = [
 ];
 
 export const AiControlCenterPage: React.FC = () => {
-  const { isAuthenticated, adminSession } = useAdminAuth();
+  const { isAuthenticated, isCheckingSession, adminSession } = useAdminAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   // Guard: Redirect unauthenticated admins to login
   useEffect(() => {
-    if (!isAuthenticated) {
-      navigate('/admin/login', { replace: true });
+    if (!isCheckingSession && !isAuthenticated) {
+      navigate(searchParams.get('view') === 'review_queue' ? '/admin/login?next=flagged-review' : '/admin/login', { replace: true });
     }
-  }, [isAuthenticated, navigate]);
+  }, [isAuthenticated, isCheckingSession, navigate, searchParams]);
 
   const [activeSegment, setActiveSegment] = useState<
     'overview' | 'live' | 'review_queue' | 'learning_history' | 'registry' | 'benchmark'
-  >('overview');
+  >(searchParams.get('view') === 'review_queue' ? 'review_queue' : 'overview');
 
   // Telemetry state
   const [telemetry, setTelemetry] = useState<TelemetryPayload>(DEFAULT_IDLE);
