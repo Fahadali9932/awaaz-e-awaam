@@ -83,25 +83,55 @@ def clause(dept):
         r=real.realize(g,length_tier=1)
         return r["text_sanitized"].rstrip(".!? "),r["scenario_family"]
     raise RuntimeError("No single clause for "+dept)
-for group,count in [("same_department",1000),("ambiguous_or_three",1000)]:
+# Keep same-department pairs and three-domain reports separate from ambiguous
+# negative examples; do not stall the loop when a small vague-template pool is exhausted.
+for group,count in [("same_department",1000),("three_domain",500)]:
     made=0
     for i in range(count*100):
         if made>=count: break
-        if group=="same_department":
-            ds=[DEPTS[made%6]]*2
-        elif made%2==0:
-            ds=rng.sample(DEPTS,3)
-        else:
-            g=real.plan_intent_graph("train",5)
-            if not g.needs_review: continue
-            if add(real.realize(g,length_tier=1),new,group,"train"): made+=1
-            continue
+        ds=[DEPTS[made%6]]*2 if group=="same_department" else rng.sample(DEPTS,3)
         parts=[clause(d) for d in ds]
         if len(set(f for _,f in parts))<len(parts): continue
         text="; ".join(t for t,_ in parts)+". In alag masail ko dekha jaye."
         record={"text":text,"expected":sorted(set(ds)),"needs_review":len(set(ds))>2,"scenario_family":"+".join(f for _,f in parts)}
         if add(record,new,group,"train"): made+=1
     if made!=count: raise RuntimeError(f"{group} generated {made}/{count}")
+# Explicitly authored uncertain scenarios, without inventing a specific fault.
+ambiguous=[
+ "samajh nahi aa raha ke asal masla kya hai",
+ "hamari taraf koi masla hai lekin wajah maloom nahi",
+ "pehle ki tarah sahulat nahi mil rahi magar kis cheez ki kami hai pata nahi",
+ "kisi ne kaha yahan kuch kharab hai maine khud nahi dekha",
+ "sirf itna pata hai ke log pareshan hain",
+ "har dafa kehte hain ho jayega magar koi wazeh baat nahi batata",
+ "kuch din se ajeeb surat e haal hai details maloom nahi",
+ "pata nahi kis idaray se rabta karna chahiye",
+ "mujhe kisi maslay ki khabar mili hai abhi tasdeeq nahi ki",
+ "hamaray ilaqay ki halat pehle jaisi nahi wajah samajh nahi aati",
+ "koi zimmedar jawab nahi deta lekin shikayat kis cheez ki hai maloom nahi",
+ "kaha ja raha hai koi kharabi hui thi ab pata nahi sab theek hai ya nahi",
+ "mujhe sirf madad chahiye abhi maslay ki tafseel nahi de sakta",
+ "yahan kuch masail bataye ja rahe hain kis qisam ke hain pata nahi",
+ "do afrad mukhtalif baat bata rahe hain asal haqeeqat maloom nahi",
+ "mujhe shikayat darj karni hai lekin abhi waqia ki tasdeeq baqi hai",
+ "situation theek nahi hai magar kisi khas nuqs ki nishandahi nahi hui",
+ "mujhe nahi pata ye municipal issue hai ya kisi ka zaati masla",
+ "aik cheez ki kharabi ka suna hai magar us ka naam tak maloom nahi",
+ "bar bar masla hone ki baat hoti hai koi saboot ya tafseel nahi"
+]
+prefix=["","salam, ","arz hai ke ","bhai zara sunen, ","mohtaram afsar, "]
+suffix=[""," please guide karen"," mazeed maloomat chahiye"," zara bata dein kahan rabta karun"," is ki tasdeeq karwa dein"," pehle tafseel maloom ki jaye"]
+contexts=[""," hamare ilaqay mein"," mohallay ki taraf se"," aas paas ke logon se"," aaj ki baat hai"]
+# Distinct combinations are synthetic augmentation, not independent observations.
+pool=list(itertools.product(ambiguous,prefix,suffix,contexts))
+rng.shuffle(pool)
+made=0
+for core,pre,post,ctx in pool:
+    row={"text":pre+core+ctx+post,"expected":[],"needs_review":True,"scenario_family":"run007_uncertain_"+str(ambiguous.index(core))}
+    if add(row,new,"ambiguous",None):
+        made+=1
+        if made==500: break
+if made!=500: raise RuntimeError(f"Ambiguous generated {made}/500")
 assert len(new)==10000
 train+=new
 dump(OUT/"train.jsonl",train)
