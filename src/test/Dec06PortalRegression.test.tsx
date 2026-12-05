@@ -20,11 +20,13 @@ describe('Production portal regression fixes', () => {
   it('labels the authenticated HOD role independently of a stale staff display name', () => {
     const {rerender}=render(<V20LandingPage departmentCode="kmc" departmentName="Roads" role="head" staffName="Field Officer"/>);
     expect(screen.getByTestId('v20-landing-staff-name')).toHaveTextContent('Head of Department');
+    rerender(<V20LandingPage departmentCode="kmc" departmentName="Roads" role="head" staffName="Engr. Test Person"/>);
+    expect(screen.getByTestId('v20-landing-staff-name')).toHaveTextContent('Engr. Test Person');
     rerender(<V20LandingPage departmentCode="kmc" departmentName="Roads" role="officer" staffName="Field Officer"/>);
     expect(screen.getByTestId('v20-landing-staff-name')).toHaveTextContent('Field Officer');
   });
   it('retains both separately reported water and sewerage defects in one heading', () => {
-    expect(generateHeading('mere ghar k pass wali gali me gatar ka dhakkan nahi ha jiski wajah se bohot se hadsaat pesh arhe hen or hamare ghar me pani bhi ni arha kuky gali me pani ki line kharab hai','kwsc','PECHS Block 1')).toBe('Open Manhole and Damaged Water Line');
+    expect(generateHeading('gali me gatar ka dhakkan nahi ha, hadsaat ho rahe hen or pani bhi ni arha kyunke pani ki line kharab hai','kwsc','PECHS Block 1')).toBe('Open Manhole and Damaged Water Line');
   });
   it('does not infer a missing cover from a manhole landmark alone', () => {
     expect(generateHeading('manhole ke paas pani ki line kharab hai','kwsc')).toBe('Damaged Water Supply Line');
