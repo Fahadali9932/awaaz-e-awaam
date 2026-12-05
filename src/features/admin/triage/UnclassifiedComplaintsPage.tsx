@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, Link } from 'react-router-dom';
 import { useAdminAuth } from '../../../context/AdminAuthContext';
 import { AdminHeader } from '../../auth/components/AdminHeader';
 import { assignUnclassified, loadUnclassified, PAGE_SIZE, type TriageItem, type TriageQueue } from './unclassifiedService';
@@ -52,13 +52,13 @@ export function UnclassifiedComplaintsPage() {
     finally{setSaving(false);}
   };
   if(isCheckingSession)return <main role="status">Checking administrator session…</main>;
-  if(!isAuthenticated)return <Navigate to="/admin/login" replace/>;
+  if(!isAuthenticated)return <Navigate to="/admin/login?next=unclassified" replace/>;
   const departmentName=(id:string)=>queue?.departments.find(d=>d.id===id)?.name||id;
   return <div className="admin-shell min-h-screen flex flex-col">
     <AdminHeader activeTab="triage"/>
     <main className="triage-main">
       <header className="triage-title">
-        <div><p className="triage-eyebrow">Complaint operations</p><h1>Unclassified complaints</h1><p>Review complaints the model could not reliably assign.</p></div>
+        <div><p className="triage-eyebrow">Complaint operations</p><h1>Unclassified complaints</h1><p>Review complaints the model could not reliably assign.</p><p><Link to="/admin/ai?view=review_queue">Open flagged model reviews</Link></p></div>
         <button type="button" className="triage-secondary" onClick={()=>void refresh(page*PAGE_SIZE)} disabled={loading||saving}>Refresh</button>
       </header>
       <div className="triage-summary"><div><strong>{queue?.total??'—'}</strong><span>Awaiting routing</span></div><div><strong>{queue?.verifiedCount??'—'}</strong><span>Human-verified decisions</span></div></div>
