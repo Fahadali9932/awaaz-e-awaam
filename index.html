@@ -39,14 +39,17 @@
         if (window.location.pathname !== '/') document.documentElement.setAttribute('data-skip-home-snapshot', 'true');
         try {
           var mode = localStorage.getItem('awaaz_dept_theme_mode') || localStorage.getItem('aawaaz-demo-theme');
-          if (mode === 'dark' || (!mode && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          if (mode !== 'light') {
             document.documentElement.setAttribute('data-theme', 'dark');
             document.documentElement.classList.add('dark');
           } else {
             document.documentElement.setAttribute('data-theme', 'light');
             document.documentElement.classList.remove('dark');
           }
-        } catch(e) {}
+        } catch(e) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          document.documentElement.classList.add('dark');
+        }
       })();
     </script>
   </head>
