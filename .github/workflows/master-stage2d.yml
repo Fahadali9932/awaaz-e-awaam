@@ -1,0 +1,50 @@
+name: Master research Stage 2D semantic review and lexical admission
+on:
+  push:
+    branches: [research/master-program-stage2-3]
+    paths: ['tools/ai_factory/arif/master-program/stage2/quality_review.mjs','tools/ai_factory/arif/master-program/stage2/semantic-review-100.txt','tools/ai_factory/arif/master-program/stage2/failure-semantic-review.txt','.github/workflows/master-stage2d.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  quality:
+    if: github.ref == 'refs/heads/research/master-program-stage2-3'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Guard unchanged production model
+        run: test "$(git hash-object supabase/functions/submit-classified-complaint/v11_model.json)" = 4c850fd5c7339b38c6c7a6bd202557a3c0277c86
+      - uses: actions/download-artifact@v4
+        with:
+          name: master-stage2-audit-evidence
+          path: frozen/stage2
+          run-id: 47643122610
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: master-stage2a-corpus-screen
+          path: frozen/stage2a
+          run-id: 47641143206
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: master-stage2b-failure-intelligence
+          path: frozen/stage2b
+          run-id: 47641143206
+          github-token: ${{ github.token }}
+      - name: Verify review, quarantine and scoped lexical admission
+        run: node --experimental-strip-types tools/ai_factory/arif/master-program/stage2/quality_review.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: master-stage2d-quality-evidence
+          path: master-stage2-quality-output/
+          if-no-files-found: ignore
+          retention-days: 14
