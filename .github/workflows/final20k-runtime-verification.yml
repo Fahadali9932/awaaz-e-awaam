@@ -1,0 +1,70 @@
+name: Final20K runtime verification (no deployment)
+on:
+  push:
+    branches: [release/final20k-runtime-verification]
+    paths: ['tools/ai_factory/arif/master-program/runtime/**','.github/workflows/final20k-runtime-verification.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/release/final20k-runtime-verification'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.4.5
+      - name: Protect current production classifier
+        run: test "$(git hash-object supabase/functions/submit-classified-complaint/v11_model.json)" = 4c850fd5c7339b38c6c7a6bd202557a3c0277c86
+      - uses: actions/download-artifact@v4
+        with:
+          name: independent-student-evidence
+          path: frozen/student
+          run-id: 47652801332
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: master-stage2-final-evidence
+          path: frozen/stage2
+          run-id: 47649874980
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: break-pattern-evidence
+          path: frozen/break
+          run-id: 47663184022
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: final-dual-specialist-20k-evidence
+          path: frozen/final
+          run-id: 47664948670
+          github-token: ${{ github.token }}
+      - name: Install pinned CPU export dependencies
+        run: |
+          python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install numpy==2.2.6 safetensors==0.5.3 onnx==1.18.0
+      - name: Export frozen models and validate archived decisions
+        run: python -u tools/ai_factory/arif/master-program/runtime/export.py
+      - name: Install pinned Deno runtime dependencies
+        run: deno cache --node-modules-dir=auto tools/ai_factory/arif/master-program/runtime/verify.ts
+      - name: Test offline Deno parity and resource budgets
+        run: deno run --cached-only --node-modules-dir=auto --allow-read --allow-write=runtime-verification --allow-env tools/ai_factory/arif/master-program/runtime/verify.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: final20k-portability-evidence
+          path: runtime-verification/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Activation gate (never deploy automatically)
+        run: |
+          python -c "import json; r=json.load(open('runtime-verification/deno-report.json')); print(r['blockers']); assert r['activation_eligible'], 'Activation blocked; current production unchanged'"
