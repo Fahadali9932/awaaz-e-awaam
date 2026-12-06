@@ -1,0 +1,16 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { buildPilot, auditNarratives } from './narratives.mjs';
+const rows=buildPilot();
+const train=rows.filter(r=>r.split==='train');
+const pairs=['kelectric','kmc','kwsc','sbca','ssgc','sswmb'].flatMap((d,i,a)=>a.slice(i+1).map(e=>[d,e].sort().join('+')));
+test('pilot is deterministic, with three separate nonempty splits',()=>{assert.deepEqual(rows,buildPilot());assert(rows.length>=180);assert.deepEqual([...new Set(rows.map(r=>r.split))].sort(),['regression','train','validation']);});
+test('all records pass structured and base ARIF audits',()=>assert.deepEqual(auditNarratives(rows),[]));
+test('all 15 independent pairs appear in each split',()=>{for(const split of ['train','validation','regression']){const observed=new Set(rows.filter(r=>r.split===split&&r.category==='dual').map(r=>r.expected.join('+')));for(const pair of pairs)assert(observed.has(pair),split+' '+pair);}});
+test('all six single departments appear in each split',()=>{for(const split of ['train','validation','regression'])assert.equal(new Set(rows.filter(r=>r.split===split&&r.category==='single').flatMap(r=>r.expected)).size,6);});
+test('long narratives and noise are not confused with fault labels',()=>{assert(rows.filter(r=>r.text.trim().split(/\s+/).length>=50).length>=rows.length*.65);assert(rows.some(r=>r.text.includes('government')));assert(rows.some(r=>r.text.includes('sharam')));assert(rows.some(r=>r.text.includes('assalam')));});
+test('offset and label corruption rejected',()=>{let x=structuredClone(rows);x.find(r=>r.spans.length).spans[0].start++;assert(auditNarratives(x).some(e=>e.includes('span')));x=structuredClone(rows);x.find(r=>r.category==='single').expected=['sbca','kwsc'];assert(auditNarratives(x).some(e=>e.includes('label')));});
+test('causal consequences and negated faults never count as independent labels',()=>{for(const r of rows.filter(r=>['causal','negated','resolved'].includes(r.category))){assert.equal(r.expected.length,1);assert(r.spans.some(s=>['consequence','negated','resolved'].includes(s.status)));}});
+test('ambiguous, out of scope and triples require review',()=>{for(const category of ['ambiguous','out_of_scope','triple']){const x=rows.filter(r=>r.category===category);assert(x.length>=3);assert(x.every(r=>r.needs_review));}});
+test('no human-gold claim or holdout is fabricated',()=>{assert(rows.every(r=>r.provenance==='ai-authored'));assert(!rows.some(r=>r.split==='holdout'));});
+test('training families have contrastive siblings without leakage',()=>{assert(train.some(r=>r.contrast_group&&train.some(s=>s.id!==r.id&&s.contrast_group===r.contrast_group&&s.expected.join()!==r.expected.join())));});
