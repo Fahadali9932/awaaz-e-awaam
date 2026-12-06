@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {parsePilot,validate,gate,TARGETS} from './audit.mjs';
+import {parsePilot,readCandidate,validate,gate,TARGETS} from './audit.mjs';
 const pilot=parsePilot(fs.readFileSync(new URL('./pilot.txt',import.meta.url),'utf8'));
 test('direct pilot structural and offset contracts',()=>{assert(pilot.length>=150);assert.deepEqual(validate(pilot),[]);});
 test('same family contrast preserves or changes actionable set as intended',()=>{
@@ -14,3 +14,5 @@ test('stage3 fails closed for missing records, source screening, sealed data or 
  assert.equal(gate(ok).eligible,true);
  for(const patch of [{counts:{train:599}},{errors:['bad']},{overlaps:[{family_overlap:1}]},{semanticReviewed:99},{failureSemanticReviewed:199},{sourceAdmission:false},{holdoutSealed:false}])assert.equal(gate({...ok,...patch}).stage3_authorized,false);
 });
+
+test('expanded corpus preserves the original pilot and audits new independently authored rows',()=>{const a=readCandidate();assert.equal(a.length,435);assert.deepEqual(a.slice(0,pilot.length),pilot);assert.deepEqual(validate(a),[]);const lens=a.map(r=>r.text.trim().split(/\s+/u).length);assert(lens.some(n=>n>100));assert(lens.some(n=>n<=10));assert(a.some(r=>/[.!?;,]/u.test(r.text)));});
