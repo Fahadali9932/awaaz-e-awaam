@@ -1,0 +1,19 @@
+# split|department|id|cause|effect department|effect
+test|e|lce1|hamari poori gali ka company feeder output off hai meteron ki incoming bijli gayab hai|w|private electric tank pump band pari hai board ke seedhay nal mein pani maujood hai
+test|e|lce2|utility transformer ka outgoing connection jal kar toot gaya attached shops ki light nahi|n|private freezer band hone se maal thanda nahi reh raha compressor ka alag fault nahi
+test|e|lce3|electric company ki common line ka voltage saaray gharon mein gir gaya hai|g|private gas heater ka electric ignition nahi chalta gas ka meter pressure normal hai
+test|r|lcr1|KMC ki barsat wali public nali ka outlet mitti se jam hai|w|saaf baarish ka pani rasta par ruk gaya water board ki sewer line aur potable supply theek hai
+test|r|lcr2|KMC owned street lamp ka bulb fixture toot gaya|e|us kone mein andhera hai magar gharon ki bijli theek aa rahi hai
+test|r|lcr3|KMC ki public footbridge ka paidal step toot gaya hai|n|log majbooran doosray rasta se paidal ja rahe hain
+test|w|lcw1|water board ki public main pipe ke jor se peene ka saaf pani bahar araha hai|r|usi pani se road geeli hai road ke asphalt mein koi alag damage nahi
+test|w|lcw2|public sewer ka main outlet jam hai chamber se liquid waste bahar aa raha hai|s|gandi boo sewage ki hai municipal solid kachra collection mein alag fault nahi
+test|w|lcw3|board ki public supply branch band hai poori row ke nal khali hain|n|ghar walon ne balti mein bacha pani sambhal ke rakha hai
+test|g|lcg1|company ke gas distribution regulator se sari lane ke meteron ki gas supply kat gayi hai|w|private geyser pani garam nahi karta water board supply mein kharabi nahi
+test|g|lcg2|SSGC street service joint par gas leak confirm hui hai|r|log us kone se door ho kar chal rahe hain road tootne ka issue nahi
+test|g|lcg3|poore sample block ke gas meter input ka pressure zero hai|n|chulhay par nashta nahi bana private burner ki kharabi nahi
+test|s|lcs1|municipal solid kooda pickup na hone se public garbage bags phat gaye|r|refuse footpath par phel gaya magar footpath ki concrete theek hai
+test|s|lcs2|municipal collection point ka purana kachra jalaya ja raha hai|e|dhuen se electric pole nazar nahi ata utility supply bilkul chal rahi hai
+test|s|lcs3|public kooda container ko municipal truck ne khaali nahi kia|b|paas ki building ke residents ko badboo aati hai structural fault nahi
+test|b|lcb1|occupied imarat ki load bearing balcony se concrete ke tukray gir rahe hain|r|log neeche footpath se hat kar chal rahe hain road ka alag damage nahi
+test|b|lcb2|approved plan ke baghair parking mein permanent masonry rooms ban rahe hain|n|residents ki parking ki jagah kam ho gayi hai
+test|b|lcb3|building ki stair supporting beam mein structural crack se bend aa gaya|e|stair passage ka access roka hua hai building ki electric service normal hai
