@@ -1,0 +1,50 @@
+name: Master Stage 2 final data assembly and sealed evaluation gate
+on:
+  push:
+    branches: [research/master-program-stage2-3]
+    paths: ['tools/ai_factory/arif/master-program/stage2/finalize_stage2.mjs','tools/ai_factory/arif/master-program/stage2/expansion-*.txt','tools/ai_factory/arif/master-program/stage2/holdout-commitment.json','.github/workflows/master-stage2-final.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/research/master-program-stage2-3'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Protect deployed model
+        run: test "$(git hash-object supabase/functions/submit-classified-complaint/v11_model.json)" = 4c850fd5c7339b38c6c7a6bd202557a3c0277c86
+      - uses: actions/download-artifact@v4
+        with:
+          name: master-stage2d-quality-evidence
+          path: frozen/quality
+          run-id: 47646036780
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: master-stage2-legacy-repair
+          path: frozen/repair
+          run-id: 47646068648
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: run010-research-only
+          path: frozen/run010
+          run-id: 47624851233
+          github-token: ${{ github.token }}
+      - name: Assemble and independently verify public data and private commitments
+        run: node --experimental-strip-types tools/ai_factory/arif/master-program/stage2/finalize_stage2.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: master-stage2-final-evidence
+          path: master-stage2-final-output/
+          if-no-files-found: ignore
+          retention-days: 14
