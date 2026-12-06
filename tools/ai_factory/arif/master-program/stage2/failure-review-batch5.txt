@@ -1,0 +1,37 @@
+# Same-assistant case review, batch 5; exact synthetic legacy queue 47645654317 job 146069862364. Legacy generator provenance verified against train_run009.py at a5b0bdd; source tag allowlist and frozen hashes checked.
+validation_legacy-271|confirm|Live electric wire dangling over road active KE, disabled fridge/pump consequence, road is context; KMC extra.
+validation_legacy-690|confirm|Building/construction expressly fine, live wire over road active; SBCA extra.
+validation_legacy-57|confirm|Excavation burst public gas pipeline with odor; SSGC labels correct, unnecessary hold for routing (urgent guidance separate).
+validation_legacy-174|confirm|Road explicitly fine, sewage overflowing active KWSC; correct labels held.
+validation_legacy-264|quarantine|Low supply pressure prevents tank filling, yet asserts unrelated water pooling from it without source; causal statement incoherent; clarify public/private source and road-water relation.
+validation_legacy-525|confirm|Stormwater drain overflow and separate sparking utility wire; both labels plausible within project scope, held.
+validation_legacy-473|quarantine|Stormwater drain blocked, second segment only says road fine and ends; no independent KWSC fault; likely truncated or mislabeled dual.
+validation_legacy-21|confirm|Sparking external high-tension wire, KE evidence explicit; correct labels held.
+validation_legacy-263|confirm|Burning accumulated garbage causes odor/breathing discomfort; SSWMB root, correctly ranked but held.
+validation_legacy-548|confirm|Sewer line choke and burning refuse separate; road explicitly not broken; correct dual held.
+validation_legacy-397|quarantine|Rainwater drainage blocked, sentence ends with 'aur.'; no SSWMB evidence; truncated dual.
+validation_legacy-60|confirm|Burning accumulated garbage with smoke, SSWMB; correct label held.
+validation_legacy-324|confirm|Burning waste, odor and mosquitoes describe waste accumulation; SSWMB held; no separate domain.
+validation_legacy-505|confirm|Excavation burst gas pipeline and separately blocked rainwater drain; SSGC/KMC within scope, correct labels held.
+validation_legacy-519|quarantine|Burst gas pipeline; text ends 'aur.' without KMC fault; truncated dual.
+validation_legacy-340|quarantine|Low voltage/fan and private pump consequence; utility-side source not confirmed; gold KE plausible but requires clarification.
+validation_legacy-378|quarantine|Burning waste followed by 'aur alag.'; no KWSC fault evidence; truncated dual.
+validation_legacy-469|quarantine|Rainwater drainage failure followed by 'aur.'; no gas evidence; truncated dual.
+validation_legacy-224|confirm|Burning garbage and mosquito/odor effects; SSWMB correct held.
+validation_legacy-596|quarantine|Illegal garbage dump active, 'unsafe building' assertion lacks specific structural evidence; confirm SBCA hazard before dual auto-routing.
+validation_legacy-449|quarantine|Stormwater drain overflow, second phrase only road fine; no sewer/water fault; incomplete dual.
+validation_legacy-567|confirm|Burst gas pipe and separately choked sewer, road explicitly not damaged; correct dual unnecessarily held.
+validation_legacy-531|quarantine|Rainwater drainage failure ends 'aur.'; no KWSC evidence; truncated dual.
+validation_legacy-412|quarantine|Gas supply gone, ends 'aur alag.'; no KMC evidence; truncated dual.
+validation_legacy-496|quarantine|Burst gas pipeline, ends 'aur.'; no SSWMB evidence; truncated dual.
+validation_legacy-590|quarantine|Natural gas outage then incomplete 'barish.'; rain mention alone not KMC fault.
+validation_legacy-423|quarantine|Burst gas pipeline ends 'aur.'; no KWSC evidence; truncated dual.
+validation_legacy-591|confirm|Burning waste and independently choked sewer; both labels valid within scope; unnecessary hold, trailing request truncated not fault evidence.
+validation_legacy-576|quarantine|Overflowing sewage, road explicitly fine, ends 'aur.'; no SSWMB evidence; truncated dual.
+validation_legacy-477|quarantine|Sparking external wire ends 'aur alag.'; no SSGC evidence; truncated dual.
+validation_legacy-542|quarantine|Stormwater drain overflow plus road fine fragment; no distinct KWSC fault; mislabeled/incomplete dual.
+validation_legacy-544|confirm|Large garbage heap and neighboring structural pillar crack independent; SBCA/SSWMB held.
+validation_legacy-574|confirm|Sewer choke with road intact and separate excavation-damaged gas line; correct KWSC/SSGC held.
+validation_legacy-598|quarantine|Gas supply absent then 'aur alag.'; no KWSC evidence; truncated dual.
+validation_legacy-572|quarantine|Gas outage then fragment 'voltage.' without an electrical fault assertion; insufficient KE evidence.
+validation_legacy-385|quarantine|Burning waste then 'aur alag.'; no gas fault evidence; truncated dual.
