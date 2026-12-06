@@ -1,0 +1,43 @@
+# split|id|root dept|root text|consequence dept or n|consequence text
+train|ca-t01|e|utility feeder ka switch fail hai aur sab connected meters off hain|w|private electric motor tanki nahi bhar rhi board ki line mein paani maujood hai
+train|ca-t02|e|company wali common line ka phase missing hai poori lane andheri hai|n|ghar ka wifi aur computer power ke baghair band hai
+train|ca-t03|e|power distribution transformer ka output current nahi deta linked gharo mein bijlee nai|w|ghar ki private pressure pump nahi chalti generator pe test ki to chal gai
+train|ca-t04|r|KMC ka barsati drain inlet mitti se band hai|w|saaf baarish ka pani rasta par rukta hai sewer overflow nahi
+train|ca-t05|r|KMC streetlight ki fixture broken hai lamp off hai gharon ka current normal|e|us spot pe andhera rehta hai electricity network ka fault nahi
+train|ca-t06|r|KMC owned road ki surface mein gehra dhansa hissa hai|n|rickshaw ko rasta badalna parta hai
+train|ca-t07|w|water board ka public main coupling phata hai paani beh rha|r|road par geela pan hai lekin asphalt khud damaged nai
+train|ca-t08|w|public sewer inspection chamber jam hai wastewater overflow ho rha|s|liquid gandagi ki smell hai solid garbage pickup ka koi alag issue nahi
+train|ca-t09|w|municipal water branch ka valve stuck hai common nal dry hain|n|ghar walay stored pani se washing kar rahe hain
+train|ca-t10|b|building ki supporting balcony slab crack ho kar concrete neeche gira rahi|r|log public walkway ka corner avoid karte hain footpath khud nahi tooti
+train|ca-t11|b|approved building plan ke khilaf open parking area mein concrete rooms add huay|n|residents ko parking ka pehle wala space nahi milta
+train|ca-t12|b|occupied building ka support beam deflect ho rha hai structural hazard hai|n|affected room ka access residents ne restrict kar diya
+train|ca-t13|g|street gas distribution regulator fail hai sari linked row ko gas nahi|w|private gas geyser pani garam nahi karta public water supply normal hai
+train|ca-t14|g|utility gas pipe ke inlet joint se confirmed risao hai|n|nearby log smell wali jagah se door reh rahe hain
+train|ca-t15|g|ssgc common supply pressure zero hai sab gharon ke gas meter idle hain|n|nashta pakana possible nahi private chulha theek hai
+train|ca-t16|s|municipal refuse collection point ka kachra pickup ke bajaye jalaya ja rha|b|paas ki building mein smoke aati hai supporting structure ka fault nahi
+train|ca-t17|s|public bin se uncollected household solid waste overflow ho rha|r|road par bags phail gaye surface physically theek hai
+train|ca-t18|s|public solid waste ke sacks municipal truck ne nahi uthaye|n|rotten food se makhiyan aur smell barh rahi hain
+validation|ca-v01|e|utility side common phase down hai connected homes par power input absent|w|private bore pump power ki kami se pani nahi chadha sakti public source available hai
+validation|ca-v02|e|distribution service box ka outgoing joint burnt hai sari attached shops off|n|private freezer compressor current ke baghair ruk gaya hai
+validation|ca-v03|r|KMC stormwater channel ka outlet rubble se blocked hai|w|rainwater road par rukta hai drinking line aur sewer normal hain
+validation|ca-v04|r|KMC public bridge ke walkway ki edge plate uthi hui hai|n|paidal log alternative side se cross karte hain
+validation|ca-v05|w|public sewer shaft ki outlet line blocked hai wastewater upar aa rha|r|gali ki paving geeli rehti hai structure mein koi alag crack nahi
+validation|ca-v06|w|water board distribution branch mein pressure valve jam hai taps par flow zero|n|residents pani store nahi kar pa rahe
+validation|ca-v07|b|occupied imarat ki support column ka concrete cover gir raha structural crack hai|r|log public passage se door ho kar chalte hain road ka separate damage nahi
+validation|ca-v08|b|approved drawing ke baghair permanent floor addition cast ho rahi hai|n|residents additional load ko le kar concerned hain
+validation|ca-v09|g|SSGC network mein inlet pressure missing hai sari street supply band|w|gas-powered private water heater cold water de rha board ka pani normal
+validation|ca-v10|g|public gas service pipe ka damaged collar leak karta hai|n|smell ke sabab customers source se door reh rahe hain
+validation|ca-v11|s|municipal waste transfer bin se filled sacks ko loader lift nahi kar raha|r|solid refuse public sidewalk tak phela slab tootne ka masla nai
+validation|ca-v12|s|public garbage heap ko truck na aane par wahin jalaya jata hai|e|dhuen mein electric pole nazar nahi aata pole aur supply hardware theek hai
+calibration|ca-c01|e|shared electric feeder ka protection trip hai poori row mein utility voltage absent|w|apni building ki private booster motor power ke baghair off hai common pani available
+calibration|ca-c02|e|company ki incoming branch wire burned hai linked meters dead hain|n|private electric shutter ka motor nahi chalta
+calibration|ca-c03|r|KMC public path ki slabs gir kar uneven gap bana chuki hain|n|wheelchair ko lamba rasta lena parta hai
+calibration|ca-c04|r|KMC road-side rainwater inlet grate jam hai|w|barsaat ka pani road par khara hai municipal potable supply leak nahi
+calibration|ca-c05|w|water board ki trunk line ke joint se clear paani leak hota hai|r|gaariyon ke tyres geelay hotay hain road surface ka independent defect nahi
+calibration|ca-c06|w|public sewer chamber mein liquid wastewater ka level cover se upar hai|s|badboo liquid sewer ki wajah se hai waste collector ka schedule normal
+calibration|ca-c07|b|building ki structural staircase landing sag ho chuki hai support crack hai|n|residents ko affected stair route band karna para
+calibration|ca-c08|b|sanctioned layout ke fire exit par unapproved permanent wall khari ki gayi|n|building occupants ko exit ki alternate jagah use karni parti hai
+calibration|ca-c09|g|public gas supply branch ke regulator outlet par no-flow hai connected meters inactive|w|private gas heater ko fuel nahi milta paani ki public line theek hai
+calibration|ca-c10|g|gas company ki service riser ki joining se risao confirmed hai|n|nearby log smell wali jagah avoid kar rahe hain
+calibration|ca-c11|s|public solid waste pile ko municipal collection ke baghair burn kia ja raha|b|dhuan paas ke rooms mein jata hai building ka structural fault nahi
+calibration|ca-c12|s|municipal street sweeper public walkway ke wrappers collect nahi karta|r|litter path par phela hai paving physically intact
