@@ -16,7 +16,7 @@ for prefix,p in paths.items():
   key=prefix+'_'+name.replace('.','_')
   assert t.dtype==torch.float32
   # clang consumes exact hexadecimal floats, avoiding decimal rounding.
-  flat=t.flatten().tolist()
+  flat=(t.permute(0,2,1).contiguous() if name.endswith('conv.weight') else t).flatten().tolist()
   parts.append('static const float '+key+'['+str(len(flat))+']={'+','.join(float(x).hex()+'f' for x in flat)+'};')
  parts.append('#define '+prefix.upper()+'_VOCAB '+str(tensors['word.weight'].shape[0]))
 (O/'weights.h').write_text('\n'.join(parts)+'\n')
