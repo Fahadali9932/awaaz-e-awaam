@@ -1,0 +1,121 @@
+# Independent evaluation roots; all are synthetic and are new written propositions, not actual citizen complaints.
+e|e01|hamari poori gali ki supply ek minute aati hai phir meter bhi band ho jate hain
+e|e02|street transformer ke neeche oil ka nishan hai aur poori gali mein current nahi
+e|e03|company ki aerial line ka ek insulator phat gaya hai wire neeche aa gayi
+e|e04|pados ke saath hamara utility meter input bhi sirf 140 volt dikha raha hai
+e|e05|KE ke transformer se awaz aane ke baad connected bazar blackout mein hai
+e|e06|bijlee walon ka feeder roz sehri ke waqt trip hota hai aur tamam block band
+e|e07|khambay ka current wala taar public gali mein aa gira hai
+e|e08|meteron se pehle company ki distribution cable ka jor jal chuka hai
+e|e09|hamaray block mein neutral ki supply theek nahi multiple gharon ke meter par voltage fluctuate hota hai
+e|e10|k electric ka ek phase dead hai isi phase wali dukanon mein bijli bilkul nahi
+e|e11|company ke pole ki bunyaad barish mein hil gai hai aur energized line khinch rahi hai
+e|e12|pole mounted utility fuse ki housing toot gayi aur saath wale gharon ki supply band hai
+e|e13|mohallay ki common bijli subah se gayab hai magar doosray feeder par batti hai
+e|e14|KE ki incoming cable se sparking ho rahi hai meter se pehle fault hai
+e|e15|utility transformer ke outgoing terminal ka connection tootne se market ki electricity band hai
+e|e16|gali ki shared electric line ka breaker bar bar khulta hai sari row affect hoti hai
+e|e17|hamari taraf k-electric ki taar pole ke bracket se nikal kar jhool rahi hai
+e|e18|company ke meter box ka incoming connection burn hai aur teen shops ki supply absent
+e|e19|saari street ki bijli ka voltage itna high ho jata hai ke utility inputs unstable hain
+e|e20|bijli company ne cable repair ki thi ab usi joint se dhuan aur linked gharon mein outage hai
+r|r01|KMC ki sarak par bus stop ke paas asphalt dhans kar bara khadda ban gaya
+r|r02|KMC ke paidal pull ki seedhi ka concrete step nikal chuka hai
+r|r03|KMC road ke kerb ki pathri traffic wali taraf gir gayi
+r|r04|KMC public lamp pole ka bulb teen hafton se nahi jalta jabke gharon mein bijli hai
+r|r05|KMC ka rainwater outlet ret se bhara hai barsaat ka pani nikal nahi raha
+r|r06|KMC maintained footpath ki tiles uth kar paon ke raste mein hain
+r|r07|KMC road ki speed breaker ki plate toot kar sharp iron expose kar rahi hai
+r|r08|KMC public park walkway ki railing ka latch aur support toot gaya hai
+r|r09|KMC ke stormwater culvert ki top slab dhans gayi aur runoff band hai
+r|r10|KMC road ka asphalt scooter ke tyre ke neeche tukray ban kar toot raha hai
+r|r11|KMC bridge ke pedestrian section ki expansion joint ki metal strip khuli hui hai
+r|r12|KMC ki street light ka head gir gaya uski wiring fixture ke andar broken hai
+r|r13|KMC public ramp ki cement surface ka piece nikal kar wheelchair passage block karta hai
+r|r14|KMC road ka shoulder bilkul khokhla ho gaya asphalt ka kinara toot raha hai
+r|r15|KMC ke rain drain mein mitti girne se clear barsati pani pool ban gaya hai
+r|r16|KMC street ke divider ki concrete base toot kar gaariyon ke track mein aa gayi
+r|r17|KMC owned pedestrian crossing ki paving do jagahon se dhans chuki hai
+r|r18|KMC maintained road ka patch aadha foot upar hai gari ka bumper lagta hai
+r|r19|KMC public footbridge ka guard rail weld khul ke bahar aa gaya
+r|r20|KMC ke public storm drain ki deewar gir kar barish ka channel rok rahi hai
+w|w01|water board ki main supply ka pipe footpath ke neeche se saaf pani baha raha hai
+w|w02|sarkari sewer ka chamber overflow ho ke kala pani public gali mein chhor raha hai
+w|w03|shared water board line se subah nal kholne par sirf hawa nikalti hai
+w|w04|direct municipal water supply mein ret aur mail aa rahi hai pados mein bhi yehi hal
+w|w05|sewer board ke main manhole ka dhakkan aadha toot ke neeche gir gaya
+w|w06|water board ke main isolation valve se aage pani ki supply saari lane mein band hai
+w|w07|public sewer inspection chamber ki lining se wastewater leak ho raha hai
+w|w08|board ke direct nalon se peenay wala paani badbudar aa raha hai
+w|w09|public water main ka joint khula hai aur saath wali street ke tap dry hain
+w|w10|public gatar ka outlet band hone se dhakkan se sewer liquid bahar aa raha hai
+w|w11|water board ki street branch mein pressure sirf chand qatre ka hai sab ghar affected
+w|w12|public sewer chamber ki ring toot kar sewage ke andar dhans gai
+w|w13|public potable line ka fitting leak kar raha hai valve box mein clear water jama hai
+w|w14|municipal tap ke incoming public source ka pani zang jaisa rang de raha hai
+w|w15|board ki line se multiple dukanon ke nal poori timing par bhi dry rehte hain
+w|w16|sewer network ka pumping pit bhar gaya hai liquid waste surface tak aa gaya
+w|w17|pani board ka distribution valve phans gaya hai aglay block ko supply nahi
+w|w18|public sewer access shaft ka concrete cover chori hua aur opening khuli hai
+w|w19|common water board connection ke pipe mein grit aa rahi hai private filter se pehle
+w|w20|public sewage line ka inspection pit se liquid gandagi road side tak nikal rahi hai
+g|g01|SSGC ke meter inlet wali pipe se gas ki boo aa rahi hai private chulha source nahi
+g|g02|sui gas ki shared street line mein nashtay ke waqt pressure sab gharon ka zero hai
+g|g03|public gas main par excavation se fitting damage hui aur wahin gas leak hai
+g|g04|utility gas regulator ke outgoing side par flow band hai connected meters idle hain
+g|g05|gas company ki street distribution pipe ke joint par seeti aur risao hai
+g|g06|mohallay ke tamam gas meteron mein supply band hai cylinder ka issue nahi
+g|g07|SSGC ki service line ke corrosion walay hisse se gas nikal rahi hai
+g|g08|shared gas branch ka shutoff mechanism jam hai aur linked homes ko fuel nahi
+g|g09|gas company ke meter se pehle wali seal toot kar leak kar rahi hai
+g|g10|shaam ko poore block ka sui gas pressure girta hai meter input par bhi reading low
+g|g11|utility main ka underground coupling kharab hai gas ki smell usi fitting se hai
+g|g12|gas network ka branch regulator fail hua aur poori market ke meter flow nahi dikhate
+g|g13|SSGC ke service riser par cracked elbow ki wajah se leak hai
+g|g14|sari gali ki natural gas supply har raat mukammal cut ho jati hai
+g|g15|public gas distribution chamber se utility pipe ki hiss sunai deti hai
+g|g16|company ke meter inlet valve ka body crack hai pipe se boo aa rahi hai
+g|g17|gas company ki incoming supply line ka pressure low hai sab linked dukanain affected
+g|g18|SSGC public service pipe road khudai mein kat gayi aur leak confirm hai
+g|g19|gas regulator station ki common branch supply restore nahi hui gharon ke meter dead hain
+g|g20|utility gas fitting ki joint par risao se smell hai building ke bahar source confirmed
+s|s01|municipal kachra pickup ne paanch din se designated bags nahi uthaye
+s|s02|public dustbin ke bahar sabzi ke chilkay sar rahe hain collection truck nahi aaya
+s|s03|municipal sweeper school gate ke bahar wrappers aur bottles chhor deta hai
+s|s04|market ke public collection cage mein purana solid waste overflow hai
+s|s05|municipal trolley ne kachra raste mein gira diya aur cleanup nahi hua
+s|s06|public road ke kinare dead animal para hai removal team nahi aa rahi
+s|s07|designated garbage point ke household sacks phat kar kooda phela rahe hain
+s|s08|municipal kachray ke pile ko uthane ke bajaye wahin jalaya ja raha hai
+s|s09|sanitation truck ki missed visits se public bin ka dhakkan band nahi hota
+s|s10|municipal sweeper ne bazar ka public pavement kai din se saaf nahi kia
+s|s11|public refuse cage ke paas rotten food waste ka dhair loader nahi le gaya
+s|s12|municipal collection vehicle hamari lane skip karta hai garbage jama hota hai
+s|s13|public bus stop ke neeche cartons aur packaging litter sanitation crew nahi uthati
+s|s14|kachray ka municipal transfer point full hai aur pickup truck route se ghayab
+s|s15|public solid waste bags collector ne uthaye nahi aur stray animals phaila rahe hain
+s|s16|municipal refuse lifting mechanism kharab hone se filled cage har bari chhor di jati hai
+s|s17|public market ke end par waste ki boriyan barhti ja rahi hain cleanup nahi
+s|s18|municipal garbage vehicle se plastic aur food scraps public lane par gir gaye
+s|s19|public park ke gate ke paas solid litter ki safai scheduled staff nahi karta
+s|s20|waste collection point par old refuse jal raha hai municipal clearance pending hai
+b|b01|imarat ke neeche load bearing pillar par horizontal crack aur concrete gir rahi hai
+b|b02|approved building plan ke baghair chhat par naya pakka floor cast ho raha hai
+b|b03|building ki stair landing neeche jhuki hai supporting beam mein deep fracture hai
+b|b04|seal hone ke bawajood bina permission extra storey ki shuttering phir lag gayi hai
+b|b05|approved open parking ko unauthorized load bearing rooms mein badal rahe hain
+b|b06|occupied building ki balcony slab ke steel bar bahar nikle hain aur concrete girta hai
+b|b07|building ke approved setback mein permanent extension bina revised naqsha ho raha hai
+b|b08|construction site ki support wall pados ke ghar ki taraf jhuki hui hai
+b|b09|imarat ke main column ka base settle hua floor mein slope aur deep crack hai
+b|b10|sanctioned fire passage ko unauthorized permanent masonry se band kia gaya
+b|b11|building ki load bearing wall bina structural sanction tod kar opening banayi hai
+b|b12|occupied plaza ki beam ke beech visible bend hai concrete chunks gir rahe
+b|b13|approved rooftop terrace par bina approval flat ki walls khari ki ja rahi hain
+b|b14|imarat ka structural retaining wall tilt hua neeche support missing hai
+b|b15|building ki sanctioned boundary cross kar reinforced concrete balcony ban rahi hai
+b|b16|building ke stair support slab mein major crack aur steel expose hai
+b|b17|stop work notice ke baad unauthorized construction ki concrete casting chal rahi
+b|b18|approved courtyard ko bina plan amendment permanent roof se cover kar rahe hain
+b|b19|building ka supporting beam column joint toot raha hai aur occupancy abhi jari hai
+b|b20|building ke sanctioned layout ki khuli jagah mein illegal permanent commercial shed ban raha hai
