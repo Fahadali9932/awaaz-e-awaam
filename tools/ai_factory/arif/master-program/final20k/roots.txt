@@ -1,0 +1,97 @@
+# split|dept|id|independent fault expressed conversationally
+train|e|fde01|batti ka scene ye hai hamare hi nahi saath ki puri row ke meteron pe input gayab hai
+train|e|fde02|KE wali taar khambe se nikal ke neeche latak rhi live hai bachon ke sar ke qareeb
+train|e|fde03|kal raat dhamaak sa hua transformer se phir saare connected gharon ki light urr gai
+train|e|fde04|puri gali k meter input pe voltage itna girta hai batti bujh bujh ke jalti hai
+train|e|fde05|company ka pole zameen se hil ke road ki taraf jhuk gaya taar khinch gai
+train|e|fde06|bijli walon ki incoming service cable ka jor kala par ke toot gaya hai ab meter dead
+train|e|fde07|do lineon ki batti nahi hai baqi block theek hai utility ka common phase gayab
+train|e|fde08|repair ke liye disconnect kiya tha KE feeder walon ne ab tak supply bahal nahi ki
+train|e|fde09|meter tak current nahi aa rha adjacent shops bhi same private board bilkul sahi
+train|e|fde10|khambay ke uper nangi wire se spark nikal rahe hain company ki supply line hai
+train|r|fdr01|KMC wali pakki sarak pe bike ka tyre dhans jata hai beech mein gehra khadda ban gya
+train|r|fdr02|KMC ke barsat wale drain ka exit ret se bhar gaya barish ka saaf pani rukta hai
+train|r|fdr03|KMC footpath ka cement ka tukra utha hua hai logon ke pair phas rhe
+train|r|fdr04|KMC street lamp ka head toot ke jhool rha hai ghar ki light sahi ati hai
+train|r|fdr05|KMC public bridge pe paidal jane wali railing ka jor toot gaya
+train|r|fdr06|KMC ki maintained road ka speed breaker toot kar pathar ban gaya
+train|r|fdr07|KMC ka barsati channel ka concrete cover andar gir ke runoff ka rasta block kar raha
+train|r|fdr08|KMC public walkway ke step ka aadha cement gir chuka hai
+train|r|fdr09|KMC road ke kinare asphalt ka bada tukra neeche beth gaya gaari side pe lagti
+train|r|fdr10|KMC wali crossing ka paidal ramp toot gya wheelchair nikalna mushkil
+train|w|fdw01|board ke seedhay connection ka nal bilkul sookha hai poore mohalle mein pani nahi aya
+train|w|fdw02|public gatar ka kala pani gharo ke gate tak aa gaya sewer chamber overflow
+train|w|fdw03|paani board ka bada pipe footpath ke niche se phat gaya saaf pani zaya hora
+train|w|fdw04|nal se board ka seedha pani khola to mitti wala rang aya poori row same
+train|w|fdw05|public sewer ka gol dhakkan gayab hai beech gali mein surakh khula para
+train|w|fdw06|board ke main valve se aagay paani ki supply ruk gai connected nal dry hain
+train|w|fdw07|public sewer ki nikalne wali line chok hai chamber ka liquid uper aa rha
+train|w|fdw08|water board ki supply fitting ka joint leak hai clean water sadak pe beh rha
+train|w|fdw09|public manhole ka cover toot ke andar gira sewer shaft khuli hai
+train|w|fdw10|pani board ke direct taps par pressure bilkul zero private storage alag hai
+train|g|fdg01|sui gas walon ke meter se pehle pipe ka jor khula hai gas nikalti hai
+train|g|fdg02|poori gali ke gas meter input pe kuch nai arha pressure hi zero hai
+train|g|fdg03|company ki gas line ka regulator jam hai sari row ke inlet band
+train|g|fdg04|gas ki street wali service pipe khudai ke baad leak kar rhi source confirm
+train|g|fdg05|SSGC ki fitting se seeti aur boo aa rhi confirmed gas leak
+train|g|fdg06|subah aur raat ham sab ke meter par gas ka flow band ho jata
+train|g|fdg07|gas company ke inlet valve ki body crack hai gas ris rhi hai
+train|g|fdg08|company main branch ka gas supply cut ab tak restore nahi hua
+train|g|fdg09|gas walon ki pipe ki elbow pe leak inspect hui private cylinder ka masla nahi
+train|g|fdg10|poore bazaar ki connected gas supply ka common regulator output zero
+train|s|fds01|public kooda point se boriyan nahi uthayi municipal gaari hafta se gayab
+train|s|fds02|bazaar mein public paidal raste ke wrappers safai staff ne nahi samete
+train|s|fds03|public dustbin bhar chuka truck wala khaali karne nai aya
+train|s|fds04|public gali pe mara janwar para hai municipal removal team ab tak nai
+train|s|fds05|municipal solid waste ka heap clearance ki bajaye jala rahe
+train|s|fds06|pickup trolley ka kachra public road side par gir ke reh gaya
+train|s|fds07|collection spot ki refuse bags phat gayi truck nahi ata
+train|s|fds08|public market corner ka sadta solid kooda municipal staff miss karta hai
+train|s|fds09|public bus stop ka litter sweeper ke jane ke baad bhi pada hai duty miss
+train|s|fds10|municipal collection cage se garbage bahar girti scheduled pickup nahi hua
+train|b|fdb01|builder bina approved map ke uper pakki manzil cast kar raha hai
+train|b|fdb02|occupied imarat ki wazan uthane wali beam phat rhi cement girta
+train|b|fdb03|approved parking pe bina revised sanction pakke kamray bana diye
+train|b|fdb04|building ke main pillar ka concrete toot gya sariya khula hua
+train|b|fdb05|stop work order ke bawajood unauthorized floor ki casting ho rhi
+train|b|fdb06|imarat ki supporting staircase slab niche jhuk rhi log andar hain
+train|b|fdb07|approved boundary se bahar concrete balcony ban rhi sanction nai
+train|b|fdb08|builder ne main load bearing deewar bina structural ijazat tod di
+train|b|fdb09|occupied plaza ke structural column mein diagonal darar displacement hai
+train|b|fdb10|sanctioned open terrace par unauthorized permanent rooms ka kaam jari
+test|e|fde-t1|hamare block ke bijlee meteron ki incoming reading sab ki aik hi waqt ghaib hui sirf mera switch nahi
+test|e|fde-t2|company ke overhead live conductor ka hanger alag ho gaya taar public gali mein jhuk rhi hai
+test|e|fde-t3|feeder ka common neutral lose hua sab gharon ki input voltage ulat pulat hai
+test|e|fde-t4|electricity distribution peti ka terminal pighal kar gira attached shops ko power nai milti
+test|e|fde-t5|electric utility ka pole ka base concrete se alag hua supply lines tan rhi hain
+test|e|fde-t6|puri lane ke utility meter input par current kal ki isolation ke baad wapas nahi aya
+test|r|fdr-t1|KMC public raste ki curb ka bada tukra loose ho ke traffic lane mein aa gaya
+test|r|fdr-t2|KMC ke under bridge ki paidal stairs ka concrete tread nikal gaya
+test|r|fdr-t3|KMC stormwater culvert ki opening malbe mein dab gai saaf barish ka runoff jam
+test|r|fdr-t4|KMC streetlamp ka fixture hi missing hai gharon ki power supply sahi
+test|r|fdr-t5|KMC road ka surface aik purane repair joint se neeche settle hua axle lagta
+test|r|fdr-t6|KMC public footpath ke slabs ke darmiyan gehra gap hai paidal log phans rhe
+test|w|fdw-t1|board ki potable distribution branch ke connector se continuous clean pani leak ho raha
+test|w|fdw-t2|public sewer access lid ka aadha hissa toot ke chamber mein gir gaya
+test|w|fdw-t3|water board ke direct inlet nal se cloudy pani aur particles aa rhe hain neighbors bhi
+test|w|fdw-t4|public sewer outlet mein blockage hai inspection pit se liquid waste nikal raha
+test|w|fdw-t5|pani company ke public main valve ka flow ruk gaya connected row ke taps empty
+test|w|fdw-t6|board ki supply pipeline ka flange khula hai clear water valve chamber se bahar
+test|g|fdg-t1|SSGC supply pipe ka meter se pehle union seal fail hua verified gas leak
+test|g|fdg-t2|company gas branch ka regulator outlet dead hai attached gharon ke inlet flow nahi
+test|g|fdg-t3|utility gas riser ka bent metal joint crack ho ke gas nikal raha
+test|g|fdg-t4|gas network input pressure common market ke sab meters par din mein zero
+test|g|fdg-t5|sui gas ki public service line ka collar toot gaya leak wahi confirm
+test|g|fdg-t6|gas company ki disconnected street branch dobara open nai hui meter supply absent
+test|s|fds-t1|municipal refuse vehicle ne collection cage ko skip kia bagged solid kachra bahar aa rha
+test|s|fds-t2|public bazaar walkway ka daily sweeping round nahi hua solid litter jama hai
+test|s|fds-t3|designated municipal waste station ke rotten scraps collection se reh gaye
+test|s|fds-t4|public stop par dead animal ka municipal removal request ab bhi pending
+test|s|fds-t5|public garbage container ka refuse clear nahi hua wahin smoke aur jalta kachra
+test|s|fds-t6|municipal pickup se gire carton aur food waste public road par safai pending
+test|b|fdb-t1|occupied building ki load bearing beam column joint ki concrete spall ho rhi aur steel nazar ati
+test|b|fdb-t2|approved site drawing mein jo open passage hai us par unauthorized permanent masonry ban rhi
+test|b|fdb-t3|imarat ki main structural balcony support ka concrete crush ho gaya load bearing steel bent
+test|b|fdb-t4|sanctioned roof ke upar bina permission permanent RCC rooms kharay ho rhe
+test|b|fdb-t5|occupied structure ki supporting wall mein noticeable diagonal movement aur deep crack hai
+test|b|fdb-t6|building stop order ke baad bhi approved limit se bahar extra concrete floor cast ho raha
