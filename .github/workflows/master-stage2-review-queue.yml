@@ -1,0 +1,41 @@
+name: Master research synthetic case review queue
+on:
+  push:
+    branches: [research/master-program-stage2-3]
+    paths: ['.github/workflows/master-stage2-review-queue.yml','tools/ai_factory/arif/master-program/stage2/review_queue.mjs']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  queue:
+    if: github.ref == 'refs/heads/research/master-program-stage2-3'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          name: run011-narrative-pilot
+          path: frozen/run011
+          run-id: 47628308701
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: run014-classifier-evidence
+          path: frozen/run014
+          run-id: 47632952185
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: master-stage2-audit-evidence
+          path: frozen/stage2
+          run-id: 47643122610
+          github-token: ${{ github.token }}
+      - name: Generate synthetic-only adjudication queue
+        run: node --experimental-strip-types tools/ai_factory/arif/master-program/stage2/review_queue.mjs
