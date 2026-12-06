@@ -1,0 +1,47 @@
+name: Master Stage 2 legacy evidence-clipping audit
+on:
+  push:
+    branches: [research/master-program-stage2-3]
+    paths: ['tools/ai_factory/arif/master-program/stage2/repair_curriculum.py','.github/workflows/master-stage2-repair.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    if: github.ref == 'refs/heads/research/master-program-stage2-3'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PYTHONHASHSEED: '0'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Confirm production and historical generator protection
+        run: |
+          test "$(git hash-object supabase/functions/submit-classified-complaint/v11_model.json)" = 4c850fd5c7339b38c6c7a6bd202557a3c0277c86
+          git diff --exit-code a5b0bdd39d5add8ee13277e98df497ed39d6e3c4 HEAD -- tools/ai_factory/curriculum/realizer.py tools/ai_factory/run007/train_run009.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: run010-research-only
+          path: frozen/run010
+          run-id: 47624851233
+          github-token: ${{ github.token }}
+      - name: Install pinned replay dependencies
+        run: python -m pip install numpy==2.2.6 scipy==1.15.3 scikit-learn==1.6.1 joblib==1.5.1 threadpoolctl==3.6.0
+      - name: Reproduce old synthetic data and inspect full evidence clipping
+        run: python -u -c 'import runpy; runpy.run_path("tools/ai_factory/arif/master-program/stage2/repair_curriculum.py", run_name="__main__")'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: master-stage2-legacy-repair
+          path: master-stage2-repair-output/
+          if-no-files-found: ignore
+          retention-days: 14
