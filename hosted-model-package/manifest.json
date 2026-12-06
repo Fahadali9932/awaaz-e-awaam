@@ -1,0 +1,148 @@
+{
+  "model_sha": "922fa9e086f45e3798158209448e2d4be12c2b92c2177e5d919587dffa1b5fb8",
+  "kernel_sha256": "9d9386e2175b60faa650921ec11f494fbd412536d144234bd6acd885dc67d577",
+  "files": [
+    {
+      "name": "config.json",
+      "sha256": "4108b3403435e9aa043dd4135d48804f243994210b5f87f983f8251c05f81760",
+      "bytes": 51259
+    },
+    {
+      "name": "index.ts",
+      "sha256": "d5e84bdea978692b83c5e92bcd72722fabf9a897386073317307148d398326c8",
+      "bytes": 1208
+    },
+    {
+      "name": "kernel.ts",
+      "sha256": "806a6639f5e6e75418acb2480d738066d04e209f16cd1cd8ba7a4ffe9416bcc7",
+      "bytes": 1091
+    },
+    {
+      "name": "local-test.ts",
+      "sha256": "2cc6f1b987af244fbd3d81c7d505cf958b3cd1cbfed2f31b7994c05bbf61075f",
+      "bytes": 683
+    },
+    {
+      "name": "runtime.ts",
+      "sha256": "06e829585d0407601a4c38174e05db82691d2c232c3f7287e9e452b670d014da",
+      "bytes": 3546
+    },
+    {
+      "name": "selftest.json",
+      "sha256": "089b2bf19d294fb1b56a49bd056299a9bf870bc70e00a150525fd8d5d00c15aa",
+      "bytes": 4812
+    },
+    {
+      "name": "weights-00.ts",
+      "sha256": "b18ea75c7116f7e510226e1723cea97994d819688c48bdd2ec50e2465c720017",
+      "bytes": 196627
+    },
+    {
+      "name": "weights-01.ts",
+      "sha256": "1128da7d85e1918bb9e6b7eaa66784bf6a948f2483870560b6f4d0c3356af050",
+      "bytes": 196627
+    },
+    {
+      "name": "weights-02.ts",
+      "sha256": "f41ab660c89befc889535cfcedfea43c7367b2fec83d52e0ebc6f140c8b69634",
+      "bytes": 196627
+    },
+    {
+      "name": "weights-03.ts",
+      "sha256": "dc55787112f15674caa89915ecdd7f7f0154103faa5360d460e5b22498f573e9",
+      "bytes": 196627
+    },
+    {
+      "name": "weights-04.ts",
+      "sha256": "599a93ef4bf868c505ec6067975842dffcd7cd4c6d9e8dba1285bec04af5f4df",
+      "bytes": 196627
+    },
+    {
+      "name": "weights-05.ts",
+      "sha256": "cb5a7470920001cd602a172b5ba33a48680f5dcd5b7ed52b07ca1c87967c0834",
+      "bytes": 196627
+    },
+    {
+      "name": "weights-06.ts",
+      "sha256": "9d60630c791436ae7ab62dc5a9f1ea6084f55094058b2f45159e2ce34db9fa98",
+      "bytes": 196627
+    },
+    {
+      "name": "weights-07.ts",
+      "sha256": "add74eecd9eecd07777f4cc5399cf3afe015143a45b12c462d08243dfb14a5db",
+      "bytes": 196627
+    },
+    {
+      "name": "weights-08.ts",
+      "sha256": "68127c6695c85179cb40371dbf8f312926fd6eb6473ac919f297398e9f0e8c87",
+      "bytes": 196627
+    },
+    {
+      "name": "weights-09.ts",
+      "sha256": "81df017f6a945e2a74faa49696686225cf92025cb891c3e00c580f17626a3178",
+      "bytes": 196627
+    },
+    {
+      "name": "weights-10.ts",
+      "sha256": "10df5ea4982ccdde8848ba3b33247ab045ed132d8f84fc0af6e4044668d1bcfd",
+      "bytes": 196627
+    },
+    {
+      "name": "weights-11.ts",
+      "sha256": "02eef27ed541748b1bb7768cb161d3080aff700f78058b6defc8cefbf0f9e579",
+      "bytes": 196627
+    },
+    {
+      "name": "weights-12.ts",
+      "sha256": "9e8523aeacbcd93e104ec62adb34000def5eb2de23099ef0f196c53fe0e8cd55",
+      "bytes": 196627
+    },
+    {
+      "name": "weights-13.ts",
+      "sha256": "749ef45473a43decccafd910ea6d07e92f90168d639c55b57a3d0ebd55faa98a",
+      "bytes": 196627
+    },
+    {
+      "name": "weights-14.ts",
+      "sha256": "5243cdb99bcbf407f7419a6a08793250c495e82dcfb54bb6aa08afda3d57e6c2",
+      "bytes": 196627
+    },
+    {
+      "name": "weights-15.ts",
+      "sha256": "1583da1ef381cd87098b9ad9a8d117ea917f6f3c514baac571c90c24ada83ffd",
+      "bytes": 196627
+    },
+    {
+      "name": "weights-16.ts",
+      "sha256": "4eacd36567488d3e91977b90a150024d5361375af4f409bdebb9ca360c5fbe6f",
+      "bytes": 196627
+    },
+    {
+      "name": "weights-17.ts",
+      "sha256": "8dfa6f3388f455fcbbadd4899a9c7e5be67561f659ecd78e2689c51d6a8a7735",
+      "bytes": 196627
+    },
+    {
+      "name": "weights-18.ts",
+      "sha256": "67579df8eeea506b039f2ac539ac4ab3f8ddcfee3ed14212c6625e96f71a12f3",
+      "bytes": 196627
+    },
+    {
+      "name": "weights-19.ts",
+      "sha256": "5aeae8d011daf230f0814a287fa4b92d263e38a12585876fe3fd93b6bdc39400",
+      "bytes": 196627
+    },
+    {
+      "name": "weights-20.ts",
+      "sha256": "63adc0b9220ce03650fdfe531007dcfe755ced1f8f53835469cc4fc7e1e81017",
+      "bytes": 196627
+    },
+    {
+      "name": "weights-21.ts",
+      "sha256": "cd9940be97d54133cea6dd4447b07f078b6650c3adebc3d35be8011470d419d8",
+      "bytes": 79587
+    }
+  ],
+  "production_activation": false,
+  "purpose": "staging synthetic runtime check, no citizen data or database writes"
+}
