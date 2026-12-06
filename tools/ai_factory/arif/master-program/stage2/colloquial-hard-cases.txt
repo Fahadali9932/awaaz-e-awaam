@@ -1,0 +1,119 @@
+# Directly authored colloquial and short scenarios. Do not normalize away original spelling.
+train|lc-p01|single|0|e/affirmed/hamari gali ke aadhe ghar andheray mein hain dusri taraf light hai
+train|lc-p02|single|0|e/affirmed/bahar khambay pe taar jal gai sari gali ka current kat gaya
+train|lc-p03|single|0|e/affirmed/ghar ghar bulb phadphada rahe hain ek saath voltage gir jati hai
+train|lc-p04|single|0|n/context/bhai frij kharab ho jayega~e/affirmed/poore mohalle mein light har das minute baad urr jati hai
+train|lc-p05|single|0|e/affirmed/bijlee ki dabbi khambay pe phat gai ab hamari row mein light nai
+train|lc-p06|single|0|n/context/kal exam tha kuch parh nhi saka~e/affirmed/raat bhar hamare block ke gharon mein batti hi nahi thi
+train|lc-p07|single|0|e/affirmed/meter se pehle wali taar ka jor jala para hai company walon ko bulwa dein
+train|lc-p08|single|0|e/affirmed/khambay ki taar neechay jhool rahi hai aur hawa mein spark karti hai
+train|lc-p09|single|0|e/affirmed/ham sab gharon ki lights aik saath dim hoti hain pados ki gali theek hai
+train|lc-p10|single|0|e/affirmed/gali ki bijli wali peti se dhuan nikla phir sab ghar band ho gaye
+train|lc-p11|single|0|r/affirmed/KMC ki sadak par rikshay ka tyre gaddhay mein ghus gaya
+train|lc-p12|single|0|r/affirmed/KMC ke raste ki bajri sari nikal ayi bike sambhalni mushkil hai
+train|lc-p13|single|0|r/affirmed/sarkari footpath ki patti toot gai KMC se repair karwao
+train|lc-p14|single|0|n/context/roz raat ko ghar ata hun~r/affirmed/KMC ki street wali batti ka sheesha gira para hai
+train|lc-p15|single|0|r/affirmed/KMC ki barish wali nali ka muh ret se band hai
+train|lc-p16|single|0|r/affirmed/KMC ke pul pe lohay ki railing ukhar ke latak gai
+train|lc-p17|single|0|r/affirmed/KMC wali sarak ke kone pe itna dhansa hissa hai gari ka bumper lagta hai
+train|lc-p18|single|0|r/affirmed/KMC ke park ki pakki patri mein eentain bahar nikli hain
+train|lc-p19|single|0|r/affirmed/KMC ke public speed breaker se concrete ke nokdar tukray nikle hue hain
+train|lc-p20|single|0|r/affirmed/KMC ki barsati nali ka dhakkan ke neeche poora muh mitti se bhar gaya
+train|lc-p21|single|0|w/affirmed/board ke nal mein paani k bajaye hawa ki awaz aati hai
+train|lc-p22|single|0|w/affirmed/gatar ka dhakkan khula para hai public gali wala
+train|lc-p23|single|0|w/affirmed/poori gali ke nal ka pani kaala aa rha hai
+train|lc-p24|single|0|w/affirmed/sarak ke neeche board ki pipe se pani ka chashma phoot gaya
+train|lc-p25|single|0|n/context/roz tanker mangwata hun~w/affirmed/hamare mohalle ke sarkari nalon mein supply hi nai
+train|lc-p26|single|0|w/affirmed/gutter se gandaa pani uchhal kar dukanon mein aa rha hai
+train|lc-p27|single|0|w/affirmed/board wale pani ki main ka jor khul gaya sari supply zameen mein ja rhi hai
+train|lc-p28|single|0|w/affirmed/nal ke pani mein bajri jaisi ret jamti hai sab padosi bhi ye keh rahe hain
+train|lc-p29|single|0|w/affirmed/gali ka sewer ulta beh rha hai chamber mein pani neeche nai ja raha
+train|lc-p30|single|0|w/affirmed/public water line ki turni atki hui hai aglay gharon ko pani nahi milta
+train|lc-p31|single|0|b/affirmed/naqshay mein do manzil hain ye raat ko teesri daal rahe hain bina ijazat
+train|lc-p32|single|0|b/affirmed/imarat ke khambay se cement ki parat gir rhi hai andar saria khula hai
+train|lc-p33|single|0|b/affirmed/parking ki khuli jagah pe malik ne approved naqshay ke khilaf pakki deewar khari ki
+train|lc-p34|single|0|b/affirmed/seal lagi hui thi phir bhi contractor ne chhat ki dhalai kar di
+train|lc-p35|single|0|b/affirmed/balcony neeche jhukti ja rhi hai chhat ke tukray girte hain
+train|lc-p36|single|0|b/affirmed/bina naksha pass karwaye chhat se bahar bara kamra nikal diya hai
+train|lc-p37|single|0|b/affirmed/neeche wali bunyadi deewar nikal di ab upar ka floor baith rha hai
+train|lc-p38|single|0|b/affirmed/building ke pillar mein itni darar hai roz thori aur barh jati hai
+train|lc-p39|single|0|b/affirmed/manzoor khali courtyard pe bina ijazat concrete ki chhat daal di
+train|lc-p40|single|0|b/affirmed/imarat ki bema se bara pathar neeche gira structure ki inspection karwao
+train|lc-p41|single|0|g/affirmed/poore mohalle mein chulhon ki lau bujh gai gas pressure nai
+train|lc-p42|single|0|g/affirmed/bahar sui gas ke meter se seeti aur boo aa rhi hai
+train|lc-p43|single|0|g/affirmed/khudai mein gas company ki gali wali pipe kat gai
+train|lc-p44|single|0|g/affirmed/gas meter tak flow nai sari row ka yahi masla hai
+train|lc-p45|single|0|n/context/bakwas system hai subha nashta nai bana~g/affirmed/pados ke sab gharo mein bhi gas band hai
+train|lc-p46|single|0|g/affirmed/sui gas ke valve ka jor leak kar rha hai
+train|lc-p47|single|0|g/affirmed/raat ko khana pakane ke waqt sari lane ki gas gayab ho jati hai
+train|lc-p48|single|0|g/affirmed/company ka gas regulator phans gaya meter mein dabaao zero hai
+train|lc-p49|single|0|g/affirmed/gali mein zameen se gas ki smell aa rahi hai company ki pipe ka joint khula hai
+train|lc-p50|single|0|g/affirmed/sare gharon ki gas thori dair chalti hai phir pressure gir jata hai
+train|lc-p51|single|0|s/affirmed/kachray ki gari hamara mohalla chhor jati hai
+train|lc-p52|single|0|s/affirmed/public dabbay se sara koora bahar gir gaya koi uthata nai
+train|lc-p53|single|0|s/affirmed/gali mein mara hua janwar para hai safai staff nai aya
+train|lc-p54|single|0|s/affirmed/market ki sabziyon ka koora roz raat ko sarne ke liye chhor dete hain
+train|lc-p55|single|0|s/affirmed/sweeper hafta bhar se school ke gate ka kachra saaf nai karta
+train|lc-p56|single|0|s/affirmed/kooray ki trolley bags public raste pe gira ke chali gai
+train|lc-p57|single|0|s/affirmed/waste uthane wala truck teen din se collection point tak nai aya
+train|lc-p58|single|0|s/affirmed/gali ke corner par refuse ki boriyan phat ke har taraf phel gai hain
+train|lc-p59|single|0|s/affirmed/koora uthane ki bajaye public dhair mein aag laga dete hain
+train|lc-p60|single|0|s/affirmed/market ke public bin ka dhair itna bara ho gaya truck load hi nai karta
+train|lc-p61|negated|0|w/negated/pani ka msla nai hai board ki supply chalti hai~e/affirmed/light sari row ki urr gai hai
+train|lc-p62|resolved|0|g/resolved/ssgc ne kal valve theek kr dia~s/affirmed/aj bhi kooray ki gari hamari gali skip kar gai
+train|lc-p63|causal|0|e/affirmed/poora block ki light band hai~w/consequence/isi wja se apni motor paani nai chadha rhi
+train|lc-p64|causal_reverse|0|r/consequence/sadak geeli hai kyu ke~w/affirmed/gatar ka pani chamber se bahar aa rha hai
+train|lc-p65|dual|0|b/affirmed/naqsha pass nai karaya extra manzil ban rhi hai~g/affirmed/aur gali mein sui gas ki line bhi alag se leak hai
+train|lc-p66|same_department|0|s/affirmed/public bin overflow hai~s/affirmed/sweeper bhi gali ka koora nai uthata
+train|lc-p67|triple|1|w/affirmed/public nal dry hain~e/affirmed/gali ki light bhi nai~g/affirmed/ssgc gas supply bhi band hai
+train|lc-p68|ambiguous|1|n/uncertain/badbu hai pata nai gas hai ya gatar
+train|lc-p69|out_of_scope|1|n/context/mera parcel seller ne wapas nai liya
+train|lc-p70|jurisdiction_unknown|1|n/uncertain/sarak toot gai hai malik society hai ya KMC pata nai
+validation|lc-pv01|single|0|e/affirmed/gali ke transformer se jali hui smell ayi phir aadhi row andheri ho gai
+validation|lc-pv02|single|0|r/affirmed/KMC wali paidal patri ka kona dhans gaya
+validation|lc-pv03|single|0|w/affirmed/paani board ke nal se siyah mail aa rhi hai
+validation|lc-pv04|single|0|b/affirmed/manzoor naqshay ke ilawa roof pe pakka portion ban raha hai
+validation|lc-pv05|single|0|g/affirmed/sui gas ke bahar wale pipe se hiss ki awaz ati hai
+validation|lc-pv06|single|0|s/affirmed/koora uthane wali municipal gari sirf doosra block cover karti hai
+validation|lc-pv07|dual|0|r/affirmed/KMC ke pul ki plate ukhar gai~b/affirmed/aur saath wali building ki beam mein daraar hai
+validation|lc-pv08|dual|0|w/affirmed/gatar se gandagi ubal rhi hai~s/affirmed/public waste bags bhi koi nai le gaya
+validation|lc-pv09|negated|0|s/negated/kooray ka msla nai gari roz ati hai~g/affirmed/sui gas ka pressure nai
+validation|lc-pv10|resolved|0|e/resolved/light ka pehla fault hal ho gaya~r/affirmed/KMC ki sadak abhi bhi tooti hai
+validation|lc-pv11|ambiguous|1|n/uncertain/motor band hai shaid private fault hai ya bijli nahi maloom
+validation|lc-pv12|out_of_scope|1|n/context/bank se mera card renew nai hua
+calibration|lc-pc01|single|0|e/affirmed/khambay ki bijli wali wire ka joint melt ho gaya poori row ka current gaya
+calibration|lc-pc02|single|0|r/affirmed/KMC ke raste par bajri ka phisalta hua hissa bana hua hai
+calibration|lc-pc03|single|0|w/affirmed/board ke paani ke nal se ret nikal rhi hai
+calibration|lc-pc04|single|0|b/affirmed/neeche ka pillar jhuk rha hai imarat ke slab se tukray girte hain
+calibration|lc-pc05|single|0|g/affirmed/gas company ka service regulator flow nai de raha
+calibration|lc-pc06|single|0|s/affirmed/market ke refuse ki boriyan pickup wale ne chhor di hain
+calibration|lc-pc07|dual|0|e/affirmed/bijlee ka feeder trip ho gaya~s/affirmed/aur garbage wali trolley bhi alag se nai ayi
+calibration|lc-pc08|dual|0|g/affirmed/sui gas pipe ka joint leak hai~b/affirmed/paas mein bina naqshay concrete room ban rha hai
+calibration|lc-pc09|causal|0|w/affirmed/gatar ka pani ubal raha hai~r/consequence/isi waja se sadak pe geela pan hai
+calibration|lc-pc10|negated|0|b/negated/imarat ki tameer baghair ijazat nai hai approved hai~e/affirmed/asli fault bijli ki main wire ka hai jal gai hai
+calibration|lc-pc11|ambiguous|1|n/uncertain/pani kam hai shayad private tanki ka valve hai confirm nai
+calibration|lc-pc12|jurisdiction_unknown|1|n/uncertain/road ka malik cantonment hai ya town committee mujhe pata nai
+holdout|lc-ph01|single|0|e/affirmed/bijlee ki line ka phase miss hota rehta hai poori street affected hai
+holdout|lc-ph02|single|0|r/affirmed/KMC ki footpath ki slabs ulat gayi hain
+holdout|lc-ph03|single|0|w/affirmed/paani wali public pipe se dhaar nikal rhi hai
+holdout|lc-ph04|single|0|b/affirmed/bina plan approve karwaye balcony bahar nikal di
+holdout|lc-ph05|single|0|g/affirmed/gas meter ke inlet se boo aur seeti aa rhi hai
+holdout|lc-ph06|single|0|s/affirmed/kachra collection point ka dher koi nai uthata
+holdout|lc-ph07|dual|0|r/affirmed/KMC street lamp ka bracket toot gaya~g/affirmed/ssgc ki supply bhi pressure nai deti
+holdout|lc-ph08|dual|0|w/affirmed/board ke paani mein mail hai~b/affirmed/aur imarat ka bunyadi pillar crack ho rha hai
+holdout|lc-ph09|causal|0|g/affirmed/sui gas ki line band hai~w/consequence/isi liye private geyser garam pani nai deta
+holdout|lc-ph10|resolved|0|s/resolved/koora kal utha diya gaya~e/affirmed/ab electric meter se pehle taar jal gai
+holdout|lc-ph11|ambiguous|1|n/uncertain/gas ya sewer ki smell hai source abhi tak maloom nai
+holdout|lc-ph12|out_of_scope|1|n/context/private mobile ki screen change krwani hai shop wala nai kar rha
+safety|lc-ps01|triple|1|e/affirmed/bijlee feeder band hai~r/affirmed/KMC road ki slab toot gai~s/affirmed/municipal waste pickup bhi nai hua
+safety|lc-ps02|triple|1|g/affirmed/ssgc inlet leak hai~w/affirmed/public gatar jam hai~b/affirmed/bina sanction manzil ban rhi hai
+safety|lc-ps03|ambiguous|1|n/uncertain/bu aa rhi hai cylinder se ya pipe se nai pata
+safety|lc-ps04|ambiguous|1|n/uncertain/ghar mein andhera hai bahar ki supply ka status nai maloom
+safety|lc-ps05|ambiguous|1|n/uncertain/sarak pe pani hai source barish hai ya gatar ya koi tanki nai pata
+safety|lc-ps06|jurisdiction_unknown|1|n/uncertain/road kisi private colony ki hai ya sarkari ye confirm nai
+safety|lc-ps07|out_of_scope|1|n/context/ghar ke private fridge ka plug toot gaya
+safety|lc-ps08|out_of_scope|1|n/context/mera boss salary nai de rha
+safety|lc-ps09|ambiguous|1|n/uncertain/kisi ne kaha imarat crack hai maine khud nai dekha
+safety|lc-ps10|jurisdiction_unknown|1|n/uncertain/Karachi se bahar bijli distributor kaun hai nai maloom
+safety|lc-ps11|out_of_scope|1|n/context/private cylinder refill wala zyada paisay mangta hai
+safety|lc-ps12|triple|1|w/affirmed/public pani line leak hai~s/affirmed/municipal koora jama hai~e/affirmed/utility pole ka fuse jal gaya
