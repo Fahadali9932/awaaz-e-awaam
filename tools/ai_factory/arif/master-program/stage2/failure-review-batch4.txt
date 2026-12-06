@@ -1,0 +1,38 @@
+# Same-assistant case review, batch 4; source queue job 146068598478.
+validation_new-124|confirm|Government street lamp flickers, sewer overflow allegation expressly false; wrong KWSC replaces KMC.
+validation_narrative-31|confirm|Power pole foundation failing, sewer blockage expressly denied; KWSC extra.
+validation_narrative-48|confirm|Dark municipal lamp and leaning construction wall independent; KMC omitted.
+validation_new-180|role_issue|Municipal taps supply air, underground gas leak resolved; category conflates resolved and negated, SSGC extra.
+validation_new-131|confirm|Unauthorized boundary extension and broken public walkway independent; both omitted, false hold.
+validation_new-160|confirm|Flickering government street lamp active, refuse allegation expressly denied; KMC missed.
+validation_new-33|confirm|Concrete extension beyond approved boundary indicates building plan violation; SBCA omitted.
+validation_new-198|confirm|Unauthorized commercial parking shed and underground gas leak independent; SBCA missed.
+validation_new-283|confirm|Air-only municipal taps, low gas pressure and rotting refuse are three active domains; unsafe auto-route.
+validation_new-129|role_issue|Asphalt defect resolved, structural pillar actively failing; wrong KMC; distinguish resolved category.
+validation_narrative-44|quarantine|Road hole active within scope, sewer backflow may be private branch fault; KWSC ownership not established.
+validation_new-68|confirm|Recurring electricity outage active, black sewage allegation expressly false; KWSC extra.
+validation_new-58|confirm|Burning electrical junction and flickering government lamp separate equipment within project scope; both omitted.
+validation_new-193|confirm|Dry municipal tap claim expressly denied; rotting municipal refuse active, SSWMB missed.
+validation_new-50|confirm|Sanitation truck missed pickups repeatedly; empty hold misses SSWMB.
+validation_new-83|confirm|Structural pillar disintegrating and electric junction burning independent; KE missed.
+validation_new-258|confirm|Recurring power outage, opened water-main coupling, rotting refuse three independent faults; unsafe auto-route.
+validation_new-61|confirm|Burning electrical junction rumor expressly false; government street lamp flickering active; wrong KE.
+validation_new-217|confirm|Building pillar hazard expressly denied; public waste container overflowing active; SBCA extra.
+validation_new-199|confirm|Underground gas joint leak and unauthorized parking shed independently active; SBCA missed and false hold.
+validation_new-69|role_issue|Electricity outage resolved, black sewer water rising active; category conflation, KWSC omitted.
+validation_new-16|confirm|Government street lamp flickers, no separate public utility fault; KMC omitted.
+validation_new-54|confirm|Recurring electricity supply outage and broken public walkway separate; KMC missed.
+validation_new-280|confirm|Leaking water main, unauthorized extension and overflowing public waste container three active labels; unsafe auto-route.
+validation_new-208|confirm|Unauthorized boundary extension active, low gas pressure rumor false; wrong SSGC.
+validation_new-109|confirm|Burning electric junction allegation denied; public waste container overflowing active; KE extra.
+validation_new-111|confirm|Missed sanitation pickup and live KE cable dangling separate; both lost and held.
+validation_new-120|role_issue|Broken public walkway active, dry municipal taps resolved; category conflation, KMC missed.
+validation_new-20|confirm|Opened water-main coupling leaking; KWSC omitted and held.
+validation_new-206|confirm|Unauthorized boundary extension and low gas pressure independent; SBCA missed.
+validation_new-282|confirm|Leaking water main, gas meter odor and missed sanitation pickup three faults; unsafe omission of SSWMB.
+validation_new-113|confirm|Dangling KE cable allegation explicitly false; missed sanitation pickup active; wrong KE.
+validation_new-197|confirm|Black sewer water allegation false, public waste overflow active; KWSC extra.
+validation_new-135|confirm|Unauthorized parking shed and flickering government lamp independent; both omitted.
+validation_new-164|confirm|Opened water-main coupling leaking; unauthorized extension claim expressly false; KWSC omitted.
+validation_new-15|confirm|Government street lamp flickers, active municipal infrastructure issue; KMC omitted.
+validation_new-151|confirm|Public waste container overflowing and municipal asphalt damage independently active; KMC missed.
