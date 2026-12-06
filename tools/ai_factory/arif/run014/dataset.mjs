@@ -97,10 +97,10 @@ export function buildStudy(){
    add(split,f,'dual',[q,p],[ds[d],ds[e]],j+d+e,2);
    add(split,f,'negation',[p,neg(ds[e],q,j%3)],[ds[d]],j+d+e,3);
    add(split,f,'negation',[neg(ds[d],p,(j+1)%3),q],[ds[e]],j+d+e,4);
-   if(split==='train'&&j<4){
+   if(split==='train'&&j<5){
     const before=contrast.length;
     if(add(split,f,'contrastive',[p,neg(ds[e],q,(j+2)%3)],[ds[d]],j+d+e,7,contrast)){
-     if(!add(split,f,'control',[p,q],[ds[d],ds[e]],j+d+e,8,control))contrast.splice(before);
+     if(!add(split,f,'control',[p,'meri darkhwast sirf isi maslay ke mutaliq hai'],[ds[d]],j+d+e,8,control))contrast.splice(before);
     }
    }
   }
