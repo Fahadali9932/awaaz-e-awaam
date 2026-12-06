@@ -1,0 +1,70 @@
+{
+  "production_main": "cfb5191b903d1cb952dc3cb413605040649af861",
+  "production_model_blob": "4c850fd5c7339b38c6c7a6bd202557a3c0277c86",
+  "parent": "bd467b4eefaa42a06651655a7d71edc3a11b81b9",
+  "artifacts": [
+    {
+      "run": "run007",
+      "run_id": 47574234803,
+      "artifact_id": 15955088991,
+      "name": "run007-research-only",
+      "digest": "sha256:93805de12312b533e41e03704732a02607695699dca1ded4cb415f41ad79931c",
+      "expires_at": "2026-12-19T22:00:03Z",
+      "head_sha": "7149fbd8ee7a0ffa1d1f1c7832209d2b693d53bb",
+      "branch": "experiment/run007-dual-complaints"
+    },
+    {
+      "run": "run008",
+      "run_id": 47623594791,
+      "artifact_id": 15976737170,
+      "name": "run008-research-only",
+      "digest": "sha256:5e3f97dbec528b542a8ee64b75d2a727d55aaee299420dd2cc2cc9d952d45d7b",
+      "expires_at": "2026-12-20T07:36:40Z",
+      "head_sha": "ea761e4547af730d18a6ae5894e780e322c52213",
+      "branch": "experiment/run008-large-curriculum"
+    },
+    {
+      "run": "run009",
+      "run_id": 47624131539,
+      "artifact_id": 15976373517,
+      "name": "run009-research-only",
+      "digest": "sha256:f3e303ab12b640d0891fc7ad30feb8e009446ac6bcf3f3c503c79fad5e6111d2",
+      "expires_at": "2026-12-20T07:45:50Z",
+      "head_sha": "9c1a20595ee4877f0ab60258df791fae4378016b",
+      "branch": "experiment/run009-balanced-calibration"
+    },
+    {
+      "run": "run010",
+      "run_id": 47624851233,
+      "artifact_id": 15976853000,
+      "name": "run010-research-only",
+      "digest": "sha256:bf8a2f43a1eb824ec4651a0eccc928c5f01902636e7c79fe471edc11780ffe24",
+      "expires_at": "2026-12-20T07:54:36Z",
+      "head_sha": "a5b0bdd39d5add8ee13277e98df497ed39d6e3c4",
+      "branch": "experiment/run010-clause-routing"
+    },
+    {
+      "run": "run011",
+      "run_id": 47628308701,
+      "artifact_id": 15978836277,
+      "name": "run011-narrative-pilot",
+      "digest": "sha256:8d5785dbd4437d5773ba6bb8c999d42e454a356aab9d8e8a53c9d76e4d437d10",
+      "expires_at": "2026-12-20T08:31:40Z",
+      "head_sha": "fa516fc52cfd129dd1fb9af73e814f4259a739cc",
+      "branch": "experiment/run011-narrative-pilot"
+    },
+    {
+      "run": "run012",
+      "run_id": 47629244415,
+      "artifact_id": 15978748432,
+      "name": "run012-research-only",
+      "digest": "sha256:01a392c59a2f0f923d092c2beefbd31b15195303341465660e3ebf16e8591b7e",
+      "expires_at": "2026-12-20T08:42:58Z",
+      "head_sha": "bd467b4eefaa42a06651655a7d71edc3a11b81b9",
+      "branch": "experiment/run012-grievance-extraction"
+    }
+  ],
+  "legacy_status": "Run004–006 original standalone artifacts not yet independently verified; inventory tracked source files in CI",
+  "independent_human_holdout": 0,
+  "production_promotion": false
+}
