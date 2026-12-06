@@ -1,0 +1,103 @@
+# Stage 2D — second-pass AI semantic review of 100 candidate rows
+Source exact commit 75c467778b66c2519ee589e2425ad8c33736e614. Sample deterministic round robin over split/category/length band (first in original file order, 99 groups, one additional case). Read the complete text and annotation of each sampled record. This is a same-assistant AI review, not independent human review or blinded adjudication. "accept" means reasonable within the six-label project scope, not proof of real municipal jurisdiction. "quarantine" means exclude from training and certification until corrected/adjudicated. No modifications to the original source rows.
+Format: id|disposition|reviewed expected labels (short codes e/r/w/b/g/s or -)|review (0/1)|specific rationale.
+mp2-285|accept|-|1|Burning smell and stopped fan cannot distinguish private extension board from utility cable; urgent safety guidance separate.
+mp2-135|accept|-|1|Gas smell alone leaves cylinder versus utility pipe unresolved; urgent safety guidance.
+mp2-280|accept|s|0|Smoke in building follows burning municipal waste; no separate structural defect.
+mp2-279|accept|e|0|Confirmed feeder phase down; pump works on generator and public tap has water.
+mp2-130|accept|e|0|Public transformer failure causes private bore motor outage.
+mp2-275|accept|r,g|0|KMC-owned curb damage and identified gas inlet leak at different locations.
+mp2-276|accept|e,w|0|Failed electrical connector and sediment even when electricity available.
+mp2-126|accept|e,s|0|Utility cable damage and missed solid-waste collection separately asserted.
+mp2-410|accept|-|1|Road owner unresolved; not enough evidence for assignment.
+mp2-281|quarantine|w|0|Routing label is correct, but affirmed sewer span includes wet-road consequence. Split consequence role separately before token supervision.
+mp2-132|accept|r|0|Sewer overflow denied; KMC stormwater drain independently blocked.
+mp2-286|accept|-|1|Deposit dispute, explicitly no building-plan or structural issue.
+mp2-133|accept|-|1|Bank card retained by machine, outside scope.
+mp2-282|accept|g|0|Electrical cable repaired and power restored; current gas inlet failure remains.
+mp2-131|accept|s|0|Gas leak repaired; current refuse collector absent.
+mp2-283|accept|b|0|Unauthorized room and cracked support beam both building control.
+mp2-263|accept|e|0|Damaged distribution neutral confirmed upstream of private wiring.
+mp2-265|accept|r|0|KMC-managed public ramp concrete damaged.
+mp2-114|accept|e|0|Connector on supply wire before meter, utility-side fault.
+mp2-284|accept|e,g,w|1|Independent distribution phase, gas pressure, sewer overflow; three labels hold.
+mp2-134|accept|e,r,s|1|Municipal road, electricity distribution and waste pickup faults; three labels.
+mp2-301|accept|-|1|Standing water source unknown among tank, storm drain and sewer.
+mp2-150|accept|-|1|Water main versus private pipe not determined.
+mp2-300|accept|e,g|0|Gas pressure causes private heater symptom; separate cable damage asserted.
+mp2-149|accept|e,w|0|Sewer overflow causes wet road; distinct utility pole cable burned.
+mp2-145|accept|e|0|Private pump failure explicitly because feeder failed.
+mp2-296|accept|w|0|Broken public sewer chamber causes wet road; pavement intact.
+mp2-419|accept|g|0|Gas line outage causes private geyser symptom.
+mp2-293|accept|e,s|0|Utility cable spark and independent missed waste lifting.
+mp2-142|accept|e,w|0|Burning transformer smell and independently contaminated public water.
+mp2-297|accept|g|0|Electrical outage explicitly false; gas meter inlet no flow.
+mp2-146|accept|w|0|Municipal road fault denied; public sewage discharge remains.
+mp2-422|accept|-|1|Private mobile screen repair dispute.
+mp2-298|accept|b|0|Garbage cleared; current structural support wall crack.
+mp2-147|accept|s|0|Illegal shed removed; municipal bin still full.
+mp2-299|accept|r|0|KMC public curb and municipal lamp bracket damage within project scope.
+mp2-148|accept|g|0|Street gas pressure and utility service joint leak count one department.
+mp2-287|accept|e|0|Meter displays and multiple houses drop together, utility phase outage.
+mp2-288|accept|r|0|KMC-owned footpath edge displacement, no sewer overflow.
+mp2-136|quarantine|-|1|Phase and fan symptom plausible electricity, but upstream/public source or other affected connections not established.
+mp2-306|accept|-|1|Unknown source of smell; cylinder, pipe or sewer uncertain; emergency guidance separate.
+mp2-315|accept|-|1|Hearsay spark, private welding versus utility not verified.
+mp2-154|accept|-|1|Smell could be gas pipe or gutter, no confirmed source.
+mp2-314|accept|-|1|Road ownership unclear due to private society boundary.
+mp2-307|accept|-|1|Street lamp owner may be cantonment, town, society or KMC.
+mp2-155|accept|-|1|Private society road and unclear responsible maintainer.
+mp2-310|accept|-|1|University fee voucher and administration, not municipal fault.
+mp2-309|accept|-|1|Private faucet handle and plumber quote, public supply normal.
+mp2-156|accept|-|1|University exam result portal outside scope.
+mp2-313|accept|b,e,s,w|1|Four distinct current public service/structural faults; mandatory review.
+mp2-302|accept|e,r,w|1|Burned utility connector, KMC curb and public water coupling leak separately.
+mp2-151|accept|e,g,w|1|Three service outages asserted independently, review.
+mp2-230|accept|-|1|Gas, sewage or private cylinder source unconfirmed.
+mp2-86|accept|-|1|Private pump versus public pressure unknown.
+mp2-218|accept|e,s|0|Transformer outage stops private motor, unrelated waste pickup failure predates outage.
+mp2-77|accept|g,s|0|Gas outage stops private heater, independent garbage pickup absent.
+mp2-216|accept|w|0|Wet road effect stated first; sewer rising main is root.
+mp2-76|accept|w|0|Slippery road explicitly caused by public sewer overflow.
+mp2-215|accept|e|0|Private motor operates on generator, public water available, feeder root.
+mp2-75|accept|e|0|Electric feeder fault causes private pump consequence.
+mp2-203|accept|e,w|0|Sparking electric pole and separately broken public main; both evidence-supported.
+mp2-60|accept|e,w|0|Feeder trips; public water supply independently absent.
+mp2-231|accept|-|1|Damaged road with KMC/cantonment/society ownership unknown.
+mp2-17|accept|-|1|Signal authority uncertain; do not automatically assign municipal.
+mp2-221|accept|w|0|Wire-break rumor expressly false; public main valve no flow.
+mp2-78|accept|w|0|Power outage denied; public supply dry.
+mp2-232|accept|-|1|Online consumer dispute explicitly outside six service domains.
+mp2-87|accept|-|1|Mobile return/refund dispute.
+mp2-222|accept|s|0|KMC road patch complete; active waste container pickup failure.
+mp2-79|accept|s|0|Footpath repaired; garbage container not emptied.
+mp2-225|accept|w|0|Public water pressure and public sewer overflow share KWSC.
+mp2-226|accept|e|0|Distribution feeder trips and exposed utility pole conductor share electricity.
+mp2-80|accept|w|0|Municipal tap pressure zero and sewer overflow same department.
+mp2-179|accept|e|0|Multiple houses same distribution-side voltage fluctuation.
+mp2-172|accept|w|0|Named fictional resident and abuse are context; municipal drinking water smells.
+mp2-0|quarantine|-|1|Low voltage affects fridge/fan in one home, no evidence fault is upstream of meter rather than private wiring.
+mp2-228|accept|b,e,w|1|Phase outage, public sewer overflow and unsanctioned storey separately active.
+mp2-85|accept|e,g,s|1|Feeder, public gas pressure and collection truck are independent.
+mp2-262|accept|-|1|Shared main versus private float valve unconfirmed.
+mp2-113|accept|-|1|Bad odor without source cannot distinguish sewer from garbage.
+mp2-256|accept|s,w|0|Sewer leak makes walkway wet, unrelated household waste pickup missing.
+mp2-255|accept|e|0|Private motor consequence stated first; fuse failure, generator test, water available.
+mp2-111|accept|e|0|Tank not filling explicitly attributed to power distribution outage.
+mp2-108|accept|w|0|Wet road caused by jammed public sewer.
+mp2-252|accept|g,s|0|Gas valve source confirmed; separate market garbage pickup.
+mp2-251|accept|b,e|0|Loose service feeder and unauthorized parking rooms separately asserted.
+mp2-102|accept|e,w|0|Public water coupling and damaged utility pole cable.
+mp2-261|accept|-|1|Uneven approach lane, owner unverified.
+mp2-257|accept|e|0|Gas leak explicitly disproved by inspection; burned incoming connector.
+mp2-109|accept|g|0|Electricity explicitly normal; gas street supply absent.
+mp2-398|accept|-|1|Bank card renewal outside municipal scope.
+mp2-258|accept|r|0|Unauthorized roof extension removed; KMC road edge active.
+mp2-110|accept|r|0|Old waste collected; municipal footpath still broken within project scope.
+mp2-259|accept|g|0|Low gas network pressure and public valve-box leak count one label.
+mp2-239|accept|e|0|Neighbors affected by distribution phase dropout; private fittings normal.
+mp2-241|accept|r|0|KMC-owned approach road surface failure; private yard excluded.
+mp2-90|accept|e|0|Utility phase explicitly affected by voltage variation.
+mp2-260|accept|e,r,s|1|Three independently asserted public faults.
+mp2-112|accept|b,g,w|1|Public water leak, unauthorized construction and gas pressure loss.
+mp2-409|accept|-|1|Water shortage could be private tank valve; source unresolved.
