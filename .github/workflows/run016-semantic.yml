@@ -1,0 +1,125 @@
+name: Run016 Stage 2C semantic fault intelligence
+on:
+  push:
+    branches: [experiment/run016-semantic-fault-intelligence]
+    paths: ['tools/ai_factory/arif/run016/**', '.github/workflows/run016-semantic.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: run016-semantic
+  cancel-in-progress: true
+env:
+  PYTHONHASHSEED: '16026'
+  OPENBLAS_NUM_THREADS: '2'
+  OMP_NUM_THREADS: '2'
+  MKL_NUM_THREADS: '2'
+  HF_HUB_DISABLE_TELEMETRY: '1'
+  TOKENIZERS_PARALLELISM: 'false'
+jobs:
+  semantic:
+    if: github.ref == 'refs/heads/experiment/run016-semantic-fault-intelligence'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Guard exact production artifact
+        run: test "$(git hash-object supabase/functions/submit-classified-complaint/v11_model.json)" = 4c850fd5c7339b38c6c7a6bd202557a3c0277c86
+      - name: Research integrity contracts and semantic annotation tests
+        run: node --test tools/ai_factory/arif/gate.test.mjs tools/ai_factory/arif/run011/narratives.test.mjs tools/ai_factory/arif/run012/extractor.test.mjs tools/ai_factory/arif/run013/diagnostics.test.mjs tools/ai_factory/arif/run014/dataset.test.mjs tools/ai_factory/arif/run016/semantic.test.mjs
+      - uses: actions/download-artifact@v4
+        with:
+          name: run010-research-only
+          path: frozen/run010
+          run-id: 47624851233
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: run011-narrative-pilot
+          path: frozen/run011
+          run-id: 47628308701
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: run012-research-only
+          path: frozen/run012
+          run-id: 47629244415
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: run014-classifier-evidence
+          path: frozen/run014
+          run-id: 47632952185
+          github-token: ${{ github.token }}
+      - name: Reproduce prior splits and prepare semantic supervision
+        run: |
+          node --experimental-strip-types tools/ai_factory/arif/run014/prepare.mjs
+          node --experimental-strip-types tools/ai_factory/arif/run016/prepare.mjs prepare
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned CPU dependencies
+        run: |
+          python -m pip install numpy==2.2.6 scipy==1.15.3 scikit-learn==1.6.1 joblib==1.5.1 threadpoolctl==3.6.0
+          python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+      - name: Test tagger contracts
+        run: python -m unittest discover -s tools/ai_factory/arif/run016 -p 'test_*.py'
+      - name: Train semantic heads and freeze validation-only selection
+        run: |
+          node --experimental-strip-types tools/ai_factory/arif/run016/prepare.mjs validation
+          python -u tools/ai_factory/arif/run016/study.py select
+      - name: Evaluate frozen selection and compare archived baselines
+        run: |
+          node --experimental-strip-types tools/ai_factory/arif/run016/prepare.mjs regression
+          python -u tools/ai_factory/arif/run016/study.py regression
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: run016-semantic-evidence
+          path: run016-output/
+          if-no-files-found: ignore
+          retention-days: 14
+  pretrained-probe:
+    if: github.ref == 'refs/heads/experiment/run016-semantic-fault-intelligence'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Prepare annotated matched probe data
+        run: |
+          mkdir -p semantic-probe
+          node --input-type=module -e 'import fs from "node:fs";import {buildSemantic} from "./tools/ai_factory/arif/run016/semantic.mjs";const {rows}=buildSemantic();for(const s of ["train","validation"])fs.writeFileSync("semantic-probe/"+s+".jsonl",rows.filter(r=>r.split===s).map(r=>JSON.stringify(r)).join("\n")+"\n");'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned probe dependencies
+        run: |
+          python -m pip install numpy==2.2.6 scipy==1.15.3 scikit-learn==1.6.1 transformers==4.51.3 huggingface-hub==0.30.2 safetensors==0.5.3 sentencepiece==0.2.0
+          python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+      - name: Compare matched bounded token-role probes
+        run: |
+          mkdir -p semantic-probe-output
+          for name in linear xlmr labse; do
+            if ! timeout 330s python -u tools/ai_factory/arif/run016/probe.py "$name"; then
+              printf '{"status":"unavailable","reason":"bounded CPU probe failed or timed out"}\n' > "semantic-probe-output/$name.json"
+              echo "SEMANTIC_PROBE $name unavailable"
+            fi
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: run016-pretrained-probes
+          path: semantic-probe-output/
+          if-no-files-found: ignore
+          retention-days: 14
