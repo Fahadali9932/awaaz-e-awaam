@@ -21,6 +21,12 @@ jobs:
           node-version: '24'
       - uses: actions/download-artifact@v4
         with:
+          name: run010-research-only
+          path: frozen/run010
+          run-id: 47624851233
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
           name: run011-narrative-pilot
           path: frozen/run011
           run-id: 47628308701
