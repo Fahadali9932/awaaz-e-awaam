@@ -1,0 +1,46 @@
+name: Controlled final20K routing gate
+on:
+  push:
+    branches: [release/final20k-controlled-routing]
+    paths: ['tools/ai_factory/arif/master-program/runtime/**','.github/workflows/final20k-controlled-routing.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/release/final20k-controlled-routing'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.4.5
+      - name: Verify exact production model
+        run: test "$(git hash-object supabase/functions/submit-classified-complaint/v11_model.json)" = 4c850fd5c7339b38c6c7a6bd202557a3c0277c86
+      - uses: actions/download-artifact@v4
+        with:
+          name: final20k-portability-evidence
+          path: runtime-verification
+          run-id: 47666822385
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: final20k-lightweight-wasm-evidence
+          path: runtime-verification
+          run-id: 47669531533
+          github-token: ${{ github.token }}
+      - name: Test agreement guard and compare actual V11 routing
+        run: deno run --allow-read --allow-write=runtime-verification tools/ai_factory/arif/master-program/runtime/test_controlled.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: final20k-controlled-routing-evidence
+          path: runtime-verification/controlled-*.json
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Enforce safety and quality gate
+        run: python -c "import json; r=json.load(open('runtime-verification/controlled-report.json')); assert r['controlled_routing_eligible'], r['blockers']"
