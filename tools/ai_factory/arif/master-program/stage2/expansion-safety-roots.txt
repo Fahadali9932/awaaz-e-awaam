@@ -1,0 +1,99 @@
+# Safety-only direct cases; unknown sources, jurisdiction and private faults.
+ambiguous|ghar ka fan nahi chalta meter input check nahi kia padosiyon ki supply ka bhi pata nahi
+ambiguous|sewer ki boo hai ya gas ki smell source identify nahi hua
+ambiguous|tanki khali hai private float valve atka hai ya public supply missing maloom nahi
+ambiguous|building ki deewar se tukra gira plaster tha ya structural concrete nahi pata
+ambiguous|bahar pole jhuka hai phone wire ki support hai ya bijli ki line pata nahi
+ambiguous|public path pe pani khara hai sewer se nikalta hai ya rain drain se nahi dekha
+ambiguous|chulha slow hai company pressure hai ya private burner blocked hai maloom nahi
+ambiguous|ghar ke bathroom se pani wapas aya public sewer choke hai ya private pipe inspect nahi hui
+ambiguous|market ke bags refuse hain ya maal delivery ka pata nahi koi pickup failure confirm nahi
+ambiguous|neighbour ne kaha imarat illegal hai approved plan kisi ne nahi dekha
+ambiguous|kal meter pe hiss thi gas ka tha ya electric meter mujhe bataya nahi
+ambiguous|ghar ki batti jhalmilati hai stabilizer ka fault ho sakta hai incoming reading nahi li
+ambiguous|road ki side mitti ka dher construction material hai ya stormwater blockage pata nahi
+ambiguous|mujhe sirf forward message mila ke supply band hai kaunsi utility hai detail nahi
+ambiguous|aaj subah nal se cloudy pani nikla public tap ka sample nahi liya storage tank bhi purani hai
+ambiguous|dukan ke bahar dhuan hai waste burn ho raha hai ya private generator source maloom nahi
+ambiguous|flat ki chhat tapakti hai private roof leak hai ya upper floor pipe source clear nahi
+ambiguous|road pe jo cover missing hai woh sewer chamber hai ya private access hatch pata nahi
+ambiguous|kal tak gas ki boo thi ab smell nahi repair hui hai ya nahi confirm nahi
+ambiguous|gali mein dhamak hui phir kuch log pareshan thay kya technical fault hai maloom nahi
+jurisdiction_unknown|cantonment boundary ke paas pavement damage hai road ka maintenance owner confirm nahi
+jurisdiction_unknown|private housing gate ke andar street lamp off hai society ya town council ka asset unknown
+jurisdiction_unknown|railway crossing ka concrete approach toot gaya owner railway hai ya municipality nahi pata
+jurisdiction_unknown|port ki boundary ke bahar storm channel block hai maintenance authority maloom nahi
+jurisdiction_unknown|Karachi se bahar town mein power failure hai local distributor ka naam maloom nahi
+jurisdiction_unknown|market association ka waste cage private contractor uthata hai ya SSWMB verify nahi
+jurisdiction_unknown|society ki main water branch board ko hand over hui thi ya nahi koi record nahi
+jurisdiction_unknown|gas meter ke label pe provider ka naam readable nahi area project territory mein confirm nahi
+jurisdiction_unknown|highway ke median ka concrete damage hai road owner national authority hai ya KMC pata nahi
+jurisdiction_unknown|construction special authority land mein hai kis regulator ka jurisdiction hai unclear
+jurisdiction_unknown|park ki damaged public ramp town committee ki duty hai ya KMC maintenance list nahi mili
+jurisdiction_unknown|housing scheme ki rainwater drain private network hai ya public asset register nahi dekha
+jurisdiction_unknown|footbridge station premises ki hai ya municipal bridge asset board missing
+jurisdiction_unknown|sewer inspection shaft private compound network ka hai ya KWSC line ka map nahi
+jurisdiction_unknown|shop frontage ke lamp ko private owner maintain karta hai ya municipal contractor maloom nahi
+out_of_scope|online seller ne used mobile ka refund nahi diya
+out_of_scope|bank app mera password reset nahi karta support branch chahiye
+out_of_scope|university hostel portal fee receipt accept nahi karta
+out_of_scope|private landlord security deposit wapas nahi kar raha structural fault koi nahi
+out_of_scope|private AC remote kharab hai electric supply normal
+out_of_scope|private filter cartridge replace karwani hai board ka water sample normal hai
+out_of_scope|private gas cylinder refill wala price zyada le raha hai public gas network theek
+out_of_scope|private bike puncture hai mechanic se jhagra hai road damage report nahi
+out_of_scope|school bus fee barh gayi administration se complaint hai
+out_of_scope|shop ke private shutter ka lock broken hai landlord repair nahi karwata
+out_of_scope|home internet ISP service down hai bijli aa rahi hai
+out_of_scope|online course payment deduct hui login access nahi mila
+out_of_scope|private toilet flush button toot gaya public sewer normal
+out_of_scope|parcel delivery late hui seller support chahiye
+out_of_scope|private contractor ne cosmetic painting adhuri chhori structural beam theek
+out_of_scope|washing machine ka private motor fail hai warranty claim chahiye
+out_of_scope|private hospital appointment cancel hui refund nahi mila
+out_of_scope|office supervisor leave approve nahi karta
+out_of_scope|mobile SIM registration pending hai telecom customer support chahiye
+out_of_scope|private furniture ki delivery mein chair damaged nikli
+ambiguous|Salam. Ghar ke kitchen mein ajeeb boo thi aur sab bahar aa gaye. Kisi ne kaha cylinder fitting hai doosray ne kaha meter line hai. Main khud fitting check nahi karna chahta. Source confirm nahi. Emergency safety guidance aur trained inspection chahiye.
+ambiguous|Mein subah shop kholne gaya to floor geela tha. Barish bhi hui thi aur private cooler bhi leak karta hai. Public sewer ke chamber ka level nahi dekha. Kisi ne kaha water main phati hai magar location par source nazar nahi aya. Pehle asal source clear karna hai.
+jurisdiction_unknown|Hamari nayi housing scheme ke andar paving damaged hai. Developer ne kaha municipal handover ho gaya magar residents ko koi document nahi mila. KMC aur society management dono ka naam liya ja raha hai. Road ownership confirm hone se pehle final department assign na ho.
+out_of_scope|Mere ghar ke private plumber ne bathroom ka handle replace kia lekin ab woh band nahi hota. Public nal ka pressure bilkul normal hai aur sewer ka koi issue nahi. Main us plumber ki service aur repair ke paison ki complaint kar raha hun, municipal network ki nahi.
+ambiguous|Mere ghar ka meter display blank hua tha magar pata nahi private prepaid device hai ya utility meter. Pados ke users se baat nahi ki aur incoming connection test nahi hua. Sirf is observation par power company ka fault confirm nahi.
+jurisdiction_unknown|market ke common garbage collection point ke bare mein association aur town office alag baat karte hain. Current collection contract ki copy nahi aur truck ki ownership maloom nahi. Waste jama hai lekin responsible service provider confirm nahi.
+# Explicit safety-only active fault roots for controlled multi-department compositions.
+root|e|public electric service line ka suspension fitting toot kar conductor unsupported hai
+root|e|shared distribution box ka input contact burnt hai connected shops par power absent
+root|e|utility pole ke outgoing phase ka fuse open hai poori row blackout hai
+root|e|company side meter input voltage drop sab connected houses mein ek sath hota hai
+root|e|electric network cable ki insulation pole par phat gai hai wire spark karti hai
+root|e|shared feeder output connector loose hai street ke utility meters repeatedly off
+root|r|KMC maintained public lane ki asphalt edge gir kar deep drop bana rahi hai
+root|r|KMC public walkway ke paver joint par raised concrete ridge bani hai
+root|r|KMC stormwater inlet ka outlet packed silt se blocked hai clean rainwater rukta hai
+root|r|KMC public footbridge ki safety rail ke attachment bolts nikal gaye
+root|r|KMC municipal lamp fixture ka mounting head broken hai lamp off hai
+root|r|KMC public ramp ki landing plate bend hai wheelchair ka wheel atakta hai
+root|w|public water distribution main ke cracked union se pressure leak hai
+root|w|public sewer inspection shaft ka cover frame toot kar chamber mein gir gaya
+root|w|water board direct tap par cloudy gritty water nikalta hai common main affected
+root|w|sewer board ka outlet jam hai black wastewater chamber se bahar aa raha hai
+root|w|public supply branch ka valve stuck hai connected gharon ke nal dry
+root|w|water board ki street main ka socket open hai clear paani zameen par beh raha
+root|b|building ki approved roof line se bahar unauthorized structural room cast ho raha hai
+root|b|occupied imarat ki main support column mein deep splitting aur exposed steel hai
+root|b|stop work notice ke bawajood additional concrete floor ki casting shuru hai
+root|b|approved parking bays par unauthorized load bearing rooms construct ho rahe hain
+root|b|building ki staircase supporting beam bend hai concrete tukray girte hain
+root|b|sanctioned fire exit ko unauthorized masonry wall se permanently band kiya gaya
+root|g|SSGC ki street gas line ka threaded union leak hai source confirmed
+root|g|public natural gas regulator ka outlet zero hai sab linked meters inactive
+root|g|gas utility pipe excavation ke paas damaged hai joint se risao confirmed
+root|g|company meter inlet pressure sari row ke liye meal time par collapse karta hai
+root|g|street gas branch ka valve spindle jam hai linked houses ko supply absent
+root|g|public gas service riser ki damaged seal se hiss aur smell aa rahi hai
+root|s|municipal refuse lifting vehicle designated filled cage ko empty nahi karta
+root|s|public market ke rotten food waste bags pickup misses se sar rahe hain
+root|s|municipal street sweeper public school approach ka litter collect nahi karta
+root|s|garbage collection truck public lane par waste gira kar cleanup kiye baghair gaya
+root|s|public household refuse point par purani bags ko uthane ki bajaye jalaya jata hai
+root|s|municipal waste contractor public transfer container ka full load kayi visits se skip karta hai
