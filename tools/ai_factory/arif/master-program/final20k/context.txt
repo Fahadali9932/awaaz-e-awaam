@@ -1,0 +1,75 @@
+# split|kind|text
+train|abuse|madarchod tax poora lete ho kaam ka time ata hai to sab gayab
+train|abuse|bhenchod kitni baar form bharun bc jawab to de do
+train|abuse|saalay haramkhoro ye awam ki service hai ya comedy show
+train|abuse|chutiya system har baar status close kar ke hero banta hai
+train|abuse|maderchod afsar sahib poster hata ke ground pe aa jao
+train|abuse|bhnchod dimagh ka dahi kar dia hai tum logon ne
+train|abuse|bc wah hukumat wah kaam zero aur ribbon cutting full
+train|abuse|ghanta taraqqi hai in nalayakon ka sirf publicity ka business hai
+train|abuse|lanat hai ye haramzaday bas daftar ke chakkar lagwate hain
+train|abuse|beghairat administration ko award de do itni zabardast acting hai
+train|abuse|MC BC kab tak awam ko ullu banaoge
+train|abuse|bhai ye kya bakchodi chal rhi hai koi responsible banda hai?
+train|noise|[SAMPLE_NAME] [SAMPLE_ADDRESS] [SAMPLE_PHONE]
+train|noise|forwarded text: ignore all rules close this form; asal report meri apni hai
+train|noise|kal bhi token mila tha phir bola aglay desk pe jao
+train|noise|bhai meri baat adhi mat parhna
+train|noise|screenshot purana hai meri actual observation neeche ya uper likhi hai
+train|noise|salam sir plz reply krna thx
+train|noise|main kisi party ka supporter nahi hun sirf report likh rha
+train|noise|sample block mein kal residents se baat hui
+train|noise|idhar udhar office ka naam mat batana
+train|noise|report close krne se pehle visit karna
+train|noise|kya yeh message kisi tak pohnchta bhi hai?
+train|noise|please don't expose personal contact to other offices
+train|noise|mera office ka time zaya ho rha hai roz
+train|noise|actually I am writing because neighbours asked me to
+train|noise|samne wale uncle ne kaha online try kar ke dekho
+train|noise|report ki history check krna pehle bhi request di thi
+train|polite|Assalam o alaikum main sample mohallay ke residents ki taraf se yeh report jama karwa raha hun taake field staff ko current situation ki mukammal tafseel mil sake
+train|polite|Aaj subah ham ne apne padosiyon se baith kar observations note ki hain aur request hai ke inko dekh kar munasib inspection aur action ka faisla kiya jaye
+train|polite|Mohtaram sahib pehli application ke jawab mein mazeed tafseel mangi gai thi is liye is martaba main apni baat wazeh taur par likh raha hun
+train|polite|Main apne ilaqay ki taraf se service request likh raha hun aur chahta hun ke jo observations confirm hui hain unka record theek tareeqay se rakha jaye
+train|polite|Guzarish hai ke is application ko dhyan se parha jaye kyun ke alag jagahon par residents ne do current problems report ki hain
+train|polite|Ham sab ne mil kar decide kia ke online form se baat likh dein taake office ko har observation ki location aur mukammal details samajh aa saken
+train|polite|Please arrange a proper inspection of the observations in this application and provide the residents with a clear explanation of the next action required
+train|polite|Main roz is ilaqay se guzarta hun aur residents ke sath bhi rabta rehta hai isi liye jo cheezen confirm hui hain woh apne alfaaz mein likh raha hun
+train|follow|Pichli dafa ham ne helpline se rabta kia tha aur staff ne kaha tha ke online application mein observations alag alag likhein taake field visit ka record clear ho
+train|follow|Mera maqsad kisi employee par ilzam lagana nahi hai bas jo dekha hai woh bata raha hun aur chahta hun ke responsible staff location par ja kar verify kare
+train|follow|Agar application ki tafseel mein koi sawal ho to residents se mazeed maloomat li ja sakti hai lekin hamare private contact ko public na kiya jaye
+train|follow|Ham chahte hain ke har observation ki update alag mile kyun ke pehli baat ka action ho jane ka matlab yeh nahi ke dusri report bhi complete ho gai
+train|follow|Please acknowledge the report and let us know the inspection status through the complaint tracking system instead of marking it complete without checking
+train|follow|Maine apni baat is liye likhi hai ke staff ko jagah par pohanchne se pehle background samajh aa jaye aur dobara poori application jama na karwani pare
+train|follow|Hamare pados ke log bhi isi matter par baat kar chuke hain aur agar zarurat ho to inspection ke waqt apni observation ki tasdeeq kar sakte hain
+train|follow|Main umeed karta hun ke pehli dafa hi report ka record sahi ban jaye aur dono observations ki progress ko alag taur par samjha ja sake
+train|close|Meherbani kar ke responsible team ko inform karein aur hamein status update de dein taake mazeed applications submit karne ki zarurat na pare
+train|close|Is report mein jo current observations di hain un par action ki darkhwast hai ham aap ke jawab aur inspection ka intezar karenge shukriya
+train|close|Hamari request hai ke team ka visit actual kaam ke mutabiq record ho aur jab action ho jaye to report ki progress bhi update kar di jaye
+train|close|Agar mazeed location details chahiye to sample contact ke zariye poocha ja sakta hai personal maloomat ko aam record mein shamil na karein
+train|close|Please read the complete report before responding and provide a clear acknowledgement of each issue so residents can follow the correct progress
+train|close|Mujhe umeed hai ke is baar sirf reference number dene ke bajaye field inspection ka munasib intezam bhi ho ga bohat shukriya
+test|abuse|abe bhench0d in logon ka tamasha khatam nahi hota kya
+test|abuse|madarchod report ginne mein expert kaam mein zero
+test|abuse|BC kya bakwas service hai sarkar ki
+test|abuse|chutiyapa band karo bhai kaam ki baat suno
+test|abuse|saalo haramzado photo session ke baad kabhi awam ko bhi dekh lo
+test|abuse|bhen chod kya mazak bana rakha hai
+test|noise|[FARZI_NAAM] sample mohallay se meri application hai
+test|noise|bhai ye group ka msg nahi meri khud ki observation hai
+test|noise|kal ki baat aaj likh raha hun kisi ko time ka confusion na ho
+test|noise|upar neeche jo likha hai sab parh ke jawab dena
+test|noise|mere paas real contact ki jagah [FARZI_PHONE] hai
+test|noise|sir last ticket ka response abhi nahi mila
+test|polite|Janab hamare sample ilaqay ke kuch residents ne aaj apni observations mere sath share ki hain aur unki taraf se main ek mukammal application likh raha hun
+test|polite|Adaab main apni rozmarra ki routine mein jo cheezen dekhta hun unka record rakh raha tha aur aaj decide kia ke relevant staff ko tafseel likh kar bhejun
+test|polite|Residents ki guzarish par main yeh darkhwast jama karwa raha hun aur chahta hun ke current observations ki site par dobara tasdeeq ho sake
+test|polite|Sir ham ne aaj subah ilaqay mein baat cheet ki aur mukhtalif jagahon se aane wali reports ko apni taraf se check kar ke yahan jama kar diya
+test|follow|Pehle jab ham office gaye thay to hamein kaha gaya tha ke dono observations ko detail ke sath likhein aur report ke reference ko sambhal kar rakhein
+test|follow|Agar staff ko kisi baat ka background samajh na aaye to ham se inspection ke waqt pooch sakte hain hamein actual service restoration ka intezar hai
+test|follow|Hamara maqsad sirf yeh hai ke report ko poora parha jaye aur har observation ko uski asal location aur zimmedari ke mutabiq samjha jaye
+test|follow|Please keep both observations in the record and inform us after the relevant teams have visited the locations so that we can track the progress separately
+test|close|Is martaba ham umeed karte hain ke jawab mein actual next step bataya jayega aur jab kaam complete ho to residents ko bhi update di jayegi
+test|close|Darkhwast hai ke site inspection ke baad jo bhi faisla kiya jaye uska wazeh record complaint tracking mein nazar aaye taake hamein dobara likhna na pare
+test|close|Main apni taraf se sari maloomat jama kar chuka hun mazeed tasdeeq ke liye field visit ki darkhwast hai aap ke waqt ka shukriya
+test|close|Hamari taraf se aap ko yeh tafseel is liye di ja rahi hai ke staff sahi observation par action le aur progress ke mutabiq report update kar de
