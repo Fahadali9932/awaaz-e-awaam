@@ -1,0 +1,82 @@
+name: Run015 Stage 2B dual recovery
+on:
+  push:
+    branches: [experiment/run015-dual-recovery]
+    paths: ['tools/ai_factory/arif/run015/**', '.github/workflows/run015-dual-recovery.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: run015-dual-recovery
+  cancel-in-progress: false
+env:
+  PYTHONHASHSEED: '15026'
+  OPENBLAS_NUM_THREADS: '2'
+  OMP_NUM_THREADS: '2'
+  MKL_NUM_THREADS: '2'
+jobs:
+  recover:
+    if: github.ref == 'refs/heads/experiment/run015-dual-recovery'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify unchanged production model
+        run: test "$(git hash-object supabase/functions/submit-classified-complaint/v11_model.json)" = 4c850fd5c7339b38c6c7a6bd202557a3c0277c86
+      - name: Run research integrity contracts
+        run: node --test tools/ai_factory/arif/gate.test.mjs tools/ai_factory/arif/run011/narratives.test.mjs tools/ai_factory/arif/run012/extractor.test.mjs tools/ai_factory/arif/run013/diagnostics.test.mjs tools/ai_factory/arif/run014/dataset.test.mjs
+      - uses: actions/download-artifact@v4
+        with:
+          name: run010-research-only
+          path: frozen/run010
+          run-id: 47624851233
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: run011-narrative-pilot
+          path: frozen/run011
+          run-id: 47628308701
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: run012-research-only
+          path: frozen/run012
+          run-id: 47629244415
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: run014-classifier-evidence
+          path: frozen/run014
+          run-id: 47632952185
+          github-token: ${{ github.token }}
+      - name: Reproduce exact datasets
+        run: node --experimental-strip-types tools/ai_factory/arif/run014/prepare.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned CPU dependencies
+        run: python -m pip install numpy==2.2.6 scipy==1.15.3 scikit-learn==1.6.1 joblib==1.5.1 threadpoolctl==3.6.0
+      - name: Verify dual-recovery behavior
+        run: python -m unittest discover -s tools/ai_factory/arif/run015 -p 'test_*.py'
+      - name: Generate validation-only frozen signals
+        run: node --experimental-strip-types tools/ai_factory/arif/run015/signals.mjs validation
+      - name: Train small heads, diagnose and freeze validation selection
+        run: python -u tools/ai_factory/arif/run015/recover.py select
+      - name: Evaluate frozen candidates on regression signals
+        run: |
+          node --experimental-strip-types tools/ai_factory/arif/run015/signals.mjs regression
+          python -u tools/ai_factory/arif/run015/recover.py regression
+      - name: Archive diagnostic evidence and small heads
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: run015-dual-recovery-evidence
+          path: run015-output/
+          if-no-files-found: ignore
+          retention-days: 14
