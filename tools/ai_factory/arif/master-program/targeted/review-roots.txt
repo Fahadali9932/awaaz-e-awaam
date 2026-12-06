@@ -1,0 +1,67 @@
+# Split-specific independently written uncertainty and irrelevant source examples. split|role|text
+train|uncertain|room ki roshni achanak band hui magar main supply check nahi hui switch ka bhi pata nahi
+train|uncertain|nal se thora pani aya private filter choke ho sakta hai board source check nahi hua
+train|uncertain|bahar jo pipe se smell hai us ka malik aur andar ka material maloom nahi
+train|uncertain|wall ka rang utar raha hai plaster hai ya load bearing damage inspection chahiye
+train|uncertain|sadak ke malik ka record nahi society ke gate se lagti hai
+train|uncertain|market mein boriyan pari hain kachra hai ya delivery ka saman dekh nahi sakay
+train|uncertain|ghar ke andar alarm baj raha hai kis utility ka alarm hai samajh nahi aya
+train|uncertain|raat ko pipe mein awaaz thi gas ya water ya private installation nahi pata
+train|uncertain|bas forwarded message mein koi blockage batata hai actual asset maloom nahi
+train|uncertain|ghar mein pani ke sath boo hai private storage saaf nahi ki thi public source verify nahi
+train|uncertain|neighbour ke mutabiq naqsha nahi hai lekin papers dekhe nahi
+train|uncertain|rasta geela mila source barish tanker ya public line pata nahi
+train|uncertain|building ke paas taar hai internet ya company ki current line identify nahi
+train|uncertain|gali ka bulb private shop ne lagaya tha ya public authority ne maloom nahi
+train|uncertain|mere heater ka flame kam hai meter input aur private valve dono unchecked
+train|uncertain|private bathroom overflow hua tha public chamber ki halat dekhi nahi
+train|uncertain|purani complaint ka status clear nahi fault ab bhi hai ya solve hua nahi pata
+train|uncertain|sab log keh rahe hain masla hai magar meri report mein actual technical detail nahi
+train|uncertain|pipeline road ki khudai mein nazar aayi uska function maloom nahi
+train|uncertain|doosray district mein service problem hai zimmedar provider confirm nahi
+train|context|mobile ki screen crack hai private repair shop bill zyada mangti hai
+train|context|personal internet subscription ki payment accept nahi ho rahi
+train|context|private fridge ki cooling kam hai warranty wala jawab nahi deta
+train|context|mere ghar ke extension board ka switch toot gaya baqi utility supply normal hai
+train|context|private basin ki tap handle gum hui municipal line theek hai
+train|context|private gas cylinder ki booking cancel hui public gas line ka fault nahi
+train|context|student portal par semester result download nahi hota
+train|context|bank card machine ne receipt nahi di personal transaction dispute hai
+train|context|private bike ka tyre leak hai workshop paisay wapas nahi karti
+train|context|ghar ka washing machine belt toot gaya electricity input theek hai
+train|context|private rented room ki paint ka rang pasand nahi structural complaint nahi
+train|context|courier company parcel kisi aur address par de gai
+train|context|private store ke AC remote ka button kharab hai
+train|context|school ki private transport subscription renew nahi ho rahi
+train|context|shukriya staff ne kaam kar dia ab koi masla nahi
+calibration|uncertain|lift ruk gayi building equipment hai ya electricity input pata nahi inspection nahi hui
+calibration|uncertain|tanki ka level kam hai personal pipe blockage aur board line mein se source maloom nahi
+calibration|uncertain|gas smell corridor mein hai private cylinder ya main service location unknown
+calibration|uncertain|pul railway ya city authority ka asset hai identify nahi hua
+calibration|uncertain|deewar ki lakeer dekh kar structural fault assume nahi kar sakta
+calibration|uncertain|kisi ne refuse collection ke bare mein kaha magar actual pickup schedule dekha nahi
+calibration|context|private laptop ki battery replacement ka warranty claim reject hua
+calibration|context|mere private toilet ka seat cover crack hua public sewer normal hai
+calibration|context|personal delivery order ka discount apply nahi hota
+calibration|context|landlord se private room ke curtain par disagreement hai
+calibration|context|aaj koi naya fault nahi staff ko shukriya
+fresh|uncertain|meter ke qareeb thori awaz hai electricity equipment ka source confirm nahi
+fresh|uncertain|floor par geela nishan hai private bathroom pipe ya sewer board ka leak inspect nahi hua
+fresh|uncertain|pados ne report ki gas smell hai magar uske cylinder aur company pipe dono check nahi
+fresh|uncertain|gate ke bahar road patch kis authority ki custody hai paperwork dekha nahi
+fresh|uncertain|balcony se powder gir raha hai paint ki layer ya structural slab ki halat clear nahi
+fresh|uncertain|boriyan public corner par rakhi hain pickup hona tha ya private delivery hai pata nahi
+fresh|uncertain|do ilaqon mein alag reports suni hain service provider aur real fault ki tafseel nahi
+fresh|uncertain|tanki ka valve aur supply pressure dono test nahi kiye isliye source maloom nahi
+fresh|uncertain|street pole par dark cable latki hai telecom aur power line mein farq pehchan nahi
+fresh|uncertain|afwah thi building ka approval nahi hua lekin official document confirm nahi
+fresh|context|private microwave ka timer button kaam nahi karta power supply normal hai
+fresh|context|personal broadband router ka login password reset karna hai
+fresh|context|private cylinder delivery wale ne advance refund nahi kia
+fresh|context|mere phone ki screen warranty mein replace nahi ho rahi
+fresh|context|college portal mein assignment upload error hai
+fresh|context|personal kitchen tap handle loose hai board main supply bilkul normal hai
+fresh|context|private bedroom fan ka bearing kharab hai incoming meter aur baki lights theek hain
+fresh|context|private courier ne mera parcel return kar dia
+fresh|context|gym ki private membership fees ka dispute hai
+fresh|context|aaj sari services normal hain main sirf pehli report ka shukriya ada kar raha hun
