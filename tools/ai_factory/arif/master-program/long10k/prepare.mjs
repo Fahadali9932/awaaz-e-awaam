@@ -115,7 +115,7 @@ function add(split,category,issueBlocks,i){
  const n=words(text),key=normalize(text);
  // Every accepted row contains an abusive/sarcastic blame context, 100–200 words, >=2 issue mentions.
  const issues=issueBlocks.flat().filter(q=>q.id||q.status==='consequence').length;
- if(n<100||n>200||issues<2||seen.has(key)||fps.has(fp(text))){excluded[split]=(excluded[split]??0)+1;return false;}
+ if(n<100||n>200||key.split(' ').filter(Boolean).length>200||issues<2||seen.has(key)||fps.has(fp(text))){excluded[split]=(excluded[split]??0)+1;return false;}
  const expected=[...new Set(spans.filter(s=>s.status==='affirmed').map(s=>s.department))].sort(),needs_review=expected.length===0||expected.length>2||spans.some(s=>s.status==='uncertain');
  const ids=[...new Set(issueBlocks.flat().map(x=>x.id??x.root).filter(Boolean))];
  const relations=relationPending.map(([r,to])=>({from:rootMap.get(r),to,type:'causes_consequence'}));
