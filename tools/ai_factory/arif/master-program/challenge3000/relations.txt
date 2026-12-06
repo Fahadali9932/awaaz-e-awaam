@@ -1,0 +1,67 @@
+# kind|id|department (or n)|source fault or uncertainty|effect (causal only)
+causal|ce1|e|hamari street ke utility feeder se current supply band ho gai hai|isi liye private pani ki motor nahi chalti board ke direct nal mein pani aa raha hai
+causal|ce2|e|power company ke transformer ka outgoing fuse fail hai connected market blackout mein hai|isi wajah se freezer aur electric shutter ruk gaye private appliances ka alag fault nahi
+causal|ce3|e|bijli company ki common supply ka voltage sab meters par bahut neeche hai|isi sabab ghar ki private booster pump pani nahi chadha pa rahi public main supply theek hai
+causal|cr1|r|KMC ka barsati nala mitti se block hua hai|is se saaf rainwater road par khara hai water main leak ya sewer overflow nahi
+causal|cr2|r|KMC footbridge ki pedestrian slab toot gai hai|isi liye log saath ki road par paidal ja rahe hain koi alag electric fault nahi
+causal|cr3|r|KMC owned street lamp ki fixture toot gai hai|isi wajah se public corner andhera hai gharon ki electric supply normal hai
+causal|cw1|w|water board ki public branch ka joint toot kar pani baha raha hai|isi liye road geeli hai asphalt apni jagah theek hai
+causal|cw2|w|public sewer chamber ka outlet choke hai sewage upar nikalti hai|isi se badboo hai garbage pickup ka koi alag fault nahi
+causal|cw3|w|board ki public supply valve jam hai saari gali ke nal dry hain|isi liye private pump dry chal rahi thi pump ki kharabi confirm nahi
+causal|cg1|g|SSGC common branch ka gas pressure zero hai sab meter input band hain|isi liye private geyser pani garam nahi karta water board supply normal hai
+causal|cg2|g|gas utility ke street pipe ke joint par confirmed leakage hai|isi wajah se market walay source se door reh rahe hain road ka koi alag nuqsan nahi
+causal|cg3|g|company gas regulator ka output band hai linked homes ko supply nahi|isi liye gas powered private appliance ka burner off hai appliance khud theek hai
+causal|cs1|s|municipal refuse ke bags pickup na hone se public point par phat gaye hain|isi liye footpath par solid kooda phela hai concrete khud nahi toota
+causal|cs2|s|public garbage heap jalaya ja raha hai collection crew nahi aya|isi wajah se electric pole dhuen mein nazar nahi aata line theek chal rahi hai
+causal|cs3|s|municipal waste container kai din se empty nahi hua hai|isi liye pados ki building mein badboo aa rahi hai imarat ka structural fault nahi
+causal|cb1|b|occupied imarat ki structural balcony slab se concrete gir rahi hai|isi liye neeche public road ka kona avoid karte hain road ka alag nuqsan nahi
+causal|cb2|b|approved plan ke baghair building ki parking mein structural rooms banaye gaye|isi liye residents parking ka space kho rahe hain municipal road theek hai
+causal|cb3|b|building ki main supporting stair beam crack ho kar jhuk gai hai|isi liye affected staircase ka rasta band hai electric supply ka fault nahi
+ambiguous|u01|n|ghar mein voltage kam hai pados ke meter ki reading maloom nahi private stabilizer bhi check nahi hua
+ambiguous|u02|n|washroom mein ulta pani aata hai private plumbing ya public sewer ka source confirm nahi
+ambiguous|u03|n|chulhay ki taraf smell ati hai cylinder ya gas company pipe ka pata nahi
+ambiguous|u04|n|sadak tuti hai lekin society town ya cantonment mein se owner kaun hai maloom nahi
+ambiguous|u05|n|building ki deewar par mark dekha plaster hai ya structural crack kisi ne check nahi kia
+ambiguous|u06|n|kachray ke bags dekhe pickup miss hua ya abhi abhi private contractor ne rakhe pata nahi
+ambiguous|u07|n|road par liquid hai barish sewer leak ya kisi tanker se gira maloom nahi
+ambiguous|u08|n|pole se cable jhoolti hai telecom hai ya electric network pehchan nahi
+ambiguous|u09|n|ghar ki tanki khali hai private float valve ya public supply ka issue confirm nahi
+ambiguous|u10|n|neighbour ne kaha building illegal hai magar approved drawing kisi ke paas nahi
+ambiguous|u11|n|mujhe kaha gaya utility meter kharab hai kis service ka meter aur fault kya hai maloom nahi
+ambiguous|u12|n|lamp band hai private society ka hai ya KMC asset maloom nahi
+ambiguous|u13|n|kisi aur shehar mein electric supply ka issue hai actual utility owner pata nahi
+ambiguous|u14|n|kal raat koi awaz aayi gas pipe thi ya water pipe mujhe ilm nahi
+ambiguous|u15|n|mohallay mein masla hai sab naraz hain lekin kis service ka fault hai nahi pata
+ambiguous|u16|n|mera pump rukta hai kabhi chalta hai input electricity aur pani dono check nahi kiye
+ambiguous|u17|n|public passage mein debris hai road repair waste hai ya private construction ka maloom nahi
+ambiguous|u18|n|gas burner slow hai private regulator ya company pressure ka source unknown hai
+ambiguous|u19|n|kisi ko badboo aati hai koi kehta sewage hai koi kehta refuse source dekha nahi
+ambiguous|u20|n|building ki chhat se kuch gira paint tha ya load bearing slab ka tukra verify nahi
+ambiguous|u21|n|ghar mein light nahi pados ka status maloom nahi breaker ka bhi pata nahi
+ambiguous|u22|n|rainwater drain kis authority ka hai asset ownership unclear hai
+ambiguous|u23|n|someone said something broke in the street but I have not seen any fault
+ambiguous|u24|n|meter ke paas awaaz hai electric equipment hai gas regulator hai ya private device identify nahi
+outscope|o01|n|private internet company ka package renew nahi hua
+outscope|o02|n|mere private refrigerator ka compressor warranty mein repair nahi kar rahe
+outscope|o03|n|college ke exam portal ka password reset nahi hota
+outscope|o04|n|shop ne private mobile charger ka refund dene se inkar kia
+outscope|o05|n|mera rent landlord ne barha diya building safety ka issue nahi
+outscope|o06|n|private gas cylinder vendor ne booking deliver nahi ki
+outscope|o07|n|meri bike ke puncture ki repair ka mechanic bill dispute hai
+outscope|o08|n|bank app ka personal account statement download nahi hota
+outscope|o09|n|private school van ki transport fee ka jhagra hai
+outscope|o10|n|private ghar ka switch faulty hai meter input aur public supply normal hain
+outscope|o11|n|private kitchen faucet ka handle toot gaya board line theek hai
+outscope|o12|n|ghar ke private stove burner ki safai aur replacement chahiye gas supply normal hai
+none|n01|n|bijli ka kal ka outage ab resolve ho gaya sab meters normal hain
+none|n02|n|water board ka purana leak repair hua ab supply theek hai
+none|n03|n|kachray ka pichla pile kal uth gaya aaj koi shikayat nahi
+none|n04|n|KMC road patch ab theek hai koi naya khadda nahi
+none|n05|n|gas supply pressure ka purana masla solve ho gaya
+none|n06|n|building ka plan approved hai koi illegal construction nahi
+none|n07|n|yeh afwah ghalat hai ke public sewer se pani nikal raha hai
+none|n08|n|electric pole girne ki baat bilkul ghalat hai pole theek hai
+none|n09|n|municipal lamp band hone ki pehli complaint close hui lamp ab jal raha hai
+none|n10|n|salam meri taraf se sab departments ka shukriya koi current issue nahi
+none|n11|n|kisi ne gas leak ka zikr kia magar utility staff ne inspect kar ke confirm kia koi leak nahi
+none|n12|n|building ki old structural repair complete hai naya damage report nahi kar raha
