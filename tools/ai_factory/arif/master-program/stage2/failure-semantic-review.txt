@@ -1,0 +1,19 @@
+# Case-specific second-pass review of the 16 previously exposed synthetic validation failures
+Source: exact workflow 47641143206, failure job 146055589558. Only previously printed synthetic Run011/014 cases reviewed; original frozen expected labels unchanged. AI reviewer is not independent. Full 200 semantic review not yet complete.
+id|judgment|cause/qualification
+validation_narrative-55|confirmed_model_failure|Road asphalt active, gas meter fault expressly denied; false SSGC from negated mention.
+validation_narrative-58|role_annotation_issue_and_model_failure|Footpath active; garbage pickup explicitly not complained about, so negated rather than resolved; false SSWMB.
+validation_narrative-63|confirmed_model_failure|Public manhole structural cover failure is sewer-network issue within scope; construction notice accusation denied; empty label and review miss KWSC.
+validation_narrative-46|confirmed_model_failure|Large road hole active; water leak expressly repaired; wrong KWSC and false hold.
+validation_narrative-86|confirmed_model_failure|Asphalt and public footpath failures both same municipal domain; correct KMC unnecessarily held within scope.
+validation_narrative-22|confirmed_model_failure|Garbage receptacle waste spilled into path; SSWMB plausible, not road surface defect; empty prediction and hold.
+validation_narrative-80|confirmed_model_failure|Gas supply valve defect and uncollected municipal waste two independent faults; missed SSWMB.
+validation_narrative-89|confirmed_unsafe_auto|Contaminated public water, construction despite stop-work notice, missed waste pickup three separate faults; auto SSWMB unsafe.
+validation_narrative-98|confirmed_model_failure|Accumulated waste smoke obscures pole; no electrical hardware defect; KE extra and SSWMB missed.
+validation_narrative-51|confirmed_model_failure|Municipal lamp dark; beam crack explicitly denied; false SBCA, missed KMC within project scope.
+validation_narrative-62|role_annotation_issue_and_model_failure|Manhole cover active; approved construction is denial/no violation, not necessarily previously repaired; false SBCA.
+validation_new-92|confirmed_model_failure|Public electricity outage current, gas leak explicitly denied; SSGC extra.
+validation_new-289|confirmed_model_failure|Power outage causes private pump to stop; KE should not be suppressed; empty labels held.
+validation_new-218|confirmed_model_failure|Unauthorized extension and missed sanitation truck independent; both lost and held.
+validation_new-156|category_annotation_issue_and_model_failure|Walkway damage active; waste pickup report explicitly resolved, not generic negation; KMC lost and held.
+validation_new-65|confirmed_model_failure|Utility cable hazard explicitly denied; asphalt damage active; wrong KE, missed municipal road.
