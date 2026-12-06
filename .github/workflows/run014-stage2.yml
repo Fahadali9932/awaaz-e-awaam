@@ -1,0 +1,104 @@
+name: Run014 Stage 2 controlled classifier learning
+on:
+  push:
+    branches: [experiment/run014-stage2-controlled-learning]
+    paths: ['tools/ai_factory/arif/run014/**', '.github/workflows/run014-stage2.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: run014-stage2
+  cancel-in-progress: true
+env:
+  PYTHONHASHSEED: '14026'
+  OPENBLAS_NUM_THREADS: '2'
+  OMP_NUM_THREADS: '2'
+  MKL_NUM_THREADS: '2'
+  HF_HUB_DISABLE_TELEMETRY: '1'
+  TOKENIZERS_PARALLELISM: 'false'
+jobs:
+  compare:
+    if: github.ref == 'refs/heads/experiment/run014-stage2-controlled-learning'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Guard exact production artifact
+        run: test "$(git hash-object supabase/functions/submit-classified-complaint/v11_model.json)" = 4c850fd5c7339b38c6c7a6bd202557a3c0277c86
+      - name: Research integrity and new dataset tests
+        run: node --test tools/ai_factory/arif/gate.test.mjs tools/ai_factory/arif/run011/narratives.test.mjs tools/ai_factory/arif/run012/extractor.test.mjs tools/ai_factory/arif/run013/diagnostics.test.mjs tools/ai_factory/arif/run014/dataset.test.mjs
+      - uses: actions/download-artifact@v4
+        with:
+          name: run010-research-only
+          path: frozen/run010
+          run-id: 47624851233
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: run011-narrative-pilot
+          path: frozen/run011
+          run-id: 47628308701
+          github-token: ${{ github.token }}
+      - name: Prepare audited frozen datasets and baseline
+        run: node --experimental-strip-types tools/ai_factory/arif/run014/prepare.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned CPU dependencies
+        run: |
+          python -m pip install numpy==2.2.6 scipy==1.15.3 scikit-learn==1.6.1 joblib==1.5.1 threadpoolctl==3.6.0
+          python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+      - name: Train matched architectures, compare augmentations, evaluate frozen selection
+        run: python -u tools/ai_factory/arif/run014/train.py
+      - name: Archive aggregate evidence and model checkpoints
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: run014-classifier-evidence
+          path: stage2-output/
+          if-no-files-found: ignore
+          retention-days: 14
+  pretrained-probe:
+    if: github.ref == 'refs/heads/experiment/run014-stage2-controlled-learning'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Prepare same synthetic probe data without private records
+        run: |
+          mkdir -p stage2-probe
+          node --input-type=module -e 'import fs from "node:fs";import {buildStudy} from "./tools/ai_factory/arif/run014/dataset.mjs";const {rows}=buildStudy();for(const split of ["train","validation"])fs.writeFileSync("stage2-probe/"+split+".jsonl",rows.filter(r=>r.split===split).map(r=>JSON.stringify(r)).join("\n")+"\n");'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned CPU probe dependencies
+        run: |
+          python -m pip install numpy==2.2.6 scipy==1.15.3 scikit-learn==1.6.1 transformers==4.51.3 huggingface-hub==0.30.2 safetensors==0.5.3 sentencepiece==0.2.0
+          python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+      - name: Run matched TF-IDF and bounded frozen-model probes
+        run: |
+          mkdir -p stage2-probe-output
+          for name in tfidf muril minilm; do
+            if ! timeout 330s python -u tools/ai_factory/arif/run014/probe.py "$name"; then
+              printf '{"status":"unavailable","reason":"bounded CPU probe failed or timed out"}\n' > "stage2-probe-output/$name.json"
+              echo "PRETRAINED_PROBE $name unavailable"
+            fi
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: run014-pretrained-probes
+          path: stage2-probe-output/
+          if-no-files-found: ignore
+          retention-days: 14
