@@ -1,0 +1,24 @@
+name: Verify live Final20K hosted inference
+on:
+  push:
+    branches: [release/final20k-hosted-staging]
+    paths: ['.github/workflows/final20k-hosted-smoke.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/release/final20k-hosted-staging'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Invoke the deployed synthetic-only runtime
+        run: |
+          curl --fail-with-body --silent --show-error --max-time 45 https://jvbulmmdwovtgaxojxhn.supabase.co/functions/v1/final20k-runtime-selftest -o /tmp/hosted-final20k.json
+          cat /tmp/hosted-final20k.json
+          python -c "import json; r=json.load(open('/tmp/hosted-final20k.json')); assert r['ok'] and r['model_sha']=='922fa9e086f45e3798158209448e2d4be12c2b92c2177e5d919587dffa1b5fb8' and r['cases']==12 and r['matched']==12; print('HOSTED_SELFTEST_PASS')"
+      - name: Confirm existing intake endpoint responds
+        run: |
+          code=$(curl --silent --show-error --max-time 15 -X OPTIONS -o /dev/null -w '%{http_code}' https://jvbulmmdwovtgaxojxhn.supabase.co/functions/v1/submit-classified-complaint)
+          echo "INTAKE_HTTP $code"
+          test "$code" = 200 || test "$code" = 204
