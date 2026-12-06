@@ -1,0 +1,78 @@
+name: Master research Stage 2A and 2B linguistic and failure intelligence
+on:
+  push:
+    branches: [research/master-program-stage2-3]
+    paths: ['tools/ai_factory/arif/master-program/stage2/corpus_screen.py', 'tools/ai_factory/arif/master-program/stage2/failure_intelligence.mjs', '.github/workflows/master-stage2ab.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  corpus:
+    if: github.ref == 'refs/heads/research/master-program-stage2-3'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install bounded XLSX parser
+        run: python -m pip install openpyxl==3.1.5
+      - name: Screen public linguistic resources
+        run: python -u tools/ai_factory/arif/master-program/stage2/corpus_screen.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: master-stage2a-corpus-screen
+          path: master-stage2ab-output/
+          if-no-files-found: ignore
+          retention-days: 14
+  failures:
+    if: github.ref == 'refs/heads/research/master-program-stage2-3'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify unchanged production artifact
+        run: test "$(git hash-object supabase/functions/submit-classified-complaint/v11_model.json)" = 4c850fd5c7339b38c6c7a6bd202557a3c0277c86
+      - uses: actions/download-artifact@v4
+        with:
+          name: run010-research-only
+          path: frozen/run010
+          run-id: 47624851233
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: run011-narrative-pilot
+          path: frozen/run011
+          run-id: 47628308701
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: run014-classifier-evidence
+          path: frozen/run014
+          run-id: 47632952185
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: master-stage2-audit-evidence
+          path: master-stage2-output
+          run-id: 47639878283
+          github-token: ${{ github.token }}
+      - name: Replay and diagnose exact validation failures
+        run: node --experimental-strip-types tools/ai_factory/arif/master-program/stage2/failure_intelligence.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: master-stage2b-failure-intelligence
+          path: master-stage2ab-output/
+          if-no-files-found: ignore
+          retention-days: 14
