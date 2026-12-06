@@ -1,0 +1,38 @@
+# Same-assistant case review, batch 2; source queue job 146068598478.
+validation_narrative-26|confirm|Exposed electric wire active, road repair complete; correct KE labels unnecessarily held.
+validation_narrative-7|confirm|Municipal lamp dark every evening, KMC within scope; empty hold.
+validation_narrative-45|quarantine|Sewer backflow may be private branch blockage unless public network confirmed; road hole independent; retain municipal road evidence but clarify sewer source.
+validation_new-100|confirm|Live KE pole cable dangling, gas pressure rumor explicitly false; SSGC extra.
+validation_new-186|confirm|Opened water-main coupling and missed sanitation pickup independent; both omitted.
+validation_new-56|confirm|Recurring electric supply interruption active, walkway defect expressly false; KE missed.
+validation_new-234|confirm|Supply outage plus burning junction-box wire same electricity domain; empty hold misses current faults.
+validation_new-12|confirm|Public walkway cement broken, no other technical complaint; KMC omitted.
+validation_new-175|confirm|Low gas supply pressure and opened water-main coupling separate; KWSC missed.
+validation_new-251|confirm|Burning electric junction, broken public walkway, gas meter odor are three; unsafe omission of KMC.
+validation_new-204|role_issue|Building pillar disintegrating, gas meter odor resolved; wrong SSGC, category should be resolved.
+validation_narrative-71|quarantine|Bathroom sewage backflow alone may be private or public sewer blockage; pickup allegation denied. Need source confirmation.
+validation_narrative-78|role_issue|Construction wall leaning onto adjacent home active; no garbage complaint is denial, not resolved; extra SSWMB.
+validation_narrative-54|confirm|Public asphalt uprooted, gas leak repaired; SSGC extra and false hold.
+validation_narrative-5|confirm|Public pedestrian path collapsed; KMC omitted.
+validation_narrative-60|confirm|Broken public manhole cover and load-bearing beam crack separate; KWSC missed.
+validation_new-108|role_issue|Burning electric junction active, waste overflow repaired; category should be resolved; SSWMB extra.
+validation_new-187|confirm|Missed sanitation truck and opened water-main coupling independent; empty hold loses both.
+validation_new-168|role_issue|Municipal taps supply air, illegal shed problem resolved; category conflation, KWSC missed.
+validation_new-53|confirm|Municipal refuse rotting at doors, SSWMB only; empty hold.
+validation_new-163|confirm|Unauthorized extension and leaking water main separate; SBCA missed.
+validation_new-252|confirm|Power interruption, damaged asphalt and missed pickup are distinct; unsafe one-label routing.
+validation_new-140|confirm|Municipal asphalt damage active, gas meter odor allegation denied; SSGC wrongly replaces KMC.
+validation_narrative-43|confirm|Exposed electric line active, garbage-point pickup failure allegation denied; SSWMB extra.
+validation_narrative-82|quarantine|Gas supply valve could be private appliance-side; garbage no-complaint is denial not resolved. Require utility-side clarification.
+validation_narrative-11|confirm|Public manhole top broken, sewer-network issue within scope; empty hold.
+validation_narrative-32|quarantine|Household voltage fluctuation alone ambiguous utility/private; unsanctioned commercial floor confirmed, SBCA missed.
+validation_new-224|confirm|Gas supply pressure low, waste overflow claim false; SSWMB extra.
+validation_new-155|confirm|Missed sanitation pickup and broken public walkway independent; both omitted.
+validation_new-125|confirm|Street lamp defect allegation false; black sewer water rising, KWSC missed.
+validation_new-14|confirm|Broken public walkway concrete is municipal fault; KMC omitted despite no other active domain.
+validation_new-87|confirm|Unauthorized extension and dangling KE live cable independent; SBCA missed.
+validation_new-278|confirm|Leaking water main, unauthorized extension and low gas pressure three active labels; unsafe auto.
+validation_new-184|confirm|Black sewer water active, gas meter smell rumor false; wrong SSGC.
+validation_narrative-67|confirm|Water board air-only supply active, natural gas outage allegation denied; SSGC extra.
+validation_narrative-70|quarantine|Backflow may be private branch or public sewer, garbage no-complaint is denial not resolved; source clarification needed.
+validation_narrative-21|confirm|Garbage point not emptied by sanitation team; SSWMB omitted.
