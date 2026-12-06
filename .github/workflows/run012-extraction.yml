@@ -1,0 +1,42 @@
+name: Run012 learned grievance extraction
+on:
+  push:
+    branches: [experiment/run012-grievance-extraction]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: run012-grievance
+  cancel-in-progress: true
+jobs:
+  evaluate:
+    if: github.ref == 'refs/heads/experiment/run012-grievance-extraction'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Guard production artifact
+        run: test "$(git hash-object supabase/functions/submit-classified-complaint/v11_model.json)" = 4c850fd5c7339b38c6c7a6bd202557a3c0277c86
+      - name: Run ARIF and extraction contracts
+        run: node --test tools/ai_factory/arif/gate.test.mjs tools/ai_factory/arif/run011/narratives.test.mjs tools/ai_factory/arif/run012/extractor.test.mjs
+      - uses: actions/download-artifact@v4
+        with:
+          name: run010-research-only
+          path: run009-output
+          run-id: 47624851233
+          github-token: ${{ github.token }}
+      - name: Learn and evaluate on CPU
+        run: node --experimental-strip-types tools/ai_factory/arif/run012/evaluate.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: run012-research-only
+          path: run012-output/
+          if-no-files-found: ignore
+          retention-days: 14
