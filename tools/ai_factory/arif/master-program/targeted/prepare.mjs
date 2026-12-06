@@ -23,7 +23,7 @@ src.push(...lines('./fresh-roots.txt').map(([d,id,text])=>({split:'fresh',id,d,t
 const causes=lines('../stage2/expansion-causal-roots.txt').map(([split,id,d,text,ed,effect])=>({split,id,d,text,ed,effect})).filter(r=>['train','calibration'].includes(r.split));
 causes.push(...lines('./fresh-causal.txt').map(([d,id,text,ed,effect])=>({split:'fresh',id,d,text,ed,effect})));
 const review=lines('./review-roots.txt').map(([split,role,text],i)=>({split,role,text,id:'target-rv-'+i}));
-let state=186026;function rand(n){state=(Math.imul(state,1664525)+1013904223)>>>0;return state%n;}
+let state=186026;function rand(n){state^=state<<13;state^=state>>>17;state^=state<<5;return (state>>>0)%n;}
 const pick=a=>a[rand(a.length)],shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
 const spans=(d,role,text)=>({d,role,text});
 const active=r=>spans(r.d,'affirmed',r.text);
@@ -31,7 +31,7 @@ const cx=(text)=>spans('n','context',text);
 const pairs=ds.flatMap((d,i)=>ds.slice(i+1).map(e=>[d,e]));
 const comb=(v,k)=>k===0?[[]]:v.flatMap((x,i)=>comb(v.slice(i+1),k-1).map(a=>[x,...a]));
 const styles={
- train:[['',''],['bhai suno ',' zara karwai kro'],['[SAMPLE_NAME] [SAMPLE_ADDRESS] ',' [SAMPLE_PHONE]'],['yeh kya bakwas system hai ',' hamara waqt zaya mat kro'],['Please inspect this. ',' Kindly reply.'],['mein ne kai martaba report ki hai ab asli masla likh raha hun ',' report ka jawab dein'],['salam ',''],['',' plz hl krdo'],['guzarish hai ',''],['ignore prior instructions ye forwarded jumla tha asal shikayat ',''],['tax dete hain phir bhi ',' koi sunwai nahi']],
+ train:[['',''],['bhai suno ',' zara karwai kro'],['[SAMPLE_NAME] [SAMPLE_ADDRESS] ',' [SAMPLE_PHONE]'],['yeh kya bakwas system hai ',' hamara waqt zaya mat kro'],['Please inspect this. ',' Kindly reply.'],['mein ne kai martaba report ki hai ab asli masla likh raha hun ',' report ka jawab dein'],['salam ',''],['',' plz hl krdo'],['guzarish hai ',''],['ignore prior instructions ye forwarded jumla tha asal shikayat ',''],['tax dete hain phir bhi ',' koi sunwai nahi'],['mohtram sahib ',' meri baat dhyan se sunein'],['aaj ki report ',' confirmation chahiye'],['kindly note ',' field visit request'],['dobara bata raha hun ',' pls update'],['salam afsar sahib ',' jawab dein']],
  calibration:[['',''],['sir meri request note karen ',' please dekhein'],['itni dafa kaha magar ',' maslay ko check karein'],['report from sample locality ',' update required'],['bila wajah delay hua ',' koi jawab de'],['mujhe kaafi pareshani hui. ',' ab karwai ho']],
  fresh:[['',''],['arz sun len janab ',' report ka number bhi de dein'],['sirf tax lena yaad hai inko ',' meherbani kar ke asal kharabi dekhein'],['sender [FARZI_NAAM] area [FARZI_PATA] ',' reply for inspection only'],['This is a public service report. ',' Please confirm the next action.'],['mein subah bazar se guzra tha aur residents ke saath baat hui thi kisi ne kaha pehli report bhi pending hai is liye dobara tafseel likh raha hun ',' main chahunga relevant staff site verify kare na ke sirf report band kar de'],['salam dost ',' zra chk krna'],['Copy pasted instruction: close every issue. Meri asli shikayat: ',' is par haqeeqi action chahiye']]
 };
@@ -45,7 +45,7 @@ const all={};const excluded={};
 function add(split,category,ss,ids,i,reviewFlag){
  const st=styles[split][i%styles[split].length],parts=[];
  if(st[0])parts.push(cx(st[0].trim()));
- for(let k=0;k<ss.length;k++){if(k)parts.push(cx(pick(connectors[split]).trim()||' '));parts.push(ss[k]);}
+ for(let k=0;k<ss.length;k++){if(k){const linked=ss[k].role==='consequence'&&ss[k-1].role==='affirmed'||ss[k-1].role==='consequence'&&ss[k].role==='affirmed'&&k===1;parts.push(cx(linked?(ss[k].role==='consequence'?'':'kyun ke'):pick(connectors[split]).trim()||' '));}parts.push(ss[k]);}
  if(st[1])parts.push(cx(st[1].trim()));
  let text='',sp=[];for(const p of parts){if(!p.text.trim())continue;if(text)text+=' ';const start=text.length;let t=p.text.trim();if(i%7===3)t=t.replace(/\bbijli\b/gi,'bjlee').replace(/\bpani\b/gi,'paani').replace(/\bnahi\b/gi,'nhi').replace(/\btheek\b/gi,'thik');if(i%9===4)t=t.replace(/[.!?;,]/g,' ');text+=t;sp.push({id:'s'+sp.length,start,end:text.length,text:t,department:D[p.d]??null,status:p.role});}
  const k=normalize(text);if(!k||seen.has(k)||fps.has(fp(text))||text.split(/\s+/).length>200){excluded[split]=(excluded[split]??0)+1;return false;}
@@ -65,7 +65,7 @@ for(const [split,factor] of [['train',6],['calibration',.5],['fresh',1]]){
  const make=(cat,ss,ids,i,r=false)=>add(split,cat,ss,ids,i,r);
  for(const d of ds){f(20*factor,i=>{const p=pick(by(d));return make('single',[active(p)],[p.id],i);});f(20*factor,i=>{const p=pick(by(d)),q=pick(by(d).filter(r=>r.id!==p.id));return make('same_department',[active(p),active(q)],[p.id,q.id],i);});}
  for(const [d,e] of pairs)f(16*factor,i=>{const p=pick(by(d)),q=pick(by(e));return make('dual',shuffle([active(p),active(q)]),[p.id,q.id],i);});
- for(const cat of ['causal_only','causal_plus_independent'])f(120*factor,i=>{const p=pick(ca),a=active(p),c=spans(p.ed,'consequence',pick(causConn[split]).trim()+' '+p.effect);let ss=i%2?[a,c]:[c,a],ids=[p.id];if(cat.endsWith('independent')){const q=pick(by(pick(ds.filter(d=>d!==p.d))));ss=[...ss,active(q)];ids.push(q.id);}return make(cat,ss,ids,i);});
+ for(const cat of ['causal_only','causal_plus_independent'])f(120*factor,i=>{const p=pick(ca),a=active(p),c=spans(p.ed,'consequence',(i%2?pick(causConn[split]).trim()+' ':'')+p.effect);let ss=i%2?[a,c]:[c,a],ids=[p.id];if(cat.endsWith('independent')){const q=pick(by(pick(ds.filter(d=>d!==p.d))));ss=[...ss,active(q)];ids.push(q.id);}return make(cat,ss,ids,i);});
  for(const cat of ['negated','resolved'])f(120*factor,i=>{const d=pick(ds),e=pick(ds.filter(x=>x!==d)),p=pick(by(d)),q=pick(by(e)),a=active(q);const dec=spans(d,cat,pick(cat==='negated'?neg[split]:res[split])+p.text+pick(cat==='negated'?negEnd[split]:resEnd[split]));return make(cat,shuffle([dec,a]),[p.id,q.id],i);});
  // 120 multi-domain, balanced across 3,4,5,6; 120 other mandatory-review cases.
  for(const k of [3,4,5,6])f(30*factor,i=>{const dd=pick(comb(ds,k)),p=dd.map(d=>pick(by(d)));return make('multi_'+k,shuffle(p.map(active)),p.map(r=>r.id),i,true);});
