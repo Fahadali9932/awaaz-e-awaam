@@ -1,0 +1,23 @@
+name: ARIF research integrity checks
+on:
+  push:
+    branches: [experiment/arif-foundation]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/experiment/arif-foundation'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify production model unchanged
+        run: test "$(git hash-object supabase/functions/submit-classified-complaint/v11_model.json)" = 4c850fd5c7339b38c6c7a6bd202557a3c0277c86
+      - name: ARIF contract tests
+        run: node --test tools/ai_factory/arif/gate.test.mjs
