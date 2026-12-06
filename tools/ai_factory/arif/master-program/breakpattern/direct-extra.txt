@@ -1,0 +1,56 @@
+# category|labels|review|direct natural complaint, independent of template banks
+dual|e,w|0|namaz se pehle uth ke dekha na light na pani. ghar ka breaker dekh lia padosiyon ki sari meter screens bhi blank hain. water board ke direct nal pe balti lagai jo motor se connected nahi wo bhi dry. bhai 2 alag cheezen hain. ye BC log tax kis liye lete hain.
+dual|r,g|0|kal rat ko mein sample chowk se guzar raha tha KMC ki road ka jo hissa daba hua hai wahan gadi neeche lagti hai us par kaam chahiye. gas ki bu alag wali lane mein hai SSGC ke meter se pehle wali fitting leak hai staff ki tasdeeq bhi hai. ye dono same location bhi nahi.
+dual|b,s|0|builder ko kis madarchod ne permission di keh approved map se hat ke upar pakka floor dalay? sanctioned copy mein wo floor nahi hai. aur meri dusri shikayat ye hai k municipal truck ne public garbage point ka kachra paanch din se nahi liya. apna kaam karo.
+dual|g,e|0|yaar bc electricity ki supply poori row ke input meters pe missing hai or gas ka main regulator bhi output nai de rha dusri row mein. cylinder aur UPS ki complaint nhi. govt ke afsar bas lunch break ki timing yaad rakhte hain.
+dual|w,s|0|do maslay likhun ya alag form banau? kachra: public bin overflow hua aur scheduled collection miss. sewer: doosri gali mein public manhole se wastewater upar aa rha. smell dono se hai magar source do hain. saale is baar samjho.
+dual|r,w|0|main school ja raha tha KMC ka footpath uneven slab se paon phansa. meri ammi keh rhi thi water board ka main pipe bhi saaf pani baha raha hai hum ne joint khula hua dekha. footpath purani broken hai pani se nahi tooti. end.
+dual|e,b|0|building ka main column toot rha hai steel bahar aa gai. electricity ki problem building tak nahi poore block ke utility input par hai aur private wiring normal. maderchod in dono ko ek dusre ke sar pe na daal dena.
+dual|s,r|0|kooda bhi uthwao aur sarak ka khadda bhi bharo. public collection point ka municipal refuse truck aya nahi aur KMC maintained road ka asphalt beech mein dhansa hai. dono barson ke waadon se repair nahi honge bhenchod.
+dual|w,g|0|meri gali mein board ke seedhay nal se pressure bilkul zero hai. gas ki taraf poore bazaar ke meter par bhi flow nahi. water pump gas se nahi chalta is liye dono independent report hain. kon sa medal jeetna hai ab?
+dual|g,s|0|kooda aur gas ki smell mix ho rhi lekin do source dekhe hain. SSGC inlet pipe leak hai aur 3 streets door designated public bin ka pickup miss hua. govt walon ko chai se fursat mile to aa kar dekhein.
+dual|b,w|0|water board ke public sewer chamber ka cover chori ho gaya. saamne wali imarat ki approved parking mein bina building sanction load bearing rooms cast ho rhe. bhai manhole aur builder wali baat separate note karna.
+dual|r,e|0|khamba KMC streetlamp wala nahi KE ka live conductor wala hai support toot gaya hai. alag jagah KMC ke public bridge ki stair ka step bhi nikla hua hai. madarchod roz ke safar ka satyanas ho gaya.
+causal|e|0|ab ghar mein router chalta hai na motor na fridge. teeno same reason se band hain bhai KE ki supply hi meter tak nahi aa rhi poore muhally mein. nal ka paani board se aa raha hai. koi teen department na bana dena.
+causal|w|0|bike road pe phisal rahi hai kyun? water board ka pipe phata hua hai usi ka pani phaila hai. KMC ki road dry ho to bilkul smooth hai koi khadda nahi. sarkar ko keh do main leak ki complaint likh rha hun.
+causal|g|0|bc pani thanda aa rha par pani ka pressure sahi hai. gas supply meter par zero hai sab neighbors ki is wajah se geyser kaam nahi krta. water department ko bhej ke kya hasil hoga.
+causal|s|0|bachon ko school ke gate pe badboo aa rhi thi pehle laga sewer hai magar public sewer chamber normal dekha. municipal garbage ki bags sad rhi hain pickup miss hua. sewage ki alag complaint nahi.
+causal|r|0|rain rain rain. KMC ke public barsati outlet ka mun mitti se band hua to poori footpath ke side saaf barish ka pani khara hai. supply board ki line check ki leak nahi aur sewer bhi sahi. bhai nala kholo.
+causal|b|0|main road block karne ko nahi keh raha. occupied plaza ki supporting slab ke concrete pieces girte hain is wajah se log rasta badal lete. asphalt mein kharabi nahi hai. building ko dekhna hai.
+causal_dual|e,w|0|ghar ki motor rukne ka source bijli hai KE ka common feeder down. magar paani ka second fault ye hai k public sewer opening pe overflow ho rha hai dusri lane mein. us sewer ka pump se koi relation nahi. haramkhoro meri baat poori parho.
+causal_dual|w,g|0|road geeli sirf board ke clear water main leak se hai road khud sahi. SSGC ka inlet meter wali coupling dusre makan pe gas leak kar rhi hai. woh smell paani se nahi hai. afsar sahab do kaam.
+causal_dual|r,b|0|andhera KMC street lamp ke fixture tootne ka natija hai company electric supply aa rhi. ek aur baat building ka extra floor sanctioned nahi aur casting chal rhi hai. govt ki progress waqai meme material hai.
+causal_dual|s,b|0|paas ke flats mein smell hai kyunke public kooda point ka refuse jal raha hai us smell se building ka structure kharab assume mat karna. haan dusri imarat mein support column ki concrete fracture khud dekhi hai. do different buildings.
+causal_dual|g,e|0|nashta nahi bana gas meter input poore block ka zero hai chulha theek. electric meter wali supply alag row mein utility joint jalne se band hui hai. dono apni apni jagah repair hon.
+causal_dual|b,s|0|public footpath pe log nahi chalte kyunke building ki load bearing balcony se tukray girte hain footpath mein crack nahi. us se hat kar designated public waste cage mein refuse overflow hai municipal pickup nahi aya. yeh bhi note kar lo.
+negated|s,g|0|light ka koi fault nahi bhai madarchod pichli bar bhi wrong report banai thi. ab gas company pipe ka confirmed risao hai aur public garbage pickup gayab. electric meter screen chal rhi hai. in donon ko bhejna.
+negated|e|0|har banda keh raha hai gas leak gas leak. inspect hui pipe aur meter gas leak nahi nikli. asli masla common power supply ka hai saare ghar meter inputs pe off. afwah ko chhorna.
+negated|r,w|0|mujhe kisi builder se shikayat nahi approved map hai aur structural damage nahi. KMC street lamp fixture broken hai ghar ki light sahi aur board ke main pipe se peene wala pani nikal raha hai. chutiya system ne phir SBCA na likh dena.
+negated|b|0|pehle hi clear kr dun k jo kachray ka screenshot tha woh fake hai public collection point empty hai. builder sanctioned boundary cross kr ke permanent balcony bana rha revised approval nahi. asli report yeh hai.
+negated|g,w|0|road damage?? nahi bhai wahan KMC road theek hai photo wet thi. board ka public sewer chamber overflow aur dusri jagah SSGC service fitting leaking. madarchod road ke naam par teesra case mat bana.
+negated|s|0|electricity outage nahi hai batti aa rhi hai. sirf municipal sweeper ne public market ka litter saaf nahi kia. mere ghussay ke lafzon ko department mat samajhna.
+resolved|s,e|0|gas ka old case resolved hai sab meter flow normal. ab municipal pickup gaari nahi aati public point bhar gaya. aur electricity ki utility cable pole par jor se jal gai sab connected meter off. bhenchod yaad rakhna gas theek hai.
+resolved|g|0|kal pani ka pressure gaya tha aaj board ne restore kar diya padosiyon ka bhi theek. ab SSGC regulator output missing hai common meter input par gas nai. old pani wali report na kholna.
+resolved|r,b|0|kachra gaari kal aa gai woh masla solve. KMC public footbridge ki rail nikli hui hai aur imarat ka main support slab jhuk gaya abhi tak repair nahi. ye do active issues hain.
+resolved|w|0|light ka masla solve hone ke baad bhi board ka direct nal khali hai. private motor ko chala ke dekha sahi hai aur public supply unavailable. ab bijli aa rhi hai.
+resolved|e|0|pehle unauthorized construction report thi ab woh extension remove karwa di gayi sanction compliant ho gaya. ab electricity ki common input cable ka burnt terminal replace nahi hua. madarchod naya fault dekho.
+resolved|s|0|gas leakage ki purani report crew ne repair kar di test bhi ho gaya. par public garbage bin se refuse bahar aa rha pickup miss hua. gas ka issue ab nahi.
+multi|w,e,g|1|board ke nal se pani ni sari gali ka. light bhi sari row ke meter pe off, gas bhi common meter input zero dusri side. teen public utilities. saale sab band kar ke kahte hain economy chal rhi hai.
+multi|r,b,s|1|KMC road ka gaddha. building ka unauthorized floor. municipal refuse pickup miss. teen dafa form bharu ya aik dafa? sarkari app ka test chal rha kya.
+multi|w,s,g,e|1|water board sewer overflow, public solid waste bags koi lene nai aya, gas company inlet leak, aur utility electric pole jhuka hua live wire latki. chaar alag cheezen dekhi hain. koi ek hi department na bhejna.
+multi|b,r,e,w,g|1|occupied imarat ka pillar cracked, KMC footpath broken, poore block ki electricity input off, board ke nal dry, gas ke common inlet bhi zero. mein gussa nahi karun to kya dance karun.
+multi|s,g,w|1|public market mein kooda truck absent, street ki SSGC pipe leaking, board ki clear water main bhi phati hai dusri street. teeno separate current issues. madarchod photo dekho.
+multi|e,r,w,g,s,b|1|bhai apne project ka form lamba kar lo: KE feeder off, KMC rainwater outlet choke, public sewer dhakkan missing, SSGC service joint leak, public garbage truck missing, sanctioned parking mein bina permission concrete rooms. sab real separate fault hain.
+uncertain|s|1|kachra pickup miss hua public point par bags confirm. chhat se bhi kuch gira par paint tha ya support ka cement pata nahi. builder ko bina inspection blame nai karna. is ko check karwao.
+uncertain|r|1|KMC owned road ka khadda confirm hai. ghar ke paani ki tanki khali hai lekin direct board source check nahi aur private valve bhi ho sakta. koi mujhse detail pooch le.
+uncertain|w,g|1|board main pipe leak confirm aur SSGC meter inlet pipe leak confirm dusri lane. cable jhool rhi provider identify nahi, telecom ho sakti. madarchod teesra case verify karo.
+uncertain|-|1|suna hai power cut hai lekin meter check nahi. pani bhi ghar mein kam hai lekin board ya private storage ka source maloom nahi. mein khud ghar se bahar tha.
+none|-|1|BC pichli gas leak wali file close ho gai repair complete hai. power bhi restore, gatar bhi theek. ab main sirf staff ke late response par gaali de rha hun koi active municipal fault nai.
+none|-|1|mere private toaster ka element aur personal internet router kharab hain. public electric input normal. ye dono private warranty ke masle hain sarkari utility ka fault nai.
+none|-|1|jo photo aapne dekhi wo old hai gaddha fill ho gaya aur public bin bhi empty. koi naya issue nahi. bas shukriya ke sath thora gussa hai.
+single|w|0|pani board ka public gatar band, liquid overflow. bhenchod kholo isay.
+single|e|0|madarchod KE ke common meter inputs off. poora block blackout.
+single|b|0|approved naqsha nahi extra pakka floor cast ho raha hai. builder stop karwao.
+single|s|0|municipal truck public refuse point skip kr rha hai kooda sar gya.
+single|r|0|KMC owned street light fixture toot gya. ghar ki supply normal.
+single|g|0|SSGC ke meter se pehle ka joint gas leak kar rha. staff bhejo bc.
