@@ -10,7 +10,7 @@ const out='long10k-input';fs.mkdirSync(out,{recursive:true});
 const save=(n,x)=>fs.writeFileSync(out+'/'+n+'.json',JSON.stringify(x,null,2)+'\n');
 const dump=(n,x)=>fs.writeFileSync(out+'/'+n+'.jsonl',x.map(r=>JSON.stringify(r)).join('\n')+'\n');
 const stage2=Object.fromEntries(['train','validation','calibration','safety'].map(n=>[n,rows('frozen/stage2/'+n+'.jsonl')]));
-const prior=[...Object.values(stage2).flat(),...rows('frozen/challenge/challenge.jsonl'),...rows('frozen/targeted/targeted-input/fresh.jsonl'),...['train','selection','historical','fresh','safety'].flatMap(n=>rows('frozen/run010/'+n+'.jsonl'))];
+const prior=[...Object.values(stage2).flat(),...rows('frozen/challenge/challenge.jsonl'),...rows('frozen/targeted/targeted-input/fresh.jsonl'),...rows('targeted-input/train.jsonl'),...rows('targeted-input/calibration.jsonl'),...['train','selection','historical','fresh','safety'].flatMap(n=>rows('frozen/run010/'+n+'.jsonl'))];
 const seen=new Set(prior.map(r=>normalize(r.text)));
 const hold=read('tools/ai_factory/arif/master-program/stage2/holdout-commitment.json'),packed=Buffer.from(hold.fingerprints_base64,'base64');
 const fps=new Set(Array.from({length:packed.length/8},(_,i)=>packed.subarray(i*8,i*8+8).toString('hex')));
@@ -105,7 +105,7 @@ function add(split,category,issueBlocks,i){
   if(style===4)t=t.toLowerCase();
   if(style===6)t=t.replace(/\bplease\b/gi,'plz').replace(/\bkarna\b/gi,'krna').replace(/\bkarwai\b/gi,'karwaai');
   if(style===7)t=t.replace(/\bki\b/gi,'ki').replace(/\bhai\b/gi,'hy').replace(/\bho raha\b/gi,'hora');
-  if(text)text+=style===2?' ':style===3?'  ':'. ';
+  if(text)text+=style===3?'  ':(q.status==='context'&&q.text.trim().split(/\s+/).length>6&&style!==2?'. ':' ');
   const start=text.length;text+=t;
   const span={id:'s'+spans.length,start,end:text.length,text:t,department:D[q.d]??null,status:q.status};
   spans.push(span);
