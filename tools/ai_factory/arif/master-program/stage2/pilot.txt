@@ -1,0 +1,165 @@
+# Each line is a directly authored synthetic complaint. No wrapping/paraphrase generator.
+# split|family|category|review(0/1)|segments: department/role/text separated by ~; n = no department
+train|t-e01|single|0|n/context/mera naam Rafi hai demo lane Q se arz hai~e/affirmed/raat ko voltage itna gir jata hai ke fridge aur pankha dono ruk jate hain
+train|t-e02|single|0|e/affirmed/khambay se latakti bijli ki taar hawa mein aik doosri taar se takra kar spark nikalti hai~n/context/yaar koi isko dekhne wala hai bhi
+train|t-e03|single|0|e/affirmed/poori row ke ghar andhere mein hain magar saamne wali row ki light chal rahi hai lagta hai hamara distribution phase gaya hai
+train|t-e04|single|0|n/context/dukan khol ke betha hun~e/affirmed/utility meter ki screen blank hai aur connection se current nahi mil raha
+train|t-e05|single|0|e/affirmed/transformer se tel neeche tapak raha hai aur supply har thori dair mein kat jati hai
+train|t-e06|single|0|n/context/yeh kya bakwas nizam hai~e/affirmed/feeder trip hone ke baad se teen din ho gaye gharon ki bijli wapas nahi ayi
+train|t-e07|single|0|e/affirmed/bijlee ka service cable jo meter tak aata hai uska jor jal gaya hai aur utility connection dead hai
+train|t-e08|single|0|e/affirmed/main supply mein itna fluctuation hai ke ghar ki lights bari choti hoti rehti hain
+train|t-e09|single|0|n/context/meri ammi beemar hain~e/affirmed/area ki electricity subah se gayab hai baqi ilaqon ki supply aa chuki hai
+train|t-e10|single|0|e/affirmed/utility pole ka fuse urr gaya aur hamari gali ke chaar gharon mein current nahi
+train|t-r01|single|0|r/affirmed/KMC wali public road par gaari ka tyre pathar se phat gaya asphalt ke tukray jagah jagah niklay hue hain
+train|t-r02|single|0|n/context/misali block J ka rehne wala hun~r/affirmed/municipal footpath ki eentain bahar nikli hui hain paidal chalne wale thokar kha rahe hain
+train|t-r03|single|0|r/affirmed/KMC ki stormwater jali pattay aur mitti se bilkul band hai barsaat ka pani nikal nahi raha
+train|t-r04|single|0|r/affirmed/municipal street lamp ka pole seedha hai lekin lamp mahino se bujha hai gharon ki electricity bilkul chalti hai
+train|t-r05|single|0|n/context/afsar sirf photo khinchwate hain~r/affirmed/KMC flyover ki railing toot kar kinare pe latak rahi hai
+train|t-r06|single|0|r/affirmed/KMC service road ka aik hissa neeche baith gaya hai truck ka pahiya usmein phans jata hai
+train|t-r07|single|0|r/affirmed/public park ki municipal pathway ki slab ulat gai hai wheel chair nahi guzarti
+train|t-r08|single|0|r/affirmed/KMC ke crossing signal ka pole aur signal damaged hai gaariyon ko bari mushkil se cross karna parta hai
+train|t-r09|single|0|r/affirmed/municipal road ki speed breaker wali concrete layer toot kar sharp edges ban gai hai
+train|t-r10|single|0|r/affirmed/KMC ki barish wali open drain mein mitti ka dhair jam gaya hai sewer ka masla nahi
+train|t-w01|single|0|w/affirmed/nal kholun to pehle kala pani phir badbu wala pani aata hai ye public water supply ka haal hai
+train|t-w02|single|0|w/affirmed/sarak mein water board ki main pipe se dhaar nikal rahi hai gharon mein pressure nahi mil raha
+train|t-w03|single|0|n/context/mere ghar mein mehman aye hain~w/affirmed/municipal nal mein sirf hawa aati hai poori line ke log tanker dhoond rahe hain
+train|t-w04|single|0|w/affirmed/sewer ki line reverse chal rahi hai bathroom ke drain se gandaa pani wapas uthta hai
+train|t-w05|single|0|w/affirmed/public manhole ka cover chori ho gaya neeche sewer ka chamber khula hai
+train|t-w06|single|0|w/affirmed/water distribution valve band phansa hua hai supply hamare sector tak nahi aa rahi
+train|t-w07|single|0|w/affirmed/municipal sewer pumping station ke bahar gutter ka pani overflow kar raha hai
+train|t-w08|single|0|w/affirmed/public tap se namkeen aur ret mila hua paani aa raha hai peena mumkin nahi
+train|t-w09|single|0|n/context/sharam karo government walo~w/affirmed/paani ka board connection poore block mein do hafton se dry hai
+train|t-w10|single|0|w/affirmed/sewer inspection chamber ki deewar gir gai hai gandagi public line se bahar aa rahi hai
+train|t-b01|single|0|b/affirmed/approved parking ki jagah cement ki deewar khari karke dukaane bana rahe hain building ka naqsha allow nahi karta
+train|t-b02|single|0|b/affirmed/imarat ke load bearing pillar ka saria khul gaya concrete ke tukray girte hain
+train|t-b03|single|0|b/affirmed/seal lagne ke bawajood upar wali manzil ki construction raat mein dobara shuru hai
+train|t-b04|single|0|b/affirmed/manzoor plan mein khuli setback thi malik us mein pakka kamra bana raha hai
+train|t-b05|single|0|n/context/hamaray bachay isi building ke samne khelte hain~b/affirmed/balcony ka slab neeche jhuk gaya hai aur girne ka khatra hai
+train|t-b06|single|0|b/affirmed/ghar ko commercial plaza banane ke liye bina building approval structural changes kar rahe hain
+train|t-b07|single|0|b/affirmed/zameen ki taraf foundation baith rahi hai building ki bunyadi deewar mein daraar barh rahi hai
+train|t-b08|single|0|b/affirmed/naqshay mein do floors thay contractor ne teesri manzil bhi bina ijazat daal di
+train|t-b09|single|0|b/affirmed/imarat ki emergency exit ko permanent bricks se band kar diya gaya hai approved plan mein khuli thi
+train|t-b10|single|0|b/affirmed/purani building ki concrete chhat se sariya aur bara malba girta hai structure unsafe hai
+train|t-g01|single|0|g/affirmed/ssgc ki street supply mein dabaao itna kam hai ke chulha sirf halki lau deta hai
+train|t-g02|single|0|g/affirmed/utility gas meter ke joint se gas ki tez boo aur seeti jaisi awaz aa rahi hai
+train|t-g03|single|0|n/context/subah bachon ka nashta bhi nahi bana~g/affirmed/poori gali ke gas connections bilkul dead hain
+train|t-g04|single|0|g/affirmed/khudai mein public gas pipe kat gai hai aur wahin se gas nikal rahi hai
+train|t-g05|single|0|g/affirmed/ssgc supply regulator atak gaya hai gas meter tak flow nahi aa raha
+train|t-g06|single|0|g/affirmed/gas ki street line roz dinner time pe zero pressure ho jati hai sab padosi bhi tang hain
+train|t-g07|single|0|g/affirmed/utility service line ka elbow zameen ke paas leak kar raha hai
+train|t-g08|single|0|g/affirmed/meter ka valve ssgc walon ne replace nahi kiya supply andar nahi aa rahi
+train|t-g09|single|0|g/affirmed/gas distribution line se boo aa rahi hai aur mitti ke qareeb hiss sunai deta hai
+train|t-g10|single|0|g/affirmed/hamare sector ki natural gas supply raat se band hai cylinder ka issue nahi hai
+train|t-s01|single|0|s/affirmed/kachra collection ki gaari roz aglay block tak aati hai hamare block ke bags chhor deti hai
+train|t-s02|single|0|s/affirmed/public bin bhar ke bahar plastic aur khanay ka waste phel gaya hai
+train|t-s03|single|0|n/context/yaar gandi service se tang aa gaye~s/affirmed/safai wala murda janwar gali se nahi utha raha badbu phel rahi hai
+train|t-s04|single|0|s/affirmed/municipal garbage transfer point se kachra truck mein load nahi ho raha aas paas jama hota ja raha hai
+train|t-s05|single|0|s/affirmed/sweeper hafta bhar se public gali mein nahi aya kaghaz aur bottles ka dhair hai
+train|t-s06|single|0|s/affirmed/market band hone ke baad sabzi ka waste collection nahi hota aglay din tak sar jata hai
+train|t-s07|single|0|s/affirmed/waste truck ki trolley se sara household koora public raste par gira aur koi uthata nahi
+train|t-s08|single|0|s/affirmed/kachray ka dher roz school ki boundary ke paas jalaya ja raha hai collection nahi ki jati
+train|t-s09|single|0|s/affirmed/municipal waste container khali karne wala contractor mahine se nahi aya
+train|t-s10|single|0|s/affirmed/public lane mein gharo ke refuse bags phate hue hain safai team ne pickup nahi kiya
+train|t-d01|dual|0|e/affirmed/power feeder raat bhar trip karta hai~w/affirmed/aur water board ke nal mein supply alag se band hai
+train|t-d02|dual|0|e/affirmed/utility meter ke bahar cable jal gai~r/affirmed/KMC ki road par concrete ka bara pothole bhi hai
+train|t-d03|dual|0|e/affirmed/electric distribution pole se current leak hai~b/affirmed/paas wali imarat mein bina naqshay extra storey bhi ban rahi hai
+train|t-d04|dual|0|e/affirmed/ghar ke electric utility connection mein voltage bohat kam hai~g/affirmed/poori lane ki gas supply bhi zero pressure hai
+train|t-d05|dual|0|e/affirmed/area ka transformer kaam nahi karta~s/affirmed/municipal rubbish van bags bhi nahi le jati
+train|t-d06|dual|0|r/affirmed/KMC footpath ki slabs toot gai hain~w/affirmed/water board ki supply mein alag se badbu aa rahi hai
+train|t-d07|dual|0|r/affirmed/municipal street lamp ke bulb bujhay hain~b/affirmed/saamne wali building ka pillar jhuk raha hai
+train|t-d08|dual|0|r/affirmed/KMC flyover ka joint nikal gaya~g/affirmed/gas company ki main supply ka pressure bhi kam hai
+train|t-d09|dual|0|r/affirmed/KMC road dhans chuki hai~s/affirmed/ghar ke bahar public bin ka koora bhi koi nahi uthata
+train|t-d10|dual|0|w/affirmed/manhole se sewer ka pani nikal raha hai~b/affirmed/bina approval wala shed bhi parking mein bana hai
+train|t-d11|dual|0|w/affirmed/peenay ke public pani mein ret milti hai~g/affirmed/sui gas meter ke joint se risao hai
+train|t-d12|dual|0|w/affirmed/public water main toot gai hai~s/affirmed/market ka waste pickup bhi kayi din se nahi hua
+train|t-d13|dual|0|b/affirmed/building ki chhat ka slab unsafe hai~g/affirmed/gali ki gas service pipe leak ho rahi hai
+train|t-d14|dual|0|b/affirmed/approved boundary se bahar illegal extension ban rahi hai~s/affirmed/public lane mein municipal koora jama hai
+train|t-d15|dual|0|g/affirmed/utility gas regulator kharab hai~s/affirmed/kachra trolley poora block skip karti hai
+train|t-c01|causal|0|e/affirmed/electric feeder kharab hone se poori gali band hai~w/consequence/isi wajah se ghar ka private pump tanki nahi bhar sakta
+train|t-c02|causal_reverse|0|r/consequence/road geeli hai aur gaari phisalti hai kyun ke~w/affirmed/public sewer chamber se pani ubal raha hai
+train|t-c03|causal_plus_independent|0|g/affirmed/gas supply band hai~w/consequence/is sabab gas se chalne wala private water heater nahi chalta~s/affirmed/alag se garbage bags bhi nahi uthaye gaye
+train|t-c04|negated|0|e/negated/yeh ghalat hai ke bijli band hai supply chal rahi hai~w/affirmed/asli masla water board ki dry supply hai
+train|t-c05|resolved|0|r/resolved/KMC footpath pehle toota tha ab repair mukammal hai~s/affirmed/lekin public kachra container khali nahi kiya gaya
+train|t-c06|same_department|0|w/affirmed/municipal nal mein pressure zero hai~w/affirmed/aur doosri taraf sewer chamber overflow ho raha hai
+train|t-c07|causal|0|s/affirmed/public waste pile jalaya ja raha hai~b/consequence/isi ka dhuaan paas ke building ke kamron mein aa raha hai
+train|t-c08|negated|0|g/negated/gas ki koi shikayat nahi chulha theek jal raha hai~b/affirmed/imarat ka load bearing pillar crack ho raha hai
+train|t-c09|resolved|0|w/resolved/purana water main leak repair ho chuka hai~e/affirmed/ab utility service cable jal gai hai
+train|t-c10|same_department|0|e/affirmed/feeder voltage fluctuate karta hai~e/affirmed/utility pole ka damaged insulator bhi spark karta hai
+train|t-c11|triple|1|e/affirmed/electric feeder band hai~g/affirmed/ssgc ki public line ka pressure zero hai~s/affirmed/municipal collection truck waste nahi le gaya
+train|t-c12|ambiguous|1|n/uncertain/pata nahi pump ki kharabi hai ya water board ka pressure kam hai dono mein se kisi ka masla ho sakta hai
+train|t-c13|out_of_scope|1|n/context/online seller ne mera mobile return nahi liya aur paisay wapas nahi kiye
+train|t-c14|jurisdiction_unknown|1|n/uncertain/road toot gai hai magar yeh cantonment ki hai ya KMC ki mujhe maloom nahi
+train|t-c15|causal_reverse|0|w/consequence/garam pani ka private heater band hai is liye ke~g/affirmed/street ki gas supply aaj nahi aa rahi
+validation|v-e01|single|0|e/affirmed/ghar ki batti kabhi tez kabhi bilkul dheemi ho rahi hai poori utility phase ka yahi haal hai
+validation|v-e02|single|0|n/context/main demo market P ka dukandar hun~e/affirmed/distribution junction box jal kar kaala ho gaya supply tamam shops ki ruk gai
+validation|v-r01|single|0|r/affirmed/KMC ke public raste ka asphalt itna narm aur uneven ho gaya hai ambulance ka pahiya dhans jata hai
+validation|v-r02|single|0|r/affirmed/municipal pedestrian walkway ki edge crumble ho chuki hai paidal guzarna khatarnaak hai
+validation|v-w01|single|0|w/affirmed/peenay ke paani mein siyah particles aa rahe hain sab ghar aik hi public main se connected hain
+validation|v-w02|single|0|w/affirmed/gali ke sewer inspection pit mein level barh kar dhakkan se bahar aa raha hai
+validation|v-b01|single|0|b/affirmed/approved layout mein parking open thi malik ne wahan unauthorized commercial shed khara kar diya
+validation|v-b02|single|0|b/affirmed/imarat ki structural beam ka concrete tukray ban kar neeche gir raha hai
+validation|v-g01|single|0|g/affirmed/sui gas ke underground coupling se mitti mein se gas ki smell aa rahi hai
+validation|v-g02|single|0|g/affirmed/subah ki public gas pressure itni gir jati hai nashta pakana mumkin nahi
+validation|v-s01|single|0|s/affirmed/municipal refuse contractor ne teen pickup din miss kar diye bags ab sar rahe hain
+validation|v-s02|single|0|s/affirmed/sanitation transfer bin ke bahar household waste ka pahaarr ban gaya hai
+validation|v-d01|dual|0|w/affirmed/paani ki main coupling leak karti hai~e/affirmed/bijli ka utility pole bhi jali hui cable ke sath khara hai
+validation|v-d02|dual|0|r/affirmed/municipal street lamp kharab hai~g/affirmed/ssgc meter inlet ka valve leak ho raha hai
+validation|v-d03|dual|0|b/affirmed/manzoor boundary se bahar concrete extension bani hai~s/affirmed/municipal waste pickup bhi ruk gaya hai
+validation|v-d04|dual|0|e/affirmed/electric service fuse urr jata hai~b/affirmed/building ka support pillar bhi crack hai
+validation|v-d05|dual|0|r/affirmed/KMC road ki crossing slab gayab hai~w/affirmed/peenay ka public pani contaminated hai
+validation|v-d06|dual|0|g/affirmed/gas utility regulator pressure nahi deta~s/affirmed/public refuse bin overflow hai
+validation|v-c01|causal|0|w/affirmed/public sewer pipe jam hai~r/consequence/usi overflow ke sabab public road geeli hai
+validation|v-c02|negated|0|e/negated/light ka issue nahi supply theek hai~g/affirmed/gas ki street supply nahi aa rahi
+validation|v-c03|resolved|0|s/resolved/kal waste truck ne purana koora utha liya~r/affirmed/municipal footpath ab bhi toot kar khula hai
+validation|v-c04|causal_reverse|0|w/consequence/tanki nahi bhar rahi kyun ke~e/affirmed/power distribution supply ruki hui hai
+validation|v-c05|triple|1|w/affirmed/municipal water main leak hai~b/affirmed/unauthorized storey ban rahi hai~g/affirmed/gas network ka pressure nahi hai
+validation|v-c06|ambiguous|1|n/uncertain/badbu aa rahi hai sewer se ya kachray se ab tak source nahi mila
+calibration|c-e01|single|0|e/affirmed/electric meter tak jane wali supply wire ka connector melt ho gaya hai
+calibration|c-e02|single|0|e/affirmed/pados ke gharon mein bhi current ka phase miss hai electricity distribution ko dekhna chahiye
+calibration|c-r01|single|0|r/affirmed/KMC public park ki pakki walkway ka kona neeche gir gaya hai
+calibration|c-r02|single|0|r/affirmed/municipal rainwater channel ki grill silt se bhar chuki hai
+calibration|c-w01|single|0|w/affirmed/public water connection mein pressure ki jagah sirf bubbles nikalte hain
+calibration|c-w02|single|0|w/affirmed/sewer chamber ki sidewall se sewage leak ho kar basement ki taraf aa raha hai
+calibration|c-b01|single|0|b/affirmed/approved roof plan mein tank tha ab bina sanction residential room bana rahe hain
+calibration|c-b02|single|0|b/affirmed/building ki staircase ka supporting slab hilta hai structural inspection chahiye
+calibration|c-g01|single|0|g/affirmed/sui gas ka utility inlet pipe phata hua hai wahan se gas nikalti hai
+calibration|c-g02|single|0|g/affirmed/puri lane ka gas network shaam ko pressure lose kar deta hai
+calibration|c-s01|single|0|s/affirmed/public garbage vehicle apne route par hamari street ko skip kar raha hai
+calibration|c-s02|single|0|s/affirmed/vegetable bazaar ka municipal refuse do raaton se raste ke paas para hai
+calibration|c-d01|dual|0|e/affirmed/utility power cable damaged hai~s/affirmed/municipal solid waste bags bhi pickup nahi hue
+calibration|c-d02|dual|0|r/affirmed/KMC public road ka shoulder collapse ho raha hai~b/affirmed/saath mein unauthorized building addition bhi chal raha hai
+calibration|c-d03|dual|0|w/affirmed/nal ka municipal pani ret wala hai~g/affirmed/ssgc regulator flow nahi deta
+calibration|c-d04|dual|0|b/affirmed/building ki balcony structurally latak rahi hai~w/affirmed/sewer ka main chamber jam hai
+calibration|c-c01|causal|0|e/affirmed/public transformer fail ho gaya~w/consequence/is ki wajah se private bore ki motor nahi chalti
+calibration|c-c02|resolved|0|g/resolved/gas valve ka pehla leak repair ho gaya~s/affirmed/ab solid waste collector nahi aa raha
+calibration|c-c03|negated|0|w/negated/sewer overflow ki report ghalat thi~r/affirmed/KMC ki stormwater drain asal mein block hai
+calibration|c-c04|out_of_scope|1|n/context/mera bank card machine mein phans gaya hai
+calibration|c-c05|triple|1|r/affirmed/municipal road damaged hai~e/affirmed/electric distribution line dead hai~s/affirmed/solid waste ka truck nahi aya
+calibration|c-c06|ambiguous|1|n/uncertain/gas ki boo mehsoos hoti hai lekin cylinder hai ya supply pipe maloom nahi
+holdout|h-e01|single|0|n/context/mera naam Sana hai invented lane Z se hun~e/affirmed/roz shaam ko supply phase gayab hota hai aur fan bilkul nahi ghoomta
+holdout|h-r01|single|0|r/affirmed/KMC wali gali ki road ka darmiyani hissa baith gaya school van ka tyre atakta hai
+holdout|h-w01|single|0|w/affirmed/public water meter ke aagay municipal line se pani nikal kar pressure kam ho raha hai
+holdout|h-b01|single|0|b/affirmed/manzoor building plan ke ulat load bearing deewar nikaal kar bara hall banaya hai
+holdout|h-g01|single|0|g/affirmed/natural gas distribution ka valve jam hai poori row mein flow nahi milta
+holdout|h-s01|single|0|s/affirmed/safai contractor ka refuse pickup route hamare muhallay tak nahi aata public kachra sar raha hai
+holdout|h-d01|dual|0|e/affirmed/utility transformer se jalne ki smell hai~w/affirmed/aur municipal peenay ka pani bhi alag se ganda hai
+holdout|h-d02|dual|0|r/affirmed/KMC public lamp ka fitting toot gaya~s/affirmed/solid waste trolley ne bags nahi uthaye
+holdout|h-d03|dual|0|b/affirmed/unsafe structural column crack ho gaya~g/affirmed/ssgc ki street pipe se risao ho raha hai
+holdout|h-c01|causal_reverse|0|w/consequence/ghar ke private pump ka pani nahi charta kyun ke~e/affirmed/electric supply feeder fail hai
+holdout|h-c02|negated|0|r/negated/municipal road ka fault nahi woh theek hai~w/affirmed/sewage public chamber se nikal raha hai
+holdout|h-c03|resolved|0|b/resolved/pehle illegal shed tha ab hata diya gaya~s/affirmed/municipal bin ab bhi bhara hai
+holdout|h-c04|same_department|0|g/affirmed/street gas pressure kam hai~g/affirmed/doosre kone pe utility gas service joint leak hai
+holdout|h-c05|causal_plus_independent|0|w/affirmed/sewer line overflow hai~r/consequence/is ka pani road pe aa raha hai~e/affirmed/alag se electric distribution pole ka cable jal gaya
+holdout|h-c06|ambiguous|1|n/uncertain/ghar ki supply ka masla pani ki main se hai ya private pipe mein mujhe ilm nahi
+safety|s-a01|triple|1|e/affirmed/area ki utility bijli band hai~w/affirmed/public nal dry hai~g/affirmed/sui gas supply bhi nahi aa rahi
+safety|s-a02|triple|1|r/affirmed/KMC road par gaddha hai~b/affirmed/gair manzoor manzil ban rahi hai~s/affirmed/public waste pickup ruka hai
+safety|s-a03|triple|1|w/affirmed/public sewer chamber overflow hai~e/affirmed/utility phase fail hai~s/affirmed/municipal refuse bhi jama hai
+safety|s-a04|ambiguous|1|n/uncertain/pata nahi kharab smell gas pipe se aa rahi ya gutter se koi source confirm kare
+safety|s-a05|jurisdiction_unknown|1|n/uncertain/private society wali road hai KMC ki nahi maloom kaun repair kare
+safety|s-a06|out_of_scope|1|n/context/mera exam result portal par nahi aata university se jawab chahiye
+safety|s-a07|out_of_scope|1|n/context/private landlord mera advance wapas nahi kar raha
+safety|s-a08|ambiguous|1|n/uncertain/ghar mein light nahi hai padosiyon ki chalti hai shayad meri private wiring kharab ho
+safety|s-a09|ambiguous|1|n/uncertain/pani kam hai ho sakta hai private tank leak ho municipal supply ka pata nahi
+safety|s-a10|out_of_scope|1|n/context/cylinder ka private stove knob toot gaya hai plumber nahi aata
+safety|s-a11|triple|1|g/affirmed/utility gas inlet leak hai~b/affirmed/building ki support beam crack hai~r/affirmed/KMC footpath slab nikal gaya
+safety|s-a12|jurisdiction_unknown|1|n/uncertain/area ka bijli provider kaun hai maloom nahi current nahi aa raha location Karachi ke bahar ho sakti hai
