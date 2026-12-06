@@ -1,0 +1,46 @@
+name: Run011 narrative pilot and baseline
+on:
+  push:
+    branches: [experiment/run011-narrative-pilot]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: run011-narrative
+  cancel-in-progress: false
+jobs:
+  pilot:
+    if: github.ref == 'refs/heads/experiment/run011-narrative-pilot'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      PYTHONHASHSEED: '0'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check frozen production model
+        run: test "$(git hash-object supabase/functions/submit-classified-complaint/v11_model.json)" = 4c850fd5c7339b38c6c7a6bd202557a3c0277c86
+      - name: ARIF and narrative contract tests
+        run: node --test tools/ai_factory/arif/gate.test.mjs tools/ai_factory/arif/run011/narratives.test.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned baseline dependencies
+        run: python -m pip install numpy==2.2.6 scipy==1.15.3 scikit-learn==1.6.1 joblib==1.5.1 threadpoolctl==3.6.0
+      - name: Reproduce frozen Run009 weights for Run010 policy
+        run: python -m tools.ai_factory.run007.train_run009
+      - name: Generate narrative pilot and measure frozen baselines
+        run: node --experimental-strip-types tools/ai_factory/arif/run011/benchmark.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: run011-narrative-pilot
+          path: run011-output/
+          if-no-files-found: ignore
+          retention-days: 14
