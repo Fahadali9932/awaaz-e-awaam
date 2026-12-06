@@ -1,0 +1,44 @@
+name: Live v7 routing replay and failure handling
+on:
+  push:
+    branches: [release/final20k-hosted-staging]
+    paths: ['.github/workflows/final20k-v7-routing-replay.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/release/final20k-hosted-staging'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.4.5
+      - name: Verify legacy model matches deployed model data
+        run: test "$(git hash-object supabase/functions/submit-classified-complaint/v11_model.json)" = 4c850fd5c7339b38c6c7a6bd202557a3c0277c86
+      - uses: actions/download-artifact@v4
+        with:
+          name: final20k-portability-evidence
+          path: runtime-verification
+          run-id: 47666822385
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: final20k-lightweight-wasm-evidence
+          path: runtime-verification
+          run-id: 47669531533
+          github-token: ${{ github.token }}
+      - name: Test exact deployed routing logic, including model failures
+        run: deno run --allow-read --allow-write=runtime-verification release-evidence/final20k-intake/live-v7-tests/test.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-v7-routing-report
+          path: runtime-verification/live-v7-report.json
+          if-no-files-found: warn
+          retention-days: 14
