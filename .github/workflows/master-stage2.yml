@@ -1,0 +1,66 @@
+name: Master research Stage 2 data integrity and advancement gate
+on:
+  push:
+    branches: [research/master-program-stage2-3]
+    paths: ['tools/ai_factory/arif/master-program/**', '.github/workflows/master-stage2.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  stage2:
+    if: github.ref == 'refs/heads/research/master-program-stage2-3'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      eligible: ${{ steps.gate.outputs.eligible }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify production protection
+        run: test "$(git hash-object supabase/functions/submit-classified-complaint/v11_model.json)" = 4c850fd5c7339b38c6c7a6bd202557a3c0277c86
+      - name: Run research and advancement contracts
+        run: node --experimental-strip-types --test tools/ai_factory/arif/gate.test.mjs tools/ai_factory/arif/run013/diagnostics.test.mjs tools/ai_factory/arif/master-program/stage2/audit.test.mjs
+      - uses: actions/download-artifact@v4
+        with:
+          name: run010-research-only
+          path: frozen/run010
+          run-id: 47624851233
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: run011-narrative-pilot
+          path: frozen/run011
+          run-id: 47628308701
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: run014-classifier-evidence
+          path: frozen/run014
+          run-id: 47632952185
+          github-token: ${{ github.token }}
+      - name: Audit pilot and stratified validation failures
+        run: node --experimental-strip-types tools/ai_factory/arif/master-program/stage2/audit.mjs
+      - name: Record Stage 2 admission decision
+        id: gate
+        run: |
+          node --input-type=module -e 'import fs from "node:fs"; const g=JSON.parse(fs.readFileSync("master-stage2-output/gate.json","utf8")); fs.appendFileSync(process.env.GITHUB_OUTPUT,"eligible="+g.eligible+"\n"); console.log("STAGE3_ADMISSION",JSON.stringify(g)); if(!g.eligible)console.log("Stage 3 blocked by preregistered quality gate");'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: master-stage2-audit-evidence
+          path: master-stage2-output/
+          if-no-files-found: ignore
+          retention-days: 14
+  stage3-entry:
+    needs: stage2
+    if: needs.stage2.outputs.eligible == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Admit only qualifying data to teacher preflight
+        run: echo "Stage 2 eligible; next action is pinned teacher runtime preflight, not training or deployment."
