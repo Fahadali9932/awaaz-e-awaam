@@ -35,7 +35,9 @@ static void block(int n,int h,int d,const float *w,const float *b,const float *n
   const float *left=i>=d?x+(i-d)*h:0,*middle=x+i*h,*right=i+d<n?x+(i+d)*h:0;
   for(int o=0;o<h;o++){
    float a=b[o];const float *q=w+o*h*3;
-   for(int j=0;j<h;j++){if(left)a+=q[3*j]*left[j];a+=q[3*j+1]*middle[j];if(right)a+=q[3*j+2]*right[j];}
+   if(left)for(int j=0;j<h;j++)a+=q[j]*left[j];
+   for(int j=0;j<h;j++)a+=q[h+j]*middle[j];
+   if(right)for(int j=0;j<h;j++)a+=q[2*h+j]*right[j];
    y[i*h+o]=middle[o]+gelu(a);
   }
   float mu=0,var=0;for(int j=0;j<h;j++)mu+=y[i*h+j];mu/=h;
