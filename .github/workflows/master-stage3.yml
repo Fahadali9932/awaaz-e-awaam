@@ -1,0 +1,104 @@
+name: Master Stage 3 offline teacher and matched encoder evaluation
+on:
+  push:
+    branches: [research/master-program-stage3]
+    paths: ['tools/ai_factory/arif/master-program/stage3/**','.github/workflows/master-stage3.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/research/master-program-stage3'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Protect production model
+        run: test "$(git hash-object supabase/functions/submit-classified-complaint/v11_model.json)" = 4c850fd5c7339b38c6c7a6bd202557a3c0277c86
+      - uses: actions/download-artifact@v4
+        with:
+          name: master-stage2-final-evidence
+          path: frozen/stage2
+          run-id: 47649874980
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: run010-research-only
+          path: frozen/run010
+          run-id: 47624851233
+          github-token: ${{ github.token }}
+      - name: Freeze comparable validation and baseline
+        run: node --experimental-strip-types tools/ai_factory/arif/master-program/stage3/baseline.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stage3-matched-input
+          path: stage3-input/
+          retention-days: 14
+  teacher:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 48
+    strategy:
+      fail-fast: false
+      matrix:
+        model: [qwen17,qwen4]
+        mode: [zero,few]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: stage3-matched-input
+          path: stage3-input
+      - name: Execute bounded teacher study
+        run: python -u tools/ai_factory/arif/master-program/stage3/teacher.py ${{ matrix.model }} ${{ matrix.mode }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage3-${{ matrix.model }}-${{ matrix.mode }}
+          path: stage3-output/
+          if-no-files-found: ignore
+          retention-days: 14
+  encoder:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      OMP_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '1'
+      TOKENIZERS_PARALLELISM: 'false'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: stage3-matched-input
+          path: stage3-input
+      - name: Install bounded CPU dependencies
+        run: |
+          python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install transformers==4.53.2 scikit-learn==1.6.1 numpy==2.2.6 scipy==1.15.3 sentencepiece==0.2.0 safetensors==0.5.3
+      - name: Execute matched supervised comparison
+        run: python -u tools/ai_factory/arif/master-program/stage3/encoder.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage3-encoder-evidence
+          path: stage3-output/
+          if-no-files-found: ignore
+          retention-days: 14
