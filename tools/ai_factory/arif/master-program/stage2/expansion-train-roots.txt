@@ -1,0 +1,151 @@
+# New split-scoped directly authored root bank. split|root id|dept code|active text|optional context
+train|t-e01|e|hamari line ki batti aik dum band ho jati hai lekin dosri gali mein sab normal hota hai teen padosi bhi usi phase pe hain
+train|t-e02|e|khambay ke upar wali taar ka lohay wala jor toot gaya hai hawa se hilta hai chingariyan bhi dekhi hain
+train|t-e03|e|company wali peti ka fuse jal ke bahar nikla aur hamaray chaar dukanon ka meter dead ho gaya
+train|t-e04|e|bijlee ka meter input roz shaam ko voltage down dikhata hai saamne ke ghar ki reading bhi sath girti hai
+train|t-e05|e|kal crew ne utility line disconnect ki thi ab tak reconnect nahi ki saari row band hai
+train|t-e06|e|electric pole ke sath jo porcelain support hai wo khul kar zameen pe gira ab conductor unsupported hai
+train|t-e07|e|k electric ki meter se pehle wali cable pe dark marks hain aur connected houses ko current nahi milta
+train|t-e08|e|gali mein khamba zameen se hila hua hai us par supply wires khinch rahi hain
+train|t-e09|e|subah se aadhi street ke gharo ka power cut hai utility meter display bhi blank hai
+train|t-e10|e|electricity feeder ki common supply mein aik hi waqt sab ke fan slow ho jate hain phir supply kat jati hai
+train|t-e11|e|company ke transformer ki side se chatakh sunai deti hai aur line trip kar jati hai
+train|t-e12|e|supply cable ki protective coating khul gai hai utility pole ke upar chamak rahi hai
+train|t-e13|e|jis distribution box se hamaray meter connected hain uska main terminal burn hai bijli restore nahi hui
+train|t-e14|e|teen floors ke alag utility meters par input absent hai building ka private breaker theek hai
+train|t-e15|e|electric line ke pole ke bracket par blackened joint se dhuan nazar aya ab linked connections off hain
+train|t-e16|e|hamaray mohallay ka common phase roz dopahar miss hota hai shop aur ghar dono ki supply sath jati hai
+train|t-e17|e|utility side ki cable ki connection lug loose hai supply kabhi aati kabhi nahi
+train|t-e18|e|company ka overhead power wire neeche jhuk gaya hai aur neeche wali private cable se touch karne ka risk hai
+train|t-e19|e|street ke electric feeder par supply failure ka alarm tha uske baad sab meters band hain
+train|t-e20|e|distribution transformer ki tank mein se oil nikalta nazar ata hai aur public supply baar baar interrupt hoti hai
+train|t-e21|e|mera ghar ka circuit theek hai lekin meter tak utility current nai aa rha pados ke meter ka bhi yehi haal
+train|t-e22|e|bijli ke pole par burnt connector ke baad agli lane ke utility meters tak power nahi pohnchti
+train|t-e23|e|electric supply ka common neutral fault hai meters par voltage alag alag aa rhi hai
+train|t-e24|e|utility ke pole ki service line ka insulator cracked hai current wali wire hilti rehti hai|Mein roz subah bus stop par isi pole ke paas se guzarta hun. Pehle sirf pole ka rang kharab lagta tha lekin ab uske upar support ka tukra nazar nahi aa raha. Hawa chalne par taar visibly hilti hai. Pados walay keh rahe thay kisi ko upar chadha kar dekh lo lekin main chahta hun sirf trained utility crew inspect kare. Kisi private electrician ko dangerous network par mat bhejna. Gali mein logon ko door rehne ki guidance bhi chahiye.
+train|t-e25|e|Utility ke incoming connection ka fuse carrier toot gaya hai aur shared lane ke meters tak power nahi aa rahi.|Pichlay din mera office ka kaam online tha. Ghar mein inverter tha to shuru mein maloom nahi hua ke bahar supply chali gai hai. Jab battery discharge hui to maine meter ka display dekha. Pados ke ghar ka meter bhi usi waqt blank tha. Ham ne private breaker test karwaya aur maloom hua ke issue meter input se pehle hai. Kal crew pole par aaya tha magar supply restore nahi hui. Mujhe bill dispute nahi karna, bas electric service ko theek karwana hai. Agar aap complaint ko ghar ke appliance issue ke taur par close kar denge to masla wahi rahega. Crew shared incoming connection inspect kare.
+train|t-r01|r|KMC ki pakki sarak ke turn pe asphalt ki layer gol gol tukron mein ukhar gai riksha jhatka khata hai
+train|t-r02|r|municipal public walkway par paver itna ooncha nikal aya ke wheelchair ka wheel atak gaya
+train|t-r03|r|KMC ka barish wala nala ret aur pattay se band hai pani baarish rukne par bhi nahi nikalta
+train|t-r04|r|KMC ki gali ka road side lamp ka head toot ke bracket se neeche jhoolta hai
+train|t-r05|r|municipal bridge ke paidal raste par lohay ki plate ka kona bolt se nikla hua hai
+train|t-r06|r|KMC public road ka divider block side mein gir ke tyre ke raste mein aa gaya
+train|t-r07|r|KMC ki public park path ki cement surface ghis ke bajri ban rahi hai
+train|t-r08|r|KMC road ki khudai ke baad cover patch nahi lagaya gaya paved lane mein gehra khula hissa hai
+train|t-r09|r|municipal footpath ki side wali edging toot ke slope neeche ho gai hai
+train|t-r10|r|KMC ka barsati runoff inlet ka panel bend ho ke water channel band karta hai
+train|t-r11|r|public KMC culvert ki upar wali plate gir gai hai wheel andar ja sakta hai
+train|t-r12|r|KMC flyover ki public railing ke do support base se nikal gaye hain
+train|t-r13|r|municipal lamp ki fixture ka glass phat gaya aur bulb off hai gharon ki light chalti hai
+train|t-r14|r|KMC owned lane ka side shoulder beh gaya aur black road ka kinara hawa mein hai
+train|t-r15|r|KMC street ke speed hump mein sharp cement nikla hua hai bike ko nuqsan hota hai
+train|t-r16|r|municipal walkway ke stair ka aakhri step toot kar loose pada hai
+train|t-r17|r|KMC ke road drain ka muhana band hai clear barish ka pani upar rehta hai sewer ka source nahi
+train|t-r18|r|KMC ki public sarak ki patching neeche baith gai bumper niche lag jata hai
+train|t-r19|r|public park ki KMC ramp ki railing base se cracked hai aur chalne ki surface bhi broken hai
+train|t-r20|r|KMC public pedestrian bridge ki landing ke tiles nikle hain pair phisalta hai
+train|t-r21|r|municipal service lane ke concrete joints alag hue hain raste mein deep step ban gaya
+train|t-r22|r|KMC owned roadway ke rainwater trench ka side wall collapse hai aur runoff block hai
+train|t-r23|r|KMC ki main road par pahari jaisi raised patch reh gai hai gari uchhalti hai
+train|t-r24|r|KMC wali public footpath ka section gir kar roadside drain ke upar latak raha hai.|Mein apni behen ke saath clinic tak paidal jata hun. Usay stick ka sahara lena parta hai. Road ka yeh hissa municipal asset list mein hai aur footpath ki surface pehle seedhi thi. Ab slab side ki taraf jhuki hui hai aur neeche khaali space nazar aati hai. Log keh rahe hain shop ke andar se guzar lo lekin raat ko shop band hoti hai. Isliye public walkway ko safe repair karna zaroori hai. Clinic ke andar ya private building ke kisi structure ka masla nahi.
+train|t-r25|r|KMC ki public stormwater drainage ki inlet grille ke neeche packed mitti runoff ko rok rahi hai, sewer line ka overflow nahi.|Mein sample lane ke residents group ki taraf se report kar raha hun. Jab pehli baar baarish hui to ham ne samjha aglay mor par jama pani normal hoga. Do ghante baad doosri lanes dry ho gayin magar yahan drain ke muh par pani khara tha. Gutter ke chamber ko staff ne check kiya tha aur liquid sewage ka koi overflow nahi mila. Jo pani ruk raha hai woh saaf barsati runoff hai aur inlet ke neeche silt visible hai. Is jagah par municipality ka asset board bhi hai. Main household water supply ke bare mein shikayat nahi kar raha. Barish se pehle public stormwater channel ka blockage clear karna hai taake logon ko doosray raste se na jana pade.
+train|t-w01|w|pani board ka shared nal jab khulta hai to hawa ki phus phus aur do qatre aate hain sari lane affected
+train|t-w02|w|sewer ke sarkari chamber mein kala liquid dhakkan se bahar nikalta hai
+train|t-w03|w|public pani ki branch pipe ka ferrule leak karta hai nalon mein pressure nahi
+train|t-w04|w|board ke direct tap ka paani glass mein safed mail chhor deta hai pados ke tap par bhi
+train|t-w05|w|municipal water valve jam hai aglay segment ke gharon mein flow nahi pohanchta
+train|t-w06|w|public manhole ki ring andar gir gai sewer opening khuli pari hai
+train|t-w07|w|pani ki sarkari main line ke jor se clear dhaar nikal rahi hai supply lose hai
+train|t-w08|w|gatar ka public inspection pit bhar bhar ke upar aa raha hai kachray ke bags nahi
+train|t-w09|w|water board ki common supply mein chemical jaisi boo hai storage tank bypass karke bhi
+train|t-w10|w|municipal sewer shaft ki deewar cracked hai liquid wastewater side se leak hota hai
+train|t-w11|w|public taps ki supply roz timing par aani thi ab shared pipe dry rehti hai
+train|t-w12|w|pani board ka pressure regulating valve kharab hai common branch mein paani boond boond
+train|t-w13|w|street ke sewer manhole ka outer cover missing hai drainage chamber open hai
+train|t-w14|w|public water inlet chamber se leak ki wajah se downstream nalon ka pressure gir gaya
+train|t-w15|w|peenay ke sarkari pani ka rang peela aur ret wala hai seedha board connection pe check kia
+train|t-w16|w|water main ke coupling mein surakh hai gali ki side se lagatar paani beh rha
+train|t-w17|w|sewer network ka pumping chamber overload hai wastewater upar aa kar public path pe jata hai
+train|t-w18|w|board wale nal par pani rukta aur hawa aati hai street ke same connection walon ka bhi
+train|t-w19|w|public sewer chamber ka outlet choke hai dhakkan ke gaps se liquid nikalta hai
+train|t-w20|w|paani board ki main ka cutoff valve phansa hai aglay gharon tak supply bilkul nai
+train|t-w21|w|municipal water distribution pipe ke damaged collar se ground par paani tapakta hai
+train|t-w22|w|public sewer chamber ke cover ka aadha cement tukra andar toot gaya
+train|t-w23|w|board ke shared nal mein muddy sample baar baar milta hai private pump band karke bhi
+train|t-w24|w|Public sewer ke inspection chamber se liquid sewage level surface tak aa raha hai.|Mein roz market ke corner par dukaan kholta hun. Pehle jab liquid nazar aya to laga kisi ne floor dhoya hoga. Magar din mein kai martaba chamber ke dhakkan se pani ubalta dekha. Garbage collector apne schedule par bags uthata hai, is liye solid waste ka source nahi. Road mein koi alag pothole bhi nahi. Mujhe public sewer line inspect karwani hai, warna bahar ka farsh saaf karne ke kuch der baad phir liquid aa jata hai.
+train|t-w25|w|Water board ki shared distribution main ka flow meter se pehle hi absent hai, connected gharon ke public nal dry hain.|Pichlay chand dinon se hamare ghar mein pani store karna mushkil tha. Pehle walida ne kaha pump ka issue hoga, to private motor technician ko bulaya. Us ne motor chalakar dikhayi. Jab ham ne aglay ghar ke shared supply tap se poocha to wahan bhi flow nahi tha. Board ki timing ke waqt main ne valve se pehle supply check karwai aur wahan pressure nahi mila. Hamare residents group mein log tanker ke kharchay ki baat kar rahe hain magar mera asal request public distribution source restore karna hai. Kisi private plumber ko dubara bhejne se kuch solve nahi hoga. Aap team ko common supply line inspect karne ke liye bhej dein.
+train|t-b01|b|approved naqshay mein open parking thi malik pakki walls aur rooms kharay kar raha hai bina naya sanction
+train|t-b02|b|imarat ki supporting bema se concrete ke tokre neeche girte hain reinforcement bahar hai
+train|t-b03|b|stop notice ke baad chhat pe worker wapas aaye aur unauthorized storey ki dhalai chalti hai
+train|t-b04|b|manzoor drawing mein do floor thay teesri manzil ke pillars bina approval cast ho rahe
+train|t-b05|b|building ka bunyadi khamba tilted hai joint ki daraar roz barhti nazar ati
+train|t-b06|b|approved setback ke andar ki khuli jagah par unapproved concrete roof aur columns bana diye
+train|t-b07|b|imarat ki staircase landing neeche jhuk gai supporting beam mein deep crack hai
+train|t-b08|b|building plan ke baghair load bearing wall hata kar shop ko bara hall banaya
+train|t-b09|b|construction ki boundary wali deewar doosray ghar ki taraf jhuk rahi hai support missing
+train|t-b10|b|approved roof terrace par permanent unauthorized flat banaya ja rha hai
+train|t-b11|b|balcony ki base slab crack ho kar concrete pieces public side gira rhi hai
+train|t-b12|b|sanctioned emergency exit ko pakki bricks se band kar diya building approval allow nahi karta
+train|t-b13|b|building ki parking ki approved line se bahar extra cantilever room ban rha bina permission
+train|t-b14|b|imarat ki foundation settle hone se support wall aur floor alag level par hain
+train|t-b15|b|occupied plaza ki main beam visibly bend hai plaster ka normal masla nahi
+train|t-b16|b|approved elevation se bahar unsupported permanent balcony cast ho gai
+train|t-b17|b|sealed building mein construction phir start aur sanction ke baghair roof addition
+train|t-b18|b|building ki stairs ke support slab se steel reinforcement expose hui aur sag ho raha
+train|t-b19|b|approved building plan ka khula courtyard unapproved structural shed se cover kia
+train|t-b20|b|purani imarat ki ceiling ke load bearing hissa mein bara concrete piece gira
+train|t-b21|b|construction site ka supporting retaining wall unsafe tilt mein hai
+train|t-b22|b|building ki sanctioned boundary line cross karke pakka room add hua
+train|t-b23|b|imarat ke column ke bottom par deep cracking aur concrete spall dikh raha hai
+train|t-b24|b|Building ke approved layout mein open parking ki jagah ab unauthorized permanent concrete rooms ban rahe hain.|Hamare block ke residents ne meeting mein building plan dekha tha. Pehle laga contractor parking surface ki repair kar raha hoga. Ab foundation aur walls khari ho gayi hain aur shuttering bhi nazar aa rahi hai. Management keh rahi hai yeh chhota change hai, magar approved drawing mein rooms ka zikr nahi tha. Main kiraye ya parking fee ka personal jhagra nahi report kar raha. Building control ko sanctioned layout aur current construction ka inspection karna chahiye.
+train|t-b25|b|Occupied building ke ground-floor support pillar ki concrete cover gir rahi hai aur exposed reinforcement ke saath deep structural crack nazar aa rahi hai.|Main apne rishtedar ke ghar se roz neeche parking ke raste bahar nikalta hun. Pehle pillar ke paas chhota cement ka tukra para dekha tha. Kal phir ek bara piece gira aur steel ka hissa bahar nazar aya. Owner ne kaha paint kar denge lekin ye sirf paint ki parat nahi, main structural support ki baat kar raha hun. Building abhi occupied hai aur log staircase se isi ke paas guzarte hain. Mujhe kisi tenant ya maintenance fee se shikayat nahi. Ek qualified structural inspection chahiye taake pata chale support ki halat kya hai aur residents ki safety ke liye kya action zaroori hai. Public road ki repair ya kisi private appliance ki complaint is mein shamil nahi.
+train|t-g01|g|sui gas ke sab linked meteron mein inlet pressure zero hai sari row ke choolhay bujhay hain
+train|t-g02|g|gas company ke meter se pehle wale elbow ke joint se boo aur hiss aati hai
+train|t-g03|g|gali ki gas ki common pipe ka valve jam hai connected service mein flow nai
+train|t-g04|g|khudai wale ne ssgc ki public branch pipe damage kar di wahin leak ki smell hai
+train|t-g05|g|shaam ko sari street ke gas burners aik sath off hotay hain utility supply pressure girta hai
+train|t-g06|g|meter inlet ke paas company regulator se gas ki boo aur ajeeb awaz aati hai
+train|t-g07|g|gas service riser ki joining zang se leak hai company side par
+train|t-g08|g|poori lane mein natural gas ka flow ruka hai sab ke meter inlet reading nahi
+train|t-g09|g|public gas branch ka cutoff valve open nahi hota street ke gharo tak supply nai
+train|t-g10|g|sui gas pressure nashtay ke waqt sari row mein aik sath bilkul kam ho jata hai
+train|t-g11|g|gas company ka underground coupling damaged hai mitti se leak ki smell aa rhi
+train|t-g12|g|gas ke street distribution network mein outlet pressure nahi aa raha linked shops affected
+train|t-g13|g|utility gas meter ki inlet seal se risao hai private kitchen mein source nahi
+train|t-g14|g|company ka public gas regulator stick hai pados ke meter flow bhi zero
+train|t-g15|g|street gas pipe ke bent fitting par leak ki boo aati hai source utility line hai
+train|t-g16|g|sari gali ki gas supply har do ghante band hoti hai private stove saaf hai
+train|t-g17|g|gas distribution main ke valve box ke qareeb company pipe se hiss sunai deti hai
+train|t-g18|g|poore block ka gas pressure low hai meter tak hi natural gas nahi pohnchti
+train|t-g19|g|street gas service pipe ka joint khula hua hai aur incoming line se smell
+train|t-g20|g|company inlet regulator ka mechanism damaged hai common service flow absent
+train|t-g21|g|gas meter se pehle wali supply line crack hai boo bahar pipe par zyada
+train|t-g22|g|sui gas supply ka common segment roz raat ko zero ho jata hai sab users affected
+train|t-g23|g|public gas main ka fitting loose hai hiss ke saath risao confirm
+train|t-g24|g|SSGC ki street service line ke incoming joint par leakage ki smell confirm hai.|Mein apne bazaar se duty ke baad wapas ja raha tha. Do shops ke beech se smell aayi. Pehle log kisi cylinder par shak kar rahe thay, magar source company ke meter se pehle bahar wali pipe par nazar aya. Main ne logon ko safe jagah rehne ko kaha aur khud fitting ko touch nahi kiya. Utility emergency inspection chahiye. Gas ke meter ko private appliance fault keh kar complaint band nahi karni chahiye.
+train|t-g25|g|Street ke gas network ka inlet pressure meal time par khatam ho jata hai aur sari linked row ke meters flow nahi dikhate.|Hamari family ke sab log subah apne kaam par jate hain. Kuch din pehle chulha slow hua to maine burners ki private safai karwai. Agli subah phir wohi halat thi aur padosi ne bhi usi waqt gas band hone ka bataya. Ab ham ne dekha ke private stove tak supply pohanchne se pehle hi meter inlet par pressure low hai. Ye common branch ke multiple consumers ka masla hai. Mujhe cylinder refill ya naya appliance nahi chahiye, company ki gas distribution service ka inspection chahiye. Khana banane ka schedule kharab ho jata hai aur roz alternate arrangement karna mushkil hai. Please utility side ko inspect kar ke current supply problem resolve karwayein.
+train|t-s01|s|municipal kachray ki gari designated boriyan chhor ke doosri lane se nikal jati hai
+train|t-s02|s|public bin ka dhair bahar gir gaya hai waste pickup walay lift nahi karte
+train|t-s03|s|market ka sabzi waste collection point roz band dukano ke baad bhi khali nahi hota
+train|t-s04|s|school ke bahar public path par food wrappers aur bottles sweeper nahi uthata
+train|t-s05|s|municipal transfer cage ko loader khali nahi kar rha aur new bags side par pile
+train|t-s06|s|kachray ki trolley se public lane par household refuse gira cleanup koi nai
+train|t-s07|s|gali mein dead animal para hai municipal removal staff visit nahi karta
+train|t-s08|s|public garbage pile ko pickup karne ki bajaye jalaya ja rha hai
+train|t-s09|s|municipal waste pickup ki schedule wali bari teen dafa miss hui sacks sar rahe
+train|t-s10|s|public bus stop ke paas bikhray cups aur wrappers safai wali team collect nahi karti
+train|t-s11|s|market refuse container ki lifting mechanism kharab hai truck usay full chhor jata
+train|t-s12|s|kooray ka public point filled hai household bags bahar toot ke bikhar gaye
+train|t-s13|s|municipal street sweeping route se hamara public corner chhoot jata hai litter jama
+train|t-s14|s|public garbage station ki boriyan roz barhti hain sanitation staff clearance nai karta
+train|t-s15|s|waste truck purani filled cage ko leave karke naya garbage ground pe dalta hai
+train|t-s16|s|public park ke gate ki side par solid trash dhair koi collect nahi karta
+train|t-s17|s|market ka sarrta food refuse municipal bin mein se bahar gir rha collector absent
+train|t-s18|s|street ke public refuse point pe plastic bags phat gaye municipal pickup nahi hua
+train|t-s19|s|sanitation sweeper ki route miss hone se public footpath pe solid litter jama hai
+train|t-s20|s|municipal waste vehicle collection cage lift nahi karta old rubbish overflow
+train|t-s21|s|public solid waste bags ko uthane wala staff kayi din se route pe nai aya
+train|t-s22|s|municipal refuse container ke gird rotten food packaging pile hai collection schedule miss
+train|t-s23|s|public collection trolley ne waste dump ki jagah lane mein gira diya sanitation cleanup pending
+train|t-s24|s|Public market ke designated solid refuse bags municipal pickup vehicle kayi visits se nahi uthata.|Main subah market ki shutters khulne se pehle wahan se guzarta hun. Har shaam dukandar apne waste sacks aik common collection point par rakhte hain. Pehle truck raat ko us point ko clear kar deta tha. Ab purane bags phat kar public path ke corner par food waste chhor rahe hain. Koi sewer chamber overflow nahi dekh raha, smell ka source yehi visible refuse hai. Supervisor ko pickup route verify karke old waste remove karwana chahiye.
+train|t-s25|s|Municipal garbage collection cage ko lifting vehicle scheduled route mein empty nahi karta aur household refuse public walkway ke paas stack hota ja raha hai.|Hamari gali ke residents ko ek fixed collection point diya gaya tha. Kayi gharon mein log subah jaldi duty par jate hain is liye raat ko bag rakh kar chale jate hain. Pichlay haftay truck aaya tha lekin cage uthaye baghair nikal gaya. Agli bari bhi usne wahi kiya. Ab container ke bahar old sacks jama hain aur kuch se food scraps bahar gir chuke hain. Bachay school ke liye us corner se guzarte hain. Ham ne apni private building ki safai alag se ki hai aur public sewer chamber mein liquid overflow nahi. Masla municipal waste lifting aur pickup ka hai. Main kisi private resident par ilzam nahi laga raha. Sanitation contractor ko route aur lifting arrangement inspect karna chahiye.
