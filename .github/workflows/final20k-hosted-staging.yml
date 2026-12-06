@@ -1,0 +1,55 @@
+name: Build verified hosted final20K package
+on:
+  push:
+    branches: [release/final20k-hosted-staging]
+    paths: ['tools/ai_factory/arif/master-program/runtime/pack_hosted.py','.github/workflows/final20k-hosted-staging.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: final20k-hosted-package
+  cancel-in-progress: false
+jobs:
+  package:
+    if: github.ref == 'refs/heads/release/final20k-hosted-staging'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.4.5
+      - name: Preserve old classifier
+        run: test "$(git hash-object supabase/functions/submit-classified-complaint/v11_model.json)" = 4c850fd5c7339b38c6c7a6bd202557a3c0277c86
+      - uses: actions/download-artifact@v4
+        with:
+          name: final20k-portability-evidence
+          path: runtime-verification
+          run-id: 47666822385
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: final20k-lightweight-wasm-evidence
+          path: runtime-verification
+          run-id: 47669531533
+          github-token: ${{ github.token }}
+      - name: Prepare deployable text-only WASM package
+        run: python tools/ai_factory/arif/master-program/runtime/pack_hosted.py
+      - name: Replay 630 immutable fixture predictions
+        run: deno run --node-modules-dir=auto --allow-read hosted-model-package/local-test.ts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: final20k-hosted-package
+          path: hosted-model-package/
+          retention-days: 14
+      - name: Publish package to isolated release branch for staging deployment
+        run: |
+          test "$GITHUB_REF" = refs/heads/release/final20k-hosted-staging
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add hosted-model-package
+          git commit -m "release: freeze hosted final20K staging package"
+          git push origin HEAD:refs/heads/release/final20k-hosted-staging
