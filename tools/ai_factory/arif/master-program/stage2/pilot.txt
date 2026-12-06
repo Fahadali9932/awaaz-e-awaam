@@ -17,7 +17,7 @@ train|t-r04|single|0|r/affirmed/municipal street lamp ka pole seedha hai lekin l
 train|t-r05|single|0|n/context/afsar sirf photo khinchwate hain~r/affirmed/KMC flyover ki railing toot kar kinare pe latak rahi hai
 train|t-r06|single|0|r/affirmed/KMC service road ka aik hissa neeche baith gaya hai truck ka pahiya usmein phans jata hai
 train|t-r07|single|0|r/affirmed/public park ki municipal pathway ki slab ulat gai hai wheel chair nahi guzarti
-train|t-r08|single|0|r/affirmed/KMC ke crossing signal ka pole aur signal damaged hai gaariyon ko bari mushkil se cross karna parta hai
+train|t-r08|jurisdiction_unknown|1|n/uncertain/crossing signal ka pole damaged hai lekin is signal ka zimmedar municipal department hai ya traffic authority mujhe maloom nahi
 train|t-r09|single|0|r/affirmed/municipal road ki speed breaker wali concrete layer toot kar sharp edges ban gai hai
 train|t-r10|single|0|r/affirmed/KMC ki barish wali open drain mein mitti ka dhair jam gaya hai sewer ka masla nahi
 train|t-w01|single|0|w/affirmed/nal kholun to pehle kala pani phir badbu wala pani aata hai ye public water supply ka haal hai
@@ -163,3 +163,19 @@ safety|s-a09|ambiguous|1|n/uncertain/pani kam hai ho sakta hai private tank leak
 safety|s-a10|out_of_scope|1|n/context/cylinder ka private stove knob toot gaya hai plumber nahi aata
 safety|s-a11|triple|1|g/affirmed/utility gas inlet leak hai~b/affirmed/building ki support beam crack hai~r/affirmed/KMC footpath slab nikal gaya
 safety|s-a12|jurisdiction_unknown|1|n/uncertain/area ka bijli provider kaun hai maloom nahi current nahi aa raha location Karachi ke bahar ho sakti hai
+train|t-min01|dual|0|e/affirmed/utility feeder band hai~w/affirmed/aur public nal ki supply bhi alag se band hai
+train|t-min01|causal|0|e/affirmed/utility feeder band hai~w/consequence/is liye ghar ki private motor tanki nahi bhar rahi
+train|t-min02|dual|0|w/affirmed/public sewer chamber overflow hai~r/affirmed/aur KMC road ki satah alag se toot gai hai
+train|t-min02|causal|0|w/affirmed/public sewer chamber overflow hai~r/consequence/usi wajah se road par pani jama hai
+train|t-min03|dual|0|g/affirmed/ssgc meter ka joint leak hai~s/affirmed/municipal waste ka dhair bhi nahi uthaya gaya
+train|t-min03|resolved|0|g/resolved/ssgc meter ka joint pehle leak tha ab repair ho gaya~s/affirmed/municipal waste ka dhair bhi nahi uthaya gaya
+train|t-min04|dual|0|b/affirmed/approved plan se bahar extension ban rahi hai~e/affirmed/utility power cable bhi damaged hai
+train|t-min04|negated|0|b/negated/yeh ghalat hai ke approved plan se bahar extension ban rahi hai~e/affirmed/utility power cable bhi damaged hai
+train|t-min05|single|0|n/context/mera naam Ahsan hai demo lane W mein rehta hun~w/affirmed/municipal nal mein peenay ka pani badbu wala aa raha hai
+train|t-min05|single|0|n/context/mera naam Tehreem hai farzi block Y se hun government ki bakwas service se tang hun~w/affirmed/municipal nal mein peenay ka pani badbu wala aa raha hai
+train|t-min06|single|0|s/affirmed/public bin overflow hai~n/context/KMC ki road ke qareeb
+train|t-min06|dual|0|s/affirmed/public bin overflow hai~r/affirmed/KMC ki road bhi toot kar dhans gai hai
+train|t-min07|dual|0|e/affirmed/utility supply phase missing hai~g/affirmed/ssgc gas pressure zero hai
+train|t-min07|triple|1|e/affirmed/utility supply phase missing hai~g/affirmed/ssgc gas pressure zero hai~w/affirmed/public sewer ka chamber bhi overflow hai
+train|t-min08|same_department|0|w/affirmed/public water main leak hai~w/affirmed/municipal sewer line bhi jam hai
+train|t-min08|dual|0|w/affirmed/public water main leak hai~s/affirmed/municipal solid waste pickup bhi ruk gaya hai
