@@ -1,0 +1,49 @@
+# New evaluation only: never use for training or calibration. code|id|text
+e|fe1|hamari gali ke aath alag meteron ki screens ek sath bujh gayin distribution box ki incoming supply ghaib hai
+e|fe2|bijli department ke khambe ke upar supply ka ceramic clamp toot gaya aur live conductor latak raha
+e|fe3|utility ki cable pole se meter ki taraf jahan murti hai wahan connection ka tukra jal kar gir gaya
+e|fe4|street ki teen shopon ka meter input 110 volt tak girta hai jab dusra phase normal hai
+e|fe5|raat ko feeder ka common breaker khulta rehta hai poori service lane dark ho jati hai
+e|fe6|company ke transformer ke terminal se spark ke baad connected apartments ke meter inputs band hain
+e|fe7|bijlee ki network wali taar pole ka hook chhor kar public passage ke upar neeche aa gayi
+e|fe8|saath wale block aur hamare ghar ki utility supply ek hi waqt ruk gai private breaker inspect ho chuka
+r|fr1|KMC ke public raste par concrete panel ke kone toot kar paidal logon ke qadam mein aa rahe
+r|fr2|KMC ki streetlight ka arm fracture ho gaya aur light fixture side ki taraf gir gaya
+r|fr3|KMC maintained lane mein road ka middle patch dhans gaya tyre phans jata
+r|fr4|KMC rain channel ki grill ke neeche ret jamne se barish ka runoff bahar reh gaya
+r|fr5|KMC bridge ki paidal side ka handrail foundation se nikal gaya
+r|fr6|KMC footpath ka raised cement ramp beech se toot kar do hisso mein bat gaya
+r|fr7|KMC owned road ka gutter nahi balkay storm runoff inlet pathar se block hai
+r|fr8|KMC sarak ki boundary par divider slab ukhri hui hai aur traffic lane mein aati hai
+w|fw1|public water board ke valve ke niche saf pani fountain ki tarah nikal raha hai
+w|fw2|public sewer inspection opening se ganda liquid ubal ke bahar aa raha hai
+w|fw3|board ke seedhay nal se mitti milay rang ka pani aa raha hai saath ke ghar bhi report karte hain
+w|fw4|street ke common water main par pressure zero hai private tanki se pehle nal dry hain
+w|fw5|public sewer shaft ka round lid gayab hai drainage opening khuli hai
+w|fw6|water board ki distribution fitting mein surakh hai pani roadside mein ja raha hai
+w|fw7|gatar board ke public main ka discharge ruk gaya aur chamber full ho gaya
+w|fw8|municipal water supply branch ka valve nahi khulta us taraf sab connections dry hain
+g|fg1|company gas meter ki inlet coupling se hiss aur gas ki boo confirm hui
+g|fg2|poori gali mein SSGC gas inputs maghrib ke baad pressure lose karte hain
+g|fg3|utility ki zameen mein gas main ke damaged joint par leak detect hua
+g|fg4|gas company ki common branch regulator band para hai sab linked meter reading zero
+g|fg5|SSGC ke riser ki metal fitting crack hone se gas bahar nikal rahi
+g|fg6|sui gas walon ki supply line par kaam ke baad hamari poori row ko gas nahi mil rahi
+g|fg7|utility meter tak gas aa nahi rahi adjacent shops ke gas inlet bhi band hain
+g|fg8|gas distribution chamber ki pipe ke seal se smell aur leakage confirm hai
+s|fs1|public garbage cage bhar chuka hai municipal truck scheduled pickup chhor gaya
+s|fs2|bazaar ke public corner par saday phal ki boriyan collection crew ne nahi uthayi
+s|fs3|municipal sweeper ki duty miss ho rahi public pavement par bottles aur wrappers hain
+s|fs4|public stop ke paas dead animal hatane ki sanitation request pending hai
+s|fs5|municipal kooda truck ke neeche giray hue scraps road side par reh gaye
+s|fs6|garbage lifting staff ne public refuse bin ka kachra uthaya nahi dher barh raha hai
+s|fs7|municipal collection point ke purane bags hawa se phat kar phail rahe hain
+s|fs8|public solid waste pile ko pickup ki bajaye aag laga di gayi hai
+b|fb1|occupied imarat ki main beam ke end par concrete crushing aur steel expose hai
+b|fb2|building ke sanctioned open area par bina approval reinforced floor ban raha hai
+b|fb3|imarat ke central support column mein gehra diagonal fracture aur visible displacement hai
+b|fb4|approved naqshay mein na hone wala permanent extra floor cast kia ja raha hai
+b|fb5|building ki staircase ka load bearing slab support se alag hota nazar aa raha hai
+b|fb6|building owner ne bina structural approval supporting wall remove kar di hai
+b|fb7|occupied plaza ki load bearing balcony ka concrete gir raha hai steel bend ho gaya
+b|fb8|stop work order ke bawajood unauthorized permanent floor ki deewar uth rahi hai
