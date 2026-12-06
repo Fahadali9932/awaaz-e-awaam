@@ -87,12 +87,13 @@ function build(split,name,category,blocks,isLong,i){
   // Variable sentence order, length, omission of greetings, abuse at arbitrary points.
   if(shape%4===0)p.push(cx(c('noise')));
   for(let j=0;j<b.length;j++){if(j){p.push(cx(pick(v.join)));if(rand(3)===0)p.push(cx(c('noise')));}p.push(...b[j]);}
-  if(rand(4)!==0)p.splice(rand(p.length+1),0,cx(c('abuse')));
-  if(rand(3)===0)p.splice(rand(p.length+1),0,cx(c('noise')));
+  const insert=q=>{const safe=Array.from({length:p.length+1},(_,i)=>i).filter(i=>!(i>0&&i<p.length&&(p[i].status==='consequence'||p[i-1].status==='consequence'||(p[i].status==='context'&&p[i+1]?.status==='consequence')||(p[i-1].status==='context'&&p[i-2]?.status==='consequence'))));p.splice(pick(safe),0,q);};
+  if(rand(4)!==0)insert(cx(c('abuse')));
+  if(rand(3)===0)insert(cx(c('noise')));
   if(shape===2||shape===7||shape===10){
    const fillers=shuffle(ctx.filter(x=>x.split===split&&['polite','follow','close','noise'].includes(x.kind)));
    const goal=70+rand(90);
-   for(const f of fillers){if(p.reduce((s,x)=>s+wr(x.text),0)>=goal)break;if(!p.some(x=>x.text===f.text))p.splice(rand(p.length+1),0,cx(f));}
+   for(const f of fillers){if(p.reduce((s,x)=>s+wr(x.text),0)>=goal)break;if(!p.some(x=>x.text===f.text))insert(cx(f));}
   }
  }
  // Do not insert interruptions inside linked causal blocks: if a cause and effect exist,
@@ -138,7 +139,8 @@ for(const [split,n] of [['train',10000],['calibration',1000],['test',1000]]){
  function decoy(p,k,i){
   const pre=pick(k==='negated'?v.neg:v.res),post=pick(k==='negated'?v.nend:v.rend);
   // Prefix-only and suffix-only variants, plus corrections after a full proposition.
-  return sp(p.d,k,(i%3!==1?pre:'')+p.text+(i%3!==0?post:''),p.id);
+  const explicit=k==='negated'?'inspection mein yeh report ghalat sabit hui ke ':'ab repair ho chuki purani report yeh thi ke ';
+  return sp(p.d,k,(i%3===0?explicit:i%3===1?'':pre)+p.text+(i%3!==0?post:''),p.id);
  }
  for(const cat of ['negated','resolved'])q(cat,i=>{const d=pick(ds),p=pick(by(d)),a=pick(by(pick(ds.filter(x=>x!==d)))),b=[[decoy(p,cat,i)],[act(a)]];if(i%2)b.push([act(pick(by(pick(ds.filter(x=>x!==d&&x!==a.d)))))]);return b;});
  q('multi',i=>pick(comb(ds,3+i%4)).map(d=>[act(pick(by(d)))]));
