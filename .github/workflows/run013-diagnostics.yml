@@ -1,0 +1,80 @@
+name: Run013 Stage 1 scientific diagnostics
+on:
+  push:
+    branches: [experiment/run013-scientific-diagnostics]
+    paths: ['tools/ai_factory/arif/run013/**', '.github/workflows/run013-diagnostics.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: run013-diagnostics
+  cancel-in-progress: false
+jobs:
+  investigate:
+    if: github.ref == 'refs/heads/experiment/run013-scientific-diagnostics'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Guard exact production artifact
+        run: test "$(git hash-object supabase/functions/submit-classified-complaint/v11_model.json)" = 4c850fd5c7339b38c6c7a6bd202557a3c0277c86
+      - name: Run all research integrity contracts
+        run: node --test tools/ai_factory/arif/gate.test.mjs tools/ai_factory/arif/run011/narratives.test.mjs tools/ai_factory/arif/run012/extractor.test.mjs tools/ai_factory/arif/run013/diagnostics.test.mjs
+      - name: Restore run007 exact archived evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: run007-research-only
+          path: frozen/run007
+          run-id: 47574234803
+          github-token: ${{ github.token }}
+      - name: Restore run008 exact archived evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: run008-research-only
+          path: frozen/run008
+          run-id: 47623594791
+          github-token: ${{ github.token }}
+      - name: Restore run009 exact archived evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: run009-research-only
+          path: frozen/run009
+          run-id: 47624131539
+          github-token: ${{ github.token }}
+      - name: Restore run010 exact archived evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: run010-research-only
+          path: frozen/run010
+          run-id: 47624851233
+          github-token: ${{ github.token }}
+      - name: Restore run011 exact archived evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: run011-narrative-pilot
+          path: frozen/run011
+          run-id: 47628308701
+          github-token: ${{ github.token }}
+      - name: Restore run012 exact archived evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: run012-research-only
+          path: frozen/run012
+          run-id: 47629244415
+          github-token: ${{ github.token }}
+      - name: Stage 1 audit and counterfactual experiments
+        run: node --experimental-strip-types tools/ai_factory/arif/run013/run.mjs
+      - name: Archive aggregate evidence and frozen checkpoint copies
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: run013-stage1-research-evidence
+          path: run013-output/
+          if-no-files-found: ignore
+          retention-days: 14
