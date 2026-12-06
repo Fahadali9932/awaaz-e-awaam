@@ -1,0 +1,13 @@
+# department|root id|cause|effect department|effect
+e|fca1|street ke utility distribution board se linked gharon ke meter inputs band hain|w|private booster motor isi liye tank tak pani nahi pohnchati direct board supply normal hai
+e|fca2|company feeder ki incoming supply kamzor hui saare meters par voltage low hai|g|electric ignition wala private heater start nahi ho raha gas inlet pressure normal hai
+r|fca3|KMC ka rainwater channel ka mouth ret se jam hua hai|w|barsat ka saaf pani road par reh gaya sewer board ki line intact hai
+r|fca4|KMC street lamp fixture ka bracket gir gaya|e|public footpath andhera hai magar common power supply chal rahi hai
+w|fca5|water board ki public branch se clear water ka risao ho raha hai|r|usi liquid se road ki surface geeli hai road ka structure theek hai
+w|fca6|public sewer inspection opening overflow kar rahi hai|s|badboo aur geeli gandagi sewage se hai solid waste pickup ka alag masla nahi
+g|fca7|gas utility branch ka regulator flow deliver nahi kar raha sari lane gas se mahroom hai|w|private geyser pani garam nahi kar raha water board ka pressure normal hai
+g|fca8|SSGC meter input coupling mein confirmed gas leakage hai|r|us jagah se log paidal side avoid karte hain road khud damaged nahi
+s|fca9|municipal refuse collection point ke bags pickup na hone se phat gaye hain|r|plastic footpath par phel gayi concrete panels intact hain
+s|fca10|public solid waste ka dher clearance ke baghair jal raha hai|e|dhuen se utility pole nazar nahi aa raha electrical line chal rahi hai
+b|fca11|imarat ka load bearing balcony support crack ho kar concrete gira raha hai|r|log us ke neeche public rasta chhor rahe hain road ki surface theek hai
+b|fca12|occupied building ki staircase supporting beam bend hui hai|e|stair passage khali karna para light supply chal rahi hai
