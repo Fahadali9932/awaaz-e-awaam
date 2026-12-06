@@ -22,7 +22,7 @@ if(mode==='prepare'){
  const train=[...oldTrain,...newRows.filter(r=>r.split==='train')].filter(r=>!evalText.has(normalize(r.text)));
  const seen=new Set([...priorTrain,...train].map(r=>normalize(r.text)));
  const newEval=newRows.filter(r=>r.split!=='train'&&!seen.has(normalize(r.text)));
- const wholeTrain=[...priorTrain.filter(r=>!evalText.has(normalize(r.text))),...train.filter(r=>!priorTrain.some(p=>normalize(p.text)===normalize(r.text)))];
+ const priorKeys=new Set(priorTrain.map(r=>normalize(r.text)));const wholeTrain=[...priorTrain.filter(r=>!evalText.has(normalize(r.text))),...train.filter(r=>!priorKeys.has(normalize(r.text)))];
  const data={train_spans:train,train_whole:wholeTrain,validation_semantic:newEval.filter(r=>r.split==='validation'),regression_semantic:newEval.filter(r=>r.split==='regression'),...prior};
  const hashes={};for(const [n,a] of Object.entries(data)){const p=out+'/'+n+'.jsonl';fs.writeFileSync(p,a.map(r=>JSON.stringify(r)).join('\n')+'\n');hashes[n]=sha(fs.readFileSync(p));}
  const audit={new_train:auditSplit(train),new_validation:auditSplit(data.validation_semantic),new_regression:auditSplit(data.regression_semantic),train_vs_semantic:compareSplits(wholeTrain,data.regression_semantic),excluded_new_eval:newRows.filter(r=>r.split!=='train').length-newEval.length,excluded_old_train:priorTrain.length-priorTrain.filter(r=>!evalText.has(normalize(r.text))).length,counts:Object.fromEntries(Object.entries(data).map(([k,v])=>[k,v.length])),hashes,human_records:0,production_promotion:false};
