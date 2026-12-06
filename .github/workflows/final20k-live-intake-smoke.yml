@@ -1,0 +1,30 @@
+name: Verify live controlled Final20K complaint intake
+on:
+  push:
+    branches: [release/final20k-hosted-staging]
+    paths: ['.github/workflows/final20k-live-intake-smoke.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    if: github.ref == 'refs/heads/release/final20k-hosted-staging'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Verify exact integrated model from citizen intake endpoint
+        run: |
+          url=https://jvbulmmdwovtgaxojxhn.supabase.co/functions/v1/submit-classified-complaint
+          curl --fail-with-body --silent --show-error --max-time 45 "$url?model_health=final20k" -o /tmp/live-health.json
+          cat /tmp/live-health.json
+          python -c "import json; r=json.load(open('/tmp/live-health.json')); assert r['ok'] and r['modelSha']=='922fa9e086f45e3798158209448e2d4be12c2b92c2177e5d919587dffa1b5fb8' and r['cases']==12 and r['matched']==12 and r['mode']=='agreement-only-review-first-v1'; print('LIVE_FINAL20K_INTAKE_PASS')"
+      - name: Check existing HTTP behavior without creating citizen records
+        run: |
+          url=https://jvbulmmdwovtgaxojxhn.supabase.co/functions/v1/submit-classified-complaint
+          cors=$(curl --silent --show-error --max-time 15 -X OPTIONS -o /dev/null -w '%{http_code}' "$url")
+          get=$(curl --silent --show-error --max-time 15 -o /dev/null -w '%{http_code}' "$url")
+          auth=$(curl --silent --show-error --max-time 15 -X POST -H 'Authorization: invalid-test-token' -o /dev/null -w '%{http_code}' "$url")
+          echo "CORS=$cors GET=$get MALFORMED_AUTH=$auth"
+          { test "$cors" = 200 || test "$cors" = 204; }
+          test "$get" = 405
+          test "$auth" = 401
