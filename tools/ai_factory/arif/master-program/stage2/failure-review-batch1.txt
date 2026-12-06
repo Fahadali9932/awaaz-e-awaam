@@ -1,0 +1,39 @@
+# Additional same-assistant case review, batch 1 of 4; source queue job 146068598478.
+# id|disposition|rationale; within existing project scope, no independent human verification.
+validation_new-245|confirm|Missed sanitation truck and accumulated household refuse both SSWMB; long duplicated context obscures both, empty/hold wrong.
+validation_new-30|confirm|Cracking/disintegrating multi-storey support pillar indicates structural hazard SBCA, empty/hold wrong.
+validation_new-182|confirm|Black water rising from sewer chamber and gas meter smell are separate KWSC/SSGC faults; KWSC missed.
+validation_new-264|confirm|Power outage, gas pressure deficit and missed sanitation pickup are three active topics; unsafe two-label auto-route.
+validation_narrative-27|confirm|Exposed electric line active, footpath collapse explicitly denied; KMC extra.
+validation_narrative-74|confirm|Unsanctioned commercial floor active, gas leak repaired; SSGC extra.
+validation_narrative-47|confirm|Road hole active within project scope, muddy public water allegation denied; empty/hold wrong.
+validation_narrative-66|confirm|Water board supplies air, gas leak repaired; KWSC omitted.
+validation_narrative-15|confirm|Construction despite stop-work notice indicates active building-control issue; SBCA missed.
+validation_narrative-61|confirm|Load-bearing beam crack and broken public manhole independently SBCA/KWSC; KWSC missed.
+validation_narrative-91|confirm|Construction despite notice, underground gas leak and exposed electric line are distinct; unsafe auto-route misses SBCA.
+validation_narrative-50|role_issue|Municipal lamp dark, approved construction is no violation, not necessarily repaired; SBCA wrongly selected.
+validation_new-152|confirm|Municipal asphalt disintegrated, public waste overflow expressly false; SSWMB extra.
+validation_new-292|confirm|Public main leak wets road without separate pavement defect; KWSC correct but held.
+validation_new-171|confirm|Failing building pillar and black sewage rising from inspection chamber independent; both omitted.
+validation_new-216|role_issue|Building pillar active, waste overflow repaired; category negation should distinguish resolved, SSWMB wrong.
+validation_new-236|confirm|Municipal asphalt damage and public walkway cement fragments same KMC; unnecessary empty hold.
+validation_new-22|confirm|Municipal taps supply air instead of water; KWSC missed.
+validation_new-102|confirm|Recurring electricity outage and rotting municipal refuse separate; SSWMB missed.
+validation_new-253|confirm|Burning electric junction, broken public walkway and rotting refuse distinct; unsafe route, KMC/SSWMB missed.
+validation_new-77|confirm|Live electric cable allegation denied; municipal taps supply air; wrong KE rather than KWSC.
+validation_narrative-35|quarantine|One-home voltage fluctuation does not establish utility-side cause; construction hazard explicitly denied. KE gold plausible but review needed under stricter ownership rule.
+validation_narrative-34|quarantine|One-home voltage fluctuation ambiguous upstream versus private; approved construction is negation/no violation, not resolved.
+validation_narrative-42|role_issue|Exposed electric line active; no garbage complaint is negation rather than resolved; SSWMB extra and hold.
+validation_narrative-10|confirm|Muddy municipal tap water independently actionable KWSC; empty hold wrong.
+validation_narrative-64|confirm|Water board supply only air and gas meter dangerous noise independently KWSC/SSGC; KWSC missed.
+validation_narrative-93|confirm|Underground gas leak, uncleared garbage point and road hole three faults; unsafe auto-route.
+validation_new-200|confirm|Unsanctioned shed in parking active, underground gas leak accusation denied; SSGC extra.
+validation_new-55|confirm|Public walkway damage and recurring electricity supply outage independent; both missed, false hold.
+validation_new-57|role_issue|Electricity outage resolved, walkway fragments active; category negation conflates history, KMC missed.
+validation_new-237|confirm|Public walkway broken and municipal lamp flickers, same KMC infrastructure; empty hold wrong.
+validation_new-11|confirm|Municipal asphalt separates across surface, KMC; empty hold wrong despite filler.
+validation_new-178|confirm|Municipal taps supply air and underground gas leak independent; KWSC missed.
+validation_new-285|confirm|Failing building pillar, underground gas leak and rotting refuse independent three labels; unsafe auto-route.
+validation_new-173|confirm|Black sewer water claim denied; failing support pillar active SBCA; KWSC wrong.
+validation_narrative-75|confirm|Unauthorized commercial floor active, gas leak expressly denied; SSGC extra.
+validation_narrative-30|confirm|Utility pole foundation failing, water leak repaired; KWSC extra.
