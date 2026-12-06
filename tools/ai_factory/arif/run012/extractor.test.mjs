@@ -1,0 +1,16 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {segment, trainingSegments, fitTextHead, predictHead, extractRoute} from './extractor.mjs';
+test('segmentation preserves exact original offsets',()=>{const t='Salam!  road toot gai. Aur suno, gas band hai';const a=segment(t);assert(a.length>=3);for(const s of a)assert.equal(t.slice(s.start,s.end),s.text);});
+test('status targets derived from training annotations, not validation',()=>{const t='salam. gas band hai. shukriya';const a=trainingSegments([{split:'train',text:t,spans:[{start:7,end:19,text:'gas band hai',status:'affirmed',department:'ssgc'}]},{split:'validation',text:'secret validation',spans:[]}]);assert(a.some(x=>x.role==='affirmed'&&x.department==='ssgc'));assert(a.some(x=>x.role==='context'));assert(!a.some(x=>x.text.includes('secret')));});
+test('learned head distinguishes two groups and predicts deterministic scores',()=>{const m=fitTextHead([{text:'gas supply band',label:'gas'},{text:'gas chulha leak',label:'gas'},{text:'water pipe supply',label:'water'},{text:'water sewer leak',label:'water'}]);assert.equal(predictHead(m,'gas chulha band')[0].label,'gas');assert.deepEqual(predictHead(m,'gas chulha band'),predictHead(m,'gas chulha band'));});
+const role=()=>[{label:'affirmed',prob:1}];
+const dept=t=>({predicted:[t.includes('gas')?'ssgc':t.includes('pani')?'kwsc':'kmc'],review:false,confidence:1});
+const opts={role,dept,roleMin:.4,deptMin:.4,useRules:true};
+test('independent faults union departments',()=>assert.deepEqual(extractRoute('gas band hai. pani nahi aa raha.',opts).predicted,['kwsc','ssgc']));
+test('explicit negation does not route a second fault',()=>assert.deepEqual(extractRoute('gas band hai. yeh kehna ghalat hai ke pani band hai.',opts).predicted,['ssgc']));
+test('explicit consequence is not independent',()=>assert.deepEqual(extractRoute('gas band hai. usi gas ki wajah se pani ki motor band hai.',opts).predicted,['ssgc']));
+test('three departments always reviewed',()=>assert.equal(extractRoute('gas band hai. pani band hai. road toot gai.',opts).review,true));
+test('no actionable complaint is reviewed',()=>assert.equal(extractRoute('salam. shukriya',{...opts,role:()=>[{label:'context',prob:1}]}).review,true));
+test('uncertain role triggers review',()=>assert.equal(extractRoute('gas band hai. kuch maloom nahi',{...opts,role:t=>[{label:t.includes('maloom')?'uncertain':'affirmed',prob:1}]}).review,true));
+test('low confidence department routes to review',()=>assert.equal(extractRoute('gas band hai',{...opts,dept:()=>({predicted:['ssgc'],review:false,confidence:.1})}).review,true));
