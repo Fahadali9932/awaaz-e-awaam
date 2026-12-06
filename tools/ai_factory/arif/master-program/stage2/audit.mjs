@@ -8,6 +8,10 @@ const ROLES=['affirmed','consequence','negated','resolved','context','uncertain'
 export const TARGETS={train:600,validation:200,calibration:200,holdout:600,safety:200};
 const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
 const read=p=>JSON.parse(fs.readFileSync(p,'utf8')),rows=p=>fs.readFileSync(p,'utf8').split(/\r?\n/).filter(x=>x.trim()).map(JSON.parse);
+export const DATA_FILES=['pilot.txt','narratives-train.txt','narratives-evaluation-draft.txt','colloquial-hard-cases.txt'];
+export function readCandidate(){
+ return parsePilot(DATA_FILES.map(n=>fs.readFileSync(new URL('./'+n,import.meta.url),'utf8').trim()).join('\n'));
+}
 export function parsePilot(raw){
  return raw.split(/\r?\n/).filter(x=>x.trim()&&!x.startsWith('#')).map((line,i)=>{
   const [split,family,category,review,body,...extra]=line.split('|');
@@ -73,7 +77,7 @@ function failureType(r){
 function main(){
  const root='master-stage2-output';fs.mkdirSync(root,{recursive:true});
  const save=(n,d)=>fs.writeFileSync(root+'/'+n+'.json',JSON.stringify(d,null,2)+'\n');
- const a=parsePilot(fs.readFileSync('tools/ai_factory/arif/master-program/stage2/pilot.txt','utf8'));const errors=validate(a);
+ const a=readCandidate();const errors=validate(a);
  const counts=Object.fromEntries(Object.keys(TARGETS).map(s=>[s,a.filter(r=>r.split===s).length]));
  const groups=Object.fromEntries(Object.keys(TARGETS).map(s=>[s,a.filter(r=>r.split===s)]));
  const overlaps=[];for(const [i,x] of Object.keys(groups).entries())for(const y of Object.keys(groups).slice(i+1))overlaps.push({from:x,to:y,...compareSplits(groups[x],groups[y])});
@@ -85,6 +89,8 @@ function main(){
  if(model.sha256_checksum!=='42193be4d8a4127408225adf6b6388ce810475499219bf9c6d32482882554a4a'||policy.name!=='clause_strict')throw Error('baseline mismatch');
  const legacyTrain=rows('frozen/run010/train.jsonl');
  const priorOverlaps=compareSplits(legacyTrain,a);
+ const priorValidationOverlaps=compareSplits(Object.values(sources).flat(),a);
+ if(priorValidationOverlaps.exact_overlap||priorValidationOverlaps.family_overlap||priorValidationOverlaps.label_conflicts)errors.push('prior validation exact/family conflict');
  if(priorOverlaps.exact_overlap||priorOverlaps.family_overlap||priorOverlaps.label_conflicts)errors.push('prior train exact/family conflict');
  const prediction=[];
  for(const [source,z] of Object.entries(sources))for(const [i,r] of z.entries()){
@@ -96,9 +102,15 @@ function main(){
  save('failure-audit-200',auditRows);
  const reviewSample=stratify(a,100,r=>r.split+'|'+r.category);
  save('structural-review-sample',reviewSample.map(r=>({id:r.id,split:r.split,family:r.family,category:r.category,expected:r.expected,needs_review:r.needs_review,offset_and_role_contract_checked:true,semantic_adjudication:'not independently performed'})));
- const integrity={counts,targets:TARGETS,errors,overlaps,priorOverlaps,unique_families:new Set(a.map(r=>r.family)).size,unique_active_expressions:new Set(a.flatMap(r=>r.spans.filter(s=>s.status==='affirmed').map(s=>normalize(s.text)))).size,format:auditSplit(a).punctuation,lengths:auditSplit(a).lengths,categories:auditSplit(a).categories,by_split:Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,auditSplit(v)])),pilot_sha256:sha(JSON.stringify(a)),semanticReviewed:0,failureSemanticReviewed:0,structural_review_n:reviewSample.length,failure_audit_n:auditRows.length,sourceAdmission:false,holdoutSealed:false,human_records:0,production_promotion:false};
+ const diversity=Object.fromEntries(Object.entries(groups).map(([k,v])=>{
+  const active=v.flatMap(r=>r.spans.filter(s=>s.status==='affirmed').map(s=>normalize(s.text)));
+  const pairs=Object.fromEntries(['kelectric','kmc','kwsc','sbca','ssgc','sswmb'].flatMap((d,i,all)=>all.slice(i+1).map(e=>{const p=[d,e].sort().join('+');return [p,v.filter(r=>!r.needs_review&&r.expected.join('+')===p).length]})));
+  const roles=Object.fromEntries(ROLES.map(role=>[role,v.flatMap(r=>r.spans).filter(s=>s.status===role).length]));
+  return [k,{n:v.length,families:new Set(v.map(r=>r.family)).size,active_mentions:active.length,unique_active_expressions:new Set(active).size,pairs,roles,lengths:auditSplit(v).lengths,punctuation:auditSplit(v).punctuation}];
+ }));
+ const integrity={counts,targets:TARGETS,errors,overlaps,priorOverlaps,priorValidationOverlaps,diversity,files:Object.fromEntries(DATA_FILES.map(n=>[n,sha(fs.readFileSync(new URL('./'+n,import.meta.url)))])),unique_families:new Set(a.map(r=>r.family)).size,unique_active_expressions:new Set(a.flatMap(r=>r.spans.filter(s=>s.status==='affirmed').map(s=>normalize(s.text)))).size,format:auditSplit(a).punctuation,lengths:auditSplit(a).lengths,categories:auditSplit(a).categories,by_split:Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,auditSplit(v)])),pilot_sha256:sha(JSON.stringify(a)),semanticReviewed:0,failureSemanticReviewed:0,structural_review_n:reviewSample.length,failure_audit_n:auditRows.length,sourceAdmission:false,holdoutSealed:false,human_records:0,production_promotion:false};
  const g=gate(integrity);save('integrity',integrity);save('gate',g);save('failure-summary',{sources:Object.fromEntries(Object.entries(sources).map(([k,v])=>[k,v.length])),all_failures:allFailures.length,sampled:auditRows.length,types:Object.fromEntries([...new Set(auditRows.map(r=>r.failure_type))].map(k=>[k,auditRows.filter(r=>r.failure_type===k).length])),metrics:measure(prediction),semantic_review_completed:0});
  fs.writeFileSync(root+'/pilot.jsonl',a.map(r=>JSON.stringify(r)).join('\n')+'\n');
- console.log('MASTER_STAGE2',JSON.stringify({counts,unique_families:integrity.unique_families,unique_active_expressions:integrity.unique_active_expressions,errors,near_candidates:overlaps.reduce((n,x)=>n+x.near_duplicate,0),prior_overlap:priorOverlaps.exact_overlap,prior_near:priorOverlaps.near_duplicate,format:integrity.format,lengths:integrity.lengths,all_failures:allFailures.length,sampled:auditRows.length,types:read(root+'/failure-summary.json').types,structural_review_n:reviewSample.length,gate:g}));
+ console.log('MASTER_STAGE2',JSON.stringify({counts,unique_families:integrity.unique_families,unique_active_expressions:integrity.unique_active_expressions,errors,near_candidates:overlaps.reduce((n,x)=>n+x.near_duplicate,0),prior_overlap:priorOverlaps.exact_overlap,prior_near:priorOverlaps.near_duplicate,prior_validation_overlap:priorValidationOverlaps.exact_overlap,prior_validation_near:priorValidationOverlaps.near_duplicate,diversity:Object.fromEntries(Object.entries(diversity).map(([k,v])=>[k,{families:v.families,unique_active_expressions:v.unique_active_expressions,dual_pairs:Object.values(v.pairs).filter(n=>n>0).length,roles:v.roles,lengths:v.lengths,punctuation:v.punctuation}])),format:integrity.format,lengths:integrity.lengths,all_failures:allFailures.length,sampled:auditRows.length,types:read(root+'/failure-summary.json').types,structural_review_n:reviewSample.length,gate:g}));
 }
 if(process.argv[1]?.endsWith('/audit.mjs'))main();
