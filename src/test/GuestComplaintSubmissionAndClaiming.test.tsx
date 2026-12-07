@@ -47,6 +47,7 @@ const attachLiveLocation = async (lat = 24.8607, lon = 67.0011) => {
   mockGeolocation(lat, lon);
   const addBtn = screen.getByRole('button', { name: /add location|مقام شامل کریں|update location|مقام تبدیل کریں/i });
   fireEvent.click(addBtn);
+  fireEvent.click(screen.getByRole('button', { name: /^(Confirm and add location|مقام کی تصدیق کریں)$/i }));
   await screen.findByText(/location attached\.|مقام منسلک ہو گیا۔/i);
 };
 
