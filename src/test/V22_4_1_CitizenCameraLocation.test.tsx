@@ -177,6 +177,7 @@ describe('AWAAZ-E-AWAM — V22.4.1 Citizen Portal Corrections', () => {
       mockGeolocation(24.8138, 67.0300);
       const addBtn = screen.getByRole('button', { name: /^add location$/i });
       fireEvent.click(addBtn);
+      fireEvent.click(screen.getByRole('button', { name: 'Confirm and add location' }));
 
       await screen.findByText(/location attached\./i);
       expect(continueBtn).not.toBeDisabled();
@@ -197,6 +198,7 @@ describe('AWAAZ-E-AWAM — V22.4.1 Citizen Portal Corrections', () => {
       mockGeolocation(24.8607, 67.0011, { code: 1, message: 'User denied geolocation' });
       const addBtn = screen.getByRole('button', { name: /^add location$/i });
       fireEvent.click(addBtn);
+      fireEvent.click(screen.getByRole('button', { name: 'Confirm and add location' }));
 
       expect(await screen.findByTestId('outside-sindh-alert')).toHaveTextContent(/allow location access to continue\./i);
       expect(screen.getByRole('button', { name: /continue/i })).toBeDisabled();
@@ -210,6 +212,7 @@ describe('AWAAZ-E-AWAM — V22.4.1 Citizen Portal Corrections', () => {
       mockGeolocation(31.5204, 74.3587);
       const addBtn = screen.getByRole('button', { name: /^add location$/i });
       fireEvent.click(addBtn);
+      fireEvent.click(screen.getByRole('button', { name: 'Confirm and add location' }));
 
       expect(await screen.findByTestId('outside-sindh-alert')).toHaveTextContent(/this location is outside our service area\./i);
       expect(screen.getByRole('button', { name: /continue/i })).toBeDisabled();
@@ -225,6 +228,7 @@ describe('AWAAZ-E-AWAM — V22.4.1 Citizen Portal Corrections', () => {
 
       mockGeolocation(24.8607, 67.0011);
       fireEvent.click(screen.getByRole('button', { name: /مقام شامل کریں/i }));
+      fireEvent.click(screen.getByRole('button', { name: 'مقام کی تصدیق کریں' }));
 
       await screen.findByText(/مقام منسلک ہو گیا۔/i);
       expect(screen.getByRole('button', { name: /مقام تبدیل کریں/i })).toBeInTheDocument();
