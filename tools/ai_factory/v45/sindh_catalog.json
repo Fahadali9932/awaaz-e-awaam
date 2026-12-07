@@ -1,0 +1,590 @@
+{
+  "kelectric": [
+    [
+      "meter_removed",
+      "meter reader aya aur connection kaat ke meter utha le gya jab ke hamare dues clear hain"
+    ],
+    [
+      "burnt_transformer",
+      "mohalle ka transformer dhamaake se phat gaya, tel bhi bahar nikla hua hai"
+    ],
+    [
+      "supply_cut",
+      "ghar me na pankha chal rha na bulb, puri lane ki supply gayab he"
+    ],
+    [
+      "voltage",
+      "kabhi bulb surkh ho jata kabhi aik dam bujh jata, appliances jalne ka dar hai voltage set kro"
+    ],
+    [
+      "phase",
+      "hamara wala phase down he baqi do phases chal rahe"
+    ],
+    [
+      "meter_spark",
+      "bijli ka meter se dhuwan aur aag ki chingari nikal rhi he"
+    ],
+    [
+      "bill_units",
+      "electric ke bill me band ghar ke bhi hazaron unit daal diye bhai"
+    ],
+    [
+      "service_wire",
+      "khambay se ghar tak jo service cable hai uski insulation utar chuki"
+    ],
+    [
+      "feeder",
+      "raat ko feeder trip hua to subah tak kisi ne restore nhi kia"
+    ],
+    [
+      "pole",
+      "current wala khamba adha jhuk gaya aandhi me"
+    ],
+    [
+      "neutral",
+      "neutral wire tootne se sockets me high voltage aa rha"
+    ],
+    [
+      "loadshedding",
+      "schedule kuch aur hai lekin roz 16 ghante light gayab rehti"
+    ],
+    [
+      "transformer_oil",
+      "PMT ki body se oil tapak raha aur area dark para hai"
+    ],
+    [
+      "fuse",
+      "transformer ke fuse urr gaye supply wapis nhi ai"
+    ],
+    [
+      "electric_shock",
+      "bijli ke pole ki body me current aa raha he haath lagane pe jhatka lagta"
+    ],
+    [
+      "reconnection",
+      "bill jama karwa dia phir bhi KE walay taar wapis jorne nahi aa rahe"
+    ],
+    [
+      "loose_connection",
+      "meter ki incoming terminal loose hai jalne ki boo aa rhi"
+    ],
+    [
+      "underground_cable",
+      "bijli ki underground cable fault he gali ki supply off pari"
+    ],
+    [
+      "distribution_box",
+      "electric distribution box ka cover khula he live terminals bahar hain"
+    ],
+    [
+      "street_supply",
+      "hamare block ki mains ki ek line hi dead hai qareebi block me light hai"
+    ],
+    [
+      "transformer_overload",
+      "PMT pe load itna he roz fuse blast karta hai upgrade karwao"
+    ],
+    [
+      "wrong_disconnection",
+      "padosi ka bill baki tha inhon ne hamari bijli bhi kaat di"
+    ],
+    [
+      "theft_hazard",
+      "main supply ki taar pe kunda laga ke live wire raste me latka di he"
+    ],
+    [
+      "meter_display",
+      "bijli meter ki screen black he reading show nhi krta"
+    ]
+  ],
+  "kmc": [
+    [
+      "potholes",
+      "main sarak pe itne khadday hain ricksha ka axle toot gya"
+    ],
+    [
+      "footpath",
+      "paidlon ke chalne ki jagah ki slabs toot ke bikhar gai hain"
+    ],
+    [
+      "signal",
+      "chowrangi ka traffic signal chaaron taraf green dikhata hai"
+    ],
+    [
+      "streetlamp",
+      "municipal gali ki street lamps ki fittings ghayab hain sari gali andheri"
+    ],
+    [
+      "bridge_joint",
+      "flyover ke expansion joint me gap itna he tyre phans rha"
+    ],
+    [
+      "park",
+      "bachon ke public park ka jhoola toota hua he"
+    ],
+    [
+      "road_surface",
+      "road ki carpeting utr gai sirf bajri reh gai he"
+    ],
+    [
+      "sidewalk_stall",
+      "public footpath poora thelon ne block kia paidal log road pe hain"
+    ],
+    [
+      "bollard",
+      "road ke divider ka concrete barrier gir gaya he"
+    ],
+    [
+      "underpass",
+      "underpass ki municipal railing toot gai he"
+    ],
+    [
+      "speedbreaker",
+      "bina marking ka speed breaker toot ke gaddha ban gaya"
+    ],
+    [
+      "signage",
+      "main road ka directional sign pole se gir gaya he"
+    ],
+    [
+      "zebra_crossing",
+      "school ke bahar zebra crossing ki marking bilkul mit chuki"
+    ],
+    [
+      "open_storm_drain",
+      "barish ka municipal nala kinare se collapse ho gya"
+    ],
+    [
+      "road_cavein",
+      "chowk par road ka hissa baith gya gaari guzarna mushkil"
+    ],
+    [
+      "tree",
+      "public sarak par municipal darakht gir ke rasta band kar gaya"
+    ],
+    [
+      "park_fence",
+      "sarkari park ki boundary fence ukhar gai he"
+    ],
+    [
+      "kerb",
+      "road ke side wale kerb stones bahar nikle hue hain"
+    ],
+    [
+      "ped_bridge",
+      "pedestrian bridge ki stair ka tukra toot gaya"
+    ],
+    [
+      "road_repair",
+      "digging ke baad sarak ka patch wapis nahi banaya gaya"
+    ],
+    [
+      "traffic_island",
+      "traffic island ki curb toot ke lane me aa gai"
+    ],
+    [
+      "park_path",
+      "public park ka walking track toot phoot ka shikar"
+    ],
+    [
+      "road_gravel",
+      "sarak ki upper layer se kankri nikal rahi tyres slip hote"
+    ],
+    [
+      "bus_stop",
+      "municipal bus stop ka shade aur bench toot gaye"
+    ]
+  ],
+  "kwsc": [
+    [
+      "dry_tap",
+      "nalke me hawa aa rhi boond tak pani nhi milta"
+    ],
+    [
+      "sewer_overflow",
+      "gatar ka kala pani ghar ke darwazay se andar ghus raha"
+    ],
+    [
+      "burst_main",
+      "peene ke pani ki main line se fountain nikal rha he"
+    ],
+    [
+      "weak_pressure",
+      "tanki bharne ko jo municipal pani aata hai uska pressure bilkul low"
+    ],
+    [
+      "dirty_water",
+      "tap kholen to peene wale pani me mitti aur sewer jesi badbu"
+    ],
+    [
+      "sewer_cover",
+      "sewerage ka gola manhole khula para he dhakkan uth gya"
+    ],
+    [
+      "backflow",
+      "toilet flush karte hi gutter ka pani ulta charhta hai"
+    ],
+    [
+      "valve",
+      "water board ka supply valve jam hai turn nhi hota"
+    ],
+    [
+      "cut_connection",
+      "municipal pani ka connection bina notice disconnect kar dia"
+    ],
+    [
+      "choked_line",
+      "sewer ki underground pipe choke he piche se overflow hota"
+    ],
+    [
+      "water_schedule",
+      "pani chorne ki bari guzri lekin supply kholi hi nhi"
+    ],
+    [
+      "main_leak",
+      "zameen se saaf pani ris rha municipal main crack lagti"
+    ],
+    [
+      "sewer_silt",
+      "sewer chamber ki de-silting nhi hui poora block choke"
+    ],
+    [
+      "cross_connection",
+      "water supply me sewer ka pani mix ho ke aarha"
+    ],
+    [
+      "sewer_joint",
+      "gutter ke chamber ka joint khul gaya ganda pani nikalta"
+    ],
+    [
+      "water_meter",
+      "municipal water meter band para hai reading nahi leta"
+    ],
+    [
+      "water_pump_station",
+      "water board ka pumping station supply nahi bhej rha"
+    ],
+    [
+      "broken_tap",
+      "public drinking water standpost ka nal toot gaya"
+    ],
+    [
+      "water_billing",
+      "water board ka bill double aa gaya paid amount adjust nahi kia"
+    ],
+    [
+      "sewer_collapse",
+      "sewer line andar se baith gai aur sewage bahar aa rhi"
+    ],
+    [
+      "uneven_supply",
+      "pani sirf doosri taraf chora jata hamari lane dry he"
+    ],
+    [
+      "hydrant",
+      "public water hydrant ki supply band pari"
+    ],
+    [
+      "water_pipe_joint",
+      "water main ka joint khulne se supply ka pani waste ho rha"
+    ],
+    [
+      "sewer_fumes",
+      "sewer chamber se gandi hawa aur sewage nikal rahi hai"
+    ]
+  ],
+  "ssgc": [
+    [
+      "no_gas",
+      "subah choolha khola to sui gas ka naam o nishan nhi"
+    ],
+    [
+      "pressure",
+      "aag itni halki hai ke chai ki pateli bhi garam nahi hoti gas pressure barhao"
+    ],
+    [
+      "gas_leak",
+      "zameen me gas wali pipe se hiss ki awaz aur smell aa rhi"
+    ],
+    [
+      "gas_meter",
+      "sui gas ka meter atak gya reading move nhi hoti"
+    ],
+    [
+      "gas_bill",
+      "gas ka bill actual reading se dugna bana dia"
+    ],
+    [
+      "regulator",
+      "gas regulator pressure stable nhi rakhta flame kabhi high kabhi off"
+    ],
+    [
+      "cut_gas",
+      "sui gas walon ne connection band kia bill clear hai"
+    ],
+    [
+      "odor",
+      "gas main ke qareeb tezz gas ki boo phail rahi"
+    ],
+    [
+      "rust_pipe",
+      "natural gas ki service pipe zang se leak kar rahi"
+    ],
+    [
+      "gas_flame",
+      "sui gas ki supply me fluctuation se chulha baar baar bujh jata"
+    ],
+    [
+      "meter_leak",
+      "gas meter ke joint se hiss ki awaz aa rhi"
+    ],
+    [
+      "main_valve",
+      "gas distribution valve khula nahi area ki gas band"
+    ],
+    [
+      "new_connection",
+      "approved piped gas connection ka meter lagaya hi nahi"
+    ],
+    [
+      "air_in_pipe",
+      "gas pipeline me supply pressure drop se burner jalta nhi"
+    ],
+    [
+      "leak_digging",
+      "khudai me gas main cut ho gai aur gas bahar nikal rhi"
+    ],
+    [
+      "reconnection",
+      "gas dues jama hue magar connection restore nahi hua"
+    ],
+    [
+      "gas_shutdown",
+      "announced gas shutdown khatam hua magar supply wapis nahi ai"
+    ],
+    [
+      "gas_riser",
+      "building ki utility gas riser pipe se natural gas leak"
+    ],
+    [
+      "gas_wrong_meter",
+      "sui gas meter serial wrong bill pe chhap diya"
+    ],
+    [
+      "gas_service",
+      "gas service line ka coupling crack he smell aa rhi"
+    ],
+    [
+      "gas_distributor",
+      "gas distribution main se downstream pressure zero"
+    ],
+    [
+      "gas_meter_seal",
+      "gas meter ka seal damaged he utility wale check karen"
+    ],
+    [
+      "gas_outage",
+      "hamare poore block ki piped gas band hai"
+    ],
+    [
+      "gas_leak_roadside",
+      "roadside SSGC gas junction se gas nikal rahi"
+    ]
+  ],
+  "sswmb": [
+    [
+      "pickup",
+      "kura gaari ka driver hamari gali se bina kachra uthaye nikal jata"
+    ],
+    [
+      "heap",
+      "kachre ka pahaad ban gya koi uthata hi nahi"
+    ],
+    [
+      "bin",
+      "koore ka dabba bhar gaya aur plastic bahar paray"
+    ],
+    [
+      "sweeper",
+      "jamadar hazri laga ke safai kiye bagher chala jata"
+    ],
+    [
+      "burning",
+      "kachra jalaya ja raha dhuwan gharon me ghus rha"
+    ],
+    [
+      "carcass",
+      "mara hua kutta do din se pada koi waste pickup nhi karta"
+    ],
+    [
+      "truck_spill",
+      "solid waste dumper se sara kachra girta jata"
+    ],
+    [
+      "bulk",
+      "toote mattress aur purani kursiyan municipal pickup ne nahi uthai"
+    ],
+    [
+      "market_refuse",
+      "sabzi mandi ki sadi sabziyon ka dher pada he"
+    ],
+    [
+      "litter",
+      "chowk par wrappers aur plastic bags ki safai nahi hui"
+    ],
+    [
+      "collection_point",
+      "designated waste point ki safai hafton se nahi hui"
+    ],
+    [
+      "missed_schedule",
+      "waste collection ka din guzra gaari nahi ai"
+    ],
+    [
+      "overflow_skip",
+      "kachre wala container overflow hai"
+    ],
+    [
+      "street_sweep",
+      "road ke kinare kura raddi jama sweeper nahi aya"
+    ],
+    [
+      "illegal_dump",
+      "khali public plot me municipal solid waste phenka ja raha"
+    ],
+    [
+      "fish_waste",
+      "machli market ka ganda solid refuse uthaya nahi ja raha"
+    ],
+    [
+      "food_waste",
+      "hotel ka bacha khana public bin se bahar jama ho gaya"
+    ],
+    [
+      "waste_bag",
+      "sealed garbage bags gali se collect nahi hue"
+    ],
+    [
+      "waste_route",
+      "waste pickup ki route se hamara block chhor dia"
+    ],
+    [
+      "plastic_drain_context",
+      "kachre ki polythene ki bora public kinare pe para he uthao"
+    ],
+    [
+      "dead_animal",
+      "mara janwar ka carcass public ground se nahi uthaya"
+    ],
+    [
+      "broken_bin",
+      "municipal refuse container ka bottom toot gaya kachra nikal raha"
+    ],
+    [
+      "sorting_site",
+      "solid waste transfer point par kachra bahar phaila hua"
+    ],
+    [
+      "garbage_smell",
+      "kachre ki dhair se badbu aa rahi he safai wala nahi aya"
+    ]
+  ],
+  "sbca": [
+    [
+      "extra_floor",
+      "building pe nakshay ke bagher ek aur floor khara kar diya"
+    ],
+    [
+      "pillar",
+      "building ke column me ungli jitni daraar aa gai structural check karo"
+    ],
+    [
+      "collapse",
+      "purani imarat ka structural hissa dheere dheere neeche aa rha"
+    ],
+    [
+      "permit",
+      "plot pe construction chal rhi lekin approved building plan nahi"
+    ],
+    [
+      "setback",
+      "building ki mandatory setback wali jagah pe kamra bana diya"
+    ],
+    [
+      "sealed",
+      "jo imarat seal ki gai thi usi me phir se construction"
+    ],
+    [
+      "balcony",
+      "building ki balcony slab me steel bahar nazar aa rhi girne ka dar"
+    ],
+    [
+      "foundation",
+      "nayi building ke basement ki khudai se usi imarat ki bunyad unstable"
+    ],
+    [
+      "commercial_conversion",
+      "residential plot pe bagher manzoori commercial plaza ban rha"
+    ],
+    [
+      "roof",
+      "imarat ki concrete chhat ka structural slab neeche jhuk gaya"
+    ],
+    [
+      "illegal_basement",
+      "approved naqshay ke baghair basement khod kar construction"
+    ],
+    [
+      "building_height",
+      "allowed building height se kai floors upar tameer ho rahi"
+    ],
+    [
+      "unsafe_stair",
+      "imarat ki structural staircase me gehri daraar hai"
+    ],
+    [
+      "cantilever",
+      "building ka unauthorized cantilever footpath ki taraf nikala hai"
+    ],
+    [
+      "column_removed",
+      "building renovation me load bearing column hata diya"
+    ],
+    [
+      "beam",
+      "imarat ki beam ke concrete tukray gir rahe aur sariya khula"
+    ],
+    [
+      "unapproved_extension",
+      "flat building ki unauthorized structural extension ho rahi"
+    ],
+    [
+      "building_plan",
+      "approved naqshay me do floors hain site par paanch ban rahe"
+    ],
+    [
+      "unsafe_wall",
+      "imarat ki load bearing deewar jhuk rhi hai structural danger"
+    ],
+    [
+      "occupancy",
+      "unsafe declared building me bagher clearance occupancy ho rhi"
+    ],
+    [
+      "structural_damage",
+      "building ki foundation settle ho gai floors tilt ho rahe"
+    ],
+    [
+      "demolition_order",
+      "building demolition notice ke bawajood extra floors ban rahe"
+    ],
+    [
+      "unauthorized_mezzanine",
+      "commercial building me unapproved mezzanine banaya"
+    ],
+    [
+      "structural_rebar",
+      "imarat ki structural beam me exposed sariya zang kha raha"
+    ]
+  ]
+}
