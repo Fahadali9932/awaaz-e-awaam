@@ -21,7 +21,7 @@ old.P["train"].update({
 old.P["test"].update({
 "intro":["hamaray ghar walon ne kaha haqeeqat likh do","ada aj nazron se jo dekha woh arz hai","aap ki team ko asal surat e haal batani hai"],
 "end":["is dafa mauqe ka survey zarur karwana","jald kisi se sach maloom karwa dein","report ka sahi zimma tay kar dein"],
-"ind":["pehli baat apni jagah doosra fault bhi note karna","iske sath be taluq ek aur kharabi","yeh naya mamla us pehle issue se juda nahi"],
+"ind":["pehli baat apni jagah doosra fault bhi note karna","iske sath be taluq ek aur kharabi","yeh naya mamla hai us pehle issue se koi taluq nahi"],
 "neg":[["yeh baat tasdeeq par be bunyad sabit hui ke",""],["","lekin jaanch mein aisa waqia mila hi nahi"],["is report ka matlab hargiz yeh nahi ke",""],["","yeh dawa haqeeqat ke khilaf nikla"]],
 "resolved":[["purane record mein darj tha ke","ab kaam nipat chuka service bahal hai"],["","woh guzra hua fault tha aaj bilkul sahi hai"],["team anay se pehle baat thi ke","ab masla dobara report karne ki zarurat nahi"]],
 "cause":["isi asal maslay ke natijay mein takleef hui","yeh us kharabi ka seedha asar nikla","is se paida hone wali pareshani yeh hai"],
