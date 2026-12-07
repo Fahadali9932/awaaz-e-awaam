@@ -7,7 +7,8 @@ BEGIN
   IF NEW.due_at IS NULL OR NEW.due_at<=NEW.assigned_at THEN RAISE EXCEPTION 'Invalid assignment deadline'; END IF;
   NEW.started_at:=NEW.assigned_at;
   NEW.effective_deadline_at:=NEW.due_at;
-  NEW.assigned_duration_hours:=greatest(1,least(720,ceil(extract(epoch FROM (NEW.due_at-NEW.assigned_at))/3600)::integer));
+  NEW.assigned_duration_hours:=greatest(1,ceil(extract(epoch FROM (NEW.due_at-NEW.assigned_at))/3600)::integer);
+  IF NEW.assigned_duration_hours>720 THEN RAISE EXCEPTION 'Invalid assignment duration'; END IF;
   NEW.status:='in_progress';
  END IF;
  RETURN NEW;
@@ -15,6 +16,12 @@ END $$;
 DROP TRIGGER IF EXISTS z_v39_start_on_assignment ON public.department_work_orders;
 CREATE TRIGGER z_v39_start_on_assignment BEFORE INSERT ON public.department_work_orders
 FOR EACH ROW EXECUTE FUNCTION app_private.v39_start_on_assignment();
+
+-- Migrate existing unstarted orders without extending or resetting their authorized due date.
+UPDATE public.department_work_orders SET started_at=assigned_at,effective_deadline_at=due_at,status='in_progress' WHERE status='assigned' AND started_at IS NULL;
+
+ALTER TABLE public.officer_ranking_events DROP CONSTRAINT IF EXISTS officer_ranking_events_event_type_check;
+ALTER TABLE public.officer_ranking_events ADD CONSTRAINT officer_ranking_events_event_type_check CHECK(event_type IN ('on_time_completion','overdue_submission','correction_penalty','citizen_dispute','overdue_citizen_report'));
 
 -- Owner-only delayed service reports. One report per officer assignment and citizen complaint.
 CREATE TABLE IF NOT EXISTS app_private.v39_overdue_reports (
@@ -62,9 +69,9 @@ BEGIN
  VALUES(o.id,p_complaint,actor,o.officer_id,o.department_id,p_rating,app_private.v37_safe_text(trim(p_note)))
  ON CONFLICT(order_id,complaint_id) DO NOTHING RETURNING id INTO report_id;
  IF report_id IS NULL THEN RETURN jsonb_build_object('success',true,'alreadyReported',true); END IF;
- -- Existing uniqueness rule limits penalties to one citizen-dispute event per order.
+ -- Unique order/event limits penalties to one overdue-report deduction per order.
  INSERT INTO public.officer_ranking_events(officer_id,order_id,department_id,event_type,points_delta,notes)
- VALUES(o.officer_id,o.id,o.department_id,'citizen_dispute',-(6-p_rating)*2,'Overdue service report')
+ VALUES(o.officer_id,o.id,o.department_id,'overdue_citizen_report',-(6-p_rating)*2,'Overdue service report')
  ON CONFLICT(order_id,event_type) DO NOTHING;
  INSERT INTO public.staff_notifications(user_id,department_id,title,message,notification_type)
  SELECT m.user_id,o.department_id,'Overdue officer report','A citizen reported an overdue assignment.','warning'
