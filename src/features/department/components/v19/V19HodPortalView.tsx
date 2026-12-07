@@ -6,6 +6,7 @@ import { V20DashboardPage } from '../v20/V20DashboardPage';
 import '../../v20-atmospheric.css';
 import { HodComplaintsView } from './HodComplaintsView';
 import { HodRoutingReview } from './HodRoutingReview';
+import { HodOverdueReports } from './HodOverdueReports';
 import { supabase } from '../../../../lib/supabase';
 import { HodVerificationView } from './HodVerificationView';
 import { HodOfficersView } from './HodOfficersView';
@@ -62,7 +63,8 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
   const [proofs, setProofs] = useState<Record<string, DepartmentProof>>({});
   const [isLoading, setIsLoading] = useState(true);
   const [reloadKey, setReloadKey] = useState(0);
-  const [currentTime] = useState<number>(() => Date.now());
+  const [currentTime,setCurrentTime] = useState<number>(() => Date.now());
+  useEffect(() => { const timer = setInterval(() => setCurrentTime(Date.now()), 30000); return () => clearInterval(timer); }, []);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [departmentNotifs, setDepartmentNotifs] = useState<any[]>([]);
   const [dismissedDerivedIds, setDismissedDerivedIds] = useState<Set<string>>(new Set());
@@ -127,7 +129,7 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
 
   const overdueOrders = orders.filter((o) => {
     if (o.status === 'verified') return false;
-    const dueTime = new Date(o.effective_deadline_at || o.extension_requested_due_at || o.due_at).getTime();
+    const dueTime = new Date(o.effective_deadline_at || o.due_at).getTime();
     return Number.isFinite(dueTime) && dueTime < currentTime;
   });
 
@@ -139,6 +141,7 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
     { id: 'dashboard', label: 'Dashboard' },
     { id: 'complaints', label: 'Complaints', badge: unassignedCount },
     { id: 'verification', label: 'Verification', badge: verificationPendingCount },
+    { id: 'service-reports', label: 'Officer reports' },
     { id: 'officers', label: 'Officers' },
     { id: 'profile', label: 'Profile' },
   ];
@@ -462,6 +465,7 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
         </>
       )}
 
+      {activeTab === 'service-reports' && <HodOverdueReports departmentId={departmentId} />}
       {activeTab === 'verification' && (
         <HodVerificationView
           departmentId={departmentId}
