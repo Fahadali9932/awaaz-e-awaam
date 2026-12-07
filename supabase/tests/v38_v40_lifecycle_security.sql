@@ -1,5 +1,7 @@
 -- Disposable PostgreSQL fixture extensions after V37, never execute against production.
 ALTER TABLE public.complaints ADD COLUMN IF NOT EXISTS citizen_id uuid;
+ALTER TABLE public.complaints ADD COLUMN IF NOT EXISTS guest_tracking_hash text;
+ALTER TABLE public.complaint_timeline_events ADD COLUMN IF NOT EXISTS created_at timestamptz DEFAULT now();
 ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS full_name text;
 ALTER TABLE public.department_work_orders ADD COLUMN IF NOT EXISTS anchor_complaint_id uuid;
 ALTER TABLE public.department_work_orders ADD COLUMN IF NOT EXISTS assigned_at timestamptz DEFAULT now();
@@ -29,6 +31,8 @@ INSERT INTO public.complaints(id,reference_number,status,assigned_department_id,
 INSERT INTO public.complaint_issues(complaint_id,department_id,status,issue_type) VALUES
 ('38000000-0000-4000-8000-000000000003','kmc','assigned','road'),
 ('38000000-0000-4000-8000-000000000004','kmc','assigned','road');
+UPDATE public.complaints SET guest_tracking_hash=repeat('a',64) WHERE id='38000000-0000-4000-8000-000000000003';
+UPDATE public.complaints SET guest_tracking_hash=repeat('b',64) WHERE id='38000000-0000-4000-8000-000000000002';
 -- MIGRATION_INSERT
 DO $$
 DECLARE head uuid:='00000000-0000-4000-8000-000000000001'; officer uuid:='00000000-0000-4000-8000-000000000002';
@@ -54,6 +58,10 @@ BEGIN
  (order1,'kmc',officer,overdue_case,'assigned',now()-interval '4 days',now()-interval '49 hours'),
  (order2,'kmc',officer,timely_case,'assigned',now(),now()+interval '24 hours');
  INSERT INTO public.department_work_order_reports(order_id,complaint_id,department_id) VALUES(order1,overdue_case,'kmc'),(order2,timely_case,'kmc');
+ result:=public.get_guest_complaint_status(repeat('a',64));
+ IF result#>>'{public_work,0,status}' IS DISTINCT FROM 'in_progress' OR result::text LIKE '%'||officer::text||'%' OR result::text LIKE '%'||order1::text||'%' THEN RAISE EXCEPTION 'Guest work projection exposed private IDs or omitted deadline'; END IF;
+ result:=public.get_guest_complaint_status(repeat('b',64));
+ IF result->>'public_status' IS DISTINCT FROM 'submitted' OR result::text LIKE '%privacy review%' THEN RAISE EXCEPTION 'Guest tracking exposed internal hold'; END IF;
  IF EXISTS(SELECT 1 FROM public.department_work_orders WHERE id IN (order1,order2) AND (status<>'in_progress' OR started_at IS DISTINCT FROM assigned_at OR effective_deadline_at IS DISTINCT FROM due_at)) THEN RAISE EXCEPTION 'Assignment timer incorrect'; END IF;
  BEGIN PERFORM public.v38_hod_transfer_complaint(overdue_case,'kmc','sswmb','Transfer after dispatch'); RAISE EXCEPTION 'Dispatched transfer allowed'; EXCEPTION WHEN raise_exception THEN IF SQLERRM='Dispatched transfer allowed' THEN RAISE; END IF; END;
  PERFORM public.v40_set_officer_area('kmc',officer,'District East');
