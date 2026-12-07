@@ -209,6 +209,7 @@ describe('V14 Sindh Geographical Eligibility & Service Coverage', () => {
     await screen.findByText(/تصویر محفوظ ہو گئی۔/i);
     fireEvent.click(screen.getByRole('button', { name: /آگے بڑھیں/i }));
 
+    openIncidentDialog();
     await screen.findByLabelText(/علاقہ \/ محلہ/i);
     
     // Live location with Islamabad coordinates
