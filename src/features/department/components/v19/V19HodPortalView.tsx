@@ -188,7 +188,7 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
 
   const handleTransferComplaint = async (complaintId: string, target: string, reason: string) => {
     if (!supabase || isLocalFieldDemo()) throw new Error('Live transfer service unavailable.');
-    const { data, error } = await supabase.rpc('v38_hod_transfer_complaint', { p_complaint: complaintId, p_source: departmentId, p_target: target, p_reason: reason });
+    const { data, error } = await supabase.rpc('v42_hod_transfer_complaint', { p_complaint: complaintId, p_source: departmentId, p_target: target, p_reason: reason });
     if (error || data?.success !== true) throw new Error('Transfer was not confirmed.');
     setComplaints(prev => prev.filter(c => c.id !== complaintId));
     setReloadKey(k => k + 1);
