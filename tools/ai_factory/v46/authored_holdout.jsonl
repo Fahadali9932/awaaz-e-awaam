@@ -1,0 +1,83 @@
+{"id":"V46-AUTHORED-1","text":"bijlee chali gai subah se hamara wala transformer phat gaya","expected":["kelectric"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-2","text":"meter utar ke le gaye dues clear the, bijli wapis jor do","expected":["kelectric"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-3","text":"PMT se tel nikal rha hai, sain jaldi banda bhejo","expected":["kelectric"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-4","text":"bulb kabhi tez kabhi halkay ho rahe voltage check kro","expected":["kelectric"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-5","text":"raat ko feeder ka fuse urr gya tha ab tak supply nahi","expected":["kelectric"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-6","text":"hamare ghar ki light band, saamne walon ki chal rahi hai","expected":["kelectric"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-7","text":"khamba current mar raha hai haath na lagana","expected":["kelectric"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-8","text":"taar ke neutral connection me chingari aa rhi he","expected":["kelectric"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-9","text":"gali ki street lamp toot gai raat ko rasta nazar nhi ata","expected":["kmc"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-10","text":"footpath ki pattiyan ukhar gayi buzurg girte hain","expected":["kmc"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-11","text":"ada pul ki railing gir gayi hai isko repair krwao","expected":["kmc"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-12","text":"sarak ka pura patch dhans gaya gaari guzarti nhi","expected":["kmc"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-13","text":"chowrangi pe traffic signal kharab hai","expected":["kmc"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-14","text":"public park me jhoola toot gaya bachay girte hain","expected":["kmc"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-15","text":"speedbreaker ka concrete toot ke bikhar gaya","expected":["kmc"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-16","text":"flyover pe asphalt ukhar raha tyre phans jata","expected":["kmc"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-17","text":"nalke se hawa nikal rahi pani ka aik qatra nahi","expected":["kwsc"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-18","text":"gatar se kala pani wapis washroom me aa raha","expected":["kwsc"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-19","text":"water board ki main pipe leak hai","expected":["kwsc"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-20","text":"pani me sewage ki badbu aa rahi nal band kro","expected":["kwsc"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-21","text":"manhole ka dhakkan gayab hai","expected":["kwsc"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-22","text":"tanki bharne wala municipal pani ka pressure low he","expected":["kwsc"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-23","text":"sewer line andar se toot gayi hai","expected":["kwsc"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-24","text":"paani ka connection kaat dia jab ke bill de dia","expected":["kwsc"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-25","text":"chulhay ki lau bujh jati gas ka presher kam hai","expected":["ssgc"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-26","text":"gas wali pipe se boo aa rahi bhai foran check kro","expected":["ssgc"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-27","text":"sui gas ka metar atka hua hai","expected":["ssgc"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-28","text":"gas regulator se leak ho raha","expected":["ssgc"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-29","text":"gas ki supply raat bhar band pari","expected":["ssgc"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-30","text":"pichle mahine se gas bill double bana rahe","expected":["ssgc"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-31","text":"gas ka connection disconnect hai kab joroge","expected":["ssgc"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-32","text":"gas main ki coupling crack ho gai","expected":["ssgc"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-33","text":"sain kooray wali gari roz nahi aati","expected":["sswmb"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-34","text":"kachra ki bora bahar pari uthate nahi","expected":["sswmb"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-35","text":"mara hua kutta gali me para hai safai wala nahi aya","expected":["sswmb"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-36","text":"jamadar safai kiye bina chala gaya","expected":["sswmb"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-37","text":"dustbin toot gaya kachra bahar aa raha","expected":["sswmb"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-38","text":"kachera jal raha dhuwan ghar me","expected":["sswmb"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-39","text":"waste pickup truck ka kachra road pe girta hai","expected":["sswmb"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-40","text":"sabzi mandi me kachray ka dhair jama he","expected":["sswmb"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-41","text":"imarat ke pillar me gehri daraar hai structural check chahiye","expected":["sbca"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-42","text":"bina naqshay teesri manzil bana di","expected":["sbca"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-43","text":"building ki chhat ka slab jhuk gaya","expected":["sbca"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-44","text":"sealed imarat me dobara illegal tameer ho rahi","expected":["sbca"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-45","text":"load bearing column hata dia imarat gir sakti he","expected":["sbca"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-46","text":"foundation baith gayi hai floors tilt ho rahe","expected":["sbca"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-47","text":"residential plot pe unauthorized commercial plaza ban raha","expected":["sbca"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-48","text":"balcony me crack hai sariya bahar nikal aya","expected":["sbca"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-49","text":"hamara transformer jal gaya. gutter bhi choke hai dono kaam alag hain","expected":["kelectric","kwsc"],"review":false,"bucket":"dual","style":"authored_regression"}
+{"id":"V46-AUTHORED-50","text":"sarak me khadday hain aur gas ki supply band hai","expected":["kmc","ssgc"],"review":false,"bucket":"dual","style":"authored_regression"}
+{"id":"V46-AUTHORED-51","text":"kachra nahi utha rahe; imarat ki beam me crack bhi aa gaya","expected":["sbca","sswmb"],"review":false,"bucket":"dual","style":"authored_regression"}
+{"id":"V46-AUTHORED-52","text":"bijli ki supply band aur sui gas ka meter leak kar raha","expected":["kelectric","ssgc"],"review":false,"bucket":"dual","style":"authored_regression"}
+{"id":"V46-AUTHORED-53","text":"gutter phat gaya. doosra masla kachra jama hua hai","expected":["kwsc","sswmb"],"review":false,"bucket":"dual","style":"authored_regression"}
+{"id":"V46-AUTHORED-54","text":"footpath toot gaya. alag se building ke pillar me daraar hai","expected":["kmc","sbca"],"review":false,"bucket":"dual","style":"authored_regression"}
+{"id":"V46-AUTHORED-55","text":"transformer trip hota hai; kachra wala bhi nahi aata","expected":["kelectric","sswmb"],"review":false,"bucket":"dual","style":"authored_regression"}
+{"id":"V46-AUTHORED-56","text":"pani ki main line phat gai aur gas regulator bhi leak hai","expected":["kwsc","ssgc"],"review":false,"bucket":"dual","style":"authored_regression"}
+{"id":"V46-AUTHORED-57","text":"sarak dhans gayi hai aur peene ka pani bhi nahi aa raha","expected":["kmc","kwsc"],"review":false,"bucket":"dual","style":"authored_regression"}
+{"id":"V46-AUTHORED-58","text":"gas ka connection band; building ka column crack ho gaya","expected":["sbca","ssgc"],"review":false,"bucket":"dual","style":"authored_regression"}
+{"id":"V46-AUTHORED-59","text":"bijli band hai isi ki waja se pump nahi chal raha","expected":["kelectric"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-60","text":"gatar overflow hai is se road geeli hai road khud theek hai","expected":["kwsc"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-61","text":"gas ki supply band is ke sabab khana nahi pak raha","expected":["ssgc"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-62","text":"kachra jal raha hai isi wajah se badbu hai","expected":["sswmb"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-63","text":"traffic signal kharab hai isi wajah se gariyan rukti hain","expected":["kmc"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-64","text":"imarat ke column me crack hai isi wajah se rahgeer dar rahe","expected":["sbca"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-65","text":"bijli band hai is se motor nahi chalti. kachra bhi jama hai alag issue","expected":["kelectric","sswmb"],"review":false,"bucket":"dual","style":"authored_regression"}
+{"id":"V46-AUTHORED-66","text":"gutter overflow hai is se road geeli hai. doosra masla footpath toot gaya","expected":["kmc","kwsc"],"review":false,"bucket":"dual","style":"authored_regression"}
+{"id":"V46-AUTHORED-67","text":"gas supply band hai isi wajah se khana nahi pakta. transformer bhi jal gaya","expected":["kelectric","ssgc"],"review":false,"bucket":"dual","style":"authored_regression"}
+{"id":"V46-AUTHORED-68","text":"gas leak nahi hai. nalke ka pani ganda aa raha","expected":["kwsc"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-69","text":"kachra ab theek ho gaya. bijli ka transformer jal gaya","expected":["kelectric"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-70","text":"pehle road toot gayi thi ab road theek hai. gas band hai","expected":["ssgc"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-71","text":"pani ka koi fault nahi hai. sarak ke khadday barhte ja rahe","expected":["kmc"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-72","text":"gas meter ki complaint close ho chuki hai. kachra ka dhair jama hai","expected":["sswmb"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-73","text":"bijli ab theek hai. imarat ka pillar crack hai","expected":["sbca"],"review":false,"bucket":"single","style":"authored_regression"}
+{"id":"V46-AUTHORED-74","text":"kuch ajeeb boo aa rhi pata nahi sewer hai ya gas","expected":[],"review":true,"bucket":"review","style":"authored_regression"}
+{"id":"V46-AUTHORED-75","text":"bhai kya masla hai mujhe khud pata nahi","expected":[],"review":true,"bucket":"review","style":"authored_regression"}
+{"id":"V46-AUTHORED-76","text":"meter kharab hai kis utility ka hai maloom nahi","expected":[],"review":true,"bucket":"review","style":"authored_regression"}
+{"id":"V46-AUTHORED-77","text":"mera phone chori hua police ko report karna hai","expected":[],"review":true,"bucket":"review","style":"authored_regression"}
+{"id":"V46-AUTHORED-78","text":"school fee ka bill ghalat hai principal se baat karni hai","expected":[],"review":true,"bucket":"review","style":"authored_regression"}
+{"id":"V46-AUTHORED-79","text":"transformer jal gaya. gutter choke hai. kachra bhi jama hai","expected":[],"review":true,"bucket":"review","style":"authored_regression"}
+{"id":"V46-AUTHORED-80","text":"gas supply band hai. sarak me khadda hai. building ka pillar crack hai","expected":[],"review":true,"bucket":"review","style":"authored_regression"}
+{"id":"V46-AUTHORED-81","text":"log bol rahe gas leak hai doosre bolte pani hai dono baatein confirm nahi","expected":[],"review":true,"bucket":"review","style":"authored_regression"}
+{"id":"V46-AUTHORED-82","text":"bijli ki shikayat resolve ho chuki hai koi naya issue nahi","expected":[],"review":true,"bucket":"review","style":"authored_regression"}
+{"id":"V46-AUTHORED-83","text":"road theek hai, gas leak nahi hai","expected":[],"review":true,"bucket":"review","style":"authored_regression"}
