@@ -1,0 +1,83 @@
+-- Disposable PostgreSQL fixture extensions after V37, never execute against production.
+ALTER TABLE public.complaints ADD COLUMN IF NOT EXISTS citizen_id uuid;
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS full_name text;
+ALTER TABLE public.department_work_orders ADD COLUMN IF NOT EXISTS anchor_complaint_id uuid;
+ALTER TABLE public.department_work_orders ADD COLUMN IF NOT EXISTS assigned_at timestamptz DEFAULT now();
+ALTER TABLE public.department_work_orders ADD COLUMN IF NOT EXISTS due_at timestamptz DEFAULT now()+interval '72 hours';
+ALTER TABLE public.department_work_orders ADD COLUMN IF NOT EXISTS started_at timestamptz;
+ALTER TABLE public.department_work_orders ADD COLUMN IF NOT EXISTS effective_deadline_at timestamptz;
+ALTER TABLE public.department_work_orders ADD COLUMN IF NOT EXISTS assigned_duration_hours integer DEFAULT 72;
+ALTER TABLE public.department_work_orders ADD COLUMN IF NOT EXISTS rejection_reason text;
+ALTER TABLE public.department_work_orders ADD COLUMN IF NOT EXISTS rejected_by uuid;
+ALTER TABLE public.department_work_orders ADD COLUMN IF NOT EXISTS rejected_at timestamptz;
+ALTER TABLE public.department_work_orders ADD COLUMN IF NOT EXISTS review_note text;
+ALTER TABLE public.department_work_orders ADD COLUMN IF NOT EXISTS extension_requested_due_at timestamptz;
+ALTER TABLE public.department_work_orders ADD COLUMN IF NOT EXISTS extension_reason text;
+ALTER TABLE public.department_work_order_reports ADD COLUMN IF NOT EXISTS department_id text;
+ALTER TABLE public.complaint_audit_logs ADD COLUMN IF NOT EXISTS details jsonb;
+CREATE TABLE IF NOT EXISTS public.staff_notifications(user_id uuid,department_id text,title text,message text,notification_type text);
+CREATE TABLE IF NOT EXISTS public.officer_ranking_events(officer_id uuid,order_id uuid,department_id text,event_type text,points_delta integer,notes text,UNIQUE(order_id,event_type));
+UPDATE public.department_memberships SET status='active',must_change_password=false,credential_reset_at=NULL,requires_officer_onboarding=false WHERE staff_role='officer';
+UPDATE public.profiles SET role='citizen' WHERE id='00000000-0000-4000-8000-000000000005';
+UPDATE auth.sessions SET not_after=now()+interval '1 hour',aal='aal2';
+INSERT INTO public.departments(id,is_active,name) VALUES('sswmb',true,'Solid waste') ON CONFLICT DO NOTHING;
+INSERT INTO public.complaints(id,reference_number,status,assigned_department_id,assigned_department_ids,sanitized_description,is_demonstration,citizen_id) VALUES
+('38000000-0000-4000-8000-000000000001','TEST-38-01','under_review',NULL,'{}','Road and water issue',false,'00000000-0000-4000-8000-000000000005'),
+('38000000-0000-4000-8000-000000000002','TEST-38-02','under_review',NULL,'{}','Complaint pending privacy review.',false,'00000000-0000-4000-8000-000000000005'),
+('38000000-0000-4000-8000-000000000003','TEST-38-03','assigned','kmc',ARRAY['kmc'],'Damaged road',false,'00000000-0000-4000-8000-000000000005'),
+('38000000-0000-4000-8000-000000000004','TEST-38-04','assigned','kmc',ARRAY['kmc'],'Blocked road',false,'00000000-0000-4000-8000-000000000005');
+INSERT INTO public.complaint_issues(complaint_id,department_id,status,issue_type) VALUES
+('38000000-0000-4000-8000-000000000003','kmc','assigned','road'),
+('38000000-0000-4000-8000-000000000004','kmc','assigned','road');
+-- MIGRATION_INSERT
+DO $$
+DECLARE head uuid:='00000000-0000-4000-8000-000000000001'; officer uuid:='00000000-0000-4000-8000-000000000002';
+ other_head uuid:='00000000-0000-4000-8000-000000000004'; citizen uuid:='00000000-0000-4000-8000-000000000005';
+ routing uuid:='38000000-0000-4000-8000-000000000001'; privacy_case uuid:='38000000-0000-4000-8000-000000000002';
+ overdue_case uuid:='38000000-0000-4000-8000-000000000003'; timely_case uuid:='38000000-0000-4000-8000-000000000004';
+ order1 uuid:='39000000-0000-4000-8000-000000000001'; order2 uuid:='39000000-0000-4000-8000-000000000002';
+ flag uuid; result jsonb;
+BEGIN
+ IF has_function_privilege('anon','public.v38_hod_routing_queue(integer)','execute')
+ OR has_function_privilege('anon','public.v39_report_overdue_officer(uuid,uuid,integer,text)','execute')
+ OR has_table_privilege('authenticated','app_private.v40_false_complaint_flags','select') THEN RAISE EXCEPTION 'Unsafe grant'; END IF;
+ PERFORM set_config('request.jwt.claims',public.v31_test_claims(other_head,true),true);
+ BEGIN PERFORM public.v38_hod_routing_queue(); RAISE EXCEPTION 'Cross-department queue allowed'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ PERFORM set_config('request.jwt.claims',public.v31_test_claims(head,true),true);
+ result:=public.v38_hod_routing_queue();
+ IF NOT (result::text LIKE '%TEST-38-01%') OR result::text LIKE '%TEST-38-02%' THEN RAISE EXCEPTION 'Routing queue privacy failure'; END IF;
+ BEGIN PERFORM public.v38_hod_route_complaint(privacy_case,ARRAY['kmc']); RAISE EXCEPTION 'Privacy bypass'; EXCEPTION WHEN raise_exception THEN IF SQLERRM='Privacy bypass' THEN RAISE; END IF; END;
+ PERFORM public.v38_hod_route_complaint(routing,ARRAY['kmc','kwsc']);
+ PERFORM public.v38_hod_transfer_complaint(routing,'kmc','sswmb','Wrong department assigned');
+ IF NOT EXISTS(SELECT 1 FROM public.complaints WHERE id=routing AND assigned_department_ids @> ARRAY['sswmb','kwsc'] AND cardinality(assigned_department_ids)=2) THEN RAISE EXCEPTION 'Dual department transfer lost scope'; END IF;
+ INSERT INTO public.department_work_orders(id,department_id,officer_id,anchor_complaint_id,status,assigned_at,due_at) VALUES
+ (order1,'kmc',officer,overdue_case,'assigned',now()-interval '4 days',now()-interval '49 hours'),
+ (order2,'kmc',officer,timely_case,'assigned',now(),now()+interval '24 hours');
+ INSERT INTO public.department_work_order_reports(order_id,complaint_id,department_id) VALUES(order1,overdue_case,'kmc'),(order2,timely_case,'kmc');
+ IF EXISTS(SELECT 1 FROM public.department_work_orders WHERE id IN (order1,order2) AND (status<>'in_progress' OR started_at IS DISTINCT FROM assigned_at OR effective_deadline_at IS DISTINCT FROM due_at)) THEN RAISE EXCEPTION 'Assignment timer incorrect'; END IF;
+ BEGIN PERFORM public.v38_hod_transfer_complaint(overdue_case,'kmc','sswmb','Transfer after dispatch'); RAISE EXCEPTION 'Dispatched transfer allowed'; EXCEPTION WHEN raise_exception THEN IF SQLERRM='Dispatched transfer allowed' THEN RAISE; END IF; END;
+ PERFORM public.v40_set_officer_area('kmc',officer,'District East');
+ IF public.v40_hod_officer_areas('kmc')::text NOT LIKE '%District East%' THEN RAISE EXCEPTION 'Service area missing'; END IF;
+ PERFORM set_config('request.jwt.claims',public.v31_test_claims(other_head,true),true);
+ BEGIN PERFORM public.v40_set_officer_area('kmc',officer,'Other area'); RAISE EXCEPTION 'Cross-department area write'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ BEGIN PERFORM public.v39_citizen_work_status(overdue_case); RAISE EXCEPTION 'Other user accessed owner work status'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ PERFORM set_config('request.jwt.claims',public.v31_test_claims(citizen,true),true);
+ IF public.v39_citizen_work_status(overdue_case)#>>'{0,canReport}' IS DISTINCT FROM 'true' THEN RAISE EXCEPTION '48-hour rule failed'; END IF;
+ BEGIN PERFORM public.v39_report_overdue_officer(timely_case,order2,1,'Test premature report'); RAISE EXCEPTION 'Early report accepted'; EXCEPTION WHEN raise_exception THEN IF SQLERRM='Early report accepted' THEN RAISE; END IF; END;
+ PERFORM public.v39_report_overdue_officer(overdue_case,order1,1,'Work still incomplete');
+ PERFORM public.v39_report_overdue_officer(overdue_case,order1,1,'Repeated report');
+ IF (SELECT count(*) FROM app_private.v39_overdue_reports WHERE order_id=order1)<>1 OR (SELECT coalesce(sum(points_delta),0) FROM public.officer_ranking_events WHERE order_id=order1)<>-10 THEN RAISE EXCEPTION 'Duplicate or incorrect penalty'; END IF;
+ PERFORM set_config('request.jwt.claims',public.v31_test_claims(officer,true),true);
+ PERFORM public.v40_flag_false_complaint(order2,'wrong_location','Location has no reported issue');
+ SELECT id INTO flag FROM app_private.v40_false_complaint_flags WHERE order_id=order2 AND status='pending';
+ PERFORM set_config('request.jwt.claims',public.v31_test_claims(head,true),true);
+ PERFORM public.v40_decide_false_flag(flag,'kmc',false,'Continue physical inspection');
+ IF NOT EXISTS(SELECT 1 FROM public.department_work_orders WHERE id=order2 AND status='in_progress') THEN RAISE EXCEPTION 'Decline stopped work'; END IF;
+ PERFORM set_config('request.jwt.claims',public.v31_test_claims(officer,true),true);
+ PERFORM public.v40_flag_false_complaint(order2,'no_issue_found','Inspection confirms no issue');
+ SELECT id INTO flag FROM app_private.v40_false_complaint_flags WHERE order_id=order2 AND status='pending';
+ PERFORM set_config('request.jwt.claims',public.v31_test_claims(head,true),true);
+ PERFORM public.v40_decide_false_flag(flag,'kmc',true,'Verified no issue at the site');
+ IF NOT EXISTS(SELECT 1 FROM public.department_work_orders WHERE id=order2 AND status='rejected')
+ OR NOT EXISTS(SELECT 1 FROM public.complaints WHERE id=timely_case AND status='rejected') THEN RAISE EXCEPTION 'Flag approval did not close the case'; END IF;
+END $$;
