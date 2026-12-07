@@ -48,6 +48,7 @@ const attachLiveLocation = async (lat = 24.8138, lon = 67.0300) => {
   mockGeolocation(lat, lon);
   const addBtn = screen.getByRole('button', { name: /add location|مقام شامل کریں|update location|مقام تبدیل کریں/i });
   fireEvent.click(addBtn);
+  fireEvent.click(screen.getByRole('button', { name: /^(Confirm and add location|مقام کی تصدیق کریں)$/i }));
   await screen.findByText(/location attached\.|مقام منسلک ہو گیا۔/i);
 };
 
@@ -112,6 +113,7 @@ describe('Simplified Write your complaint flow', () => {
     mockGeolocation(33.6844, 73.0479);
     const addBtn = screen.getByRole('button', { name: /add location/i });
     fireEvent.click(addBtn);
+    fireEvent.click(screen.getByRole('button', { name: /^(Confirm and add location|مقام کی تصدیق کریں)$/i }));
     expect(await screen.findByTestId('outside-sindh-alert')).toHaveTextContent(/outside our service area/i);
     expect(continueBtn).toBeDisabled();
 
