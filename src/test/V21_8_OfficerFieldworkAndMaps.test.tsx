@@ -405,7 +405,7 @@ describe('V21.8 Dedicated Work Resolution Form', () => {
       />
     );
 
-    expect(screen.getByText('Submit completed work')).toBeInTheDocument();
+    expect(screen.getByText('Complaint Done')).toBeInTheDocument();
     expect(screen.getByText(/1\. Original Citizen Evidence/i)).toBeInTheDocument();
     expect(screen.getByText(/2\. Completed Work Evidence/i)).toBeInTheDocument();
     expect(screen.getByText(/3\. On-Site GPS Location Verification/i)).toBeInTheDocument();
