@@ -17,6 +17,7 @@ ALTER TABLE public.department_work_orders ADD COLUMN IF NOT EXISTS extension_req
 ALTER TABLE public.department_work_orders ADD COLUMN IF NOT EXISTS extension_reason text;
 ALTER TABLE public.department_work_order_reports ADD COLUMN IF NOT EXISTS department_id text;
 ALTER TABLE public.complaint_audit_logs ADD COLUMN IF NOT EXISTS details jsonb;
+CREATE TABLE IF NOT EXISTS public.department_work_evidence(order_id uuid,decision text);
 CREATE TABLE IF NOT EXISTS public.staff_notifications(user_id uuid,department_id text,title text,message text,notification_type text);
 CREATE TABLE IF NOT EXISTS public.officer_ranking_events(officer_id uuid,order_id uuid,department_id text,event_type text,points_delta integer,notes text,UNIQUE(order_id,event_type));
 UPDATE public.department_memberships SET status='active',must_change_password=false,credential_reset_at=NULL,requires_officer_onboarding=false WHERE staff_role='officer';
@@ -88,4 +89,46 @@ BEGIN
  PERFORM public.v40_decide_false_flag(flag,'kmc',true,'Verified no issue at the site');
  IF NOT EXISTS(SELECT 1 FROM public.department_work_orders WHERE id=order2 AND status='rejected')
  OR NOT EXISTS(SELECT 1 FROM public.complaints WHERE id=timely_case AND status='rejected') THEN RAISE EXCEPTION 'Flag approval did not close the case'; END IF;
+END $$;
+
+
+-- Shared and already-dispatched complaint lifecycle.
+DO $$
+DECLARE head uuid:='00000000-0000-4000-8000-000000000001'; officer uuid:='00000000-0000-4000-8000-000000000002'; other_head uuid:='00000000-0000-4000-8000-000000000004';
+ a uuid:='42000000-0000-4000-8000-000000000001'; b uuid:='42000000-0000-4000-8000-000000000002'; c uuid:='42000000-0000-4000-8000-000000000003';
+ w uuid:='42000000-0000-4000-8000-000000000004'; f uuid;
+BEGIN
+ INSERT INTO public.complaints(id,reference_number,status,assigned_department_id,assigned_department_ids,sanitized_description,is_demonstration) VALUES
+ (a,'TEST-42-A','in_progress','kmc',ARRAY['kmc'],'Road hole A',false),(b,'TEST-42-B','in_progress','kmc',ARRAY['kmc'],'Road hole B',false),(c,'TEST-42-C','in_progress','kmc',ARRAY['kmc'],'Road hole C',false);
+ INSERT INTO public.complaint_issues(complaint_id,department_id,status,issue_type) VALUES(a,'kmc','in_progress','road'),(b,'kmc','in_progress','road'),(c,'kmc','in_progress','road');
+ PERFORM set_config('request.jwt.claims',public.v31_test_claims(head,true),true);
+ INSERT INTO public.department_work_orders(id,department_id,officer_id,anchor_complaint_id,status,assigned_at,due_at) VALUES(w,'kmc',officer,a,'assigned',now(),now()+interval '24 hours');
+ INSERT INTO public.department_work_order_reports(order_id,complaint_id,department_id) VALUES(w,a,'kmc'),(w,b,'kmc'),(w,c,'kmc');
+ PERFORM set_config('request.jwt.claims',public.v31_test_claims(other_head,true),true);
+ BEGIN PERFORM public.v42_hod_transfer_complaint(a,'kmc','sswmb','Wrong department'); RAISE EXCEPTION 'Cross department transfer allowed'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ PERFORM set_config('request.jwt.claims',public.v31_test_claims(head,true),true);
+ INSERT INTO public.department_work_evidence VALUES(w,'pending');
+ BEGIN PERFORM public.v42_hod_transfer_complaint(a,'kmc','sswmb','Wrong department'); RAISE EXCEPTION 'Pending evidence transfer allowed'; EXCEPTION WHEN raise_exception THEN IF SQLERRM='Pending evidence transfer allowed' THEN RAISE; END IF; END;
+ DELETE FROM public.department_work_evidence WHERE order_id=w;
+ PERFORM public.v42_hod_transfer_complaint(a,'kmc','sswmb','Wrong department');
+ IF NOT EXISTS(SELECT 1 FROM public.department_work_orders WHERE id=w AND anchor_complaint_id=b AND status='in_progress')
+ OR (SELECT count(*) FROM public.department_work_order_reports WHERE order_id=w)<>2
+ OR NOT EXISTS(SELECT 1 FROM public.complaints WHERE id=a AND assigned_department_id='sswmb' AND status='assigned') THEN RAISE EXCEPTION 'Shared transfer corrupted scope'; END IF;
+ PERFORM set_config('request.jwt.claims',public.v31_test_claims(officer,true),true);
+ IF jsonb_array_length(public.v42_officer_flag_targets(w))<>2 THEN RAISE EXCEPTION 'Incorrect flag target projection'; END IF;
+ PERFORM public.v42_flag_report(w,b,'wrong_location','Site location is incorrect');
+ PERFORM public.v42_flag_report(w,c,'no_issue_found','No issue at reported site');
+ SELECT id INTO f FROM app_private.v40_false_complaint_flags WHERE order_id=w AND complaint_id=b AND status='pending';
+ PERFORM set_config('request.jwt.claims',public.v31_test_claims(head,true),true);
+ PERFORM public.v40_decide_false_flag(f,'kmc',true,'Confirmed wrong location');
+ IF NOT EXISTS(SELECT 1 FROM public.department_work_orders WHERE id=w AND anchor_complaint_id=c AND status='in_progress')
+ OR NOT EXISTS(SELECT 1 FROM public.complaints WHERE id=b AND status='rejected')
+ OR NOT EXISTS(SELECT 1 FROM public.complaints WHERE id=c AND status='in_progress') THEN RAISE EXCEPTION 'Shared flag corrupted remaining work'; END IF;
+ SELECT id INTO f FROM app_private.v40_false_complaint_flags WHERE order_id=w AND complaint_id=c AND status='pending';
+ PERFORM public.v40_decide_false_flag(f,'kmc',false,'Work must continue');
+ IF NOT EXISTS(SELECT 1 FROM public.department_work_orders WHERE id=w AND status='in_progress') THEN RAISE EXCEPTION 'Declined flag incorrectly closed order'; END IF;
+ PERFORM public.v42_hod_transfer_complaint(c,'kmc','kwsc','Confirmed wrong routing');
+ IF NOT EXISTS(SELECT 1 FROM public.department_work_orders WHERE id=w AND status='rejected')
+ OR NOT EXISTS(SELECT 1 FROM public.complaints WHERE id=c AND assigned_department_id='kwsc' AND status='assigned')
+ OR (SELECT count(*) FROM app_private.v42_released_work_scopes WHERE order_id=w)<>3 THEN RAISE EXCEPTION 'Final scope transfer or history failed'; END IF;
 END $$;
