@@ -61,6 +61,7 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
   const [officerProfile, setOfficerProfile] = useState<DepartmentOfficer | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [reloadKey, setReloadKey] = useState(0);
+  useEffect(() => { if (isLocalFieldDemo()) return; const timer = setInterval(() => setReloadKey(n => n + 1), 15000); return () => clearInterval(timer); }, []);
 
   // Notifications State
   const [notifications, setNotifications] = useState<OfficerNotificationItem[]>([]);
@@ -151,12 +152,12 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
 
   // Derived counts for tabs
   const assignedNotStartedCount = useMemo(() => {
-    return orders.filter((o) => o.status === 'assigned' && !o.started_at).length;
+    return orders.filter((o) => isLocalFieldDemo() ? o.status === 'assigned' && !o.started_at : ['assigned','in_progress','returned'].includes(o.status)).length;
   }, [orders]);
 
   const activeWorkCount = useMemo(() => {
     return orders.filter(
-      (o) => o.status === 'in_progress' || (Boolean(o.started_at) && o.status !== 'verified')
+      (o) => ['assigned','in_progress','returned'].includes(o.status)
     ).length;
   }, [orders]);
 
@@ -221,7 +222,9 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
 
   // Action: Request More Time
   const handleRequestMoreTime = async (orderId: string, additionalHours: number, reason: string) => {
-    const targetDue = new Date(Date.now() + additionalHours * 3600000).toISOString();
+    const order = orders.find(o => o.id === orderId);
+    if (!order) throw new Error('Assignment unavailable');
+    const targetDue = new Date(Math.max(Date.now(), Date.parse(order.effective_deadline_at || order.due_at)) + additionalHours * 3600000).toISOString();
     await fieldOperations.requestExtension(orderId, targetDue, reason);
 
     setNotifications((prev) => [
@@ -363,11 +366,12 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
           <main style={{ position: 'relative', zIndex: 1, flex: 1, padding: '16px 12px' }}>
             <OfficerWorkView
               departmentCode={departmentCode}
-              orders={orders}
+              orders={orders.filter(o => !['verified','rejected','pending_review'].includes(o.status))}
               complaints={complaints}
               onSubmitCompletion={handleSubmitCompletion}
               onRequestMoreTime={handleRequestMoreTime}
-              onStartWork={handleStartWork}
+              onStartWork={isLocalFieldDemo() ? handleStartWork : undefined}
+              onFlagSubmitted={() => setReloadKey(k => k + 1)}
               isLoading={isLoading}
             />
           </main>
@@ -421,7 +425,7 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
             departmentCode={departmentCode}
             departmentName={departmentName}
             role="officer"
-            totalActiveCases={orders.filter((o) => o.status !== 'verified').length}
+            totalActiveCases={orders.filter((o) => !['verified','rejected'].includes(o.status)).length}
             totalSolvedCases={orders.filter((o) => o.status === 'verified').length}
             inProgressCount={orders.filter((o) => o.status === 'in_progress').length}
             pendingCount={orders.filter((o) => o.status === 'assigned' && !o.started_at).length}
@@ -440,7 +444,7 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
           />
         )}
 
-        {activeTab === 'complaints' && (
+        {activeTab === 'complaints' && (isLocalFieldDemo() ? (
           <OfficerComplaintsView
             departmentCode={departmentCode}
             orders={orders}
@@ -448,16 +452,17 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
             onStartWork={handleStartWork}
             isLoading={isLoading}
           />
-        )}
+        ) : <OfficerWorkView departmentCode={departmentCode} orders={orders.filter(o => ['assigned','in_progress','returned'].includes(o.status))} complaints={complaints} onSubmitCompletion={handleSubmitCompletion} onRequestMoreTime={handleRequestMoreTime} onFlagSubmitted={() => setReloadKey(k => k + 1)} isLoading={isLoading} />)}
 
         {activeTab === 'work' && (
           <OfficerWorkView
             departmentCode={departmentCode}
-            orders={orders}
+            orders={orders.filter(o => !['verified','rejected','pending_review'].includes(o.status))}
             complaints={complaints}
             onSubmitCompletion={handleSubmitCompletion}
             onRequestMoreTime={handleRequestMoreTime}
-            onStartWork={handleStartWork}
+            onStartWork={isLocalFieldDemo() ? handleStartWork : undefined}
+            onFlagSubmitted={() => setReloadKey(k => k + 1)}
             isLoading={isLoading}
           />
         )}
