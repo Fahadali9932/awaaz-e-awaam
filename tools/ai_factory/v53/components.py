@@ -50,6 +50,17 @@ def bfeatures(ms,j,t,anchors):
         if s<=a<e:f["entity_token:"+d]=1.
         if a==s:f["entity_start:"+d]=2.
     return f
+def stable_proba(model,X):
+    """Numerically stable equivalent of normalized one-vs-rest logistic scores.
+    Reject non-finite logits; do not invent confidence for an invalid model."""
+    z=np.asarray(model.decision_function(X),dtype=np.float64)
+    if not np.all(np.isfinite(z)):raise ValueError("non-finite classifier logits")
+    if z.ndim==1:z=np.column_stack((-z,z))
+    logp=-np.logaddexp(0.,-z)
+    weights=np.exp(logp-logp.max(axis=1,keepdims=True))
+    p=weights/weights.sum(axis=1,keepdims=True)
+    if not np.all(np.isfinite(p)):raise ValueError("non-finite normalized classifier probability")
+    return np.clip(p,0.,1.)
 def token_labels(t,ms,spans):
     out=[];i=0
     for m in ms:
@@ -100,7 +111,7 @@ class BIO:
     def spans(self,t):
         ms=tokens(t);a=entities(t)
         if not ms:return []
-        p=self.m.predict_proba(self.h.transform(bfeatures(ms,j,t,a) for j in range(len(ms))))
+        p=stable_proba(self.m,self.h.transform(bfeatures(ms,j,t,a) for j in range(len(ms))))
         return decode(ms,p,list(self.m.classes_))
 class Heads:
     def __init__(self,records):
@@ -116,7 +127,7 @@ class Heads:
             y=[v for t,v in batch];X=self.h.transform(sfeatures(t) for t,v in batch)
             self.m[k].partial_fit(X,y,classes=self.classes[k],sample_weight=[self.weights[k][v] for v in y])
     def probs(self,k,texts):
-        return self.m[k].predict_proba(self.h.transform(sfeatures(t) for t in texts))
+        return stable_proba(self.m[k],self.h.transform(sfeatures(t) for t in texts))
     def predict(self,k,texts):
         p=self.probs(k,texts);idx=p.argmax(axis=1)
         return [(str(self.m[k].classes_[i]),float(p[j,i])) for j,i in enumerate(idx)]
