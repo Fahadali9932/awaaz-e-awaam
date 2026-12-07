@@ -47,6 +47,7 @@ const reachLocation = async () => {
 describe('Complaint form safeguards', () => {
   it('resolves locality changes without retaining a stale district', async () => {
     await reachLocation();
+    openIncidentDialog();
     const locality = screen.getByLabelText(/area \/ locality/i);
     fireEvent.change(locality, { target: { value: 'Federal B Area' } });
     await waitFor(() => expect(screen.getByTestId('resolved-district')).toHaveTextContent(/district central/i));
@@ -56,6 +57,7 @@ describe('Complaint form safeguards', () => {
 
   it('asks for manual district confirmation for an unknown locality', async () => {
     await reachLocation();
+    openIncidentDialog();
     fireEvent.change(screen.getByLabelText(/area \/ locality/i), { target: { value: 'Goth Unlisted Rural Area' } });
     await waitFor(() => expect(screen.getByRole('combobox', { name: /karachi district/i })).toBeInTheDocument());
   });
@@ -70,6 +72,7 @@ describe('Complaint form safeguards', () => {
 
   it('requires a home address and live location before proceeding from the location stage', async () => {
     await reachLocation();
+    openIncidentDialog();
     fireEvent.change(screen.getByLabelText(/area \/ locality/i), { target: { value: 'Saddar' } });
     fireEvent.change(screen.getByLabelText(/street, block or nearby landmark/i), { target: { value: 'Frere Road' } });
     
@@ -79,7 +82,7 @@ describe('Complaint form safeguards', () => {
 
     // Attach location
     mockGeolocation(24.8594, 67.0241);
-    fireEvent.click(screen.getByRole('button', { name: /add location/i }));
+    openIncidentDialog();
     fireEvent.click(screen.getByRole('button', { name: /^(Confirm and add location|مقام کی تصدیق کریں)$/i }));
     await screen.findByText(/location attached\./i);
 
@@ -92,12 +95,13 @@ describe('Complaint form safeguards', () => {
 
   it('enforces the 200-word description limit', async () => {
     await reachLocation();
+    openIncidentDialog();
     fireEvent.change(screen.getByLabelText(/area \/ locality/i), { target: { value: 'Saddar' } });
     fireEvent.change(screen.getByLabelText(/street, block or nearby landmark/i), { target: { value: 'Frere Road' } });
     fireEvent.change(screen.getByLabelText(/home address/i), { target: { value: 'House 99, Saddar' } });
     
     mockGeolocation(24.8607, 67.0011);
-    fireEvent.click(screen.getByRole('button', { name: /add location/i }));
+    openIncidentDialog();
     fireEvent.click(screen.getByRole('button', { name: /^(Confirm and add location|مقام کی تصدیق کریں)$/i }));
     await screen.findByText(/location attached\./i);
 
@@ -109,3 +113,10 @@ describe('Complaint form safeguards', () => {
     expect(screen.getByRole('button', { name: /submit complaint/i })).toBeDisabled();
   });
 });
+
+
+function openIncidentDialog() {
+  if (!screen.queryByRole('dialog', { name: /Add the exact complaint location|مسئلے کا درست مقام شامل کریں/i })) {
+    fireEvent.click(screen.getByRole('button', { name: /^(Add location|Update location|مقام شامل کریں|مقام تبدیل کریں)$/i }));
+  }
+}
