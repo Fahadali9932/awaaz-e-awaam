@@ -1,0 +1,176 @@
+{
+  "kelectric": {
+    "train": [
+      "bijli ka drop wire deewar ke saath raggar kha ke nanga ho chuka",
+      "raat ko ghar ki light jati nahi magar voltage itna low ke freezer start nahi hota",
+      "electricity ke meter ki screen blink karti rehti reading samajh nahi aati",
+      "feeder ki protection relay har ghante trip kar rahi hai",
+      "PMT ke neeche tel ke qatre girte hain aur supply fluctuate karti hai",
+      "bijli ke pole ka porcelain insulator toot gaya taar dheeli hai",
+      "meter box se sparking ki awaz aur jalne ki smell aa rahi",
+      "hamari electric service line galti se dusre makan ke saath disconnect kar di",
+      "electric bill me units ke ilawa purana arrear dobara charge hua",
+      "bijli ki incoming phase ek hafte se dead hai",
+      "supply aate hi main breaker garam ho ke trip ho jata hai",
+      "transformer ka load balance bigra ek lane me voltage bohat tez hai"
+    ],
+    "cal": [
+      "electric meter ke outgoing terminal par carbon jama hai current ruk jata",
+      "feeder ki line hawa mein aapas me takra kar supply band karti hai",
+      "bijli ke khambay ka earth wire kat gaya",
+      "service cable ke joint se neeli chingari nikal rahi"
+    ],
+    "test": [
+      "bijli ki line mein phase missing hai teen phase ka load nahi chal raha",
+      "PMT ki cooling fins ke paas se garam oil tapak raha",
+      "K electric ne bill clear hone par bhi meter dubara install nahi kiya",
+      "electricity meter ka display ek hi reading par freeze ho gaya",
+      "khambay par live wire ki sleeve jal kar latak rahi"
+    ]
+  },
+  "kmc": {
+    "train": [
+      "sarak ki side par concrete kerb toot kar tyre ke neeche aa raha",
+      "chowk ke signal ka timer band ho gaya traffic ulajh rahi",
+      "public park ke jhoolay ki seat nikal gayi",
+      "paidlon wali municipal footpath ki surface mein gehra gaddha ban gaya",
+      "flyover ke joint ki metal plate bahar nikli hui hai",
+      "street light ka bulb din raat band rehta hai",
+      "public bus shelter ka roof panel hawa se nikal gaya",
+      "traffic island ki protective railing toot gayi",
+      "municipal darakht ki shaakh public raste pe latak rahi",
+      "underpass mein road surface ka concrete bikhar chuka",
+      "zebra crossing ki safed lakeeren mit gai hain",
+      "public park ke bench ka lohay ka frame toot gaya"
+    ],
+    "cal": [
+      "road ke speed breaker ka sharp edge tyre phar raha",
+      "pedestrian bridge ki stairs ke concrete tukray girte hain",
+      "chowrangi pe municipal lamp ka pole neeche jhuk gaya",
+      "public footpath ki tactile tiles ukhar chuki hain"
+    ],
+    "test": [
+      "traffic signal ke pole ki batti green pe permanently atki hui",
+      "sarak ke manhole ke baghair road surface ka bara patch dhans gaya",
+      "municipal park ka walking path jagah jagah se ubhar gaya",
+      "public bridge ke approach road pe asphalt ki layer phat gai",
+      "street lamp ki arm se lamp head alag ho ke latak raha"
+    ]
+  },
+  "kwsc": {
+    "train": [
+      "pani ka nal kholte hi pehle kala pani aur phir ret aati hai",
+      "water board ke distribution valve se lagatar pani leak hota hai",
+      "sewer ki main line me rukaawat se toilet reverse flow karta hai",
+      "gutter chamber ka ring toot gaya dhakkan apni jagah nahi",
+      "municipal pani ke schedule me hamari street dry reh jati hai",
+      "water connection ka meter ghoomta rehta hai nal band hone par bhi",
+      "sewer ka pani peene ke pani wali pipe me mil raha",
+      "water main ki fitting khul kar zameen se pani ubal raha",
+      "sewer inspection chamber se badbu aur maila pani nikalta hai",
+      "water supply ka pressure sirf upar wali tanki tak nahi pohanchta",
+      "pumping station ki municipal supply achanak ruk gayi hai",
+      "water board ne paid connection ki billing mein double charges daal diye"
+    ],
+    "cal": [
+      "nal ke pani mein zang ke tukray aa rahe",
+      "sewer chamber ka cover crack ho gaya koi gir sakta hai",
+      "water service line ke valve ki packing se pani tapak raha",
+      "gatar ki safai na hone se sewage jama hai"
+    ],
+    "test": [
+      "water board ke schedule par nalke se hawa ke siwa kuch nahi",
+      "gutter ki underground elbow se sewage zameen ke upar aa rahi",
+      "municipal supply main ke repair joint se pani phoot raha",
+      "sewer line ka inspection lid andar gir gaya hai",
+      "pani ke bill me meter se zyada reading record ki gayi"
+    ]
+  },
+  "ssgc": {
+    "train": [
+      "sui gas ka pressure chulha jalane par ek dam gir jata hai",
+      "gas meter ke regulator ke vent se gas ki smell aati hai",
+      "gas line ki threaded fitting se hiss ki awaz aati hai",
+      "gas bill par wrong consumer number ke units chhap gaye",
+      "gas riser ka valve band ho gaya khul nahi raha",
+      "chulhay ki gas ki lau bar bar bujh kar wapis aati hai",
+      "gas meter ki counting stuck hai reading change nahi hoti",
+      "sui gas ka connection remove hua tha dues clear par restore nahi hua",
+      "gas pipeline ki protective coating utar kar pipe zang kha rahi",
+      "gas regulator se pressure itna high aata ke flame bohat barh jati",
+      "gas supply ki line mein blockage hai stove tak gas nahi aati",
+      "gas connection ka seal leak hone se boo phail rahi"
+    ],
+    "cal": [
+      "gas service pipe ka connector dheela hai gas nikalti hai",
+      "gas bill me paid balance phir se add hua",
+      "sui gas ka pressure sham ko zero ho jata hai",
+      "gas meter ka shutoff valve jam ho gaya"
+    ],
+    "test": [
+      "gas supply aate hi chulhay ki flame halki ho ke bujh jati hai",
+      "gas pipeline ke flange se gas ki boo aa rahi",
+      "gas meter ki reading ka counter ruk gaya hai",
+      "sui gas ne paid account ka connection reopen nahi kia",
+      "gas regulator ki setting kharab hai pressure kabhi zyada kabhi kam"
+    ]
+  },
+  "sswmb": {
+    "train": [
+      "public waste collection point par polythene aur carton ke dher uthaye nahi gaye",
+      "kachra collector hamare block ke dustbin khali nahi karta",
+      "safai ke baad bhi gali me plastic wrappers chor diye jate",
+      "kachray ki truck se geela refuse raste pe tapakta hai",
+      "sabzi market ke chilke sarr rahe pickup nahi hui",
+      "public plot pe raat ko solid waste unload kar dete hain",
+      "dead janwar municipal collection point ke paas pada hai",
+      "garbage container ka wheel toot gaya bin ulta para hai",
+      "jamadar public walkway pe jharoo lagana bhool gaya",
+      "kachray ka dher jalaya ja raha dhuwan ghar tak aa raha",
+      "waste collection schedule par vehicle sirf main road se guzarti hai",
+      "kachra point par furniture aur purani boriyan jama hain"
+    ],
+    "cal": [
+      "public bin ki side se refuse bahar gir raha",
+      "kachray ke collection route par hamari lane miss hoti hai",
+      "machli market ki waste boriyan sarr kar badbu deti hain",
+      "sweeper ne plastic bags public raste me chhor diye"
+    ],
+    "test": [
+      "solid waste wali gaari bhari boriyan uthaye baghair laut gayi",
+      "public garbage container ke bottom ka panel toot gaya",
+      "market ka bacha hua geela kachra roz jama ho raha",
+      "kachray ki collection truck ke piche se wrappers ur rahe",
+      "public zameen par mara hua janwar ab tak uthaya nahi gaya"
+    ]
+  },
+  "sbca": {
+    "train": [
+      "building ke concrete column me steel ke paas lambi crack aa gai",
+      "approved naqshay me balcony nahi magar cantilever nikal diya gaya",
+      "residential plot par commercial construction approval ke baghair chal rahi",
+      "imarat ke basement ki khudai se foundation ko support nahi raha",
+      "sealed building ka tala tod kar andar construction dobara chalti hai",
+      "load bearing beam ke neeche se column hataya ja raha",
+      "building ki slab beech se jhuki hai aur concrete jhar raha",
+      "approved height se mazeed manzilen khari kar di hain",
+      "structural staircase ke landing joint me crack aa gaya",
+      "imarat ki foundation settle ho rahi aur deewar tedhi ho chuki",
+      "setback par bina building approval extra kamra bana diya",
+      "commercial plaza me unauthorized mezzanine floor add hua"
+    ],
+    "cal": [
+      "building ki chhat ke structural beam ka cover toot raha",
+      "imarat ki load bearing deewar ka sariya nanga ho gaya",
+      "approved plan ki basement boundary se bahar excavation ho rahi",
+      "unsafe declared imarat ki upper storey par tameer chal rahi"
+    ],
+    "test": [
+      "imarat ke structural column ki concrete par gehri horizontal daraar",
+      "building ki balcony ka cantilever neeche jhuk raha",
+      "approved teen storey ki jagah chaar manzilen bana di hain",
+      "basement ke foundation support me crack se structure unstable hai",
+      "sealed plaza mein bina clearance mezzanine ki tameer jari hai"
+    ]
+  }
+}
