@@ -45,8 +45,7 @@ const captureCameraPhoto = async () => {
 
 const attachLiveLocation = async (lat = 24.8607, lon = 67.0011) => {
   mockGeolocation(lat, lon);
-  const addBtn = screen.getByRole('button', { name: /add location|مقام شامل کریں|update location|مقام تبدیل کریں/i });
-  fireEvent.click(addBtn);
+  openIncidentDialog();
   fireEvent.click(screen.getByRole('button', { name: /^(Confirm and add location|مقام کی تصدیق کریں)$/i }));
   await screen.findByText(/location attached\.|مقام منسلک ہو گیا۔/i);
 };
@@ -74,6 +73,7 @@ describe('AWAAZ-E-AWAM — Guest Complaint Submission & Ownership Claiming', () 
     fireEvent.click(screen.getByRole('button', { name: /continue/i }));
 
     // Step 3: Fill location
+    openIncidentDialog();
     const locality = await screen.findByLabelText(/area \/ locality/i);
     fireEvent.change(locality, { target: { value: 'Gulshan-e-Iqbal' } });
     fireEvent.change(screen.getByLabelText(/street, block or nearby landmark/i), { target: { value: 'Block 13-D' } });
@@ -114,6 +114,7 @@ describe('AWAAZ-E-AWAM — Guest Complaint Submission & Ownership Claiming', () 
     fireEvent.click(screen.getByRole('button', { name: /آگے بڑھیں/i }));
 
     // Step 3: Fill location
+    openIncidentDialog();
     const locality = await screen.findByLabelText(/علاقہ \/ محلہ/i);
     fireEvent.change(locality, { target: { value: 'Gulshan-e-Iqbal' } });
     fireEvent.change(screen.getByLabelText(/گلی، بلاک یا قریبی نشانی/i), { target: { value: 'Block 13-D' } });
@@ -145,6 +146,7 @@ describe('AWAAZ-E-AWAM — Guest Complaint Submission & Ownership Claiming', () 
     fireEvent.click(screen.getByRole('button', { name: /continue/i }));
 
     // Step 3
+    openIncidentDialog();
     const locality = await screen.findByLabelText(/area \/ locality/i);
     fireEvent.change(locality, { target: { value: 'Clifton' } });
     fireEvent.change(screen.getByLabelText(/street, block or nearby landmark/i), { target: { value: 'Block 2' } });
@@ -171,3 +173,10 @@ describe('AWAAZ-E-AWAM — Guest Complaint Submission & Ownership Claiming', () 
     expect(screen.getByRole('button', { name: /return home/i })).toBeInTheDocument();
   });
 });
+
+
+function openIncidentDialog() {
+  if (!screen.queryByRole('dialog', { name: /Add the exact complaint location|مسئلے کا درست مقام شامل کریں/i })) {
+    fireEvent.click(screen.getByRole('button', { name: /^(Add location|Update location|مقام شامل کریں|مقام تبدیل کریں)$/i }));
+  }
+}
