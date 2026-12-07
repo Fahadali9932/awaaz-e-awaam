@@ -4,7 +4,7 @@ import { getLocalDemoStaffRole } from '../auth/departmentIdentities';
 import { findAdvisoryIncidentMatches, type IncidentPin } from './incidentMatching';
 import { syntheticImageDetector, type ForensicScreeningReport, type EvidenceIntegrityStatus } from '../../../services/syntheticImageDetector';
 
-export type WorkState = 'assigned' | 'in_progress' | 'pending_review' | 'verified' | 'returned';
+export type WorkState = 'assigned' | 'in_progress' | 'pending_review' | 'verified' | 'returned' | 'rejected';
 export type StaffPosition = 'head' | 'officer';
 
 export function haversineDistanceMeters(lat1: number, lon1: number, lat2: number, lon2: number): number {
@@ -29,6 +29,7 @@ export interface DepartmentOfficer {
   overdue_cases: number;
   disputed_cases: number;
   employee_id?: string | null;
+  service_area?: string | null;
   staff_username?: string | null;
   email?: string | null;
   phone?: string | null;
@@ -545,9 +546,12 @@ class FieldOperationsService {
     }
     const client = requireSupabase();
     const res = await client.rpc('v16_department_officers', { p_department: departmentId });
+    const areas = await client.rpc('v40_hod_officer_areas', { p_department: departmentId });
+    const areaByOfficer = new Map<string, string>(!areas.error && Array.isArray(areas.data) ? areas.data.map((a: { officerId: string; area: string }) => [a.officerId, a.area]) : []);
     if (!res.error && Array.isArray(res.data)) {
       return res.data.map((row: Record<string, unknown>) => ({
         user_id: String(row.user_id),
+        service_area: areaByOfficer.get(String(row.user_id)) || null,
         display_name: String(row.display_name || 'Field officer'),
         staff_role: row.staff_role === 'head' ? 'head' : 'officer',
         active_cases: Number(row.active_cases || 0),
