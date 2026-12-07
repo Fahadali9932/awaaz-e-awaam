@@ -1,0 +1,23 @@
+# Phase B — operating systems: multi-process service and measured loads
+
+## Scope and design
+An isolated Linux lab service uses Python's bounded threaded HTTP front end and 1–4 persistent, independently scheduled Deno OS worker processes. Each worker loads the unchanged Run004 artifact and calls the existing authoritative draft assessment function. This is actual classifier inference, not a token-count simulation or a fake latency estimate. The Phase A FST is used before a *conditional shadow* inference: original draft decision remains authoritative, and a disagreement is recorded rather than promoting the normalized route. This preserves baseline behavior and allows a controlled future integration decision. Classification is advisory only; there is no submission, location verification, database, photo upload, staff authentication or dispatch. The small safety cap returns at most two recognized departments, otherwise review. This is not the full production intake workflow.
+
+## Process and request contract
+Client -> loopback HTTP server -> bounded 32-handler semaphore -> FST -> 1–4 process queue -> independent Deno worker (stdin/stdout bounded NDJSON) -> decision + shadow comparison -> client. A 64-slot listen backlog and 2-second worker acquisition limit constrain load. Worker IPC deadline 10 seconds; invalid/failed worker is quarantined, no stale response reuse. Service restart restores capacity; automatic worker replacement is intentionally not implemented. One immutable model per worker has a memory trade-off. No external packages, model downloads, external network permission, shell execution, database access or citizen data.
+
+POST /classify accepts only application/json and {"text": "..."} with bearer token. The token must be a randomly generated 32-byte hex value; never log it. The endpoint binds to 127.0.0.1, is not publicly exposed, and deliberately uses plain HTTP within the lab. Never expose it to untrusted networks without a hardened production-grade HTTP server, TLS, per-client rate limits, stronger timeout/slow-client defenses and deployment review. Input bounds: 49,152 bytes body, 8,192 Unicode characters, 200 words; control/format/surrogate characters rejected; malformed UTF-8, JSON, duplicate keys, extra fields and ambiguous HTTP framing rejected. Request and response bodies not logged; response excludes raw complaint text. The static model is trusted and hash checked; workers have no additional Deno permissions. Normalization is not PII redaction or HTML escaping. Authentication, transport, input and worker failures are tested within this lab scope, not a claim of a complete penetration test. Do not use real citizen data in this service.
+
+## Reproduce
+Linux, Python 3.11 and Deno 2.2.12. Run from repository root:
+```
+python -m unittest discover -s academic/phase_a -p 'test_*.py' -v
+python -m unittest discover -s academic/phase_b -p 'verify.py' -v
+python academic/phase_b/verify.py /tmp/phase-b-profile.json
+```
+Manual lab service: set ACADEMIC_TOKEN securely using a random 32-byte hex value, then run python academic/phase_b/server.py --workers 4 --port 8765. Never commit the token.
+
+## Experimental protocol
+Same fixed 16 synthetic complaints, including six domains, causal, dual, triple, negated, resolved, vague and out-of-scope cases. For each configuration (one process control, four processes) run 240 requests at each concurrency 1, 8, 24; warm-up outside measurement; closed-loop HTTP client, loopback, fresh connection per request. Report successes/errors, exact parity of authoritative decision vs separate direct assessment, worker PIDs, throughput, p50/p95/p99/mean end-to-end latency, original model inference time, FST time, conditional shadow time/disagreement, aggregate sampled RSS and CPU seconds/% of one core. Aggregate RSS may double-count shared pages; sampling may miss instantaneous peaks. CPU percentage may exceed 100% on multicore. This is a small repeatable service benchmark, not a representative corpus or accuracy proof; no concurrency guarantees for the deployed site. No latency target invented. Do not infer hardware simulator results from these measurements.
+
+Acceptance: all security and Phase A regression tests pass; all six measured runs complete with zero errors and zero authoritative parity mismatches; at concurrent loads all configured workers actually serve requests. Shadow disagreement is diagnostic, not an acceptance failure for preserving original decision. A later promotion of the FST would need separate accuracy and regression evidence. Phase C remains gated until observed CI results; final integrated verification and deployment remain locked.
