@@ -147,9 +147,9 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
   // Filter only actionable, unassigned incoming complaints
   const unassignedComplaints = useMemo(() => {
     return complaints.filter(
-      (c) => (c.status === 'submitted' || c.status === 'under_review' || c.status === 'assigned') && (!c.workOrderStatus || c.workOrderStatus === 'assigned')
+      (c) => (!c.workOrderId && ['submitted','under_review','assigned','accepted','in_progress','partly_resolved'].includes(c.status)) || (Boolean(onTransferComplaint) && Boolean(c.workOrderId) && ['assigned','in_progress','returned'].includes(c.workOrderStatus || '') && !['resolved','rejected'].includes(c.status))
     );
-  }, [complaints]);
+  }, [complaints, onTransferComplaint]);
 
   // Distinct areas
   const areas = useMemo(() => {
@@ -200,7 +200,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
       heading: c.heading,
       publicLocation: `${c.publicPlace || 'Location unspecified'}${c.locality ? `, ${c.locality}` : ''}`,
       priority: c.priority.toLowerCase() as any,
-      status: c.status === 'under_review' ? 'Needs Review' : 'Unassigned',
+      status: c.status === 'under_review' ? 'Needs Review' : c.workOrderId ? 'Assigned to officer' : 'Unassigned',
       submittedAt: new Date(c.submittedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }),
     }));
   }, [filteredItems]);
@@ -211,7 +211,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
 
   // Handle opening dedicated assignment destination view
   const handleOpenAssign = async () => {
-    if (!activeComplaint || assignmentInFlight.current) return;
+    if (!activeComplaint || activeComplaint.workOrderId || assignmentInFlight.current) return;
     if (!eligibleOfficers.length) {
       setAssignmentError(isLoading ? 'The officer directory is still loading. Please try again.' : 'No field officers are available. Please check the officer directory before assigning this complaint.');
       return;
@@ -245,7 +245,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
     try {
       await onTransferComplaint(activeComplaint.id, transferTarget, transferReason.trim());
       setTransferOpen(false); setSelectedComplaintId(null); setTransferNotice(true);
-    } catch { setTransferError('Transfer not confirmed. Check the destination and ensure no work order has been dispatched.'); }
+    } catch { setTransferError('Transfer not confirmed. Check the destination, pending flags and evidence review status.'); }
     finally { transferInFlight.current = false; setTransferBusy(false); }
   };
 
@@ -976,7 +976,8 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
                 borderTop: '1px solid var(--v20-glass-border)',
               }}
             >
-              {onTransferComplaint && !activeComplaint.workOrderId && ['submitted','assigned','accepted'].includes(activeComplaint.status) && <button type="button" className="v19-nav-tab" onClick={() => { setTransferTarget(''); setTransferReason(''); setTransferError(''); setTransferOpen(true); }}>Transfer complaint</button>}
+              {onTransferComplaint && ['submitted','assigned','accepted','in_progress','partly_resolved'].includes(activeComplaint.status) && (!activeComplaint.workOrderId || ['assigned','in_progress','returned'].includes(activeComplaint.workOrderStatus || '')) && <button type="button" className="v19-nav-tab" onClick={() => { setTransferTarget(''); setTransferReason(''); setTransferError(''); setTransferOpen(true); }}>Transfer complaint</button>}
+              {!activeComplaint.workOrderId && <>
               <button
                 type="button"
                 className="v19-nav-tab"
@@ -1008,6 +1009,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
               >
                 Accept &amp; Assign ↗
               </button>
+              </>}
             </div>
           </div>
         )
@@ -1024,6 +1026,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
       {transferOpen && <div className="v19-lightbox-backdrop" role="dialog" aria-modal="true" aria-label="Transfer complaint">
         <div className="v19-glass-card" style={{ padding: 24, width: '100%', maxWidth: 480, display: 'grid', gap: 12 }}>
           <h3>Transfer complaint</h3>
+          {activeComplaint?.workOrderId && <p>Transfer removes only this complaint from the current assignment. Other linked complaints continue. Submitted or approved evidence must be reviewed first.</p>
           <label>Destination department<select value={transferTarget} disabled={transferBusy} onChange={e => setTransferTarget(e.target.value)} style={{ display: 'block', width: '100%' }}>
             <option value="">Select department</option>
             {Object.values(KARACHI_DEPARTMENTS).filter(d => d.id !== departmentId).map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
