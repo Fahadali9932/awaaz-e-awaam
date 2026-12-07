@@ -7,6 +7,7 @@ import '../../v20-atmospheric.css';
 import { HodComplaintsView } from './HodComplaintsView';
 import { HodRoutingReview } from './HodRoutingReview';
 import { HodOverdueReports } from './HodOverdueReports';
+import { HodFalseComplaintReview } from './FalseComplaintReview';
 import { supabase } from '../../../../lib/supabase';
 import { HodVerificationView } from './HodVerificationView';
 import { HodOfficersView } from './HodOfficersView';
@@ -467,6 +468,8 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
 
       {activeTab === 'service-reports' && <HodOverdueReports departmentId={departmentId} />}
       {activeTab === 'verification' && (
+        <>
+        {!isLocalFieldDemo() && <HodFalseComplaintReview departmentId={departmentId} onDecision={() => setReloadKey(k => k + 1)} />}
         <HodVerificationView
           departmentId={departmentId}
           departmentCode={departmentCode}
@@ -477,6 +480,7 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
           onReturnCorrection={handleReturnCorrection}
           isLoading={isLoading}
         />
+        </>
       )}
 
       {activeTab === 'officers' && (
