@@ -1,6 +1,6 @@
 import unittest,random
 import numpy as np
-from components import token_labels,decode,BIO,Heads,items,focus_items,train_records
+from components import token_labels,decode,BIO,Heads,items,focus_items,train_records,stable_proba
 from adaptive_train import tokens
 import importlib.util
 from pathlib import Path
@@ -8,6 +8,14 @@ spec=importlib.util.spec_from_file_location("v53_generator",Path(__file__).with_
 gen=importlib.util.module_from_spec(spec);spec.loader.exec_module(gen)
 old,annotate,BUCKETS=gen.old,gen.annotate,gen.BUCKETS
 class TestComponents(unittest.TestCase):
+    def test_stable_probability(self):
+        class Extreme:
+            def decision_function(self,X):
+                return np.array([[-1200.,-1201.,-1202.],[1000.,-1000.,-999.]])
+        p=stable_proba(Extreme(),None)
+        self.assertTrue(np.isfinite(p).all())
+        np.testing.assert_allclose(p.sum(axis=1),[1.,1.])
+        self.assertEqual(p.argmax(axis=1).tolist(),[0,0])
     def test_bio(self):
         t="gas band hai; gutter jam hai";ms=tokens(t)
         gold=[(0,12),(14,len(t))]
