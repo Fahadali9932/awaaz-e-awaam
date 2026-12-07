@@ -1,0 +1,57 @@
+name: Academic Phase A automata verification
+on:
+  pull_request:
+    branches: [main]
+    paths: ['academic/phase_a/**', 'docs/academic/**', '.github/workflows/academic-phase-a.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: academic-phase-a-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  automata:
+    if: github.event_name == 'pull_request' && github.head_ref == 'academic/phase-a-automata' || github.event_name == 'workflow_dispatch' && github.ref_name == 'academic/phase-a-automata'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify production source and model are unchanged
+        run: |
+          set -euo pipefail
+          git diff --exit-code 631731cdee3d41fcf7e3edc8f18b9c125fff865f HEAD -- src supabase package.json package-lock.json public
+          test "$(git hash-object src/models/v11_candidate_model.json)" = 4c850fd5c7339b38c6c7a6bd202557a3c0277c86
+          test "$(git hash-object supabase/functions/submit-classified-complaint/v11_model.json)" = 4c850fd5c7339b38c6c7a6bd202557a3c0277c86
+      - name: Static security boundary audit
+        run: |
+          python - <<'PY'
+          import ast
+          from pathlib import Path
+          p=Path('academic/phase_a/automata.py')
+          tree=ast.parse(p.read_text())
+          allowed={'dataclasses','types','collections','re','unicodedata'}
+          for n in ast.walk(tree):
+              if isinstance(n,ast.Import):
+                  assert all(a.name in allowed for a in n.names)
+              elif isinstance(n,ast.ImportFrom):
+                  assert n.module in allowed
+              elif isinstance(n,ast.Call) and isinstance(n.func,ast.Name):
+                  assert n.func.id not in {'eval','exec','compile','open','print','input','__import__'}
+          print('PHASE_A_STATIC_SECURITY_PASS')
+          PY
+      - name: Run exhaustive formal tests and hostile input fuzzing
+        run: python -m unittest discover -s academic/phase_a -p 'test_*.py' -v
+      - name: Generate reproducible state machine evidence
+        run: python academic/phase_a/evidence.py "$RUNNER_TEMP/phase-a-evidence"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase-a-automata-evidence
+          path: ${{ runner.temp }}/phase-a-evidence/
+          retention-days: 90
+          if-no-files-found: error
