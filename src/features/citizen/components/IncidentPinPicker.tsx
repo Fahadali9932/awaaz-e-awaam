@@ -8,7 +8,8 @@ export type IncidentPin = { latitude: number; longitude: number };
 
 export interface IncidentPinPickerProps {
   value: IncidentPin | null;
-  onChange: (point: IncidentPin | null) => void;
+  onChange: (point: IncidentPin | null, identifyArea?: boolean) => void;
+  allowAreaLookup?: boolean;
   onLocatingChange?: (isLocating: boolean) => void;
   error?: string;
 }
@@ -24,6 +25,7 @@ export function IncidentPinPicker({
   value,
   onChange,
   onLocatingChange,
+  allowAreaLookup = false,
   error,
 }: IncidentPinPickerProps) {
   const { language } = useLanguage();
@@ -42,7 +44,7 @@ export function IncidentPinPicker({
   }, [confirmLocation]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const handleLocate = () => {
+  const handleLocate = (identifyArea = false) => {
     setErrorMessage(null);
 
     if (typeof window === 'undefined' || !navigator.geolocation) {
@@ -77,7 +79,7 @@ export function IncidentPinPicker({
         }
 
         setErrorMessage(null);
-        onChange({ latitude: lat, longitude: lon });
+        onChange({ latitude: lat, longitude: lon }, identifyArea);
       },
       (geoError) => {
         setIsLocating(false);
@@ -198,9 +200,11 @@ export function IncidentPinPicker({
         >
           <h2 id="incident-confirm-heading" className="text-lg font-bold">{ur ? 'مسئلے کا درست مقام شامل کریں' : 'Add the exact complaint location'}</h2>
           <p id="incident-confirm-description" className="mt-3 text-sm leading-relaxed">{ur ? 'مقام شامل کرنے سے پہلے یقینی بنائیں کہ آپ مسئلے کی اصل جگہ پر موجود ہیں، اپنے گھر کا مقام شامل نہ کریں اگر مسئلہ کسی اور جگہ ہے۔' : 'Please make sure you are at the exact site of the reported issue. Do not share your home location unless the issue is there.'}</p>
+          {allowAreaLookup && <p className="mt-3 text-xs leading-relaxed text-[#625D58]">{ur ? 'علاقہ خودکار معلوم کرنے کے لیے تازہ GPS مقام اور انٹرنیٹ IP جیوکوڈنگ فراہم کنندہ BigDataCloud کو ملیں گے۔ آپ صرف GPS کا انتخاب بھی کر سکتے ہیں۔' : 'Automatic area identification shares your current GPS coordinates and internet IP with the geocoding provider BigDataCloud. You can also choose GPS only.'}</p>}
           <div className="mt-6 flex flex-wrap justify-end gap-3">
             <button type="button" className="rounded-xl border px-4 py-3 text-sm font-semibold" onClick={() => { setConfirmLocation(false); triggerRef.current?.focus(); }}>{ur ? 'منسوخ کریں' : 'Cancel'}</button>
-            <button type="button" className="rounded-xl bg-[#681822] px-4 py-3 text-sm font-bold text-white" onClick={() => { setConfirmLocation(false); handleLocate(); }}>{ur ? 'مقام کی تصدیق کریں' : 'Confirm and add location'}</button>
+            <button type="button" className="rounded-xl bg-[#681822] px-4 py-3 text-sm font-bold text-white" onClick={() => { setConfirmLocation(false); handleLocate(false); }}>{ur ? 'مقام کی تصدیق کریں' : 'Confirm and add location'}</button>
+            {allowAreaLookup && <button type="button" className="rounded-xl bg-[#681822] px-4 py-3 text-sm font-bold text-white" onClick={() => { setConfirmLocation(false); handleLocate(true); }}>{ur ? 'مقام شامل کریں اور علاقہ معلوم کریں' : 'Add location and identify area'}</button>}
           </div>
         </dialog>, document.body
       )}
