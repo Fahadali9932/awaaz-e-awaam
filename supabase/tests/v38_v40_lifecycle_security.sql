@@ -132,3 +132,34 @@ BEGIN
  OR NOT EXISTS(SELECT 1 FROM public.complaints WHERE id=c AND assigned_department_id='kwsc' AND status='assigned')
  OR (SELECT count(*) FROM app_private.v42_released_work_scopes WHERE order_id=w)<>3 THEN RAISE EXCEPTION 'Final scope transfer or history failed'; END IF;
 END $$;
+
+
+-- Exercise the real production guard, not just a minimal fixture without a status trigger.
+DROP TRIGGER IF EXISTS v1318_guard_complaint_status ON public.complaints;
+CREATE TRIGGER v1318_guard_complaint_status BEFORE UPDATE ON public.complaints
+FOR EACH ROW EXECUTE FUNCTION public.v1318_staff_update_guard();
+DO $$
+DECLARE head uuid:='00000000-0000-4000-8000-000000000001'; other_head uuid:='00000000-0000-4000-8000-000000000004';
+ candidate uuid:='43000000-0000-4000-8000-000000000001'; unrelated uuid:='43000000-0000-4000-8000-000000000002';
+BEGIN
+ INSERT INTO public.complaints(id,reference_number,status,assigned_department_id,assigned_department_ids,predicted_department_id,sanitized_description,is_demonstration) VALUES
+ (candidate,'TEST-43-WATER','under_review',NULL,'{}','kwsc','Water pipe leakage',false),
+ (unrelated,'TEST-43-ROAD','under_review',NULL,'{}','kmc','Road maintenance',false);
+ PERFORM set_config('request.jwt.claims',public.v31_test_claims(other_head,true),true);
+ IF public.v43_hod_routing_queue('kwsc',0)::text NOT LIKE '%TEST-43-WATER%'
+ OR public.v43_hod_routing_queue('kwsc',0)::text LIKE '%TEST-43-ROAD%'
+ THEN RAISE EXCEPTION 'Candidate-scoped queue leaked or omitted complaints'; END IF;
+ BEGIN
+  UPDATE public.complaints SET status='assigned',assigned_department_id='kwsc',assigned_department_ids=ARRAY['kwsc'] WHERE id=candidate;
+  RAISE EXCEPTION 'Unapproved direct initial routing passed the production guard';
+ EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ BEGIN
+  PERFORM public.v43_hod_route_complaint('kwsc',unrelated,ARRAY['kwsc']);
+  RAISE EXCEPTION 'Unrelated candidate routing allowed';
+ EXCEPTION WHEN raise_exception THEN IF SQLERRM='Unrelated candidate routing allowed' THEN RAISE; END IF; END;
+ PERFORM public.v43_hod_route_complaint('kwsc',candidate,ARRAY['kwsc']);
+ IF NOT EXISTS(SELECT 1 FROM public.complaints WHERE id=candidate AND status='assigned' AND assigned_department_id='kwsc')
+ OR EXISTS(SELECT 1 FROM app_private.v43_route_authorizations) THEN RAISE EXCEPTION 'Authorized initial routing failed or authorization was not consumed'; END IF;
+ PERFORM set_config('request.jwt.claims',public.v31_test_claims(head,true),true);
+ PERFORM public.v43_hod_route_complaint('kmc',unrelated,ARRAY['kmc']);
+END $$;
