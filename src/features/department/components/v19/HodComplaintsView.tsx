@@ -598,6 +598,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
                           </div>
                           {off.employee_id && <span style={{ fontSize: '12px', color: 'var(--v20-text-muted)' }}>{off.employee_id}</span>}
                           <span style={{ fontSize: '12px', color: 'var(--v20-text-secondary)' }}>{off.service_area || 'Service area not configured'}</span>
+                          {off.ranking_points !== undefined && <span style={{ fontSize: '12px' }}>{off.ranking_points} ranking points</span>}
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '11.5px', color: 'var(--v20-text-muted)' }}>
                             <span style={{ padding: '2px 6px', borderRadius: '4px', background: 'rgba(255,255,255,0.06)' }}>
                               {off.active_cases || 0} Active Cases
