@@ -265,6 +265,11 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
     setReloadKey((k) => k + 1);
   };
 
+  const handleDecideExtension = async (orderId: string, approve: boolean) => {
+    await fieldOperations.decideExtension(orderId, approve);
+    setReloadKey(k => k + 1);
+  };
+
   const handleExtendDeadline = async (orderId: string, additionalHours: number) => {
     await fieldOperations.extendDeadline(orderId, additionalHours, 'Supervisory authorized extension');
     setToastMessage(`Order #${orderId.slice(0, 8)} deadline extended by ${additionalHours} hours.`);
@@ -496,6 +501,7 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
           onToggleSuspension={handleToggleSuspension}
           onIssueWarning={handleIssueWarning}
           onExtendDeadline={handleExtendDeadline}
+          onDecideExtension={handleDecideExtension}
           isLoading={isLoading}
         />
       )}
