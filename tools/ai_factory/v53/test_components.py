@@ -2,7 +2,11 @@ import unittest,random
 import numpy as np
 from components import token_labels,decode,BIO,Heads,items,focus_items,train_records
 from adaptive_train import tokens
-from generate import old,annotate,BUCKETS
+import importlib.util
+from pathlib import Path
+spec=importlib.util.spec_from_file_location("v53_generator",Path(__file__).with_name("generate.py"))
+gen=importlib.util.module_from_spec(spec);spec.loader.exec_module(gen)
+old,annotate,BUCKETS=gen.old,gen.annotate,gen.BUCKETS
 class TestComponents(unittest.TestCase):
     def test_bio(self):
         t="gas band hai; gutter jam hai";ms=tokens(t)
