@@ -120,6 +120,10 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
   const [durationHours, setDurationHours] = useState(72);
   const [instructions, setInstructions] = useState('');
   const [isSubmittingAssign, setIsSubmittingAssign] = useState(false);
+  const assignmentInFlight = useRef(false);
+  const [assignmentSnapshot, setAssignmentSnapshot] = useState<HeadIndependentComplaintRow | null>(null);
+  const [assignmentError, setAssignmentError] = useState<string | null>(null);
+  const eligibleOfficers = officers.filter((o) => o.membership_status !== 'suspended' && o.membership_status !== 'revoked');
   const [candidateMatches, setCandidateMatches] = useState<CandidateWorkOrderMatch[]>([]);
   const [selectedAttachOrderId, setSelectedAttachOrderId] = useState<string | undefined>(undefined);
   const [isAssignSuccessOpen, setIsAssignSuccessOpen] = useState(false);
@@ -191,12 +195,20 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
   }, [filteredItems]);
 
   const activeComplaint = useMemo(() => {
-    return unassignedComplaints.find((c) => c.id === selectedComplaintId) || null;
-  }, [unassignedComplaints, selectedComplaintId]);
+    return unassignedComplaints.find((c) => c.id === selectedComplaintId) || (assignmentSnapshot?.id === selectedComplaintId ? assignmentSnapshot : null);
+  }, [unassignedComplaints, selectedComplaintId, assignmentSnapshot]);
 
   // Handle opening dedicated assignment destination view
   const handleOpenAssign = async () => {
-    if (!activeComplaint) return;
+    if (!activeComplaint || assignmentInFlight.current) return;
+    if (!eligibleOfficers.length) {
+      setAssignmentError(isLoading ? 'The officer directory is still loading. Please try again.' : 'No field officers are available. Please check the officer directory before assigning this complaint.');
+      return;
+    }
+    setAssignmentSnapshot(activeComplaint);
+    setSelectedOfficerId('');
+    setInstructions('');
+    setDurationHours(72);
     setIsAssignOpen(true);
     setCandidateMatches([]);
     setSelectedAttachOrderId(undefined);
@@ -230,7 +242,13 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
   };
 
   const handleConfirmAssign = async () => {
-    if (!activeComplaint || !selectedOfficerId) return;
+    if (!activeComplaint || assignmentInFlight.current) return;
+    if (!eligibleOfficers.some((o) => o.user_id === selectedOfficerId)) {
+      setAssignmentError('Please select an available field officer.');
+      return;
+    }
+    assignmentInFlight.current = true;
+    setAssignmentSnapshot(activeComplaint);
     setIsSubmittingAssign(true);
     try {
       await onAssignComplaint(
@@ -247,8 +265,14 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
         deadlineHours: durationHours,
       });
       setIsAssignOpen(false);
+      setSelectedComplaintId(null);
+      setAssignmentSnapshot(null);
       setIsAssignSuccessOpen(true);
+    } catch (err) {
+      console.error('Assignment failed:', err);
+      setAssignmentError('The complaint could not be assigned. Please check the officer and try again.');
     } finally {
+      assignmentInFlight.current = false;
       setIsSubmittingAssign(false);
     }
   };
@@ -367,7 +391,8 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
                 <button
                   type="button"
                   className="v19-nav-tab"
-                  onClick={() => setIsAssignOpen(false)}
+                  disabled={isSubmittingAssign}
+                onClick={() => { setIsAssignOpen(false); setAssignmentSnapshot(null); }}
                   style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px' }}
                 >
                   <ArrowLeft size={15} />
@@ -514,7 +539,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
                   Select Field Officer Roster
                 </span>
                 <span style={{ fontSize: '12px', color: 'var(--v20-text-muted)' }}>
-                  {officers.filter((o) => o.membership_status !== 'suspended').length} active field officers available
+                  {eligibleOfficers.length} active field officers available
                 </span>
               </div>
 
@@ -525,14 +550,13 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
                   gap: '14px',
                 }}
               >
-                {officers
-                  .filter((o) => o.membership_status !== 'suspended')
+                {eligibleOfficers
                   .map((off) => {
                     const isSelected = selectedOfficerId === off.user_id;
                     return (
                       <div
                         key={off.user_id}
-                        onClick={() => setSelectedOfficerId(off.user_id)}
+                        onClick={() => { if (!assignmentInFlight.current) { setSelectedOfficerId(off.user_id); setSelectedAttachOrderId(undefined); } }}
                         style={{
                           padding: '16px 18px',
                           borderRadius: '16px',
@@ -551,6 +575,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
                           <div style={{ fontSize: '14.5px', fontWeight: 600, color: 'var(--v20-text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                             {off.display_name}
                           </div>
+                          {off.employee_id && <span style={{ fontSize: '12px', color: 'var(--v20-text-muted)' }}>{off.employee_id}</span>}
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '11.5px', color: 'var(--v20-text-muted)' }}>
                             <span style={{ padding: '2px 6px', borderRadius: '4px', background: 'rgba(255,255,255,0.06)' }}>
                               {off.active_cases || 0} Active Cases
@@ -678,7 +703,8 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
               <button
                 type="button"
                 className="v19-nav-tab"
-                onClick={() => setIsAssignOpen(false)}
+                disabled={isSubmittingAssign}
+                onClick={() => { setIsAssignOpen(false); setAssignmentSnapshot(null); }}
                 style={{ padding: '10px 22px', fontSize: '13px' }}
               >
                 Cancel
@@ -1019,6 +1045,16 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
                 {isSubmittingReject ? 'Rejecting…' : 'Confirm Rejection'}
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {assignmentError && (
+        <div className="v19-lightbox-backdrop" role="dialog" aria-modal="true" aria-label="Assignment unavailable">
+          <div className="v19-glass-card" style={{ maxWidth: '460px', width: '100%', padding: '28px', display: 'grid', gap: '16px' }}>
+            <h3 style={{ margin: 0 }}>Assignment unavailable</h3>
+            <p role="alert" style={{ margin: 0 }}>{assignmentError}</p>
+            <button type="button" className="v20-landing-btn v20-landing-btn-primary" onClick={() => setAssignmentError(null)}>Close</button>
           </div>
         </div>
       )}

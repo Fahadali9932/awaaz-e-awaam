@@ -80,6 +80,7 @@ describe('Complaint form safeguards', () => {
     // Attach location
     mockGeolocation(24.8594, 67.0241);
     fireEvent.click(screen.getByRole('button', { name: /add location/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^(Confirm and add location|مقام کی تصدیق کریں)$/i }));
     await screen.findByText(/location attached\./i);
 
     // Attempting to continue without home address
@@ -97,6 +98,7 @@ describe('Complaint form safeguards', () => {
     
     mockGeolocation(24.8607, 67.0011);
     fireEvent.click(screen.getByRole('button', { name: /add location/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^(Confirm and add location|مقام کی تصدیق کریں)$/i }));
     await screen.findByText(/location attached\./i);
 
     fireEvent.click(screen.getByRole('button', { name: /continue/i }));

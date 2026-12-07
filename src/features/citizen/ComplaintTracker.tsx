@@ -178,6 +178,11 @@ export const ComplaintTracker: React.FC = () => {
                 <ul className="mt-4 space-y-3">{record.public_updates.map((update, index) => <li key={`${update.at}-${index}`} className="rounded-lg bg-[#FAF8F6] p-3 text-sm text-[#282323]"><p className="font-semibold">{update.message}</p><time className="mt-1 block text-xs text-[#635B55]">{formatDate(update.at)}</time></li>)}</ul>
               </details>
             )}
+            <div className="mt-5 rounded-xl border border-[#EAE4DF] p-5">
+              <h3 className="text-sm font-extrabold text-[#681822]">{ur ? 'اپنی اصل شکایت دیکھیں' : 'View your original complaint'}</h3>
+              <p className="mt-2 text-sm leading-relaxed">{ur ? 'اپنی اصل شکایت اور نجی تفصیلات دیکھنے کے لیے اپنے اکاؤنٹ میں سائن ان کریں۔ مہمان کی شکایت پہلے اپنے اکاؤنٹ سے منسلک کریں۔' : 'To protect your personal information, sign in to your account to see the original statement. Claim your guest complaint first if it is not linked to your account.'}</p>
+              <Link to="/dashboard" className="mt-3 inline-flex min-h-11 items-center font-bold text-[#681822] hover:underline">{ur ? 'میری شکایات کھولیں' : 'Open My Complaints'}</Link>
+            </div>
             <button type="button" onClick={() => { setRecord(null); setTrackingNumber(''); setError(''); }} className="mt-7 inline-flex min-h-11 items-center gap-2 text-sm font-extrabold text-[#681822] hover:underline">
               <RotateCcw className="size-4" />{ur ? 'دوسری شکایت ٹریک کریں' : 'Track another complaint'}
             </button>

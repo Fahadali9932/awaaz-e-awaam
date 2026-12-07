@@ -174,6 +174,8 @@ describe('V14 Sindh Geographical Eligibility & Service Coverage', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /add location/i }));
 
+    fireEvent.click(screen.getByRole('button', { name: /^(Confirm and add location|مقام کی تصدیق کریں)$/i }));
+
     expect(await screen.findByTestId('outside-sindh-alert')).toHaveTextContent(/outside our service area/i);
     expect(screen.getByRole('combobox', { name: /area \/ locality/i })).toHaveValue('Clifton');
     expect(screen.getByLabelText(/street, block or nearby landmark/i)).toHaveValue('Street 9');
@@ -226,6 +228,8 @@ describe('V14 Sindh Geographical Eligibility & Service Coverage', () => {
     });
 
     fireEvent.click(screen.getByRole('button', { name: /مقام شامل کریں/i }));
+
+    fireEvent.click(screen.getByRole('button', { name: /^(Confirm and add location|مقام کی تصدیق کریں)$/i }));
 
     expect(await screen.findByTestId('outside-sindh-alert')).toHaveTextContent(/ہماری سروس کے دائرہ کار سے باہر ہے/i);
   });
