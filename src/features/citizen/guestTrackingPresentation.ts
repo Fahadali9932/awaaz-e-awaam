@@ -86,7 +86,7 @@ export function getConfirmedDepartments(record: GuestTrackingRecord): string[] {
   const stage = getTrackingStage(record);
   if (!['assigned', 'in_progress', 'partial', 'resolved'].includes(stage)) return [];
   const names = (record.public_issues || [])
-    .filter((issue) => issue.department_name?.trim() && ['assigned', 'accepted', 'in_progress', 'partly_resolved', 'resolved'].includes(normalizeStatus(issue.status)))
+    .filter((issue) => issue.department_name?.trim() && ['assigned', 'accepted', 'in_progress', 'partly_resolved', 'completed', 'resolved'].includes(normalizeStatus(issue.status)))
     .map((issue) => issue.department_name.trim());
   return [...new Set(names)].slice(0, 2);
 }
