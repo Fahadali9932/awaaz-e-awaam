@@ -36,7 +36,7 @@ jobs:
           test "$(git hash-object supabase/functions/submit-classified-complaint/v11_model.json)" = 4c850fd5c7339b38c6c7a6bd202557a3c0277c86
           test "$(git hash-object supabase/functions/_shared/v11-engine.ts)" = 1f2cc58742518def2ccf0d1b3577cc7c8737b22b
       - name: Type-check worker and direct oracle
-        run: deno check --no-config --cached-only academic/phase_b/worker.ts academic/phase_b/oracle.ts
+        run: deno check --no-config academic/phase_b/worker.ts academic/phase_b/oracle.ts
       - name: Phase A regression
         run: python -m unittest discover -s academic/phase_a -p 'test_*.py' -v
       - name: Functional and security integration tests
