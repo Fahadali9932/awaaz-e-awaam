@@ -59,7 +59,7 @@ export function CitizenWorkStatus({ complaintId }: { complaintId: string }) {
       const active=['assigned','in_progress','returned'].includes(row.status);
       return <article key={row.orderId} className="rounded-xl border border-[#E5E3E0] p-4 space-y-2">
         <strong>{row.department.toUpperCase()}</strong>
-        <p className="text-sm">{row.status==='pending_review'?(ur?'محکمانہ تصدیق کا انتظار':'Completion awaiting department verification'):row.status==='verified'?(ur?'کام کی تصدیق ہو گئی':'Work verified'):(ur?'فیلڈ افسر کو تفویض':'Assigned to field officer')}</p>
+        <p className="text-sm">{row.status==='pending_review'?(ur?'محکمانہ تصدیق کا انتظار':'Completion awaiting department verification'):row.status==='verified'?(ur?'کام کی تصدیق ہو گئی':'Work verified'):row.status==='rejected'?(ur?'محکمانہ کارروائی بند کر دی گئی':'Department task closed after review'):(ur?'فیلڈ افسر کو تفویض':'Assigned to field officer')}</p>
         <p className="text-sm">{ur?'آخری تاریخ':'Deadline'}: {date(row.deadline)}</p>
         {active&&Number.isFinite(delta)&&<p className="font-bold text-sm">{delta<0?(ur?'تاخیر':'Overdue'):(ur?'باقی وقت':'Time remaining')}: {hours}h {minutes}m</p>}
         {active&&!row.reported&&<p className="text-xs">{ur?'آخری تاریخ کے 48 گھنٹے بعد غیر حل شدہ شکایت کی رپورٹ کریں۔':'If unresolved 48 hours after the deadline, you may report this assignment to the department head.'}</p>}
