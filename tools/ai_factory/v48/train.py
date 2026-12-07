@@ -24,8 +24,8 @@ EXTRA_FAULT=re.compile(r"\b(?:dheela|dheeli|pighal\w*|atak\w*|gaib|ghayab|dhans\
 CONTEXT_OUT=re.compile(r"\b(?:private\s+(?:dukan|tailor|tuition|workshop)|driving\s+licen[cs]e|passport\s+office|insurance\s+(?:claim|premium)|bank\s+account|mobile\s+company|school\s+(?:admission|fee)|courier\s+parcel)\b",re.I)
 CUE=re.compile(r"\b(?="+IND+"|"+CAUSE+"|"+NEG+"|"+HIST+"|"+RESTART+r")",re.I)
 WEAK=re.compile(r"\s+(?:aur|or|and|plus|lekin|magar|jabke|but)\s+",re.I)
-NEG_RX=re.compile(r"\b"+NEG,r.I);HIST_RX=re.compile(r"\b"+HIST,r.I);FIX_RX=re.compile(FIX,r.I)
-CAUSE_RX=re.compile(r"\b"+CAUSE,r.I);IND_RX=re.compile(r"\b"+IND,r.I)
+NEG_RX=re.compile(r"\b"+NEG,re.I);HIST_RX=re.compile(r"\b"+HIST,re.I);FIX_RX=re.compile(FIX,re.I)
+CAUSE_RX=re.compile(r"\b"+CAUSE,re.I);IND_RX=re.compile(r"\b"+IND,re.I)
 @dataclass
 class Part:
     text:str
