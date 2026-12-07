@@ -1,5 +1,7 @@
 name: Academic Phase A automata verification
 on:
+  push:
+    branches: [academic/phase-a-automata]
   pull_request:
     branches: [main]
     paths: ['academic/phase_a/**', 'docs/academic/**', '.github/workflows/academic-phase-a.yml']
@@ -11,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   automata:
-    if: github.event_name == 'pull_request' && github.head_ref == 'academic/phase-a-automata' || github.event_name == 'workflow_dispatch' && github.ref_name == 'academic/phase-a-automata'
+    if: github.event_name == 'pull_request' && github.head_ref == 'academic/phase-a-automata' || (github.event_name == 'workflow_dispatch' || github.event_name == 'push') && github.ref_name == 'academic/phase-a-automata'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
