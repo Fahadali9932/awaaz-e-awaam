@@ -47,6 +47,7 @@ export interface HodOfficersViewProps {
   onToggleSuspension: (officerId: string, currentStatus: string, reason?: string) => Promise<void>;
   onIssueWarning: (officerId: string, reason: string) => Promise<void>;
   onExtendDeadline?: (orderId: string, additionalHours: number) => Promise<void>;
+  onDecideExtension?: (orderId: string, approve: boolean) => Promise<void>;
   isLoading?: boolean;
 }
 
@@ -61,7 +62,17 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
   onToggleSuspension,
   onIssueWarning,
   onExtendDeadline,
+  onDecideExtension,
 }) => {
+  const [extensionDecisionBusy,setExtensionDecisionBusy] = useState<string|null>(null);
+  const [extensionDecisionMessage,setExtensionDecisionMessage] = useState('');
+  async function decideRequestedExtension(id:string, approve:boolean) {
+    if (!onDecideExtension || extensionDecisionBusy) return;
+    setExtensionDecisionBusy(id); setExtensionDecisionMessage('');
+    try { await onDecideExtension(id,approve); setExtensionDecisionMessage(approve?'Requested deadline approved.':'Extension request declined.'); }
+    catch { setExtensionDecisionMessage('Decision not confirmed. Refresh and try again.'); }
+    finally { setExtensionDecisionBusy(null); }
+  }
   const [selectedOfficerId, setSelectedOfficerId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -975,10 +986,13 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                     Extension Requests ({extensionRequests.length})
                   </span>
                 </div>
+                {extensionDecisionMessage && <p role="status">{extensionDecisionMessage}</p>}
                 {extensionRequests.length > 0 ? (
                   extensionRequests.map((req) => (
                     <div key={req.id} style={{ fontSize: '12.5px', color: 'var(--v20-text-secondary)' }}>
                       Order #{req.id.slice(0, 8)}: {req.extension_reason || 'Fieldwork delay'}
+                      {req.extension_requested_due_at && <p>Requested deadline: {new Date(req.extension_requested_due_at).toLocaleString('en-PK',{timeZone:'Asia/Karachi'})}</p>}
+                      {onDecideExtension && <div style={{display:'flex',gap:8,flexWrap:'wrap'}}><button type="button" disabled={Boolean(extensionDecisionBusy)} onClick={()=>void decideRequestedExtension(req.id,true)}>Approve</button><button type="button" disabled={Boolean(extensionDecisionBusy)} onClick={()=>void decideRequestedExtension(req.id,false)}>Decline</button></div>}
                     </div>
                   ))
                 ) : (
