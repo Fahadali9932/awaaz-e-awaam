@@ -32,3 +32,6 @@ GitHub comparison against the production baseline at the tested revision showed 
 GitHub Actions has not reported any run for the Phase A branch despite its explicit branch trigger; therefore remote CI, Python 3.11 workflow execution and whole-application regression/dependency checks are NOT claimed as passed. Exact-source offline phase-specific acceptance is passed. Whole-application CI and integrated FST/classifier parity remain gates before release. The FST covers a bounded conservative lexical vocabulary, not every historical regex rule or Roman Urdu expression; it is not a classifier, HTML sanitizer or personal-data redactor. Security checks are scoped to this pure module, not a penetration test or proof of universal absence of vulnerabilities.
 
 Decision: Phase A offline functional/formal/security acceptance passed. Ready for Phase B isolated development. Phase B–E and final integration/release approval remain outstanding.
+
+## Subsequent remote verification (supersedes earlier pending CI status)
+GitHub Actions run 47904231859 at d0c17fb8813e887751c6a59a063165a1ac5702fb passed all 19 tests, static screening and evidence generation; application regression run 47904156653 passed on retry. Original offline record above retained for provenance. See EVIDENCE_MANIFEST.json for the recorded remote results.
