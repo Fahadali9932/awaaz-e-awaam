@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { officerDirectoryId, validateOfficerProvisioning } from '../../services/officerProvisioning';
 import { OfficerCredentialPanel } from './OfficerCredentialPanel';
 import { OfficerPersonnelControls } from './OfficerPersonnelControls';
+import { OfficerServiceArea } from './OfficerServiceArea';
 import './staff-personnel-management.css';
 import './hod-officer-credentials.css';
 import {
@@ -657,6 +658,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
             </div>
           </div>
 
+          {onRosterChanged && departmentId && activeOfficer.staff_role==='officer' && activeOfficer.membership_status!=='revoked' && <OfficerServiceArea key={activeOfficer.user_id} departmentId={departmentId} officerId={activeOfficer.user_id} initialArea={activeOfficer.service_area} onSaved={onRosterChanged} />}
           {onResetCredentials && activeOfficer.staff_role==='officer' && activeOfficer.membership_status!=='revoked' && (
             <OfficerPersonnelControls key={activeOfficer.user_id} departmentId={departmentId||departmentCode.toLowerCase()} officer={activeOfficer} onReset={onResetCredentials}
               onRemoved={()=>{setRemovedOfficerIds(prev=>new Set([...prev,activeOfficer.user_id]));setSelectedOfficerId(null);onRosterChanged?.();}}/>
