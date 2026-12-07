@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { KARACHI_DEPARTMENTS } from '../../mocks/complaints';
 import { CitizenProofPanel } from './CitizenProofPanel';
+import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 
 interface ComplaintDetailModalProps {
   complaint: Complaint | null;
@@ -39,6 +40,28 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
+
+  const [original, setOriginal] = React.useState<{ id: string; text: string } | null>(null);
+  const [originalState, setOriginalState] = React.useState<'idle' | 'loading' | 'unavailable'>('idle');
+  React.useEffect(() => {
+    setOriginal(null);
+    setOriginalState('idle');
+    if (!isOpen || !complaint || complaint.isDemonstration || !isSupabaseConfigured() || !supabase) return;
+    const client = supabase;
+    const id = complaint.id;
+    let active = true;
+    setOriginalState('loading');
+    void (async () => {
+      try {
+        const { data: auth } = await client.auth.getUser();
+        if (!auth.user || auth.user.id !== complaint.citizenId) throw new Error('Owner required');
+        const { data, error } = await client.from('complaint_citizen_private').select('raw_description').eq('complaint_id', id).maybeSingle();
+        if (error || typeof data?.raw_description !== 'string' || !data.raw_description.trim()) throw new Error('Original unavailable');
+        if (active) { setOriginal({ id, text: data.raw_description }); setOriginalState('idle'); }
+      } catch { if (active) setOriginalState('unavailable'); }
+    })();
+    return () => { active = false; };
+  }, [isOpen, complaint?.id, complaint?.citizenId, complaint?.isDemonstration]);
 
   if (!isOpen || !complaint) return null;
 
@@ -271,16 +294,19 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
               <FileText className="w-3.5 h-3.5" />
               <span>{ur ? 'آپ کی شکایت' : 'Your Complaint'}</span>
               <span className="text-[11px] font-normal text-[#88827A]">
-                {ur ? 'اصل بیان (رومن اردو)' : 'Original Grievance Statement (Roman Urdu)'}
+                {original?.id === complaint.id ? (ur ? 'اصل بیان' : 'Original statement') : (ur ? 'محفوظ شکایت کی تفصیل' : 'Saved complaint description')}
               </span>
             </h3>
 
             <div className="p-5 sm:p-8 rounded-[24px] bg-[#FAF9F7] border-2 border-[#E5E3E0]">
               <p className="text-base sm:text-lg text-[#141414] leading-[1.75] whitespace-pre-wrap font-sans">
-                {complaint.description}
+                {original?.id === complaint.id ? original.text : complaint.description}
               </p>
             </div>
           </div>
+
+          {originalState === 'loading' && <p role="status" className="text-xs text-[#625D58]">{ur ? 'اصل شکایت حاصل کی جا رہی ہے۔' : 'Loading your original complaint…'}</p>}
+          {originalState === 'unavailable' && <p className="text-xs text-[#625D58]">{ur ? 'اصل بیان دستیاب نہیں۔ محفوظ تفصیل دکھائی گئی ہے۔' : 'The original statement is unavailable. The saved description is shown instead.'}</p>}
 
           <CitizenProofPanel complaintId={complaint.id} />
 
