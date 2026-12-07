@@ -230,6 +230,22 @@ describe('Cinematic Information Pages Suite', () => {
     localStorage.setItem('preferred_language', 'en');
   });
 
+  it('describes the current workflow and privacy limits consistently in both languages', () => {
+    for (const doc of [aboutContent, contactContent, privacyContent, termsContent]) {
+      expect(doc.ur.sections.map(s => s.id)).toEqual(doc.en.sections.map(s => s.id));
+      for (const lang of ['en', 'ur'] as const) {
+        expect(doc[lang].sections.every(s => s.paragraphs.every(p => p.trim().length > 0))).toBe(true);
+      }
+    }
+    const en = (doc: typeof aboutContent) => doc.en.sections.flatMap(s => s.paragraphs).join(' ');
+    expect(en(aboutContent)).toMatch(/up to two independent department assignments/i);
+    expect(en(contactContent)).toMatch(/48 hours after its deadline/i);
+    expect(en(privacyContent)).toMatch(/BigDataCloud.*GPS only/i);
+    expect(en(privacyContent)).toMatch(/redaction.*not infallible/i);
+    expect(en(termsContent)).toMatch(/do not create a legally binding government grievance/i);
+    expect(en(termsContent)).toMatch(/48 hours after the deadline/i);
+  });
+
   it('ensures all section IDs and anchors are structurally sound', () => {
     const aboutIds = aboutContent.en.sections.map((s) => s.id);
     const contactIds = contactContent.en.sections.map((s) => s.id);
