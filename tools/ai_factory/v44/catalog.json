@@ -1,0 +1,374 @@
+{
+  "kelectric": [
+    [
+      "transformer",
+      "transformer jala para hai",
+      "ٹرانسفارمر جل گیا ہے",
+      "distribution transformer has burned out"
+    ],
+    [
+      "meter",
+      "bijli ka meter utar ke le gaye",
+      "بجلی کا میٹر اتار کر لے گئے",
+      "electricity meter was removed"
+    ],
+    [
+      "outage",
+      "ghar mein light band hai",
+      "گھر میں بجلی بند ہے",
+      "power supply is disconnected"
+    ],
+    [
+      "cable",
+      "bijli ki taar toot ke latak rahi",
+      "بجلی کی تار ٹوٹ کر لٹک رہی ہے",
+      "live electrical cable is hanging loose"
+    ],
+    [
+      "voltage",
+      "voltage kabhi bohat kam kabhi zyada",
+      "وولٹیج بہت کم یا زیادہ ہو رہا ہے",
+      "voltage keeps fluctuating"
+    ],
+    [
+      "billing",
+      "electric bill mein ghalat units lagay",
+      "بجلی کے بل میں غلط یونٹ لگے ہیں",
+      "electricity bill contains incorrect units"
+    ],
+    [
+      "phase",
+      "teen phase mein se aik ghayab",
+      "تین فیز میں سے ایک غائب ہے",
+      "one electrical phase is missing"
+    ],
+    [
+      "pole",
+      "bijli ka khamba jhuk gaya",
+      "بجلی کا کھمبا جھک گیا ہے",
+      "electric utility pole is leaning"
+    ],
+    [
+      "feeder",
+      "feeder bar bar trip kar raha",
+      "فیڈر بار بار ٹرپ ہو رہا ہے",
+      "power feeder keeps tripping"
+    ],
+    [
+      "sparking",
+      "service wire se chingari nikalti",
+      "سروس تار سے چنگاری نکل رہی ہے",
+      "service wire is arcing"
+    ]
+  ],
+  "kmc": [
+    [
+      "road",
+      "sarak mein gehra khadda ho gaya",
+      "سڑک میں گہرا گڑھا ہے",
+      "road has a deep pothole"
+    ],
+    [
+      "footpath",
+      "footpath ki tiles toot gai",
+      "فٹ پاتھ کی ٹائلیں ٹوٹ گئی ہیں",
+      "pavement slabs are broken"
+    ],
+    [
+      "streetlight",
+      "street light ka municipal lamp band",
+      "گلی کی سرکاری بتی بند ہے",
+      "municipal street lamp is out"
+    ],
+    [
+      "signal",
+      "traffic signal ka timer kharab",
+      "ٹریفک سگنل خراب ہے",
+      "traffic signal is malfunctioning"
+    ],
+    [
+      "park",
+      "public park ka gate toot gaya",
+      "عوامی پارک کا گیٹ ٹوٹ گیا ہے",
+      "public park gate is broken"
+    ],
+    [
+      "bridge",
+      "pul ki railing toot rahi",
+      "پل کی ریلنگ ٹوٹ رہی ہے",
+      "bridge railing is damaged"
+    ],
+    [
+      "asphalt",
+      "sarak ka asphalt ukhar gaya",
+      "سڑک کی اوپری تہہ اکھڑ گئی ہے",
+      "road asphalt is peeling away"
+    ],
+    [
+      "encroachment",
+      "footpath pe illegal thelay lagay",
+      "فٹ پاتھ پر غیر قانونی ٹھیلے ہیں",
+      "public sidewalk is obstructed by stalls"
+    ],
+    [
+      "underpass",
+      "underpass ki deewar gir rahi",
+      "انڈر پاس کی دیوار گر رہی ہے",
+      "underpass retaining wall is damaged"
+    ],
+    [
+      "median",
+      "road divider ke blocks bikhre hain",
+      "سڑک کے ڈیوائیڈر کے بلاک بکھرے ہیں",
+      "road median blocks are broken"
+    ]
+  ],
+  "kwsc": [
+    [
+      "supply",
+      "nal se pani nahi aa raha",
+      "نل سے پانی نہیں آ رہا",
+      "municipal water supply has stopped"
+    ],
+    [
+      "sewer",
+      "gutter ubal raha hai",
+      "گٹر ابل رہا ہے",
+      "sewer is overflowing"
+    ],
+    [
+      "pipe",
+      "pani ki supply line phat gayi",
+      "پانی کی سپلائی لائن پھٹ گئی ہے",
+      "water supply main has burst"
+    ],
+    [
+      "pressure",
+      "pani ka pressure bilkul kam hai",
+      "پانی کا پریشر بہت کم ہے",
+      "water pressure is very low"
+    ],
+    [
+      "contamination",
+      "nal ka pani kala aur badbu wala",
+      "نل کا پانی کالا اور بدبودار ہے",
+      "tap water is contaminated"
+    ],
+    [
+      "manhole",
+      "sewer manhole ka dhakkan missing hai",
+      "سیوریج مین ہول کا ڈھکن غائب ہے",
+      "sewer manhole cover is missing"
+    ],
+    [
+      "backflow",
+      "ganda pani washroom mein wapis aa raha",
+      "گندا پانی غسل خانے میں واپس آ رہا ہے",
+      "sewage is backing up into bathroom"
+    ],
+    [
+      "valve",
+      "water valve jam ho gaya",
+      "پانی کا والو جام ہے",
+      "water distribution valve is jammed"
+    ],
+    [
+      "connection",
+      "municipal water connection band kar dia",
+      "پانی کا بلدیاتی کنکشن بند ہے",
+      "municipal water connection was cut off"
+    ],
+    [
+      "sewerline",
+      "underground sewer line choke hai",
+      "زیر زمین سیوریج لائن بند ہے",
+      "underground sewer line is blocked"
+    ]
+  ],
+  "ssgc": [
+    [
+      "pressure",
+      "chulhay mein gas ka pressure nahi",
+      "چولہے میں گیس کا پریشر نہیں",
+      "cooking gas pressure is too low"
+    ],
+    [
+      "supply",
+      "sui gas band pari hai",
+      "سوئی گیس بند ہے",
+      "piped natural gas supply stopped"
+    ],
+    [
+      "leak",
+      "gas pipeline se gas leak ho rahi",
+      "گیس پائپ لائن سے گیس نکل رہی ہے",
+      "natural gas pipeline is leaking"
+    ],
+    [
+      "meter",
+      "gas meter kharab chal raha",
+      "گیس میٹر خراب چل رہا ہے",
+      "gas meter is malfunctioning"
+    ],
+    [
+      "bill",
+      "gas bill mein ghalat reading hai",
+      "گیس بل میں غلط ریڈنگ ہے",
+      "gas bill has an incorrect reading"
+    ],
+    [
+      "regulator",
+      "gas regulator ka pressure valve kharab",
+      "گیس ریگولیٹر کا والو خراب ہے",
+      "gas pressure regulator has failed"
+    ],
+    [
+      "connection",
+      "sui gas connection kaat dia",
+      "سوئی گیس کنکشن کاٹ دیا ہے",
+      "piped gas connection was disconnected"
+    ],
+    [
+      "odor",
+      "gas ki boo pipeline ke paas aa rahi",
+      "پائپ لائن کے پاس گیس کی بو آ رہی ہے",
+      "strong smell of natural gas near main"
+    ],
+    [
+      "servicepipe",
+      "gas service pipe zang se phat gaya",
+      "گیس کا سروس پائپ زنگ سے پھٹ گیا ہے",
+      "corroded gas service pipe has ruptured"
+    ],
+    [
+      "flame",
+      "gas chulhay ki lau bar bar bujh jati",
+      "گیس چولہے کی لو بار بار بجھ جاتی ہے",
+      "gas burner flame keeps going out due to supply"
+    ]
+  ],
+  "sswmb": [
+    [
+      "collection",
+      "kachra uthane wali gari nahi aayi",
+      "کچرا اٹھانے والی گاڑی نہیں آئی",
+      "waste collection truck has not arrived"
+    ],
+    [
+      "dump",
+      "kachray ka dher jama hai",
+      "کچرے کا ڈھیر لگا ہے",
+      "garbage is piling up"
+    ],
+    [
+      "bin",
+      "public dustbin bhar ke bahar gir raha",
+      "عوامی کوڑا دان بھر گیا ہے",
+      "public waste bin is overflowing"
+    ],
+    [
+      "sweeping",
+      "safai wala gali saaf nahi karta",
+      "صفائی والا گلی صاف نہیں کرتا",
+      "street sweeping has stopped"
+    ],
+    [
+      "burning",
+      "kachra jala rahe hain dhuwan hai",
+      "کچرا جلانے سے دھواں ہے",
+      "garbage is being burned"
+    ],
+    [
+      "carcass",
+      "mara hua janwar uthaya nahi",
+      "مرا ہوا جانور نہیں اٹھایا گیا",
+      "dead animal has not been removed"
+    ],
+    [
+      "dumptruck",
+      "kura gaari se sara kachra gir raha",
+      "کوڑا گاڑی سے کچرا گر رہا ہے",
+      "refuse truck is spilling waste"
+    ],
+    [
+      "bulk",
+      "purana furniture aur raddi nahi uthayi",
+      "پرانا فرنیچر اور ردی نہیں اٹھائی گئی",
+      "bulky refuse has not been collected"
+    ],
+    [
+      "market",
+      "sabzi mandi ki sadi hui raddi pari",
+      "سبزی منڈی کی سڑی ہوئی ردی پڑی ہے",
+      "rotting market refuse remains uncollected"
+    ],
+    [
+      "litter",
+      "plastic wrappers aur litter jama hai",
+      "پلاسٹک اور گندگی جمع ہے",
+      "plastic litter has accumulated"
+    ]
+  ],
+  "sbca": [
+    [
+      "illegalfloor",
+      "bina ijazat extra manzil bana rahe",
+      "بغیر اجازت اضافی منزل بن رہی ہے",
+      "unauthorized additional storey is being built"
+    ],
+    [
+      "cracks",
+      "imarat ke pillar mein bari daraar",
+      "عمارت کے ستون میں بڑی دراڑ ہے",
+      "building column has a major crack"
+    ],
+    [
+      "unsafe",
+      "purani building girne wali hai",
+      "پرانی عمارت گرنے والی ہے",
+      "building is at risk of collapse"
+    ],
+    [
+      "permit",
+      "construction bina approved naqshay ke",
+      "منظور شدہ نقشے کے بغیر تعمیر ہے",
+      "construction lacks approved plans"
+    ],
+    [
+      "setback",
+      "building setback pe qabza kar ke tameer",
+      "عمارت کی مقررہ حد پر غیر قانونی تعمیر ہے",
+      "building setback is illegally built over"
+    ],
+    [
+      "demolition",
+      "sealed imarat mein dobara tameer",
+      "سیل شدہ عمارت میں دوبارہ تعمیر ہے",
+      "construction resumed in sealed building"
+    ],
+    [
+      "balcony",
+      "imarat ka balcony slab toot raha",
+      "عمارت کی بالکونی کا سلیب ٹوٹ رہا ہے",
+      "building balcony slab is failing"
+    ],
+    [
+      "excavation",
+      "building ki khudai se bunyad unsafe",
+      "تعمیر کی کھدائی سے بنیاد غیر محفوظ ہے",
+      "building excavation undermines foundations"
+    ],
+    [
+      "commercial",
+      "residential plot pe unauthorized plaza",
+      "رہائشی پلاٹ پر غیر مجاز پلازہ بن رہا ہے",
+      "unauthorized commercial building on residential plot"
+    ],
+    [
+      "roof",
+      "imarat ki chhat ka structural hissa dhans gaya",
+      "عمارت کی چھت کا حصہ دھنس گیا ہے",
+      "structural roof slab has subsided"
+    ]
+  ]
+}
