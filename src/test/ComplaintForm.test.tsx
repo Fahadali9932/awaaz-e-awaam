@@ -46,8 +46,8 @@ const captureCameraPhoto = async () => {
 
 const attachLiveLocation = async (lat = 24.8138, lon = 67.0300) => {
   mockGeolocation(lat, lon);
-  const addBtn = screen.getByRole('button', { name: /add location|مقام شامل کریں|update location|مقام تبدیل کریں/i });
-  fireEvent.click(addBtn);
+  openIncidentDialog();
+  fireEvent.click(screen.getByRole('button', { name: /^(Confirm and add location|مقام کی تصدیق کریں)$/i }));
   await screen.findByText(/location attached\.|مقام منسلک ہو گیا۔/i);
 };
 
@@ -100,6 +100,7 @@ describe('Simplified Write your complaint flow', () => {
     fireEvent.click(screen.getByRole('button', { name: /continue/i }));
     await screen.findByRole('heading', { level: 2, name: /tell us where/i });
 
+    openIncidentDialog();
     const locality = screen.getByLabelText(/area \/ locality/i);
     fireEvent.change(locality, { target: { value: 'Clifton' } });
     fireEvent.change(screen.getByLabelText(/street, block or nearby landmark/i), { target: { value: 'Block 4' } });
@@ -110,8 +111,8 @@ describe('Simplified Write your complaint flow', () => {
 
     // Attempt to attach location outside Sindh -> blocked
     mockGeolocation(33.6844, 73.0479);
-    const addBtn = screen.getByRole('button', { name: /add location/i });
-    fireEvent.click(addBtn);
+    openIncidentDialog();
+    fireEvent.click(screen.getByRole('button', { name: /^(Confirm and add location|مقام کی تصدیق کریں)$/i }));
     expect(await screen.findByTestId('outside-sindh-alert')).toHaveTextContent(/outside our service area/i);
     expect(continueBtn).toBeDisabled();
 
@@ -133,6 +134,7 @@ describe('Simplified Write your complaint flow', () => {
     await captureCameraPhoto();
     fireEvent.click(screen.getByRole('button', { name: /continue/i }));
 
+    openIncidentDialog();
     const locality = await screen.findByLabelText(/area \/ locality/i);
     fireEvent.change(locality, { target: { value: 'DHA Phase 6' } });
     expect(await screen.findByText(/automatically identified/i)).toBeInTheDocument();
@@ -161,3 +163,10 @@ describe('Simplified Write your complaint flow', () => {
     expect(screen.getByRole('button', { name: /آگے بڑھیں/i })).toBeInTheDocument();
   });
 });
+
+
+function openIncidentDialog() {
+  if (!screen.queryByRole('dialog', { name: /Add the exact complaint location|مسئلے کا درست مقام شامل کریں/i })) {
+    fireEvent.click(screen.getByRole('button', { name: /^(Add location|Update location|مقام شامل کریں|مقام تبدیل کریں)$/i }));
+  }
+}

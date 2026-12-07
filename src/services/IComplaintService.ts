@@ -100,6 +100,7 @@ export interface IComplaintService {
     updated_at?: string;
     public_updates?: Array<{ status: string; at: string; message: string }>;
     is_multilabel?: boolean;
+    public_work?: Array<{ department: string; assignedAt: string; deadline: string; status: string; serverNow: string }>;
     public_issues?: Array<{
       department_name: string;
       department_id: string;

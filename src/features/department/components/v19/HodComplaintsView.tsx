@@ -3,6 +3,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { ParallaxComplaintList, type ParallaxComplaintItem } from './ParallaxComplaintList';
 import { ImageLightbox } from './ImageLightbox';
+import { KARACHI_DEPARTMENTS } from '../../../../mocks/complaints';
 import { type HeadIndependentComplaintRow } from '../../../../services/CaseOperationsService';
 import { type DepartmentOfficer, type CandidateWorkOrderMatch } from '../../services/fieldOperations';
 import { MapPin, CheckCircle2, X, Search, AlertTriangle, ArrowLeft, Send, Clock } from 'lucide-react';
@@ -76,6 +77,7 @@ export interface HodComplaintsViewProps {
     instructions: string,
     attachToOrderId?: string
   ) => Promise<void>;
+  onTransferComplaint?: (complaintId: string, target: string, reason: string) => Promise<void>;
   onFindCandidates?: (lat: number, lng: number, issueTypes: string[]) => Promise<CandidateWorkOrderMatch[]>;
   isLoading?: boolean;
 }
@@ -96,11 +98,13 @@ export interface HodComplaintsViewProps {
  *   7. Direct dispatch confirmation.
  */
 export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
+  departmentId,
   departmentCode,
   complaints,
   officers,
   onRejectComplaint,
   onAssignComplaint,
+  onTransferComplaint,
   onFindCandidates,
   isLoading = false,
 }) => {
@@ -113,6 +117,13 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
   const [isRejectOpen, setIsRejectOpen] = useState(false);
   const [rejectReason, setRejectReason] = useState('');
   const [isSubmittingReject, setIsSubmittingReject] = useState(false);
+  const [transferOpen, setTransferOpen] = useState(false);
+  const [transferTarget, setTransferTarget] = useState('');
+  const [transferReason, setTransferReason] = useState('');
+  const [transferError, setTransferError] = useState('');
+  const [transferNotice, setTransferNotice] = useState(false);
+  const [transferBusy, setTransferBusy] = useState(false);
+  const transferInFlight = useRef(false);
 
   // Dedicated Assignment View State
   const [isAssignOpen, setIsAssignOpen] = useState(false);
@@ -120,6 +131,10 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
   const [durationHours, setDurationHours] = useState(72);
   const [instructions, setInstructions] = useState('');
   const [isSubmittingAssign, setIsSubmittingAssign] = useState(false);
+  const assignmentInFlight = useRef(false);
+  const [assignmentSnapshot, setAssignmentSnapshot] = useState<HeadIndependentComplaintRow | null>(null);
+  const [assignmentError, setAssignmentError] = useState<string | null>(null);
+  const eligibleOfficers = officers.filter((o) => o.membership_status !== 'suspended' && o.membership_status !== 'revoked');
   const [candidateMatches, setCandidateMatches] = useState<CandidateWorkOrderMatch[]>([]);
   const [selectedAttachOrderId, setSelectedAttachOrderId] = useState<string | undefined>(undefined);
   const [isAssignSuccessOpen, setIsAssignSuccessOpen] = useState(false);
@@ -132,9 +147,9 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
   // Filter only actionable, unassigned incoming complaints
   const unassignedComplaints = useMemo(() => {
     return complaints.filter(
-      (c) => (c.status === 'submitted' || c.status === 'under_review' || c.status === 'assigned') && (!c.workOrderStatus || c.workOrderStatus === 'assigned')
+      (c) => (!c.workOrderId && ['submitted','under_review','assigned','accepted','in_progress','partly_resolved'].includes(c.status)) || (Boolean(onTransferComplaint) && Boolean(c.workOrderId) && ['assigned','in_progress','returned'].includes(c.workOrderStatus || '') && !['resolved','rejected'].includes(c.status))
     );
-  }, [complaints]);
+  }, [complaints, onTransferComplaint]);
 
   // Distinct areas
   const areas = useMemo(() => {
@@ -185,18 +200,26 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
       heading: c.heading,
       publicLocation: `${c.publicPlace || 'Location unspecified'}${c.locality ? `, ${c.locality}` : ''}`,
       priority: c.priority.toLowerCase() as any,
-      status: 'Unassigned',
+      status: c.status === 'under_review' ? 'Needs Review' : c.workOrderId ? 'Assigned to officer' : 'Unassigned',
       submittedAt: new Date(c.submittedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }),
     }));
   }, [filteredItems]);
 
   const activeComplaint = useMemo(() => {
-    return unassignedComplaints.find((c) => c.id === selectedComplaintId) || null;
-  }, [unassignedComplaints, selectedComplaintId]);
+    return unassignedComplaints.find((c) => c.id === selectedComplaintId) || (assignmentSnapshot?.id === selectedComplaintId ? assignmentSnapshot : null);
+  }, [unassignedComplaints, selectedComplaintId, assignmentSnapshot]);
 
   // Handle opening dedicated assignment destination view
   const handleOpenAssign = async () => {
-    if (!activeComplaint) return;
+    if (!activeComplaint || activeComplaint.workOrderId || assignmentInFlight.current) return;
+    if (!eligibleOfficers.length) {
+      setAssignmentError(isLoading ? 'The officer directory is still loading. Please try again.' : 'No field officers are available. Please check the officer directory before assigning this complaint.');
+      return;
+    }
+    setAssignmentSnapshot(activeComplaint);
+    setSelectedOfficerId('');
+    setInstructions('');
+    setDurationHours(72);
     setIsAssignOpen(true);
     setCandidateMatches([]);
     setSelectedAttachOrderId(undefined);
@@ -216,6 +239,16 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
     }
   };
 
+  const handleTransfer = async () => {
+    if (!activeComplaint || !onTransferComplaint || !transferTarget || transferReason.trim().length < 5 || transferInFlight.current) return;
+    transferInFlight.current = true; setTransferBusy(true); setTransferError('');
+    try {
+      await onTransferComplaint(activeComplaint.id, transferTarget, transferReason.trim());
+      setTransferOpen(false); setSelectedComplaintId(null); setTransferNotice(true);
+    } catch { setTransferError('Transfer not confirmed. Check the destination, pending flags and evidence review status.'); }
+    finally { transferInFlight.current = false; setTransferBusy(false); }
+  };
+
   const handleConfirmReject = async () => {
     if (!activeComplaint || !rejectReason.trim()) return;
     setIsSubmittingReject(true);
@@ -230,7 +263,13 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
   };
 
   const handleConfirmAssign = async () => {
-    if (!activeComplaint || !selectedOfficerId) return;
+    if (!activeComplaint || assignmentInFlight.current) return;
+    if (!eligibleOfficers.some((o) => o.user_id === selectedOfficerId)) {
+      setAssignmentError('Please select an available field officer.');
+      return;
+    }
+    assignmentInFlight.current = true;
+    setAssignmentSnapshot(activeComplaint);
     setIsSubmittingAssign(true);
     try {
       await onAssignComplaint(
@@ -247,8 +286,14 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
         deadlineHours: durationHours,
       });
       setIsAssignOpen(false);
+      setSelectedComplaintId(null);
+      setAssignmentSnapshot(null);
       setIsAssignSuccessOpen(true);
+    } catch (err) {
+      console.error('Assignment failed:', err);
+      setAssignmentError('The complaint could not be assigned. Please check the officer and try again.');
     } finally {
+      assignmentInFlight.current = false;
       setIsSubmittingAssign(false);
     }
   };
@@ -367,7 +412,8 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
                 <button
                   type="button"
                   className="v19-nav-tab"
-                  onClick={() => setIsAssignOpen(false)}
+                  disabled={isSubmittingAssign}
+                onClick={() => { setIsAssignOpen(false); setAssignmentSnapshot(null); }}
                   style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px' }}
                 >
                   <ArrowLeft size={15} />
@@ -514,7 +560,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
                   Select Field Officer Roster
                 </span>
                 <span style={{ fontSize: '12px', color: 'var(--v20-text-muted)' }}>
-                  {officers.filter((o) => o.membership_status !== 'suspended').length} active field officers available
+                  {eligibleOfficers.length} active field officers available
                 </span>
               </div>
 
@@ -525,14 +571,13 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
                   gap: '14px',
                 }}
               >
-                {officers
-                  .filter((o) => o.membership_status !== 'suspended')
+                {eligibleOfficers
                   .map((off) => {
                     const isSelected = selectedOfficerId === off.user_id;
                     return (
                       <div
                         key={off.user_id}
-                        onClick={() => setSelectedOfficerId(off.user_id)}
+                        onClick={() => { if (!assignmentInFlight.current) { setSelectedOfficerId(off.user_id); setSelectedAttachOrderId(undefined); } }}
                         style={{
                           padding: '16px 18px',
                           borderRadius: '16px',
@@ -551,6 +596,9 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
                           <div style={{ fontSize: '14.5px', fontWeight: 600, color: 'var(--v20-text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                             {off.display_name}
                           </div>
+                          {off.employee_id && <span style={{ fontSize: '12px', color: 'var(--v20-text-muted)' }}>{off.employee_id}</span>}
+                          <span style={{ fontSize: '12px', color: 'var(--v20-text-secondary)' }}>{off.service_area || 'Service area not configured'}</span>
+                          {off.ranking_points !== undefined && <span style={{ fontSize: '12px' }}>{off.ranking_points} ranking points</span>}
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '11.5px', color: 'var(--v20-text-muted)' }}>
                             <span style={{ padding: '2px 6px', borderRadius: '4px', background: 'rgba(255,255,255,0.06)' }}>
                               {off.active_cases || 0} Active Cases
@@ -678,7 +726,8 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
               <button
                 type="button"
                 className="v19-nav-tab"
-                onClick={() => setIsAssignOpen(false)}
+                disabled={isSubmittingAssign}
+                onClick={() => { setIsAssignOpen(false); setAssignmentSnapshot(null); }}
                 style={{ padding: '10px 22px', fontSize: '13px' }}
               >
                 Cancel
@@ -915,6 +964,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
               </div>
             )}
 
+            {activeComplaint.status === 'under_review' && <strong style={{ fontSize: 18, fontWeight: 900 }}>NEEDS REVIEW</strong>}
             {/* 5. Reject & Accept Controls */}
             <div
               style={{
@@ -926,6 +976,8 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
                 borderTop: '1px solid var(--v20-glass-border)',
               }}
             >
+              {onTransferComplaint && ['submitted','assigned','accepted','in_progress','partly_resolved'].includes(activeComplaint.status) && (!activeComplaint.workOrderId || ['assigned','in_progress','returned'].includes(activeComplaint.workOrderStatus || '')) && <button type="button" className="v19-nav-tab" onClick={() => { setTransferTarget(''); setTransferReason(''); setTransferError(''); setTransferOpen(true); }}>Transfer complaint</button>}
+              {!activeComplaint.workOrderId && <>
               <button
                 type="button"
                 className="v19-nav-tab"
@@ -957,6 +1009,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
               >
                 Accept &amp; Assign ↗
               </button>
+              </>}
             </div>
           </div>
         )
@@ -970,6 +1023,21 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
         />
       )}
 
+      {transferOpen && <div className="v19-lightbox-backdrop" role="dialog" aria-modal="true" aria-label="Transfer complaint">
+        <div className="v19-glass-card" style={{ padding: 24, width: '100%', maxWidth: 480, display: 'grid', gap: 12 }}>
+          <h3>Transfer complaint</h3>
+          {activeComplaint?.workOrderId && <p>Transfer removes only this complaint from the current assignment. Other linked complaints continue. Submitted or approved evidence must be reviewed first.</p>}
+          <label>Destination department<select value={transferTarget} disabled={transferBusy} onChange={e => setTransferTarget(e.target.value)} style={{ display: 'block', width: '100%' }}>
+            <option value="">Select department</option>
+            {Object.values(KARACHI_DEPARTMENTS).filter(d => d.id !== departmentId).map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
+          </select></label>
+          <label>Reason<textarea value={transferReason} maxLength={500} disabled={transferBusy} onChange={e => setTransferReason(e.target.value)} style={{ display: 'block', width: '100%' }} /></label>
+          {transferError && <p role="alert">{transferError}</p>}
+          <button type="button" className="v19-nav-tab" disabled={transferBusy || !transferTarget || transferReason.trim().length < 5} onClick={() => void handleTransfer()}>Confirm transfer</button>
+          <button type="button" disabled={transferBusy} onClick={() => setTransferOpen(false)}>Cancel</button>
+        </div>
+      </div>}
+      {transferNotice && <div className="v19-lightbox-backdrop" role="dialog" aria-modal="true" aria-label="Transfer confirmed"><div className="v19-glass-card" style={{ padding: 24 }}><h3>Complaint transferred successfully.</h3><button type="button" onClick={() => setTransferNotice(false)}>Close</button></div></div>}
       {/* Rejection Reason Modal */}
       {isRejectOpen && (
         <div className="v19-lightbox-backdrop" role="dialog" aria-modal="true" aria-label="Reject complaint">
@@ -1019,6 +1087,16 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
                 {isSubmittingReject ? 'Rejecting…' : 'Confirm Rejection'}
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {assignmentError && (
+        <div className="v19-lightbox-backdrop" role="dialog" aria-modal="true" aria-label="Assignment unavailable">
+          <div className="v19-glass-card" style={{ maxWidth: '460px', width: '100%', padding: '28px', display: 'grid', gap: '16px' }}>
+            <h3 style={{ margin: 0 }}>Assignment unavailable</h3>
+            <p role="alert" style={{ margin: 0 }}>{assignmentError}</p>
+            <button type="button" className="v20-landing-btn v20-landing-btn-primary" onClick={() => setAssignmentError(null)}>Close</button>
           </div>
         </div>
       )}

@@ -4,7 +4,7 @@ import { getLocalDemoStaffRole } from '../auth/departmentIdentities';
 import { findAdvisoryIncidentMatches, type IncidentPin } from './incidentMatching';
 import { syntheticImageDetector, type ForensicScreeningReport, type EvidenceIntegrityStatus } from '../../../services/syntheticImageDetector';
 
-export type WorkState = 'assigned' | 'in_progress' | 'pending_review' | 'verified' | 'returned';
+export type WorkState = 'assigned' | 'in_progress' | 'pending_review' | 'verified' | 'returned' | 'rejected';
 export type StaffPosition = 'head' | 'officer';
 
 export function haversineDistanceMeters(lat1: number, lon1: number, lat2: number, lon2: number): number {
@@ -29,6 +29,8 @@ export interface DepartmentOfficer {
   overdue_cases: number;
   disputed_cases: number;
   employee_id?: string | null;
+  service_area?: string | null;
+  ranking_points?: number;
   staff_username?: string | null;
   email?: string | null;
   phone?: string | null;
@@ -145,7 +147,7 @@ export interface OfficerRankingEvent {
   officer_id: string;
   order_id?: string | null;
   department_id: string;
-  event_type: 'on_time_completion' | 'overdue_submission' | 'correction_penalty' | 'dispute_deduction' | 'advisory_commendation';
+  event_type: 'on_time_completion' | 'overdue_submission' | 'correction_penalty' | 'dispute_deduction' | 'citizen_dispute' | 'overdue_citizen_report' | 'advisory_commendation';
   points_delta: number;
   notes?: string | null;
   created_at: string;
@@ -545,9 +547,15 @@ class FieldOperationsService {
     }
     const client = requireSupabase();
     const res = await client.rpc('v16_department_officers', { p_department: departmentId });
+    const [areas, ranking] = await Promise.all([client.rpc('v40_hod_officer_areas', { p_department: departmentId }), client.from('officer_ranking_events').select('officer_id,points_delta').eq('department_id', departmentId)]);
+    const pointsByOfficer = new Map<string, number>();
+    if (!ranking.error) for (const event of ranking.data || []) pointsByOfficer.set(event.officer_id, (pointsByOfficer.get(event.officer_id) || 0) + Number(event.points_delta));
+    const areaByOfficer = new Map<string, string>(!areas.error && Array.isArray(areas.data) ? areas.data.map((a: { officerId: string; area: string }) => [a.officerId, a.area]) : []);
     if (!res.error && Array.isArray(res.data)) {
       return res.data.map((row: Record<string, unknown>) => ({
         user_id: String(row.user_id),
+        service_area: areaByOfficer.get(String(row.user_id)) || null,
+        ranking_points: ranking.error ? undefined : pointsByOfficer.get(String(row.user_id)) || 0,
         display_name: String(row.display_name || 'Field officer'),
         staff_role: row.staff_role === 'head' ? 'head' : 'officer',
         active_cases: Number(row.active_cases || 0),

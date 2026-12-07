@@ -149,6 +149,7 @@ describe('V14 Sindh Geographical Eligibility & Service Coverage', () => {
     await screen.findByText(/photo captured\./i);
     fireEvent.click(screen.getByRole('button', { name: /continue/i }));
 
+    openIncidentDialog();
     const locality = await screen.findByLabelText(/area \/ locality/i);
     fireEvent.change(locality, { target: { value: 'Clifton' } });
     fireEvent.change(screen.getByLabelText(/street, block or nearby landmark/i), { target: { value: 'Street 9' } });
@@ -172,9 +173,12 @@ describe('V14 Sindh Geographical Eligibility & Service Coverage', () => {
       },
     });
 
-    fireEvent.click(screen.getByRole('button', { name: /add location/i }));
+    openIncidentDialog();
+
+    fireEvent.click(screen.getByRole('button', { name: /^(Confirm and add location|مقام کی تصدیق کریں)$/i }));
 
     expect(await screen.findByTestId('outside-sindh-alert')).toHaveTextContent(/outside our service area/i);
+    openIncidentDialog();
     expect(screen.getByRole('combobox', { name: /area \/ locality/i })).toHaveValue('Clifton');
     expect(screen.getByLabelText(/street, block or nearby landmark/i)).toHaveValue('Street 9');
     expect(screen.getByLabelText(/home address/i)).toHaveValue('House 20');
@@ -205,6 +209,7 @@ describe('V14 Sindh Geographical Eligibility & Service Coverage', () => {
     await screen.findByText(/تصویر محفوظ ہو گئی۔/i);
     fireEvent.click(screen.getByRole('button', { name: /آگے بڑھیں/i }));
 
+    openIncidentDialog();
     await screen.findByLabelText(/علاقہ \/ محلہ/i);
     
     // Live location with Islamabad coordinates
@@ -225,8 +230,17 @@ describe('V14 Sindh Geographical Eligibility & Service Coverage', () => {
       },
     });
 
-    fireEvent.click(screen.getByRole('button', { name: /مقام شامل کریں/i }));
+    openIncidentDialog();
+
+    fireEvent.click(screen.getByRole('button', { name: /^(Confirm and add location|مقام کی تصدیق کریں)$/i }));
 
     expect(await screen.findByTestId('outside-sindh-alert')).toHaveTextContent(/ہماری سروس کے دائرہ کار سے باہر ہے/i);
   });
 });
+
+
+function openIncidentDialog() {
+  if (!screen.queryByRole('dialog', { name: /Add the exact complaint location|مسئلے کا درست مقام شامل کریں/i })) {
+    fireEvent.click(screen.getByRole('button', { name: /^(Add location|Update location|مقام شامل کریں|مقام تبدیل کریں)$/i }));
+  }
+}

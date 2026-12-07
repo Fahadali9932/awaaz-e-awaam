@@ -8,7 +8,8 @@ export interface GuestTrackingRecord {
   updated_at?: string;
   public_updates?: Array<{ status: string; at: string; message: string }>;
   is_multilabel?: boolean;
-  public_issues?: Array<{
+  public_work?: Array<{ department: string; assignedAt: string; deadline: string; status: string; serverNow: string }>;
+    public_issues?: Array<{
     department_name: string;
     department_id: string;
     status: string;
@@ -48,8 +49,8 @@ export function getTrackingCopy(stage: TrackingStage, urdu: boolean): { title: s
       ur: ['شکایت موصول ہو گئی', 'آپ کی شکایت درج ہو گئی ہے۔ ابھی متعلقہ محکمے کی تصدیق نہیں ہوئی۔', 'اگلی تصدیق شدہ پیش رفت یہاں ظاہر ہوگی۔'],
     },
     review: {
-      en: ['Under review', 'Your complaint is being checked before it is sent to the appropriate department.', 'Check back for a confirmed department assignment.'],
-      ur: ['شکایت زیرِ جائزہ ہے', 'آپ کی شکایت کی جانچ ہو رہی ہے تاکہ اسے متعلقہ محکمے کو بھیجا جا سکے۔', 'محکمے کی تصدیق کے لیے دوبارہ چیک کریں۔'],
+      en: ['Complaint received', 'Your complaint has been registered for delivery to the responsible department.', 'Department confirmation will appear here when available.'],
+      ur: ['شکایت موصول ہو گئی', 'آپ کی شکایت متعلقہ محکمے کو ارسال کرنے کے لیے درج ہو گئی ہے۔', 'محکمے کی تصدیق دستیاب ہونے پر یہاں ظاہر ہوگی۔'],
     },
     assigned: {
       en: ['Sent to department', 'Your complaint has been routed to the responsible department. Work has not yet been confirmed as started.', 'The next update will show whether work has begun.'],
@@ -85,7 +86,7 @@ export function getConfirmedDepartments(record: GuestTrackingRecord): string[] {
   const stage = getTrackingStage(record);
   if (!['assigned', 'in_progress', 'partial', 'resolved'].includes(stage)) return [];
   const names = (record.public_issues || [])
-    .filter((issue) => issue.department_name?.trim() && ['assigned', 'accepted', 'in_progress', 'partly_resolved', 'resolved'].includes(normalizeStatus(issue.status)))
+    .filter((issue) => issue.department_name?.trim() && ['assigned', 'accepted', 'in_progress', 'partly_resolved', 'completed', 'resolved'].includes(normalizeStatus(issue.status)))
     .map((issue) => issue.department_name.trim());
   return [...new Set(names)].slice(0, 2);
 }

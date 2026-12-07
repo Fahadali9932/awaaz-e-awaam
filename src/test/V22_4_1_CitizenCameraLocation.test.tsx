@@ -166,6 +166,7 @@ describe('AWAAZ-E-AWAM — V22.4.1 Citizen Portal Corrections', () => {
       await advanceToStep3();
 
       // Fill area and landmark and home address
+      openIncidentDialog();
       fireEvent.change(screen.getByLabelText(/area \/ locality/i), { target: { value: 'Clifton' } });
       fireEvent.change(screen.getByLabelText(/street, block or nearby landmark/i), { target: { value: 'Block 4' } });
       fireEvent.change(screen.getByLabelText(/home address/i), { target: { value: 'House 12-B' } });
@@ -175,8 +176,8 @@ describe('AWAAZ-E-AWAM — V22.4.1 Citizen Portal Corrections', () => {
 
       // Attach location
       mockGeolocation(24.8138, 67.0300);
-      const addBtn = screen.getByRole('button', { name: /^add location$/i });
-      fireEvent.click(addBtn);
+      openIncidentDialog();
+      fireEvent.click(screen.getByRole('button', { name: 'Confirm and add location' }));
 
       await screen.findByText(/location attached\./i);
       expect(continueBtn).not.toBeDisabled();
@@ -195,8 +196,8 @@ describe('AWAAZ-E-AWAM — V22.4.1 Citizen Portal Corrections', () => {
       await advanceToStep3();
 
       mockGeolocation(24.8607, 67.0011, { code: 1, message: 'User denied geolocation' });
-      const addBtn = screen.getByRole('button', { name: /^add location$/i });
-      fireEvent.click(addBtn);
+      openIncidentDialog();
+      fireEvent.click(screen.getByRole('button', { name: 'Confirm and add location' }));
 
       expect(await screen.findByTestId('outside-sindh-alert')).toHaveTextContent(/allow location access to continue\./i);
       expect(screen.getByRole('button', { name: /continue/i })).toBeDisabled();
@@ -208,8 +209,8 @@ describe('AWAAZ-E-AWAM — V22.4.1 Citizen Portal Corrections', () => {
 
       // Lahore coordinates (outside Sindh / Karachi)
       mockGeolocation(31.5204, 74.3587);
-      const addBtn = screen.getByRole('button', { name: /^add location$/i });
-      fireEvent.click(addBtn);
+      openIncidentDialog();
+      fireEvent.click(screen.getByRole('button', { name: 'Confirm and add location' }));
 
       expect(await screen.findByTestId('outside-sindh-alert')).toHaveTextContent(/this location is outside our service area\./i);
       expect(screen.getByRole('button', { name: /continue/i })).toBeDisabled();
@@ -224,7 +225,8 @@ describe('AWAAZ-E-AWAM — V22.4.1 Citizen Portal Corrections', () => {
       expect(screen.getByRole('button', { name: /مقام شامل کریں/i })).toBeInTheDocument();
 
       mockGeolocation(24.8607, 67.0011);
-      fireEvent.click(screen.getByRole('button', { name: /مقام شامل کریں/i }));
+      openIncidentDialog();
+      fireEvent.click(screen.getByRole('button', { name: 'مقام کی تصدیق کریں' }));
 
       await screen.findByText(/مقام منسلک ہو گیا۔/i);
       expect(screen.getByRole('button', { name: /مقام تبدیل کریں/i })).toBeInTheDocument();
@@ -256,3 +258,10 @@ describe('AWAAZ-E-AWAM — V22.4.1 Citizen Portal Corrections', () => {
     });
   });
 });
+
+
+function openIncidentDialog() {
+  if (!screen.queryByRole('dialog', { name: /Add the exact complaint location|مسئلے کا درست مقام شامل کریں/i })) {
+    fireEvent.click(screen.getByRole('button', { name: /^(Add location|Update location|مقام شامل کریں|مقام تبدیل کریں)$/i }));
+  }
+}

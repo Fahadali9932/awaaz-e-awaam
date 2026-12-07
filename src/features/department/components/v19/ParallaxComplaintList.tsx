@@ -212,6 +212,7 @@ export const ParallaxComplaintList: React.FC<ParallaxComplaintListProps> = ({
                 </div>
               </div>
 
+              {item.status === 'Needs Review' && <strong style={{ fontSize: 17, fontWeight: 900, color: 'var(--v20-text-primary)' }}>NEEDS REVIEW</strong>}
               {/* Middle Row: Prominent Title */}
               <div className="v20-card-title-row">
                 <h4 className="v20-card-title">

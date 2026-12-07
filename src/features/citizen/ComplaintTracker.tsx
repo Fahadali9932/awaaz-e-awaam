@@ -33,6 +33,15 @@ export const ComplaintTracker: React.FC = () => {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [record, setRecord] = useState<GuestTrackingRecord | null>(null);
+  const [now,setNow] = useState(Date.now());
+  useEffect(() => {
+    if (!record?.public_work?.length) return;
+    const server = Date.parse(record.public_work[0].serverNow);
+    const offset = Number.isFinite(server) ? server - Date.now() : 0;
+    setNow(Date.now()+offset);
+    const timer = setInterval(() => setNow(Date.now()+offset),1000);
+    return () => clearInterval(timer);
+  },[record]);
   const attempts = useRef<number[]>([]);
   const autoLookupHandled = useRef(false);
   const inFlight = useRef(false);
@@ -93,8 +102,24 @@ export const ComplaintTracker: React.FC = () => {
     setTrackingNumber(formatTrackingNumber(input));
   };
 
+  useEffect(() => {
+    const digits = trackingNumber.replace(/\D/g, '');
+    if (!record?.found || digits.length !== 24) return;
+    let active = true;
+    const timer = setInterval(async () => {
+      if (inFlight.current || document.visibilityState === 'hidden') return;
+      inFlight.current = true;
+      try { const fresh = await complaintService.trackGuestComplaint(digits); if (active && fresh.found) setRecord(fresh); }
+      catch { /* Preserve the last confirmed snapshot on transient failures. */ }
+      finally { inFlight.current = false; }
+    }, 30000);
+    return () => { active = false; clearInterval(timer); };
+  }, [record?.found, trackingNumber]);
+
   const stage = record ? getTrackingStage(record) : 'received';
-  const copy = getTrackingCopy(stage, ur);
+  const copy = stage === 'in_progress' && record?.public_work?.length
+    ? { title: ur ? 'فیلڈ افسر کو تفویض' : 'Assigned to field officer', explanation: ur ? 'محکمے نے شکایت فیلڈ افسر کو تفویض کر دی ہے۔' : 'The department has assigned the complaint to a field officer.', next: ur ? 'تصدیق شدہ پیش رفت یہاں دکھائی جائے گی۔' : 'The department will confirm completion after reviewing the evidence.' }
+    : getTrackingCopy(stage, ur);
   const departments = record ? getConfirmedDepartments(record) : [];
 
   return (
@@ -172,12 +197,29 @@ export const ComplaintTracker: React.FC = () => {
                 <ul className="mt-2 space-y-2">{departments.map((name) => <li key={name} className="text-base font-bold text-[#262020]">{name}</li>)}</ul>
               </div>
             )}
+            {record.public_work?.map((work,index) => {
+              const remaining = Date.parse(work.deadline)-now;
+              const active = ['assigned','in_progress','returned'].includes(work.status);
+              const department = record.public_issues?.find(issue=>issue.department_id===work.department)?.department_name || work.department.toUpperCase();
+              return <article key={work.department+'-'+index} className="mt-5 rounded-xl border border-[#EAE4DF] p-4 space-y-2">
+                <h3 className="font-bold">{department}</h3>
+                <p className="text-sm">{work.status==='pending_review'?(ur?'محکمانہ تصدیق کا انتظار':'Completion awaiting department verification'):work.status==='verified'?(ur?'کام کی تصدیق ہو گئی':'Work verified'):work.status==='rejected'?(ur?'محکمانہ کارروائی بند':'Department task closed'):(ur?'فیلڈ افسر کو تفویض':'Assigned to field officer')}</p>
+                {Number.isFinite(Date.parse(work.deadline))&&<p className="text-sm">{ur?'آخری تاریخ':'Deadline'}: {new Date(work.deadline).toLocaleString(ur?'ur-PK':'en-PK',{timeZone:'Asia/Karachi',dateStyle:'medium',timeStyle:'short'})}</p>}
+                {active&&Number.isFinite(remaining)&&<p className="font-bold">{remaining<0?(ur?'تاخیر':'Overdue'):(ur?'باقی وقت':'Time remaining')}: {Math.floor(Math.abs(remaining)/3600000)}h {Math.floor(Math.abs(remaining)%3600000/60000)}m</p>}
+                {active&&remaining<=-48*3600000&&<Link to="/dashboard" className="text-sm font-bold text-[#681822]">{ur?'افسر کی رپورٹ کے لیے اکاؤنٹ کھولیں':'Sign in to report the overdue officer'}</Link>}
+              </article>;
+            })}
             {record.public_updates && record.public_updates.length > 0 && (
               <details className="group mt-5 rounded-xl border border-[#EAE4DF] p-5">
                 <summary className="cursor-pointer text-sm font-extrabold text-[#681822]">{ur ? 'محکمے کی اصل اپ ڈیٹس دیکھیں' : 'View official updates'} ({record.public_updates.length})</summary>
                 <ul className="mt-4 space-y-3">{record.public_updates.map((update, index) => <li key={`${update.at}-${index}`} className="rounded-lg bg-[#FAF8F6] p-3 text-sm text-[#282323]"><p className="font-semibold">{update.message}</p><time className="mt-1 block text-xs text-[#635B55]">{formatDate(update.at)}</time></li>)}</ul>
               </details>
             )}
+            <div className="mt-5 rounded-xl border border-[#EAE4DF] p-5">
+              <h3 className="text-sm font-extrabold text-[#681822]">{ur ? 'اپنی اصل شکایت دیکھیں' : 'View your original complaint'}</h3>
+              <p className="mt-2 text-sm leading-relaxed">{ur ? 'اپنی اصل شکایت اور نجی تفصیلات دیکھنے کے لیے اپنے اکاؤنٹ میں سائن ان کریں۔ مہمان کی شکایت پہلے اپنے اکاؤنٹ سے منسلک کریں۔' : 'To protect your personal information, sign in to your account to see the original statement. Claim your guest complaint first if it is not linked to your account.'}</p>
+              <Link to="/dashboard" className="mt-3 inline-flex min-h-11 items-center font-bold text-[#681822] hover:underline">{ur ? 'میری شکایات کھولیں' : 'Open My Complaints'}</Link>
+            </div>
             <button type="button" onClick={() => { setRecord(null); setTrackingNumber(''); setError(''); }} className="mt-7 inline-flex min-h-11 items-center gap-2 text-sm font-extrabold text-[#681822] hover:underline">
               <RotateCcw className="size-4" />{ur ? 'دوسری شکایت ٹریک کریں' : 'Track another complaint'}
             </button>

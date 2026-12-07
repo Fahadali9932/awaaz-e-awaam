@@ -27,7 +27,8 @@ export const OfficerWorkList: React.FC<OfficerWorkListProps> = ({
   isLoading = false,
 }) => {
   const [filterTab, setFilterTab] = useState<'all' | 'in_progress' | 'assigned'>('all');
-  const nowMs = trustedTimeService.now().getTime();
+  const [nowMs,setNowMs] = useState(() => trustedTimeService.now().getTime());
+  useEffect(() => { const timer = setInterval(() => setNowMs(trustedTimeService.now().getTime()), 1000); return () => clearInterval(timer); }, []);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const cardOffsetsRef = useRef<number[]>([]);
@@ -90,7 +91,7 @@ export const OfficerWorkList: React.FC<OfficerWorkListProps> = ({
   const filteredOrders = useMemo(() => {
     if (filterTab === 'in_progress') {
       return enrichedOrders.filter(
-        (item) => item.order.status === 'in_progress' || (Boolean(item.order.started_at) && item.order.status !== 'verified')
+        (item) => ['in_progress','returned'].includes(item.order.status)
       );
     }
     if (filterTab === 'assigned') {
@@ -104,7 +105,7 @@ export const OfficerWorkList: React.FC<OfficerWorkListProps> = ({
   const inProgressCount = useMemo(
     () =>
       enrichedOrders.filter(
-        (item) => item.order.status === 'in_progress' || (Boolean(item.order.started_at) && item.order.status !== 'verified')
+        (item) => ['in_progress','returned'].includes(item.order.status)
       ).length,
     [enrichedOrders]
   );

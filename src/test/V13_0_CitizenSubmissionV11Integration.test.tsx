@@ -55,8 +55,8 @@ const attachLiveLocation = async (lat = 24.9056, lon = 67.0822) => {
       clearWatch: vi.fn(),
     },
   });
-  const addBtn = screen.getByRole('button', { name: /add location|مقام شامل کریں|update location|مقام تبدیل کریں/i });
-  fireEvent.click(addBtn);
+  openIncidentDialog();
+  fireEvent.click(screen.getByRole('button', { name: /^(Confirm and add location|مقام کی تصدیق کریں)$/i }));
   await screen.findByText(/location attached\.|مقام منسلک ہو گیا۔/i);
 };
 
@@ -290,6 +290,7 @@ describe('PHASE V13.0 — REAL CITIZEN SUBMISSION & V11 INTEGRATION', () => {
       fireEvent.click(screen.getByRole('button', { name: /Continue|آگے بڑھیں/i }));
 
       // Step 3: Location & Residential Address
+      openIncidentDialog();
       fireEvent.change(container.querySelector('#locality')!, { target: { value: 'Gulshan-e-Iqbal' } });
       fireEvent.change(container.querySelector('#publicLocation')!, { target: { value: 'Near Disco Bakery' } });
       fireEvent.change(container.querySelector('#applicantAddress')!, { target: { value: 'House 123, Street 4' } });
@@ -351,6 +352,7 @@ describe('PHASE V13.0 — REAL CITIZEN SUBMISSION & V11 INTEGRATION', () => {
       fireEvent.click(screen.getByRole('button', { name: /Continue|آگے بڑھیں/i }));
 
       // Step 3
+      openIncidentDialog();
       fireEvent.change(container.querySelector('#locality')!, { target: { value: 'Gulshan-e-Iqbal' } });
       fireEvent.change(container.querySelector('#publicLocation')!, { target: { value: 'Near Disco Bakery' } });
       fireEvent.change(container.querySelector('#applicantAddress')!, { target: { value: 'House 123, Street 4' } });
@@ -425,6 +427,7 @@ describe('PHASE V13.0 — REAL CITIZEN SUBMISSION & V11 INTEGRATION', () => {
       fireEvent.click(screen.getByRole('button', { name: /Continue|آگے بڑھیں/i }));
 
       // Step 3
+      openIncidentDialog();
       fireEvent.change(container.querySelector('#locality')!, { target: { value: 'Gulshan-e-Iqbal' } });
       fireEvent.change(container.querySelector('#publicLocation')!, { target: { value: 'Near Disco Bakery' } });
       fireEvent.change(container.querySelector('#applicantAddress')!, { target: { value: 'House 123, Street 4' } });
@@ -499,6 +502,7 @@ describe('PHASE V13.0 — REAL CITIZEN SUBMISSION & V11 INTEGRATION', () => {
       fireEvent.click(screen.getByRole('button', { name: /Continue|آگے بڑھیں/i }));
 
       // Step 3
+      openIncidentDialog();
       fireEvent.change(container.querySelector('#locality')!, { target: { value: 'Gulshan Block 7' } });
       fireEvent.change(container.querySelector('#publicLocation')!, { target: { value: 'Street 4 Main Market' } });
       fireEvent.change(container.querySelector('#applicantAddress')!, { target: { value: 'House 12, Block 7' } });
@@ -523,3 +527,10 @@ describe('PHASE V13.0 — REAL CITIZEN SUBMISSION & V11 INTEGRATION', () => {
     });
   });
 });
+
+
+function openIncidentDialog() {
+  if (!screen.queryByRole('dialog', { name: /Add the exact complaint location|مسئلے کا درست مقام شامل کریں/i })) {
+    fireEvent.click(screen.getByRole('button', { name: /^(Add location|Update location|مقام شامل کریں|مقام تبدیل کریں)$/i }));
+  }
+}

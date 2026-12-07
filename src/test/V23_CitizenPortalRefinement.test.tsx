@@ -141,8 +141,8 @@ describe('AWAAZ-E-AWAM — Citizen Portal Camera & Location Refinement', () => {
 
       // Step 3: Click Add Location button
       await screen.findByRole('heading', { level: 2, name: /tell us where/i });
-      const addBtn = screen.getByRole('button', { name: /add location/i });
-      fireEvent.click(addBtn);
+      openIncidentDialog();
+      fireEvent.click(screen.getByRole('button', { name: /^(Confirm and add location|مقام کی تصدیق کریں)$/i }));
 
       // Verify confirmation badge appears
       await waitFor(() => {
@@ -165,6 +165,7 @@ describe('AWAAZ-E-AWAM — Citizen Portal Camera & Location Refinement', () => {
 
       // Step 3: Fill known Karachi locality and home address (without touching GPS)
       await screen.findByRole('heading', { level: 2, name: /tell us where/i });
+      openIncidentDialog();
       fireEvent.change(screen.getByLabelText(/area \/ locality/i), { target: { value: 'Gulshan-e-Iqbal' } });
       fireEvent.change(screen.getByLabelText(/street, block or nearby landmark/i), { target: { value: 'Block 13-A' } });
       fireEvent.change(screen.getByLabelText(/home address/i), { target: { value: 'House 55, Street 2' } });
@@ -178,3 +179,10 @@ describe('AWAAZ-E-AWAM — Citizen Portal Camera & Location Refinement', () => {
     });
   });
 });
+
+
+function openIncidentDialog() {
+  if (!screen.queryByRole('dialog', { name: /Add the exact complaint location|مسئلے کا درست مقام شامل کریں/i })) {
+    fireEvent.click(screen.getByRole('button', { name: /^(Add location|Update location|مقام شامل کریں|مقام تبدیل کریں)$/i }));
+  }
+}

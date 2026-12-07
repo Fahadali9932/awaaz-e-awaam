@@ -5,6 +5,10 @@ import { V20LandingPage } from '../v20/V20LandingPage';
 import { V20DashboardPage } from '../v20/V20DashboardPage';
 import '../../v20-atmospheric.css';
 import { HodComplaintsView } from './HodComplaintsView';
+import { HodRoutingReview } from './HodRoutingReview';
+import { HodOverdueReports } from './HodOverdueReports';
+import { HodFalseComplaintReview } from './FalseComplaintReview';
+import { supabase } from '../../../../lib/supabase';
 import { HodVerificationView } from './HodVerificationView';
 import { HodOfficersView } from './HodOfficersView';
 import { generateOfficerEmployeeId } from '../../services/officerProvisioning';
@@ -53,14 +57,16 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
 
   useDepartmentAtmosphereEffect(departmentCode);
 
-  const [activeTab, setActiveTab] = useState(initialTab);
+  const [activeTab, setActiveTab] = useState(initialTab === 'routing-review' ? 'complaints' : initialTab);
   const [complaints, setComplaints] = useState<HeadIndependentComplaintRow[]>([]);
   const [officers, setOfficers] = useState<DepartmentOfficer[]>([]);
   const [orders, setOrders] = useState<DepartmentWorkOrder[]>([]);
   const [proofs, setProofs] = useState<Record<string, DepartmentProof>>({});
   const [isLoading, setIsLoading] = useState(true);
   const [reloadKey, setReloadKey] = useState(0);
-  const [currentTime] = useState<number>(() => Date.now());
+  useEffect(() => { if (isLocalFieldDemo()) return; const timer = setInterval(() => setReloadKey(n => n + 1), 15000); return () => clearInterval(timer); }, []);
+  const [currentTime,setCurrentTime] = useState<number>(() => Date.now());
+  useEffect(() => { const timer = setInterval(() => setCurrentTime(Date.now()), 30000); return () => clearInterval(timer); }, []);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [departmentNotifs, setDepartmentNotifs] = useState<any[]>([]);
   const [dismissedDerivedIds, setDismissedDerivedIds] = useState<Set<string>>(new Set());
@@ -124,8 +130,8 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
   ).length;
 
   const overdueOrders = orders.filter((o) => {
-    if (o.status === 'verified') return false;
-    const dueTime = new Date(o.effective_deadline_at || o.extension_requested_due_at || o.due_at).getTime();
+    if (['verified','rejected','pending_review'].includes(o.status)) return false;
+    const dueTime = new Date(o.effective_deadline_at || o.due_at).getTime();
     return Number.isFinite(dueTime) && dueTime < currentTime;
   });
 
@@ -136,8 +142,8 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
     { id: 'home', label: 'Home' },
     { id: 'dashboard', label: 'Dashboard' },
     { id: 'complaints', label: 'Complaints', badge: unassignedCount },
-    { id: 'routing-review', label: 'Routing review' },
     { id: 'verification', label: 'Verification', badge: verificationPendingCount },
+    { id: 'service-reports', label: 'Officer reports' },
     { id: 'officers', label: 'Officers' },
     { id: 'profile', label: 'Profile' },
   ];
@@ -178,6 +184,14 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
       });
     }
     setReloadKey((k) => k + 1);
+  };
+
+  const handleTransferComplaint = async (complaintId: string, target: string, reason: string) => {
+    if (!supabase || isLocalFieldDemo()) throw new Error('Live transfer service unavailable.');
+    const { data, error } = await supabase.rpc('v42_hod_transfer_complaint', { p_complaint: complaintId, p_source: departmentId, p_target: target, p_reason: reason });
+    if (error || data?.success !== true) throw new Error('Transfer was not confirmed.');
+    setComplaints(prev => prev.filter(c => c.id !== complaintId));
+    setReloadKey(k => k + 1);
   };
 
   const handleApproveResolution = async (orderId: string) => {
@@ -249,6 +263,11 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
     setToastMessage(`Formal notice transmitted to officer ${officerId}: ${reason}`);
     setTimeout(() => setToastMessage(null), 4000);
     setReloadKey((k) => k + 1);
+  };
+
+  const handleDecideExtension = async (orderId: string, approve: boolean) => {
+    await fieldOperations.decideExtension(orderId, approve);
+    setReloadKey(k => k + 1);
   };
 
   const handleExtendDeadline = async (orderId: string, additionalHours: number) => {
@@ -438,6 +457,8 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
       )}
 
       {activeTab === 'complaints' && (
+        <>
+        {!isLocalFieldDemo() && <HodRoutingReview key={departmentId} departmentId={departmentId} onRouted={() => setReloadKey(k => k + 1)} />}
         <HodComplaintsView
           departmentId={departmentId}
           departmentCode={departmentCode}
@@ -445,20 +466,16 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
           officers={officers}
           onRejectComplaint={handleRejectComplaint}
           onAssignComplaint={handleAssignComplaint}
+          onTransferComplaint={handleTransferComplaint}
           isLoading={isLoading}
         />
+        </>
       )}
 
-      {activeTab === 'routing-review' && (
-        <section className="v19-glass-card" style={{ padding: '28px', maxWidth: '740px', margin: '0 auto' }}>
-          <h2 style={{ fontSize: '24px', margin: '0 0 12px' }}>Complaints awaiting routing</h2>
-          <p style={{ color: 'var(--v20-text-secondary)', lineHeight: 1.6 }}>Complaints without a confirmed department are held in a shared review queue. An authorized administrator can inspect the privacy-safe complaint and select the responsible department before it appears in the departmental inbox.</p>
-          <a className="v20-landing-btn v20-landing-btn-primary" href="/admin/unclassified" target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', marginTop: '20px' }}>Open routing review ↗</a>
-          <p style={{ fontSize: '13px', marginTop: '14px', color: 'var(--v20-text-secondary)' }}>Separate administrator sign-in and authenticator verification are required. Your HOD workspace remains open.</p>
-        </section>
-      )}
-
+      {activeTab === 'service-reports' && <HodOverdueReports departmentId={departmentId} />}
       {activeTab === 'verification' && (
+        <>
+        {!isLocalFieldDemo() && <HodFalseComplaintReview departmentId={departmentId} onDecision={() => setReloadKey(k => k + 1)} />}
         <HodVerificationView
           departmentId={departmentId}
           departmentCode={departmentCode}
@@ -469,6 +486,7 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
           onReturnCorrection={handleReturnCorrection}
           isLoading={isLoading}
         />
+        </>
       )}
 
       {activeTab === 'officers' && (
@@ -483,6 +501,7 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
           onToggleSuspension={handleToggleSuspension}
           onIssueWarning={handleIssueWarning}
           onExtendDeadline={handleExtendDeadline}
+          onDecideExtension={handleDecideExtension}
           isLoading={isLoading}
         />
       )}

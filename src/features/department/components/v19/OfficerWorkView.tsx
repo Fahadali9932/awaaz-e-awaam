@@ -6,6 +6,8 @@ import { OfficerWorkList } from './work/OfficerWorkList';
 import { OfficerWorkDetail } from './work/OfficerWorkDetail';
 import { WorkResolutionForm } from './work/WorkResolutionForm';
 import { WorkConfirmationModal } from './work/WorkConfirmationModal';
+import { OfficerFalseComplaintFlag } from './FalseComplaintReview';
+import { isLocalFieldDemo } from '../../services/fieldOperations';
 import { X } from 'lucide-react';
 
 export interface OfficerWorkViewProps {
@@ -20,6 +22,7 @@ export interface OfficerWorkViewProps {
   onRequestMoreTime: (orderId: string, additionalHours: number, reason: string) => Promise<void>;
   onStartWork?: (orderId: string) => void | Promise<void>;
   isLoading?: boolean;
+  onFlagSubmitted?: () => void;
 }
 
 export const OfficerWorkView: React.FC<OfficerWorkViewProps> = ({
@@ -29,6 +32,7 @@ export const OfficerWorkView: React.FC<OfficerWorkViewProps> = ({
   onSubmitCompletion,
   onRequestMoreTime,
   onStartWork,
+  onFlagSubmitted,
   isLoading = false,
 }) => {
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
@@ -160,6 +164,7 @@ export const OfficerWorkView: React.FC<OfficerWorkViewProps> = ({
           isLoading={isLoading}
         />
       ) : viewMode === 'detail' ? (
+        <>
         <OfficerWorkDetail
           order={selectedOrder}
           complaint={selectedComplaint}
@@ -170,6 +175,8 @@ export const OfficerWorkView: React.FC<OfficerWorkViewProps> = ({
           onOpenLightbox={(url) => setLightboxImg(url)}
           isLoading={isLoading}
         />
+        {!isLocalFieldDemo() && ['assigned','in_progress','returned'].includes(selectedOrder.status) && <OfficerFalseComplaintFlag key={selectedOrder.id} orderId={selectedOrder.id} onSubmitted={() => onFlagSubmitted?.()} />}
+        </>
       ) : (
         <WorkResolutionForm
           order={selectedOrder}

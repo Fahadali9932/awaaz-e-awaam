@@ -87,6 +87,7 @@ export const OfficerPerformanceView: React.FC<OfficerPerformanceViewProps> = ({
           </div>
           <div style={{ fontSize: '12.5px', color: 'var(--v20-text-secondary)' }}>
             Department: {departmentCode} · {departmentName}
+            {officer?.ranking_points !== undefined && <p>Ranking points: {officer.ranking_points}</p>}
           </div>
         </div>
       </div>

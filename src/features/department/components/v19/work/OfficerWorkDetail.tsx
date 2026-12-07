@@ -1,4 +1,4 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { type DepartmentWorkOrder } from '../../../services/fieldOperations';
@@ -106,7 +106,8 @@ export const OfficerWorkDetail: React.FC<OfficerWorkDetailProps> = ({
   onOpenLightbox,
   isLoading: _isLoading = false,
 }) => {
-  const nowMs = trustedTimeService.now().getTime();
+  const [nowMs,setNowMs] = useState(() => trustedTimeService.now().getTime());
+  useEffect(() => { const timer = setInterval(() => setNowMs(trustedTimeService.now().getTime()), 1000); return () => clearInterval(timer); }, []);
   const isStarted = Boolean(order.started_at);
   const refNumber = complaint?.referenceNumber || order.anchor_complaint_id;
   const priority = (complaint?.priority || 'NORMAL').toUpperCase();
@@ -750,12 +751,12 @@ export const OfficerWorkDetail: React.FC<OfficerWorkDetailProps> = ({
             <span style={{ fontSize: '13px', color: 'var(--v20-text-secondary, #A6AEB8)' }}>
               {isStarted
                 ? 'Work is currently in progress. Submit photographic resolution upon physical completion.'
-                : 'Work order assigned. Start working to begin field timer countdown.'}
+                : onStartWork ? 'Work order assigned. Start working to begin field timer countdown.' : 'Assignment recorded; refresh to see the authorized deadline.'}
             </span>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-            {!isStarted ? (
+            {!isStarted && onStartWork ? (
               <button
                 type="button"
                 className="v20-field-btn primary"
@@ -765,7 +766,7 @@ export const OfficerWorkDetail: React.FC<OfficerWorkDetailProps> = ({
                 <PlayCircle size={17} />
                 <span>Start Working</span>
               </button>
-            ) : (
+            ) : isStarted && ['in_progress','returned'].includes(order.status) ? (
               <>
                 <button
                   type="button"
@@ -784,10 +785,10 @@ export const OfficerWorkDetail: React.FC<OfficerWorkDetailProps> = ({
                   onClick={onOpenResolution}
                 >
                   <CheckCircle2 size={17} />
-                  <span>Submit completed work</span>
+                  <span>Complaint Done</span>
                 </button>
               </>
-            )}
+            ) : null}
           </div>
         </div>
       </div>
