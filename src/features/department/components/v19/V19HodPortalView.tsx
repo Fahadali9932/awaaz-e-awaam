@@ -458,7 +458,7 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
 
       {activeTab === 'complaints' && (
         <>
-        {departmentId === 'kmc' && !isLocalFieldDemo() && <HodRoutingReview onRouted={() => setReloadKey(k => k + 1)} />}
+        {!isLocalFieldDemo() && <HodRoutingReview key={departmentId} departmentId={departmentId} onRouted={() => setReloadKey(k => k + 1)} />}
         <HodComplaintsView
           departmentId={departmentId}
           departmentCode={departmentCode}
