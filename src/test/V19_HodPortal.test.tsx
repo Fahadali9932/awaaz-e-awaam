@@ -203,6 +203,15 @@ describe('V19 Department Head Portal & Operational Primitives', () => {
       });
     });
 
+    it('shows an explanation when no officers are available', async () => {
+      const onAssign = vi.fn();
+      render(<HodComplaintsView departmentCode="KMC" complaints={MOCK_COMPLAINTS} officers={[]} onRejectComplaint={vi.fn()} onAssignComplaint={onAssign} />);
+      fireEvent.click(screen.getByRole('button', { name: /Complaint KHI-2026-9001/i }));
+      fireEvent.click(await screen.findByRole('button', { name: /Accept & Assign/i }));
+      expect(screen.getByRole('dialog', { name: 'Assignment unavailable' })).toBeInTheDocument();
+      expect(onAssign).not.toHaveBeenCalled();
+    });
+
     it('opens assignment drawer and executes assignment with duration and instructions', async () => {
       const onAssign = vi.fn().mockResolvedValue(undefined);
 
