@@ -1026,7 +1026,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
       {transferOpen && <div className="v19-lightbox-backdrop" role="dialog" aria-modal="true" aria-label="Transfer complaint">
         <div className="v19-glass-card" style={{ padding: 24, width: '100%', maxWidth: 480, display: 'grid', gap: 12 }}>
           <h3>Transfer complaint</h3>
-          {activeComplaint?.workOrderId && <p>Transfer removes only this complaint from the current assignment. Other linked complaints continue. Submitted or approved evidence must be reviewed first.</p>
+          {activeComplaint?.workOrderId && <p>Transfer removes only this complaint from the current assignment. Other linked complaints continue. Submitted or approved evidence must be reviewed first.</p>}
           <label>Destination department<select value={transferTarget} disabled={transferBusy} onChange={e => setTransferTarget(e.target.value)} style={{ display: 'block', width: '100%' }}>
             <option value="">Select department</option>
             {Object.values(KARACHI_DEPARTMENTS).filter(d => d.id !== departmentId).map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
