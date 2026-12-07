@@ -1,0 +1,121 @@
+name: Academic Phase E integrated handover verification
+on:
+  push:
+    branches: [academic/phase-e-handover]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: academic-phase-e-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  integrated:
+    if: github.ref_name == 'academic/phase-e-handover'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: '2.2.12'
+      - name: Verify academic-only changes and frozen production
+        run: |
+          set -euo pipefail
+          git diff --exit-code 631731cdee3d41fcf7e3edc8f18b9c125fff865f HEAD -- src supabase package.json package-lock.json public
+          git diff --exit-code 258887764c2083a88ca133141675246f4c7e2e5b HEAD -- academic/phase_a academic/phase_b academic/phase_c academic/phase_d
+          test "$(git hash-object src/models/v11_candidate_model.json)" = 4c850fd5c7339b38c6c7a6bd202557a3c0277c86
+          test "$(git hash-object supabase/functions/submit-classified-complaint/v11_model.json)" = 4c850fd5c7339b38c6c7a6bd202557a3c0277c86
+          test "$(git hash-object supabase/functions/_shared/v11-engine.ts)" = 1f2cc58742518def2ccf0d1b3577cc7c8737b22b
+          python - <<'PY'
+          import subprocess
+          paths=subprocess.check_output(['git','diff','--name-only','631731cdee3d41fcf7e3edc8f18b9c125fff865f','HEAD'],text=True).splitlines()
+          assert all(p.startswith(('academic/','docs/academic/','.github/workflows/academic-phase-')) for p in paths),paths
+          PY
+      - name: Static security boundary audit
+        run: |
+          python - <<'PY'
+          import ast
+          from pathlib import Path
+          p=Path('academic/phase_a/automata.py')
+          tree=ast.parse(p.read_text())
+          allowed={'dataclasses','types','collections','re','unicodedata'}
+          for n in ast.walk(tree):
+              if isinstance(n,ast.Import):
+                  assert all(a.name in allowed for a in n.names)
+              elif isinstance(n,ast.ImportFrom):
+                  assert n.module in allowed
+              elif isinstance(n,ast.Call) and isinstance(n.func,ast.Name):
+                  assert n.func.id not in {'eval','exec','compile','open','print','input','__import__'}
+          print('PHASE_A_STATIC_SECURITY_PASS')
+          PY
+      - name: Run exhaustive formal tests and hostile input fuzzing
+        run: python -m unittest discover -s academic/phase_a -p 'test_*.py' -v
+      - name: Generate reproducible state machine evidence
+        run: python academic/phase_a/evidence.py "$RUNNER_TEMP/phase-a-evidence"
+      - name: Type-check worker and direct oracle
+        run: deno check --no-config academic/phase_b/worker.ts academic/phase_b/oracle.ts
+      - name: Functional and security integration tests
+        run: python -m unittest discover -s academic/phase_b -p 'verify.py' -v
+      - name: Profile actual classifier across three loads
+        run: |
+          mkdir -p "$RUNNER_TEMP/phase-b"
+          python academic/phase_b/verify.py "$RUNNER_TEMP/phase-b/profile.json"
+      - name: Phase C and D syntax and parser regression
+        run: |
+          deno check --no-config academic/phase_c/profile.ts
+          python -m unittest discover -s academic/phase_c -p 'report.py' -v
+          python -m py_compile academic/phase_d/*.py academic/phase_e/package.py
+      - name: Install simulator, diagram and network tools
+        run: |
+          sudo apt-get update -qq
+          sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends valgrind graphviz iproute2 iputils-ping openssl tcpdump tshark util-linux
+          for f in "$RUNNER_TEMP"/phase-a-evidence/*.dot; do dot -Tsvg "$f" -o "${f%.dot}.svg"; done
+      - name: Profile actual frozen inference and predict source cost
+        run: |
+          mkdir -p "$RUNNER_TEMP/phase-c"
+          deno run --no-config --no-prompt --cached-only --allow-write="$RUNNER_TEMP/phase-c" academic/phase_c/profile.ts "$RUNNER_TEMP/phase-c"
+          { lscpu; cc --version; valgrind --version; deno --version; } > "$RUNNER_TEMP/phase-c/environment.txt"
+      - name: Native parity, timing and sanitizer checks
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/phase-c"
+          cc -std=c11 -O2 -g -Wall -Wextra -Werror -fno-fast-math -ffp-contract=off academic/phase_c/kernel.c -lm -o "$d/kernel"
+          cc -std=c11 -O1 -g -Wall -Wextra -Werror -fno-fast-math -ffp-contract=off -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie academic/phase_c/kernel.c -lm -o "$d/kernel-sanitize"
+          "$d/kernel" "$d/kernel.bin" 200 > "$d/native.json"
+          ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 "$d/kernel-sanitize" "$d/kernel.bin" 1 > "$d/sanitizer-valid.json"
+          head -c 16 "$d/kernel.bin" > "$d/truncated.bin"
+          if "$d/kernel" "$d/truncated.bin" 1; then exit 1; fi
+          python -c 'import struct,sys;open(sys.argv[1],"wb").write(struct.pack("<4d",1e20,1,1,6))' "$d/bad-dim.bin"
+          if "$d/kernel" "$d/bad-dim.bin" 1; then exit 1; fi
+          echo PHASE_C_NATIVE_SECURITY_PASS
+      - name: Run real Cachegrind architecture simulations
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/phase-c"
+          valgrind --tool=cachegrind --cache-sim=yes --branch-sim=yes --I1=32768,8,64 --D1=32768,8,64 --LL=262144,8,64 --cachegrind-out-file="$d/cache-small.out" "$d/kernel" "$d/kernel.bin" 8 > "$d/simulated-native.json" 2> "$d/cache-small.log"
+          valgrind --tool=cachegrind --cache-sim=yes --branch-sim=yes --I1=32768,8,64 --D1=65536,8,64 --LL=2097152,8,64 --cachegrind-out-file="$d/cache-large.out" "$d/kernel" "$d/kernel.bin" 8 > "$d/simulated-large.json" 2> "$d/cache-large.log"
+          cg_annotate --auto=no "$d/cache-small.out" > "$d/annotate-small.txt"
+          cg_annotate --auto=no "$d/cache-large.out" > "$d/annotate-large.txt"
+          python academic/phase_c/report.py "$d"
+      - name: Execute real private network, TLS security checks and packet capture
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/phase-d"
+          sudo "$(command -v python)" academic/phase_d/lab.py --user "$(id -un)" --deno-dir "$(dirname "$(command -v deno)")" --output "$RUNNER_TEMP/phase-d"
+      - name: Validate integrated evidence and create handover package
+        run: |
+          python academic/phase_e/package.py "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP/phase-e"
+          sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: academic-final-handover-evidence
+          path: ${{ runner.temp }}/phase-e/
+          if-no-files-found: error
+          retention-days: 90

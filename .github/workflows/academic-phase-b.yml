@@ -1,0 +1,53 @@
+name: Academic Phase B service and profiling
+on:
+  push:
+    branches: [academic/phase-b-service]
+  pull_request:
+    branches: [main]
+    paths: ['academic/phase_b/**', 'docs/academic/**', '.github/workflows/academic-phase-b.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: academic-phase-b-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  service:
+    if: github.event_name == 'pull_request' && github.head_ref == 'academic/phase-b-service' || (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref_name == 'academic/phase-b-service'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: '2.2.12'
+      - name: Verify production and Phase A invariants
+        run: |
+          set -euo pipefail
+          git diff --exit-code 631731cdee3d41fcf7e3edc8f18b9c125fff865f HEAD -- src supabase package.json package-lock.json public
+          git diff --exit-code 33c9854ad79dc81d44ee34c553f6e800ed172f87 HEAD -- academic/phase_a
+          test "$(git hash-object src/models/v11_candidate_model.json)" = 4c850fd5c7339b38c6c7a6bd202557a3c0277c86
+          test "$(git hash-object supabase/functions/submit-classified-complaint/v11_model.json)" = 4c850fd5c7339b38c6c7a6bd202557a3c0277c86
+          test "$(git hash-object supabase/functions/_shared/v11-engine.ts)" = 1f2cc58742518def2ccf0d1b3577cc7c8737b22b
+      - name: Type-check worker and direct oracle
+        run: deno check --no-config academic/phase_b/worker.ts academic/phase_b/oracle.ts
+      - name: Phase A regression
+        run: python -m unittest discover -s academic/phase_a -p 'test_*.py' -v
+      - name: Functional and security integration tests
+        run: python -m unittest discover -s academic/phase_b -p 'verify.py' -v
+      - name: Profile actual classifier across three loads
+        run: |
+          mkdir -p "$RUNNER_TEMP/phase-b"
+          python academic/phase_b/verify.py "$RUNNER_TEMP/phase-b/profile.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase-b-profile
+          path: ${{ runner.temp }}/phase-b/
+          if-no-files-found: error
+          retention-days: 90

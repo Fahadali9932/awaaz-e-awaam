@@ -1,0 +1,515 @@
+{
+  "schema": 1,
+  "production_baseline": "631731cdee3d41fcf7e3edc8f18b9c125fff865f",
+  "model_blob": "4c850fd5c7339b38c6c7a6bd202557a3c0277c86",
+  "engine_blob": "1f2cc58742518def2ccf0d1b3577cc7c8737b22b",
+  "phase_d_head": "258887764c2083a88ca133141675246f4c7e2e5b",
+  "phases": {
+    "A": {
+      "commit": "d0c17fb8813e887751c6a59a063165a1ac5702fb",
+      "run": 47904231859,
+      "job": 146924655710,
+      "regression_run": 47904156653,
+      "artifact": {
+        "id": 16095409481,
+        "name": "phase-a-automata-evidence",
+        "digest": "sha256:542fa62527873fcf85ec9b76c2e5407de4ce04c303470eedeff8dde915654465",
+        "expires_at": "2027-03-07T19:51:01Z"
+      },
+      "observed": {
+        "lexicon_entries": 178,
+        "fst_before": {
+          "states": 575,
+          "arcs": 574,
+          "start": 0
+        },
+        "fst_minimised": {
+          "states": 247,
+          "arcs": 397,
+          "start": 246
+        },
+        "dfa_before": {
+          "states": 575,
+          "arcs": 574,
+          "start": 0
+        },
+        "dfa_minimised": {
+          "states": 245,
+          "arcs": 395,
+          "start": 244
+        },
+        "dfa_implicit_sink": 1,
+        "equivalence": "exhaustive accepted finite language including outputs",
+        "lexicon_sha256": "8f2b51412e03e6391231817acb4a5ad84018e92bd795a2a5cde1cc3d46fd1cb2",
+        "examples": [
+          {
+            "input": "bejli nhi aa rhi",
+            "output": "bijli nahi aa rahi"
+          },
+          {
+            "input": "paani ki gutr band",
+            "output": "pani ki gutter band"
+          },
+          {
+            "input": "gaas ka prshr",
+            "output": "gas ka pressure"
+          },
+          {
+            "input": "rood khrab",
+            "output": "road kharab"
+          },
+          {
+            "input": "kachrah ka dastbin",
+            "output": "kachra ka dustbin"
+          },
+          {
+            "input": "bldng ki chath",
+            "output": "building ki chhat"
+          },
+          {
+            "input": "bijlinahi aarahi iswajah se motar bnd hy",
+            "output": "bijli nahi aa rahi is wajah se motor band hai"
+          }
+        ],
+        "security_scope": "offline pure function; no production network or database access; not an HTML sanitizer or PII redactor",
+        "deployment": false
+      }
+    },
+    "B": {
+      "commit": "6d18f8f659f85a68c06568abb25836b6cb2a3d02",
+      "run": 47909325930,
+      "job": 146942193281,
+      "regression_run": 47909325957,
+      "artifact": {
+        "id": 16101065024,
+        "name": "phase-b-profile",
+        "digest": "sha256:01be9ffa5d726df209953cf8beeeebc4c2fa6fd943097601a423242c49b18ea3",
+        "expires_at": "2027-03-07T20:15:50Z"
+      },
+      "observed": {
+        "requests": 1440,
+        "errors": 0,
+        "parity_mismatches": 0,
+        "loads": [
+          1,
+          8,
+          24
+        ],
+        "worker_configs": [
+          1,
+          4
+        ]
+      },
+      "loads": [
+        {
+          "workers": 1,
+          "concurrent_clients": 1,
+          "requests": 240,
+          "successes": 240,
+          "errors": 0,
+          "parity_mismatches": 0,
+          "worker_pids": [
+            2421
+          ],
+          "elapsed_s": 0.748321709999999,
+          "throughput_rps": 320.7176763587419,
+          "latency_ms": {
+            "p50": 2.857328000001047,
+            "p95": 6.201838999999154,
+            "p99": 6.43071300000031,
+            "mean": 3.083295212499874
+          },
+          "original_inference_ms": {
+            "mean": 1.5731073833333336,
+            "p95": 2.7808800000000247
+          },
+          "fst_ms_mean": 0.03396325833315098,
+          "shadow_ms_mean_all_requests": 0.7109759833333331,
+          "shadow_changed": 120,
+          "shadow_disagreement": 45,
+          "cpu_seconds": 0.75,
+          "cpu_percent_one_core_basis": 100.22427386210684,
+          "aggregate_rss_peak_mib": 118.45703125
+        },
+        {
+          "workers": 1,
+          "concurrent_clients": 8,
+          "requests": 240,
+          "successes": 240,
+          "errors": 0,
+          "parity_mismatches": 0,
+          "worker_pids": [
+            2421
+          ],
+          "elapsed_s": 0.6343709850000003,
+          "throughput_rps": 378.327517611796,
+          "latency_ms": {
+            "p50": 20.886096000001686,
+            "p95": 23.693274999999403,
+            "p99": 36.899442999999366,
+            "mean": 20.742954062499958
+          },
+          "original_inference_ms": {
+            "mean": 1.581944554166674,
+            "p95": 2.7824829999999565
+          },
+          "fst_ms_mean": 0.03447068749998413,
+          "shadow_ms_mean_all_requests": 0.6955048541666684,
+          "shadow_changed": 120,
+          "shadow_disagreement": 45,
+          "cpu_seconds": 0.77,
+          "cpu_percent_one_core_basis": 121.38007856711788,
+          "aggregate_rss_peak_mib": 123.44140625
+        },
+        {
+          "workers": 1,
+          "concurrent_clients": 24,
+          "requests": 240,
+          "successes": 240,
+          "errors": 0,
+          "parity_mismatches": 0,
+          "worker_pids": [
+            2421
+          ],
+          "elapsed_s": 0.6326595349999984,
+          "throughput_rps": 379.35095690923333,
+          "latency_ms": {
+            "p50": 62.21408900000114,
+            "p95": 67.4138339999999,
+            "p99": 68.84819899999783,
+            "mean": 59.70049212083334
+          },
+          "original_inference_ms": {
+            "mean": 1.5969722374999908,
+            "p95": 2.81685299999981
+          },
+          "fst_ms_mean": 0.035616912500024966,
+          "shadow_ms_mean_all_requests": 0.7029550291666719,
+          "shadow_changed": 120,
+          "shadow_disagreement": 45,
+          "cpu_seconds": 0.76,
+          "cpu_percent_one_core_basis": 120.12780302125724,
+          "aggregate_rss_peak_mib": 124.2734375
+        },
+        {
+          "workers": 4,
+          "concurrent_clients": 1,
+          "requests": 240,
+          "successes": 240,
+          "errors": 0,
+          "parity_mismatches": 0,
+          "worker_pids": [
+            3285,
+            3293,
+            3301,
+            3309
+          ],
+          "elapsed_s": 0.8397647859999999,
+          "throughput_rps": 285.7943128851321,
+          "latency_ms": {
+            "p50": 3.2706110000013666,
+            "p95": 6.611186000000657,
+            "p99": 7.114431000001531,
+            "mean": 3.4617655541666625
+          },
+          "original_inference_ms": {
+            "mean": 1.8092072666666634,
+            "p95": 3.316353999999933
+          },
+          "fst_ms_mean": 0.03475515416663614,
+          "shadow_ms_mean_all_requests": 0.7663648374999995,
+          "shadow_changed": 120,
+          "shadow_disagreement": 45,
+          "cpu_seconds": 0.88,
+          "cpu_percent_one_core_basis": 104.79124805788177,
+          "aggregate_rss_peak_mib": 378.7578125
+        },
+        {
+          "workers": 4,
+          "concurrent_clients": 8,
+          "requests": 240,
+          "successes": 240,
+          "errors": 0,
+          "parity_mismatches": 0,
+          "worker_pids": [
+            3285,
+            3293,
+            3301,
+            3309
+          ],
+          "elapsed_s": 0.32825975000000085,
+          "throughput_rps": 731.1283213979154,
+          "latency_ms": {
+            "p50": 10.20965700000076,
+            "p95": 16.51707199999919,
+            "p99": 19.549494999999695,
+            "mean": 10.711515341666663
+          },
+          "original_inference_ms": {
+            "mean": 2.2627983458333336,
+            "p95": 4.492406000000074
+          },
+          "fst_ms_mean": 0.04350600833330868,
+          "shadow_ms_mean_all_requests": 1.1031667374999983,
+          "shadow_changed": 120,
+          "shadow_disagreement": 45,
+          "cpu_seconds": 0.98,
+          "cpu_percent_one_core_basis": 298.54406457081546,
+          "aggregate_rss_peak_mib": 390.27734375
+        },
+        {
+          "workers": 4,
+          "concurrent_clients": 24,
+          "requests": 240,
+          "successes": 240,
+          "errors": 0,
+          "parity_mismatches": 0,
+          "worker_pids": [
+            3285,
+            3293,
+            3301,
+            3309
+          ],
+          "elapsed_s": 0.3319026230000013,
+          "throughput_rps": 723.103655616482,
+          "latency_ms": {
+            "p50": 31.476837999999674,
+            "p95": 39.1395110000019,
+            "p99": 41.32231500000216,
+            "mean": 30.53204395416677
+          },
+          "original_inference_ms": {
+            "mean": 2.267823004166662,
+            "p95": 4.603091000000177
+          },
+          "fst_ms_mean": 0.043928662500025695,
+          "shadow_ms_mean_all_requests": 1.0556929416666614,
+          "shadow_changed": 120,
+          "shadow_disagreement": 45,
+          "cpu_seconds": 0.99,
+          "cpu_percent_one_core_basis": 298.2802579417988,
+          "aggregate_rss_peak_mib": 415.55078125
+        }
+      ]
+    },
+    "C": {
+      "commit": "3f23eee7733cb849aa6c59497e42fa92bf001f60",
+      "run": 47911430398,
+      "job": 146949629644,
+      "regression_run": 47911430632,
+      "artifact": {
+        "id": 16100289350,
+        "name": "phase-c-architecture-evidence",
+        "digest": "sha256:51a13db5870b4d2249a48f9fbc2497c1d6539f444e49c46f1bc56d3089eec13d",
+        "expires_at": "2027-03-07T20:26:32Z"
+      },
+      "observed": {
+        "dimensions": {
+          "features": 8657,
+          "folds": 6,
+          "departments": 6,
+          "cases": 18
+        },
+        "source_cost": {
+          "feature_scans_per_raw_inference": 51942,
+          "coefficient_payload_bytes": 415536,
+          "dense_feature_bytes": 69256,
+          "nonzero_multiply_add_range": [
+            186,
+            1446
+          ],
+          "sigmoid_calls": 6
+        },
+        "native_max_probability_error": 2.7755575615628914e-17,
+        "cachegrind": {
+          "small": {
+            "events_in_score_kernel": {
+              "Ir": 59288274,
+              "I1mr": 7,
+              "ILmr": 7,
+              "Dr": 8658900,
+              "D1mr": 1126010,
+              "DLmr": 31044,
+              "Dw": 5022,
+              "D1mw": 1008,
+              "DLmw": 1,
+              "Bc": 16833744,
+              "Bcm": 121907,
+              "Bi": 0,
+              "Bim": 0
+            },
+            "per_kernel_call": {
+              "Ir": 365977,
+              "I1mr": 0.043209876543209874,
+              "ILmr": 0.043209876543209874,
+              "Dr": 53450,
+              "D1mr": 6950.679012345679,
+              "DLmr": 191.62962962962962,
+              "Dw": 31,
+              "D1mw": 6.222222222222222,
+              "DLmw": 0.006172839506172839,
+              "Bc": 103912,
+              "Bcm": 752.5123456790124,
+              "Bi": 0,
+              "Bim": 0
+            },
+            "l1_data_read_miss_rate": 0.13004076730300615,
+            "ll_data_read_miss_rate": 0.003585212902331705
+          },
+          "large": {
+            "events_in_score_kernel": {
+              "Ir": 59288274,
+              "I1mr": 7,
+              "ILmr": 7,
+              "Dr": 8658900,
+              "D1mr": 845344,
+              "DLmr": 0,
+              "Dw": 5022,
+              "D1mw": 1008,
+              "DLmw": 0,
+              "Bc": 16833744,
+              "Bcm": 121907,
+              "Bi": 0,
+              "Bim": 0
+            },
+            "per_kernel_call": {
+              "Ir": 365977,
+              "I1mr": 0.043209876543209874,
+              "ILmr": 0.043209876543209874,
+              "Dr": 53450,
+              "D1mr": 5218.172839506173,
+              "DLmr": 0,
+              "Dw": 31,
+              "D1mw": 6.222222222222222,
+              "DLmw": 0,
+              "Bc": 103912,
+              "Bcm": 752.5123456790124,
+              "Bi": 0,
+              "Bim": 0
+            },
+            "l1_data_read_miss_rate": 0.09762718128168706,
+            "ll_data_read_miss_rate": 0
+          }
+        },
+        "native_timing_prediction": {
+          "fit_cases": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "held_out": [
+            {
+              "id": 12,
+              "predicted_ms": 0.032569444460502785,
+              "measured_ms": 0.031378645,
+              "absolute_error_ms": 0.001190799460502788
+            },
+            {
+              "id": 13,
+              "predicted_ms": 0.033029387705567785,
+              "measured_ms": 0.02987227,
+              "absolute_error_ms": 0.0031571177055677857
+            },
+            {
+              "id": 14,
+              "predicted_ms": 0.03255301791603618,
+              "measured_ms": 0.03004192,
+              "absolute_error_ms": 0.0025110979160361813
+            },
+            {
+              "id": 15,
+              "predicted_ms": 0.03265157718283582,
+              "measured_ms": 0.03001413,
+              "absolute_error_ms": 0.002637447182835817
+            },
+            {
+              "id": 16,
+              "predicted_ms": 0.032142354304371,
+              "measured_ms": 0.03311622,
+              "absolute_error_ms": 0.0009738656956290032
+            },
+            {
+              "id": 17,
+              "predicted_ms": 0.03210950121543779,
+              "measured_ms": 0.029945725,
+              "absolute_error_ms": 0.002163776215437792
+            }
+          ],
+          "intercept_ms": 0.029070590489115485,
+          "slope_ms_per_nonzero": 0.000016426544466607045,
+          "heldout_mae_ms": 0.0021056840293348944,
+          "heldout_mape_percent": 6.946011533264837
+        },
+        "deno_mean_case_p50_ms": {
+          "feature_extraction": 0.7077804444444824,
+          "raw_kernel": 0.03221483333328479,
+          "full_draft": 1.842510555555549
+        },
+        "native_mean_case_ms": 0.030426186388888887,
+        "limitations": "Cachegrind native kernel only; simulated cache events, not measured CPU cycles. Timing model fitted to 12 short synthetic cases and tested on 6 longer cases; error reported, not guaranteed accuracy. Full Deno measurement includes relation and clause analysis but excludes HTTP/FST. Memory payload not RSS.",
+        "deployment": false
+      }
+    },
+    "D": {
+      "commit": "258887764c2083a88ca133141675246f4c7e2e5b",
+      "run": 47915766951,
+      "job": 146965087252,
+      "regression_run": 47915766930,
+      "artifact": {
+        "id": 16101159911,
+        "name": "phase-d-network-evidence",
+        "digest": "sha256:3d1a58547aa0bb49312762a79a015ea056e905cdaf17b79170429b937e147851",
+        "expires_at": "2027-03-07T20:49:10Z"
+      },
+      "observed": {
+        "address_plan": {
+          "server": "10.77.0.10",
+          "client1": "10.77.0.21",
+          "client2": "10.77.0.22"
+        },
+        "subnet": "10.77.0.0/24",
+        "switch": "isolated Linux bridge, no uplink or IP",
+        "transport": "HTTPS with certificate and IP validation",
+        "server_port": 8443,
+        "worker_pids": [
+          3735,
+          3743,
+          3751,
+          3759
+        ],
+        "successful_classifications": 32,
+        "parity_mismatches": 0,
+        "network_security_checks_per_client": 10,
+        "no_default_route": true,
+        "pcap_sha256": "ce6472b0b131f0acb1489617a5d0c4bf4acb139017c48fc6226d7dbfc85770c2",
+        "packet_counts": {
+          "all": 720,
+          "arp": 4,
+          "icmp": 8,
+          "tcp": 708,
+          "syn": 52,
+          "tls_client_hello": 44,
+          "tls_server_hello": 44,
+          "tls_application_data": 298
+        },
+        "capture_plaintext_secret_screen": "passed",
+        "deployment": false
+      }
+    }
+  },
+  "release": {
+    "approved": false,
+    "deployed": false,
+    "academic_handover_received": false,
+    "phase_e_verified": false
+  }
+}
