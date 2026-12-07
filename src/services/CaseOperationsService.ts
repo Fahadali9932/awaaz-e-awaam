@@ -669,7 +669,8 @@ export class CaseOperationsService implements ICaseOperationsService {
           issueByComplaint.set(issue.complaint_id, list);
         }
         if (issue.status) {
-          issueStatusByComplaint.set(issue.complaint_id, issue.status);
+          const prior = issueStatusByComplaint.get(issue.complaint_id);
+          if (!prior || ['rejected','duplicate'].includes(prior) || !['rejected','duplicate'].includes(issue.status)) issueStatusByComplaint.set(issue.complaint_id, issue.status);
         }
       }
 
@@ -707,7 +708,7 @@ export class CaseOperationsService implements ICaseOperationsService {
           referenceNumber: refNumber,
           submittedAt: row.created_at || new Date().toISOString(),
           updatedAt: row.updated_at || row.created_at || new Date().toISOString(),
-          status: row.status || 'assigned',
+          status: issueStatusByComplaint.get(row.id) === 'rejected' ? 'rejected' : row.status || 'assigned',
           sanitizedNarrativePreview: sanitizedText,
           publicLocation: row.incident_public_location || row.incident_locality || 'Karachi',
           linkState: 'linked',
@@ -720,7 +721,7 @@ export class CaseOperationsService implements ICaseOperationsService {
         const deptIssueStatus = issueStatusByComplaint.get(row.id);
 
         let initialStatus: 'needs_acceptance' | 'accepted' | 'in_progress' | 'completed' = 'needs_acceptance';
-        if (row.status === 'resolved' || row.status === 'rejected' || deptIssueStatus === 'resolved') {
+        if (row.status === 'resolved' || row.status === 'rejected' || deptIssueStatus === 'resolved' || deptIssueStatus === 'rejected') {
           initialStatus = 'completed';
         } else if (linkedWork || row.status === 'in_progress' || deptIssueStatus === 'in_progress') {
           initialStatus = 'in_progress';
