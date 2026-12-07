@@ -1,0 +1,58 @@
+name: Academic Phase D network and packet capture
+on:
+  push:
+    branches: [academic/phase-d-network]
+  pull_request:
+    branches: [main]
+    paths: ['academic/phase_d/**', 'docs/academic/**', '.github/workflows/academic-phase-d.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: academic-phase-d-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  network:
+    if: github.event_name == 'pull_request' && github.head_ref == 'academic/phase-d-network' || (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref_name == 'academic/phase-d-network'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: '2.2.12'
+      - name: Verify unchanged production and preceding phases
+        run: |
+          set -euo pipefail
+          git diff --exit-code 631731cdee3d41fcf7e3edc8f18b9c125fff865f HEAD -- src supabase package.json package-lock.json public
+          git diff --exit-code 3f23eee7733cb849aa6c59497e42fa92bf001f60 HEAD -- academic/phase_a academic/phase_b academic/phase_c
+          test "$(git hash-object src/models/v11_candidate_model.json)" = 4c850fd5c7339b38c6c7a6bd202557a3c0277c86
+          test "$(git hash-object supabase/functions/submit-classified-complaint/v11_model.json)" = 4c850fd5c7339b38c6c7a6bd202557a3c0277c86
+          test "$(git hash-object supabase/functions/_shared/v11-engine.ts)" = 1f2cc58742518def2ccf0d1b3577cc7c8737b22b
+      - name: Preceding phase regression and static syntax checks
+        run: |
+          python -m py_compile academic/phase_d/*.py
+          python -m unittest discover -s academic/phase_a -p 'test_*.py' -v
+          python -m unittest discover -s academic/phase_b -p 'verify.py' -v
+          python -m unittest discover -s academic/phase_c -p 'report.py' -v
+      - name: Install isolated network lab tools
+        run: |
+          sudo apt-get update -qq
+          sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends iproute2 iputils-ping openssl tcpdump tshark util-linux
+      - name: Execute real private network, TLS security checks and packet capture
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/phase-d"
+          sudo "$(command -v python)" academic/phase_d/lab.py --user "$(id -un)" --deno-dir "$(dirname "$(command -v deno)")" --output "$RUNNER_TEMP/phase-d"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase-d-network-evidence
+          path: ${{ runner.temp }}/phase-d/
+          if-no-files-found: error
+          retention-days: 90
