@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { supabase } from '../../../../lib/supabase';
 type Report = { id: string; referenceNumber: string; officerName: string; rating: number; note: string; createdAt: string };
 export function HodOverdueReports({ departmentId }: { departmentId: string }) {
