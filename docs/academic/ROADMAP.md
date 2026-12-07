@@ -14,4 +14,4 @@ The collaborator reports that the instructor approved an alternative to collecti
 
 All phases remain isolated from production until completed and tested. Do not merge/deploy merely because CI completes. No claim of universal bug-free/security perfection. Final gate includes full regression suite, security review, end-to-end integration, rollback, explicit release approval. No database writes, production changes, or real citizen data in phase-specific tests.
 
-Current phase: A. Implementation committed; verification outcome determined by the Phase A workflow, not by this roadmap. Phases B–E are not started. Preserve existing trained production model and current website. Existing research candidates remain separate.
+Current phase: A offline acceptance passed; see PHASE_A_VERIFICATION.md for hash-matched test evidence and limitations. Phase B may begin in isolation. GitHub CI and full integrated verification remain outstanding release gates. Phases B–E are not started. Preserve existing trained production model and current website. Existing research candidates remain separate.
