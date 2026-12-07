@@ -116,7 +116,7 @@ describe('CitizenDashboard Component', () => {
     // Modal appears with case file header
     await waitFor(() => {
       expect(screen.getByRole('dialog')).toBeInTheDocument();
-      expect(screen.getByText('Original Grievance Statement (Roman Urdu)')).toBeInTheDocument();
+      expect(screen.getByText('Saved complaint description')).toBeInTheDocument();
       expect(screen.getAllByText(/Pani se shadeed badboo aa rahi hai/i).length).toBeGreaterThanOrEqual(1);
     });
 
