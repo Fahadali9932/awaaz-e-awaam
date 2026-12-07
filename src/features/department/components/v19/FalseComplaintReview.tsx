@@ -4,20 +4,23 @@ const reasons: Record<string,string>={wrong_location:'Wrong location',no_issue_f
 export function OfficerFalseComplaintFlag({orderId,onSubmitted}:{orderId:string;onSubmitted:()=>void}) {
  const [open,setOpen]=useState(false),[reason,setReason]=useState(''),[note,setNote]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
  const inFlight=useRef(false);
+ const [targets,setTargets]=useState<Array<{id:string;referenceNumber:string;pending:boolean}>>([]),[target,setTarget]=useState(''),[loading,setLoading]=useState(false);
+ useEffect(()=>{if(!open||!supabase)return;const client=supabase;let active=true;setLoading(true);setTargets([]);setTarget('');void client.rpc('v42_officer_flag_targets',{p_order:orderId}).then(({data,error})=>{if(!active)return;setLoading(false);if(error||!Array.isArray(data)){setMessage('Unable to load linked complaints.');return;}setTargets(data);const eligible=data.filter((row:{pending:boolean})=>!row.pending);if(eligible.length===1)setTarget(eligible[0].id);}).catch(()=>{if(active){setLoading(false);setMessage('Unable to load linked complaints.');}});return()=>{active=false;};},[open,orderId]);
  async function submit(){
-  if(!supabase||inFlight.current||!reason||note.trim().length<5)return;
+  if(!supabase||inFlight.current||!target||!targets.some(row=>row.id===target&&!row.pending)||!reason||note.trim().length<5)return;
   inFlight.current=true;setBusy(true);setMessage('');
-  try{const {data,error}=await supabase.rpc('v40_flag_false_complaint',{p_order:orderId,p_reason:reason,p_note:note.trim()});if(error||data?.success!==true)throw new Error('Unconfirmed');setOpen(false);setMessage('Flag submitted for HOD review. Continue work until a decision is made.');onSubmitted();}
-  catch{setMessage('The flag could not be submitted. Shared orders require individual complaint review.');}
+  try{const {data,error}=await supabase.rpc('v42_flag_report',{p_order:orderId,p_complaint:target,p_reason:reason,p_note:note.trim()});if(error||data?.success!==true)throw new Error('Unconfirmed');setOpen(false);setMessage('Flag submitted for HOD review. Continue work until a decision is made.');onSubmitted();}
+  catch{setMessage('The flag could not be submitted. Refresh the assignment and check the selected complaint.');}
   finally{inFlight.current=false;setBusy(false);}
  }
  return <div style={{marginTop:12}}>
   {!open&&<button type="button" className="v20-field-btn warning" onClick={()=>{setOpen(true);setMessage('');}}>⚑ Flag possible false complaint</button>}
   {open&&<section aria-label="Flag possible false complaint" className="v19-glass-card" style={{padding:16,display:'grid',gap:10}}>
    <h3 style={{margin:0}}>Flag possible false complaint</h3><p>Only the department head can approve a flag. Do not stop work until the decision is confirmed.</p>
+   <label>Complaint<select value={target} disabled={loading||busy} onChange={e=>setTarget(e.target.value)} style={{display:'block',width:'100%'}}><option value="">{loading?'Loading complaints…':'Select complaint'}</option>{targets.map(row=><option key={row.id} value={row.id} disabled={row.pending}>{row.referenceNumber}{row.pending?' — awaiting review':''}</option>)}</select></label>
    <label>Reason<select value={reason} disabled={busy} onChange={e=>setReason(e.target.value)} style={{display:'block',width:'100%'}}><option value="">Select reason</option>{Object.entries(reasons).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
    <label>Explanation<textarea maxLength={1000} disabled={busy} value={note} onChange={e=>setNote(e.target.value)} style={{display:'block',width:'100%'}} /></label>
-   <button type="button" className="v20-field-btn warning" disabled={busy||!reason||note.trim().length<5} onClick={()=>void submit()}>Submit for review</button>
+   <button type="button" className="v20-field-btn warning" disabled={busy||loading||!target||!reason||note.trim().length<5} onClick={()=>void submit()}>Submit for review</button>
    <button type="button" disabled={busy} onClick={()=>setOpen(false)}>Cancel</button>
   </section>}
   {message&&<p role="status">{message}</p>}
@@ -48,7 +51,7 @@ export function HodFalseComplaintReview({departmentId,onDecision}:{departmentId:
    {row.reviewNote&&<p>Decision: {row.reviewNote}</p>}
    {row.status==='pending'&&<button type="button" disabled={busy} className="v19-nav-tab" onClick={()=>{setSelected(row.id);setNote('');}}>Review flag</button>}
    {selected===row.id&&row.status==='pending'&&<div style={{display:'grid',gap:8,marginTop:10}}><label>Decision reason<textarea value={note} maxLength={500} disabled={busy} onChange={e=>setNote(e.target.value)} style={{display:'block',width:'100%'}} /></label>
-    <button type="button" disabled={busy||note.trim().length<5} onClick={()=>void decide(true)}>Approve flag and close department task</button><button type="button" disabled={busy||note.trim().length<5} onClick={()=>void decide(false)}>Decline flag and continue work</button><button type="button" disabled={busy} onClick={()=>setSelected(null)}>Cancel</button></div>}
+    <button type="button" disabled={busy||note.trim().length<5} onClick={()=>void decide(true)}>Approve flag and close this complaint scope</button><button type="button" disabled={busy||note.trim().length<5} onClick={()=>void decide(false)}>Decline flag and continue work</button><button type="button" disabled={busy} onClick={()=>setSelected(null)}>Cancel</button></div>}
   </article>)}
  </section>;
 }
