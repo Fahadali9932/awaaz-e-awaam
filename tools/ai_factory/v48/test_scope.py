@@ -1,5 +1,11 @@
 import unittest
-from train import segment,makepart
+import importlib.util,sys
+from pathlib import Path
+spec=importlib.util.spec_from_file_location("v48_training",Path(__file__).with_name("train.py"))
+module=importlib.util.module_from_spec(spec)
+sys.modules[spec.name]=module
+spec.loader.exec_module(module)
+segment,makepart=module.segment,module.makepart
 class ScopeTests(unittest.TestCase):
     def test_absence_is_active(self):
         p=makepart("bijli nahi aa rahi")
