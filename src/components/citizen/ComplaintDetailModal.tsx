@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { KARACHI_DEPARTMENTS } from '../../mocks/complaints';
 import { CitizenProofPanel } from './CitizenProofPanel';
+import { CitizenWorkStatus } from './CitizenWorkStatus';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 
 interface ComplaintDetailModalProps {
@@ -308,6 +309,7 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
           {originalState === 'loading' && <p role="status" className="text-xs text-[#625D58]">{ur ? 'اصل شکایت حاصل کی جا رہی ہے۔' : 'Loading your original complaint…'}</p>}
           {originalState === 'unavailable' && <p className="text-xs text-[#625D58]">{ur ? 'اصل بیان دستیاب نہیں۔ محفوظ تفصیل دکھائی گئی ہے۔' : 'The original statement is unavailable. The saved description is shown instead.'}</p>}
 
+          {!complaint.isDemonstration && <CitizenWorkStatus key={complaint.id} complaintId={complaint.id} />}
           <CitizenProofPanel complaintId={complaint.id} />
 
           {/* Section 3: Complaint Progress */}
