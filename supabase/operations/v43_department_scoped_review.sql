@@ -4,6 +4,80 @@ LANGUAGE sql IMMUTABLE SET search_path='' AS $$
  SELECT coalesce(p_department='kmc' OR p_department=p_prediction OR (jsonb_typeof(p_flags#>'{multi_department_routing,departments}')='array' AND (p_flags#>'{multi_department_routing,departments}') ? p_department),false);
 $$;
 REVOKE ALL ON FUNCTION app_private.v43_can_review(text,text,jsonb) FROM PUBLIC,anon,authenticated,service_role;
+-- Transaction-scoped grants for initial routing through the pre-existing staff update trigger.
+CREATE TABLE IF NOT EXISTS app_private.v43_route_authorizations(
+ transaction_id bigint NOT NULL, complaint_id uuid NOT NULL, actor_id uuid NOT NULL, departments text[] NOT NULL,
+ PRIMARY KEY(transaction_id,complaint_id,actor_id)
+);
+ALTER TABLE app_private.v43_route_authorizations ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON app_private.v43_route_authorizations FROM PUBLIC,anon,authenticated,service_role;
+CREATE OR REPLACE FUNCTION public.v1318_staff_update_guard()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+BEGIN
+  IF auth.uid() IS NULL THEN RETURN NEW; END IF;
+  -- Only a pre-authorized, transaction-scoped initial routing operation may bypass the old-department check.
+  IF OLD.status='under_review' AND NEW.status='assigned' AND OLD.assigned_department_id IS NULL
+    AND cardinality(coalesce(OLD.assigned_department_ids,'{}'::text[]))=0
+    AND EXISTS(SELECT 1 FROM app_private.v43_route_authorizations a
+      WHERE a.transaction_id=txid_current() AND a.complaint_id=OLD.id AND a.actor_id=auth.uid()
+        AND a.departments=NEW.assigned_department_ids AND NEW.assigned_department_id=a.departments[1])
+  THEN RETURN NEW; END IF;
+  IF public.is_main_admin(auth.uid()) AND NOT
+    (NEW.status = 'resolved' AND OLD.status IS DISTINCT FROM 'resolved') THEN
+    RETURN NEW;
+  END IF;
+
+  IF EXISTS (SELECT 1 FROM public.department_memberships m WHERE m.user_id = auth.uid()) THEN
+    IF (auth.jwt()->>'aal') IS DISTINCT FROM 'aal2' THEN
+      RAISE EXCEPTION 'Authenticator verification required for staff mutations' USING ERRCODE = '42501';
+    END IF;
+    IF NOT EXISTS (
+      SELECT 1 FROM public.department_memberships m
+      WHERE m.user_id = auth.uid()
+        AND m.status = 'active'
+        AND (m.staff_role <> 'officer' OR m.must_change_password = false)
+        AND (
+          (m.staff_role = 'head' AND (
+            m.department_id = OLD.assigned_department_id
+            OR m.department_id = ANY(coalesce(OLD.assigned_department_ids, ARRAY[]::text[]))
+          ))
+          OR (m.staff_role = 'officer' AND EXISTS (
+            SELECT 1 FROM public.department_work_orders o
+            JOIN public.department_work_order_reports r ON r.order_id = o.id
+            WHERE o.officer_id = auth.uid() AND o.department_id = m.department_id AND r.complaint_id = OLD.id
+          ))
+        )
+    ) THEN
+      RAISE EXCEPTION 'Outside assigned work or passphrase change pending' USING ERRCODE = '42501';
+    END IF;
+  END IF;
+
+  IF NEW.status = 'resolved' AND OLD.status IS DISTINCT FROM 'resolved' THEN
+    IF NOT public.is_main_admin(auth.uid()) AND NOT EXISTS (
+      SELECT 1 FROM public.department_memberships m
+      WHERE m.user_id = auth.uid() AND m.status = 'active' AND m.staff_role = 'head'
+        AND m.department_id = OLD.assigned_department_id
+    ) THEN
+      RAISE EXCEPTION 'Only the primary department head may close verified reports'
+        USING ERRCODE = '42501';
+    END IF;
+    IF NOT public.v1318_resolution_ready(OLD.id) THEN
+      RAISE EXCEPTION 'Verified evidence and citizen confirmation, or a documented 72-hour head review, are required before closure'
+        USING ERRCODE = '42501';
+    END IF;
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+-- Both transfer and flag decisions can legitimately leave another department partly resolved.
+ALTER TABLE public.complaint_timeline_events DROP CONSTRAINT IF EXISTS complaint_timeline_events_status_check;
+ALTER TABLE public.complaint_timeline_events ADD CONSTRAINT complaint_timeline_events_status_check
+ CHECK(status IN ('submitted','under_review','assigned','accepted','in_progress','partly_resolved','resolved','rejected'));
+
 CREATE OR REPLACE FUNCTION public.v43_hod_routing_queue(p_department text,p_offset integer DEFAULT 0) RETURNS jsonb
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path='' AS $$
 DECLARE result jsonb;
@@ -40,7 +114,10 @@ BEGIN
  OR EXISTS(SELECT 1 FROM public.department_work_order_reports r WHERE r.complaint_id=c.id)
  OR EXISTS(SELECT 1 FROM public.complaint_issues i WHERE i.complaint_id=c.id AND i.status NOT IN ('under_review','assigned','rejected'))
  THEN RAISE EXCEPTION 'Complaint is not eligible for initial routing'; END IF;
+ INSERT INTO app_private.v43_route_authorizations(transaction_id,complaint_id,actor_id,departments)
+ VALUES(txid_current(),c.id,actor,labels);
  UPDATE public.complaints SET status='assigned',assigned_department_id=labels[1],assigned_department_ids=labels,is_multilabel=cardinality(labels)>1,is_reviewed_by_admin=true,redaction_needs_review=false,updated_at=now() WHERE id=c.id;
+ DELETE FROM app_private.v43_route_authorizations WHERE transaction_id=txid_current() AND complaint_id=c.id AND actor_id=actor;
  UPDATE public.complaint_issues SET status='rejected',updated_at=now() WHERE complaint_id=c.id AND status IN ('under_review','assigned');
  FOREACH dept IN ARRAY labels LOOP
  INSERT INTO public.complaint_issues(complaint_id,department_id,issue_type,evidence_span,confidence,status)
