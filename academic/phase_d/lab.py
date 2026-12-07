@@ -71,9 +71,18 @@ def main():
             (out/"topology.json").write_text(json.dumps(topology,indent=2))
             pcap=out/"lab.pcap"
             capture=subprocess.Popen(ns("server","tcpdump","-i","lab0","-s","0","-U","-Z","root","-w",pcap,"arp or icmp or tcp"),stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
-            if not select.select([capture.stderr],[],[],10)[0]:raise RuntimeError("capture startup timeout")
-            ready=capture.stderr.readline().decode(errors="replace")
-            if "listening on" not in ready:raise RuntimeError("capture not ready: "+ready)
+            # libpcap may emit optional RDMA configuration warnings before readiness.
+            # Read unbuffered bytes until the actual interface-ready message arrives.
+            deadline=time.monotonic()+10
+            startup=b""
+            while b"listening on lab0" not in startup:
+                left=deadline-time.monotonic()
+                if left<=0 or not select.select([capture.stderr],[],[],left)[0]:
+                    raise RuntimeError("capture startup timeout: "+startup.decode(errors="replace"))
+                chunk=os.read(capture.stderr.fileno(),4096)
+                if not chunk:raise RuntimeError("capture exited: "+startup.decode(errors="replace"))
+                startup+=chunk
+                if len(startup)>16384:raise RuntimeError("capture startup output limit")
             service=subprocess.Popen(unpriv("server",HERE/"tls_service.py","--cert",cert,"--key",key,"--token-file",tokenfile),env=env,cwd=ROOT,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
             if not select.select([service.stdout],[],[],60)[0]:raise RuntimeError("service startup timeout")
             line=service.stdout.readline()
@@ -97,7 +106,7 @@ def main():
             _,err=capture.communicate(timeout=15)
             if capture.returncode!=0:raise RuntimeError("capture failed")
             capture=None
-            (out/"capture-log.txt").write_text(err.decode(errors="replace"))
+            (out/"capture-log.txt").write_text((startup+err).decode(errors="replace"))
             assert pcap.stat().st_size>24
             # No secret or complaint plaintext may appear in evidence capture.
             data=pcap.read_bytes()
