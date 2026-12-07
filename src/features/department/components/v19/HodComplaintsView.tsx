@@ -200,7 +200,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
       heading: c.heading,
       publicLocation: `${c.publicPlace || 'Location unspecified'}${c.locality ? `, ${c.locality}` : ''}`,
       priority: c.priority.toLowerCase() as any,
-      status: 'Unassigned',
+      status: c.status === 'under_review' ? 'Needs Review' : 'Unassigned',
       submittedAt: new Date(c.submittedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }),
     }));
   }, [filteredItems]);
