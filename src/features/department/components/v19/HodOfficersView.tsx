@@ -290,7 +290,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
 
   const calculateRating = (off: DepartmentOfficer) => {
     if (!off.verified_cases || off.verified_cases === 0) return 'Unrated';
-    const score = Math.max(1, Math.min(5, 3.5 + off.verified_cases * 0.1 - off.overdue_cases * 0.2));
+    const score = Math.max(1, Math.min(5, 3.5 + off.verified_cases * 0.1 - off.overdue_cases * 0.2 + (off.ranking_points || 0) / 100));
     return score.toFixed(1);
   };
 
