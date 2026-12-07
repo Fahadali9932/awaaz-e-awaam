@@ -2,7 +2,7 @@
 -- No raw text, citizen identifiers, work order IDs, staff identities, coordinates or notes.
 CREATE OR REPLACE FUNCTION public.get_guest_complaint_status(p_tracking_hash text) RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
-DECLARE c public.complaints%ROWTYPE; labels text[]; issues jsonb; work jsonb; updates jsonb; stage text; display text; category text;
+DECLARE c public.complaints%ROWTYPE; labels text[]; issues jsonb; work jsonb; updates jsonb; stage text; display text; category text; routed_at timestamptz;
 BEGIN
  IF p_tracking_hash IS NULL OR trim(p_tracking_hash)!~*'^[0-9a-f]{64}$' THEN RETURN jsonb_build_object('found',false); END IF;
  SELECT * INTO c FROM public.complaints WHERE guest_tracking_hash=lower(trim(p_tracking_hash)) AND NOT is_demonstration LIMIT 1;
@@ -16,7 +16,8 @@ BEGIN
  display:=CASE stage WHEN 'submitted' THEN 'Complaint received' WHEN 'assigned' THEN 'Sent to department' WHEN 'accepted' THEN 'Department received complaint' WHEN 'in_progress' THEN 'Assigned to field officer' WHEN 'partly_resolved' THEN 'Partially resolved' WHEN 'resolved' THEN 'Resolved' WHEN 'rejected' THEN 'Closed after review' ELSE 'Complaint received' END;
  SELECT name INTO category FROM public.departments WHERE id=labels[1];
  updates:=jsonb_build_array(jsonb_build_object('status','submitted','at',c.created_at,'message','We received your complaint.'));
- IF cardinality(labels)>0 THEN updates:=updates||jsonb_build_object('status','assigned','at',c.updated_at,'message','Sent to the responsible department(s).'); END IF;
+ SELECT min(created_at) INTO routed_at FROM public.complaint_timeline_events WHERE complaint_id=c.id AND status='assigned';
+ IF cardinality(labels)>0 AND routed_at IS NOT NULL THEN updates:=updates||jsonb_build_object('status','assigned','at',routed_at,'message','Sent to the responsible department(s).'); END IF;
  RETURN jsonb_build_object('found',true,'public_status',stage,'display_status',display,'public_category',coalesce(category,'Municipal Services'),'submitted_at',c.created_at,'updated_at',c.updated_at,'public_updates',updates,'is_multilabel',cardinality(labels)>1,'public_issues',issues,'public_work',work);
 END $$;
 REVOKE ALL ON FUNCTION public.get_guest_complaint_status(text) FROM PUBLIC;
