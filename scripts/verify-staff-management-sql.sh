@@ -25,3 +25,7 @@ echo "PASS: V36 scoped credential recovery"
 
 { sed '/^-- MIGRATION_INSERT$/,$d' supabase/tests/v37_unclassified_security.sql; cat supabase/operations/v37_unclassified_complaints.sql; sed -n '/^-- MIGRATION_INSERT$/,$p' supabase/tests/v37_unclassified_security.sql; } | docker exec -i "$name" psql -X -1 -U postgres -v ON_ERROR_STOP=1
 echo "PASS: V37 unclassified complaint privacy and atomic administrator routing"
+
+# Integrated complaint lifecycle: isolate in the same disposable PostgreSQL container.
+{ sed '/^-- MIGRATION_INSERT$/,$d' supabase/tests/v38_v40_lifecycle_security.sql; cat supabase/operations/v38_hod_routing_and_transfer.sql supabase/operations/v39_assignment_deadlines_and_citizen_reporting.sql supabase/operations/v40_false_complaint_review_and_service_areas.sql; sed -n '/^-- MIGRATION_INSERT$/,$p' supabase/tests/v38_v40_lifecycle_security.sql; } | docker exec -i "$name" psql -X -1 -U postgres -v ON_ERROR_STOP=1
+echo "PASS: V38-V40 complaint routing, assignment deadlines, overdue reports, service areas and flags"
