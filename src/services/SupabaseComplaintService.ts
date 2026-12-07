@@ -270,6 +270,7 @@ export class SupabaseComplaintService implements IComplaintService {
     updated_at?: string;
     public_updates?: Array<{ status: string; at: string; message: string }>;
     is_multilabel?: boolean;
+    public_work?: Array<{ department: string; assignedAt: string; deadline: string; status: string; serverNow: string }>;
     public_issues?: Array<{
       department_name: string;
       department_id: string;
@@ -322,6 +323,7 @@ export class SupabaseComplaintService implements IComplaintService {
         public_updates: data.public_updates,
         is_multilabel: data.is_multilabel,
         public_issues: data.public_issues,
+        public_work: data.public_work,
       };
     } catch {
       throw new Error('Tracking service unavailable. Please try again.');
