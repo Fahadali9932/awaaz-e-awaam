@@ -42,13 +42,13 @@ REVOKE ALL ON FUNCTION app_private.v42_release_scope(uuid,uuid,text,uuid,text,te
 
 -- Prevent legacy assignment RPCs from silently reopening a scope closed by an approved false complaint.
 CREATE OR REPLACE FUNCTION app_private.v42_guard_closed_scope() RETURNS trigger
-LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $
+LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $scope_guard$
 BEGIN
  IF EXISTS(SELECT 1 FROM app_private.v42_released_work_scopes x
  WHERE x.complaint_id=NEW.complaint_id AND x.department_id=NEW.department_id AND x.action='false_complaint')
  THEN RAISE EXCEPTION 'This complaint scope was closed by supervisor review' USING ERRCODE='23514'; END IF;
  RETURN NEW;
-END $;
+END $scope_guard$;
 REVOKE ALL ON FUNCTION app_private.v42_guard_closed_scope() FROM PUBLIC,anon,authenticated,service_role;
 DROP TRIGGER IF EXISTS z_v42_guard_closed_scope ON public.department_work_order_reports;
 CREATE TRIGGER z_v42_guard_closed_scope BEFORE INSERT OR UPDATE ON public.department_work_order_reports FOR EACH ROW EXECUTE FUNCTION app_private.v42_guard_closed_scope();
