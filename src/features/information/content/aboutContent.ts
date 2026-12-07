@@ -12,7 +12,7 @@ export const aboutContent: InfoDocumentContent = {
         id: 'our-purpose',
         title: 'Our Purpose',
         paragraphs: [
-          'Citizens encounter everyday public-service challenges involving electricity, gas, water supply, and sanitation. Describing these issues should not require formal bureaucratic vocabulary. Awaaz-e-Awam is designed to understand complaints written primarily in Roman Urdu, Urdu, or English and automatically categorize them for the relevant municipal service department. The broader goal is transparent communication, accessible filing, and straightforward tracking for every neighborhood.',
+          "Awaaz-e-Awam supports reporting roads and municipal services, water and sewerage, electricity, gas, solid waste and building-control issues through six configured department categories. Citizens can describe an issue in Roman Urdu, Urdu or English. The trained classifier proposes up to two independent department assignments; uncertain or more complex reports may require human review. The model is not infallible.",
         ],
       },
       {
@@ -25,7 +25,7 @@ export const aboutContent: InfoDocumentContent = {
           teamAcknowledgment: 'Supported by four fellow team members.',
         },
         paragraphs: [
-          'Awaaz-e-Awam was developed as an academic software engineering capstone project at Greenwich University in Karachi, Pakistan. It represents an independent student initiative and is not an official service of any municipal authority.',
+          "Awaaz-e-Awam was developed as an academic software engineering capstone project at Greenwich University in Karachi, Pakistan. It is an independent student initiative, not an official municipal service or a guarantee of repairs.",
         ],
       },
     ],
@@ -41,7 +41,7 @@ export const aboutContent: InfoDocumentContent = {
         id: 'our-purpose',
         title: 'ہمارا مقصد',
         paragraphs: [
-          'شہریوں کو بجلی، گیس، پانی اور نکاسی آب جیسے روزمرہ کے بلدیاتی مسائل کا سامنا رہتا ہے۔ ان مسائل کے اندراج کے لیے کسی پیچیدہ دفتری زبان کی ضرورت نہیں ہونی چاہیے۔ آوازِ عوام کو اس طرح تیار کیا گیا ہے کہ یہ عام بول چال کی رومن اردو، اردو یا انگریزی میں لکھی گئی شکایات کو سمجھ کر متعلقہ ادارے سے منسلک کر سکے۔ اس کا وسیع تر مقصد ہر شہری کے لیے شکایت کے اندراج اور نگرانی کے عمل کو آسان اور شفاف بنانا ہے۔',
+          "آوازِ عوام سڑکوں اور بلدیاتی خدمات، پانی و سیوریج، بجلی، گیس، کچرے اور تعمیراتی ضوابط سے متعلق چھ محکمانہ زمروں میں شکایات درج کرنے کی سہولت دیتا ہے۔ شہری رومن اردو، اردو یا انگریزی میں مسئلہ بیان کر سکتے ہیں۔ تربیت یافتہ ماڈل زیادہ سے زیادہ دو الگ محکموں کی تجویز دیتا ہے۔ غیر واضح یا پیچیدہ شکایات انسانی جائزے میں جا سکتی ہیں۔ ماڈل سے غلطی بھی ہو سکتی ہے۔",
         ],
       },
       {
@@ -54,7 +54,7 @@ export const aboutContent: InfoDocumentContent = {
           teamAcknowledgment: 'دیگر چار ساتھی اراکین کے اشتراک اور تعاون سے۔',
         },
         paragraphs: [
-          'آوازِ عوام گرین وچ یونیورسٹی، کراچی میں تیار کردہ ایک تعلیمی سافٹ ویئر انجینئرنگ کیپسٹون پروجیکٹ ہے۔ یہ طلبہ کی ایک خود مختار کاوش ہے اور اس کا کسی سرکاری بلدیاتی ادارے سے براہِ راست الحاق نہیں ہے۔',
+          "آوازِ عوام گرین وچ یونیورسٹی، کراچی کا تعلیمی سافٹ ویئر انجینئرنگ کیپسٹون منصوبہ ہے۔ یہ طلبہ کی خود مختار کاوش ہے، سرکاری بلدیاتی سروس نہیں اور مرمت کی ضمانت نہیں دیتا۔",
         ],
       },
     ],
