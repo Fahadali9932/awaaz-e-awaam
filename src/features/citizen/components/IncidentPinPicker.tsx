@@ -1,5 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
-import { createPortal } from 'react-dom';
+import { useState, useRef, useEffect, type ReactNode } from 'react';
 import { MapPin, CheckCircle2, AlertTriangle, RotateCcw } from 'lucide-react';
 import { verifySindhLocation } from '../../../lib/geo/sindhEligibility';
 import { useLanguage } from '../../../context/LanguageContext';
@@ -10,6 +9,8 @@ export interface IncidentPinPickerProps {
   value: IncidentPin | null;
   onChange: (point: IncidentPin | null, identifyArea?: boolean) => void;
   allowAreaLookup?: boolean;
+  locationFields?: ReactNode;
+  onEditLocationDetails?: () => void;
   onLocatingChange?: (isLocating: boolean) => void;
   error?: string;
 }
@@ -26,6 +27,8 @@ export function IncidentPinPicker({
   onChange,
   onLocatingChange,
   allowAreaLookup = false,
+  locationFields,
+  onEditLocationDetails,
   error,
 }: IncidentPinPickerProps) {
   const { language } = useLanguage();
@@ -153,7 +156,7 @@ export function IncidentPinPicker({
         <button
           type="button"
           ref={triggerRef}
-          onClick={() => setConfirmLocation(true)}
+          onClick={() => { onEditLocationDetails?.(); setConfirmLocation(true); }}
           disabled={isLocating}
           className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-[#F2EFEA] border border-[#D9D3CC] text-[#141414] font-ui font-semibold text-xs transition shadow-2xs active:scale-[0.99] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
         >
@@ -189,24 +192,25 @@ export function IncidentPinPicker({
         )}
       </div>
 
-      {confirmLocation && createPortal(
+      {confirmLocation && (
         <dialog
           ref={confirmationRef}
           aria-labelledby="incident-confirm-heading"
           aria-describedby="incident-confirm-description"
           onCancel={(event) => { event.preventDefault(); setConfirmLocation(false); triggerRef.current?.focus(); }}
-          className="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-[#D9D3CC] bg-white p-6 text-[#141414] shadow-xl backdrop:bg-black/60"
+          className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl border border-[#D9D3CC] bg-white p-6 text-[#141414] shadow-xl backdrop:bg-black/60"
           dir={ur ? 'rtl' : 'ltr'}
         >
           <h2 id="incident-confirm-heading" className="text-lg font-bold">{ur ? 'مسئلے کا درست مقام شامل کریں' : 'Add the exact complaint location'}</h2>
           <p id="incident-confirm-description" className="mt-3 text-sm leading-relaxed">{ur ? 'مقام شامل کرنے سے پہلے یقینی بنائیں کہ آپ مسئلے کی اصل جگہ پر موجود ہیں، اپنے گھر کا مقام شامل نہ کریں اگر مسئلہ کسی اور جگہ ہے۔' : 'Please make sure you are at the exact site of the reported issue. Do not share your home location unless the issue is there.'}</p>
+          {locationFields && <div className="mt-5 space-y-4">{locationFields}</div>}
           {allowAreaLookup && <p className="mt-3 text-xs leading-relaxed text-[#625D58]">{ur ? 'علاقہ خودکار معلوم کرنے کے لیے تازہ GPS مقام اور انٹرنیٹ IP جیوکوڈنگ فراہم کنندہ BigDataCloud کو ملیں گے۔ آپ صرف GPS کا انتخاب بھی کر سکتے ہیں۔' : 'Automatic area identification shares your current GPS coordinates and internet IP with the geocoding provider BigDataCloud. You can also choose GPS only.'}</p>}
           <div className="mt-6 flex flex-wrap justify-end gap-3">
             <button type="button" className="rounded-xl border px-4 py-3 text-sm font-semibold" onClick={() => { setConfirmLocation(false); triggerRef.current?.focus(); }}>{ur ? 'منسوخ کریں' : 'Cancel'}</button>
             <button type="button" className="rounded-xl bg-[#681822] px-4 py-3 text-sm font-bold text-white" onClick={() => { setConfirmLocation(false); handleLocate(false); }}>{ur ? 'مقام کی تصدیق کریں' : 'Confirm and add location'}</button>
             {allowAreaLookup && <button type="button" className="rounded-xl bg-[#681822] px-4 py-3 text-sm font-bold text-white" onClick={() => { setConfirmLocation(false); handleLocate(true); }}>{ur ? 'مقام شامل کریں اور علاقہ معلوم کریں' : 'Add location and identify area'}</button>}
           </div>
-        </dialog>, document.body
+        </dialog>
       )}
 
       {/* Dynamic Error / Permission / Boundary Alert */}
