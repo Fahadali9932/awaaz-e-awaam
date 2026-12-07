@@ -12,35 +12,35 @@ export const termsContent: InfoDocumentContent = {
         id: 'about-service',
         title: 'About the Service',
         paragraphs: [
-          'Awaaz-e-Awam is an educational software platform developed by students at Greenwich University in Karachi, Pakistan. It is designed to explore how citizens can express municipal concerns in everyday Roman Urdu, Urdu, or English and route them to relevant public service departments. It is an independent platform and not an official government agency.',
+          "Awaaz-e-Awam is an independent academic software project developed at Greenwich University, Karachi. It supports complaint submission, AI-assisted classification, department-head review, officer assignment and progress tracking within the platform. It is not an official government agency.",
         ],
       },
       {
         id: 'using-platform',
         title: 'Using the Platform',
         paragraphs: [
-          'You are welcome to explore and interact with the platform. We expect all participants to communicate responsibly and refrain from submitting defamatory statements, abusive language, malicious software, or unauthorized personal information of third parties.',
+          "Submit genuine public-service issues, accurate incident locations and authentic evidence. Do not submit knowingly false complaints, fabricated images, abusive or defamatory content, malware or third-party personal information. Keep account credentials and tracking codes private. Do not expose yourself to danger to capture evidence.",
         ],
       },
       {
         id: 'complaint-submissions',
         title: 'Complaint Submissions',
         paragraphs: [
-          'Submitting a complaint form provides an interactive preview of automated department classification and complaint structuring. Submissions do not initiate an official administrative grievance with the Government of Sindh, dispatch field repair teams, or generate legally binding public action.',
+          "A submission creates a complaint record within the platform. A trained classifier may route up to two independent department issues; ambiguous or complex cases may require review. Department heads may correct routing, assign officers and set deadlines. Officers submit evidence for supervisory verification. A false-complaint flag requires a department-head decision; closure of one scope does not automatically close another. These platform actions do not create a legally binding government grievance or guarantee official dispatch.",
         ],
       },
       {
         id: 'service-limitations',
         title: 'Service Limitations',
         paragraphs: [
-          'Awaaz-e-Awam is provided on an as-is basis for educational evaluation and civic research. The platform does not guarantee public infrastructure repairs or intervene in legal disputes. For active emergencies, burst mains, or immediate public hazards, please contact official city emergency authorities directly.',
+          "The platform is provided as-is for educational and civic research purposes. Classification, availability and deadlines are not guarantees of public repairs. Approved deadline extensions may change the displayed deadline. Eligible signed-in complaint owners may report unresolved assignments 48 hours after the deadline with a rating and note. For immediate hazards or emergencies, contact official services directly.",
         ],
       },
       {
         id: 'privacy-and-updates',
         title: 'Privacy and Updates',
         paragraphs: [
-          'Please review our Privacy Policy to understand how information is handled. As the platform develops and introduces account management or expanded services, these terms may be updated to reflect current functionality.',
+          "Review the Privacy Policy and cookie settings before using the platform. Account, guest tracking, work evidence and complaint feedback are subject to the platform access controls. These terms may be updated as functionality changes.",
         ],
       },
     ],
@@ -56,35 +56,35 @@ export const termsContent: InfoDocumentContent = {
         id: 'about-service',
         title: 'سروس کا تعارف',
         paragraphs: [
-          'آوازِ عوام گرین وچ یونیورسٹی، کراچی کے طلبہ کا تیار کردہ ایک تعلیمی سافٹ ویئر پروجیکٹ ہے۔ اس کا مقصد یہ واضح کرنا ہے کہ عام شہری کس طرح روزمرہ کی رومن اردو، اردو یا انگریزی میں شکایات درج کر کے متعلقہ بلدیاتی شعبوں تک پہنچا سکتے ہیں۔ یہ ایک خود مختار پلیٹ فارم ہے اور کوئی سرکاری ادارہ نہیں ہے۔',
+          "آوازِ عوام گرین وچ یونیورسٹی، کراچی کا آزاد تعلیمی منصوبہ ہے۔ اس میں شکایت کا اندراج، مصنوعی ذہانت سے درجہ بندی، محکمانہ سربراہ کا جائزہ، افسر کو تفویض اور پیش رفت کی نگرانی شامل ہیں۔ یہ سرکاری ادارہ نہیں ہے۔",
         ],
       },
       {
         id: 'using-platform',
         title: 'پلیٹ فارم کا استعمال',
         paragraphs: [
-          'آپ اس پلیٹ فارم کو آزمانے کے لیے آزاد ہیں۔ تمام صارفین سے گزارش ہے کہ شائستہ زبان استعمال کریں اور کسی دوسرے شخص کی ذاتی معلومات، غیر اخلاقی مواد یا نقصان دہ کوڈ شامل کرنے سے گریز کریں۔',
+          "حقیقی عوامی مسائل، درست مقام اور اصلی ثبوت درج کریں۔ جان بوجھ کر غلط شکایت، جعلی تصویر، بدزبانی، ہتک آمیز مواد، نقصان دہ کوڈ یا کسی اور کی ذاتی معلومات شامل نہ کریں۔ اکاؤنٹ اور ٹریکنگ کوڈ نجی رکھیں۔ ثبوت حاصل کرنے کے لیے خود کو خطرے میں نہ ڈالیں۔",
         ],
       },
       {
         id: 'complaint-submissions',
         title: 'شکایات کا اندراج',
         paragraphs: [
-          'شکایت فارم جمع کرنا خودکار درجہ بندی کا ایک عملی پیش منظر ہے۔ اس سے حکومتِ سندھ کے پاس کوئی سرکاری قانونی شکایت درج نہیں ہوتی اور نہ ہی کسی بلدیاتی عملے کو موقع پر روانہ کیا جاتا ہے۔',
+          "اندراج سے پلیٹ فارم میں شکایت کا ریکارڈ بنتا ہے۔ تربیت یافتہ ماڈل زیادہ سے زیادہ دو الگ محکمانہ مسائل کی تفویض کر سکتا ہے۔ پیچیدہ یا غیر واضح شکایت جائزے میں جا سکتی ہے۔ سربراہ تفویض درست کر سکتا ہے، افسر مقرر کرتا ہے اور آخری وقت طے کرتا ہے۔ افسر ثبوت پیش کرتا ہے جس کی سربراہ تصدیق کرتا ہے۔ غلط شکایت کے نشان پر سربراہ فیصلہ کرتا ہے؛ ایک محکمانہ حصہ بند ہونے سے دوسرا خود بخود بند نہیں ہوتا۔ یہ اقدامات قانونی سرکاری شکایت یا سرکاری عملے کی روانگی کی ضمانت نہیں ہیں۔",
         ],
       },
       {
         id: 'service-limitations',
         title: 'سروس کی حدود',
         paragraphs: [
-          'یہ سروس تعلیمی اور تحقیقی مقاصد کے لیے فراہم کی گئی ہے۔ یہ کسی مسئلے کے فوری حل یا بلدیاتی کارروائی کی ضمانت نہیں دیتی۔ ہنگامی خطرات کے لیے براہِ راست سرکاری ہیلپ لائنز سے رابطہ کریں۔',
+          "یہ پلیٹ فارم تعلیمی و تحقیقی مقاصد کے لیے موجودہ صورت میں فراہم کیا جاتا ہے۔ درجہ بندی، دستیابی اور آخری وقت حقیقی مرمت کی ضمانت نہیں۔ منظور شدہ توسیع سے آخری وقت بدل سکتا ہے۔ اہل لاگ ان شدہ مالک مقررہ وقت کے ۴۸ گھنٹے بعد غیر حل شدہ کام کی ریٹنگ اور تحریری رپورٹ دے سکتا ہے۔ ہنگامی خطرے پر براہ راست سرکاری خدمات سے رابطہ کریں۔",
         ],
       },
       {
         id: 'privacy-and-updates',
         title: 'رازداری اور ترامیم',
         paragraphs: [
-          'ڈیٹا کے استعمال کو سمجھنے کے لیے ہماری رازداری کی پالیسی ملاحظہ کریں۔ پلیٹ فارم کے ارتقا اور نئی خصوصیات کے ساتھ ان شرائط کو اپ ڈیٹ کیا جا سکتا ہے۔',
+          "استعمال سے پہلے رازداری کی پالیسی اور کوکیز کی ترتیبات دیکھیں۔ اکاؤنٹ، مہمان ٹریکنگ، ثبوت اور شہری رائے پر رسائی کے قواعد لاگو ہیں۔ خصوصیات میں تبدیلی کے ساتھ شرائط اپ ڈیٹ ہو سکتی ہیں۔",
         ],
       },
     ],

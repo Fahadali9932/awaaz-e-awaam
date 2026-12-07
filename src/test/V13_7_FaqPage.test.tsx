@@ -19,7 +19,7 @@ const TestLanguageToggle: React.FC = () => {
 };
 
 describe('V13.7 Professional FAQ Page', () => {
-  it('renders all 12 questions and answers in English', () => {
+  it('renders all 18 questions in English', () => {
     render(
       <MemoryRouter>
         <LanguageProvider>
@@ -32,6 +32,7 @@ describe('V13.7 Professional FAQ Page', () => {
     expect(screen.getByRole('heading', { name: /frequently asked questions/i })).toBeInTheDocument();
     expect(screen.getByText(/find answers about submitting civic complaints/i)).toBeInTheDocument();
 
+    expect(screen.getAllByRole('button').filter(button => button.hasAttribute('aria-expanded'))).toHaveLength(18);
     // Verify key questions exist in DOM
     expect(screen.getByText('What is Awaaz-e-Awam?')).toBeInTheDocument();
     expect(screen.getByText('How do I submit a complaint?')).toBeInTheDocument();
@@ -100,6 +101,16 @@ describe('V13.7 Professional FAQ Page', () => {
     expect(questionBtn).toHaveAttribute('aria-expanded', 'false');
   });
 
+  it('explains current location, privacy and overdue-report eligibility', () => {
+    render(<MemoryRouter><LanguageProvider><FaqPage /></LanguageProvider></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', {name: /how do i submit a complaint/i}));
+    expect(screen.getByText(/capture live evidence safely.*exact incident site/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', {name: /how can i report an overdue officer assignment/i}));
+    expect(screen.getByText(/48 hours after its effective deadline.*eligible signed-in complaint owner/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', {name: /is my personal information protected/i}));
+    expect(screen.getByText(/automated redaction may miss some information/i)).toBeInTheDocument();
+  });
+
   it('supports Urdu language toggle displaying Urdu questions and answers', () => {
     render(
       <MemoryRouter>
@@ -122,5 +133,7 @@ describe('V13.7 Professional FAQ Page', () => {
     expect(screen.getByText('میں شکایت کیسے درج کروں؟')).toBeInTheDocument();
     expect(screen.getByText('کیا شکایت درج کروانے کے لیے اکاؤنٹ بنانا لازمی ہے؟')).toBeInTheDocument();
     expect(screen.getByText('کیا میری ذاتی معلومات محفوظ ہیں؟')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', {name: 'تاخیر پر افسر کی رپورٹ کیسے دوں؟'}));
+    expect(screen.getByText(/۴۸ گھنٹے بعد کام حل نہ ہو/)).toBeInTheDocument();
   });
 });

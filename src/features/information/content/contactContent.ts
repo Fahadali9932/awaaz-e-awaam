@@ -12,14 +12,14 @@ export const contactContent: InfoDocumentContent = {
         id: 'project-inquiries',
         title: 'Project Inquiries',
         paragraphs: [
-          'Awaaz-e-Awam is developed as an academic software engineering capstone initiative at Greenwich University in Karachi, Pakistan. Academic evaluators, faculty reviewers, and collaborative researchers can share questions or feedback through university course channels and institutional academic liaisons.',
+          "For academic evaluation, research collaboration or project feedback, use the Greenwich University course or institutional channels through which you received access to the project.",
         ],
       },
       {
         id: 'public-support',
         title: 'Public Inquiries',
         paragraphs: [
-          'A public telephone hotline, customer support desk, or direct email inbox is not currently operational for this platform preview. For urgent civic emergencies, active electrical hazards, or immediate municipal intervention, please contact official city emergency services directly.',
+          "For an existing report, use Track Complaint with your private tracking code or sign in to My Complaints. If an assigned task remains unresolved 48 hours after its deadline, the verified complaint owner can submit a rating and written report to the department head when the reporting option appears. No dedicated public support hotline or support email is currently confirmed. For urgent hazards, contact the appropriate official emergency service directly.",
         ],
       },
     ],
@@ -35,14 +35,14 @@ export const contactContent: InfoDocumentContent = {
         id: 'project-inquiries',
         title: 'منصوبے سے رابطہ',
         paragraphs: [
-          'آوازِ عوام گرین وچ یونیورسٹی، کراچی کے طلبہ کا ایک سافٹ ویئر انجینئرنگ تعلیمی منصوبہ ہے۔ یونیورسٹی فیکلٹی، جائزہ کار اور محققین اپنی تجاویز اور سوالات متعلقہ تعلیمی ذرائع کے ذریعے پہنچا سکتے ہیں۔',
+          "تعلیمی جائزے، تحقیقی تعاون یا منصوبے کے بارے میں رائے کے لیے گرین وچ یونیورسٹی کے متعلقہ تعلیمی یا ادارہ جاتی ذرائع استعمال کریں جن سے آپ کو منصوبے تک رسائی ملی۔",
         ],
       },
       {
         id: 'public-support',
         title: 'عوامی رابطہ',
         paragraphs: [
-          'اس پلیٹ فارم کے لیے فی الحال کوئی عوامی فون ہیلپ لائن یا باقاعدہ کسٹمر سپورٹ فعال نہیں ہے۔ فوری خطرات، بجلی کے حادثات یا ہنگامی بلدیاتی مسائل کے لیے براہِ راست سرکاری ایمرجنسی سروسز سے رجوع کریں۔',
+          "موجودہ شکایت کے لیے نجی ٹریکنگ کوڈ سے شکایت ٹریک کریں یا اکاؤنٹ میں میری شکایات دیکھیں۔ مقررہ آخری وقت کے ۴۸ گھنٹے بعد بھی کام حل نہ ہو تو تصدیق شدہ مالک دستیاب رپورٹ کے اختیار سے محکمانہ سربراہ کو ریٹنگ اور تحریری رپورٹ بھیج سکتا ہے۔ فی الحال کوئی مخصوص عوامی ہیلپ لائن یا سپورٹ ای میل تصدیق شدہ نہیں۔ ہنگامی خطرے میں براہ راست متعلقہ سرکاری ایمرجنسی سروس سے رابطہ کریں۔",
         ],
       },
     ],

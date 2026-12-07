@@ -24,120 +24,144 @@ const FAQ_ITEMS: FaqItem[] = [
     category: 'submission',
     questionEn: 'What is Awaaz-e-Awam?',
     questionUr: 'آوازِ عوام کیا ہے؟',
-    answerEn:
-      'Awaaz-e-Awam is an AI-assisted municipal complaint routing platform developed for Karachi. It enables citizens to describe municipal issues in everyday Roman Urdu or English and automatically connects each issue to the responsible municipal department.',
-    answerUr:
-      'آوازِ عوام کراچی کے شہریوں کے لیے مصنوعی ذہانت پر مبنی بلدیاتی شکایات کی درجہ بندی کا پلیٹ فارم ہے۔ یہ شہریوں کو روزمرہ کی رومن اردو یا انگریزی میں مسائل بیان کرنے کی سہولت دیتا ہے اور درست متعلقہ محکمے تک پہنچاتا ہے۔',
+    answerEn: "Awaaz-e-Awam is an independent academic civic complaint platform. It supports reports in Roman Urdu, Urdu and English, trained complaint classification, department-head review, officer assignment and progress tracking. It is not an official municipal service.",
+    answerUr: "آوازِ عوام ایک آزاد تعلیمی شہری شکایتی پلیٹ فارم ہے۔ اس میں رومن اردو، اردو اور انگریزی میں شکایات، تربیت یافتہ درجہ بندی، محکمانہ سربراہ کا جائزہ، افسر کی تفویض اور پیش رفت کی نگرانی شامل ہیں۔ یہ سرکاری بلدیاتی سروس نہیں ہے۔",
   },
   {
     id: 'faq-2',
     category: 'submission',
     questionEn: 'How do I submit a complaint?',
     questionUr: 'میں شکایت کیسے درج کروں؟',
-    answerEn:
-      'Click "Write Complaint", enter your contact information (kept strictly private), choose your district and locality in Karachi, and describe the civic problem in your own words. You can submit either signed in or as a guest.',
-    answerUr:
-      'مرکزی مینو میں "شکایت لکھیں" پر کلک کریں، اپنے نجی رابطے کی معلومات درج کریں، کراچی کا ضلع اور علاقہ منتخب کریں، اور اپنے الفاظ میں بلدیاتی مسئلہ بیان کریں۔ آپ اکاؤنٹ کے ساتھ یا بطور مہمان شکایت درج کر سکتے ہیں۔',
+    answerEn: "Click \"Write Complaint\", enter your contact information, capture live evidence safely, and select Add location at the exact incident site. Choose automatic area identification or GPS only and confirm the location details if needed. Enter your required home address separately and describe the issue in up to 200 words. You can submit signed in or as a guest.",
+    answerUr: "شکایت لکھیں پر کلک کریں، رابطے کی معلومات درج کریں، محفوظ طریقے سے براہ راست تصویر لیں اور مسئلے کی اصل جگہ پر مقام شامل کریں منتخب کریں۔ خودکار علاقہ شناخت یا صرف GPS منتخب کریں اور ضرورت پر مقام کی تفصیل کی تصدیق کریں۔ گھر کا لازمی پتہ الگ درج کریں اور مسئلہ ۲۰۰ الفاظ تک بیان کریں۔ اکاؤنٹ یا مہمان کے طور پر شکایت بھیج سکتے ہیں۔",
   },
   {
     id: 'faq-3',
     category: 'submission',
     questionEn: 'Do I need an account to submit a complaint?',
     questionUr: 'کیا شکایت درج کروانے کے لیے اکاؤنٹ بنانا لازمی ہے؟',
-    answerEn:
-      'No. You can submit complaints as a guest without creating an account. You will receive a private 24-digit tracking number on your receipt, which allows you to check status updates at any time from any device.',
-    answerUr:
-      'نہیں۔ آپ بغیر اکاؤنٹ بنائے بطور مہمان بھی شکایت درج کروا سکتے ہیں۔ جمع کروانے پر آپ کو ۲۴ ہندسی نجی ٹریکنگ نمبر ملے گا جس سے آپ کسی بھی وقت اور ڈیوائس پر شکایت کی صورتحال دیکھ سکتے ہیں۔',
+    answerEn: "No. Guest submission is supported. Save the private 24-digit tracking code shown on your receipt. An account lets you view your own complaint details and use eligible owner-only actions after ownership is established.",
+    answerUr: "نہیں۔ مہمان کے طور پر شکایت درج کی جا سکتی ہے۔ رسید پر ملنے والا نجی ۲۴ ہندسی ٹریکنگ کوڈ محفوظ رکھیں۔ اکاؤنٹ کے ذریعے ملکیت کی تصدیق کے بعد اپنی شکایت کی تفصیل اور اہل نجی سہولیات استعمال کر سکتے ہیں۔",
   },
   {
     id: 'faq-4',
     category: 'tracking',
     questionEn: 'How do I track my complaint?',
     questionUr: 'میں اپنی شکایت کی پیش رفت کیسے دیکھ سکتا ہوں؟',
-    answerEn:
-      'Visit the "Track Complaint" page and enter your 24-digit tracking number. The system will display the verified public status, assigned department, and official progress timeline without requiring a login.',
-    answerUr:
-      'ویب سائٹ کے مینو میں "شکایت ٹریک کریں" پر جائیں اور اپنا ۲۴ ہندسی ٹریکنگ نمبر درج کریں۔ نظام آپ کو شکایت کی موجودہ حیثیت، متعلقہ محکمہ اور پیش رفت کی تفصیلات بغیر لاگ ان دکھائے گا۔',
+    answerEn: "Open \"Track Complaint\" and enter your private 24-digit tracking code. Guest tracking shows limited progress, confirmed departments and available work deadlines. Sign in to My Complaints to view your original complaint text and eligible owner-only actions. Guest complaints can be claimed by the verified owner through the supported claim flow.",
+    answerUr: "شکایت ٹریک کریں پر اپنا نجی ۲۴ ہندسی کوڈ درج کریں۔ مہمان ٹریکنگ میں محدود پیش رفت، تصدیق شدہ محکمے اور دستیاب آخری وقت دکھتے ہیں۔ اصل متن اور اہل نجی سہولیات کے لیے لاگ ان کر کے میری شکایات دیکھیں۔ تصدیق شدہ مالک دستیاب طریقے سے مہمان شکایت اپنے اکاؤنٹ سے منسلک کر سکتا ہے۔",
   },
   {
     id: 'faq-5',
     category: 'tracking',
     questionEn: 'What is my tracking number?',
     questionUr: 'ٹریکنگ نمبر کیا ہوتا ہے؟',
-    answerEn:
-      'Your tracking number is a unique 24-digit secure code generated upon successful complaint submission. It acts as a private key that lets you look up your complaint’s public-safe progress while keeping your identity confidential.',
-    answerUr:
-      'ٹریکنگ نمبر ۲۴ ہندسوں کا ایک منفرد نجی کوڈ ہے جو شکایت کے کامیاب اندراج پر دیا جاتا ہے۔ یہ آپ کی نجی شناخت ظاہر کیے بغیر شکایت کا اسٹیٹس معلوم کرنے کے لیے استعمال ہوتا ہے۔',
+    answerEn: "Your tracking number is a private 24-digit code issued after successful submission. Treat it like a password: anyone who has it may be able to see the limited guest tracking information, but not your original complaint text or private contact details.",
+    answerUr: "ٹریکنگ نمبر کامیاب اندراج پر ملنے والا نجی ۲۴ ہندسی کوڈ ہے۔ اسے پاس ورڈ کی طرح محفوظ رکھیں۔ کوڈ رکھنے والا محدود مہمان ٹریکنگ دیکھ سکتا ہے لیکن اصل متن یا نجی رابطہ معلومات نہیں۔",
   },
   {
     id: 'faq-6',
     category: 'tracking',
     questionEn: 'What should I do if I lose my tracking number?',
     questionUr: 'اگر میرا ٹریکنگ نمبر کھو جائے تو کیا کروں؟',
-    answerEn:
-      'If you submitted the complaint using a registered citizen account, it remains permanently available in "My Complaints". For guest complaints, be sure to copy and save the tracking number upon submission, as it cannot be recovered publicly without ownership proof.',
-    answerUr:
-      'اگر آپ نے رجسٹرڈ اکاؤنٹ کے ذریعے شکایت جمع کروائی تھی تو وہ ہمیشہ "میری شکایات" کے صفحے پر محفوظ رہے گی۔ مہمان شکایت کی صورت میں تصدیقی صفحے پر موجود ٹریکنگ نمبر فوری طور پر محفوظ کر لیں کیونکہ رازداری کی وجہ سے یہ عوامی طور پر دوبارہ نہیں دکھایا جا سکتا۔',
+    answerEn: "If you submitted while signed in, check \"My Complaints\". For a guest report, keep the receipt and tracking code safe; there is no public recovery or lookup by your name or phone number.",
+    answerUr: "اگر اکاؤنٹ کے ذریعے شکایت درج کی تھی تو میری شکایات دیکھیں۔ مہمان شکایت کی رسید اور کوڈ محفوظ رکھیں؛ نام یا فون نمبر سے عوامی بازیابی یا تلاش دستیاب نہیں۔",
   },
   {
     id: 'faq-7',
     category: 'routing',
     questionEn: 'How is my complaint assigned to a department?',
     questionUr: 'میری شکایت کسی محکمے کو کیسے تفویض ہوتی ہے؟',
-    answerEn:
-      'Our trained Roman Urdu classification model reads the complete complaint, identifies the root municipal problem, and maps it to one of six Karachi authorities: KMC, KW&SC, K-Electric, SSGC, SSWMB, or SBCA. Natural emotional language or greetings do not distract the routing decision.',
-    answerUr:
-      'ہمارا خصوصی رومن اردو ماڈل پوری تحریر پڑھ کر اصل بلدیاتی مسئلے کی نشاندہی کرتا ہے اور اسے کراچی کے ۶ متعلقہ اداروں (KMC، KW&SC، کے الیکٹرک، SSGC، SSWMB، یا SBCA) میں سے درست محکمے کے سپرد کرتا ہے۔',
+    answerEn: "The trained classifier identifies municipal issues and proposes routing among six configured categories: KMC, KW&SC, K-Electric, SSGC, SSWMB and SBCA. It can make mistakes; uncertain cases may need human review before routing.",
+    answerUr: "تربیت یافتہ ماڈل بلدیاتی مسائل کی شناخت کر کے چھ مقررہ زمروں KMC، KW&SC، K-Electric، SSGC، SSWMB اور SBCA میں تفویض کی تجویز دیتا ہے۔ غلطی ممکن ہے، غیر واضح شکایت کو انسانی جائزے کی ضرورت ہو سکتی ہے۔",
   },
   {
     id: 'faq-8',
     category: 'routing',
     questionEn: 'Can a complaint be assigned to two departments?',
     questionUr: 'کیا ایک شکایت دو محکموں کو تفویض ہو سکتی ہے؟',
-    answerEn:
-      'Yes. When a citizen reports two genuinely independent municipal faults in a single submission (such as a fallen power cable and a broken road), the system assigns the case to both responsible departments with coordinated tracking.',
-    answerUr:
-      'جی ہاں۔ جب کوئی شہری ایک ہی شکایت میں دو الگ الگ بلدیاتی مسائل (مثلاً لٹکتی ہوئی بجلی کی تار اور ٹوٹی ہوئی سڑک) درج کرے، تو نظام دونوں متعلقہ اداروں کو متوازی طور پر یہ شکایت ارسال کرتا ہے۔',
+    answerEn: "Yes. Up to two independent municipal issues can be assigned to separate departments. Each department can have its own officer, deadline and work status. Related symptoms caused by one root problem may belong to one department; complex cases may need review.",
+    answerUr: "جی ہاں۔ زیادہ سے زیادہ دو الگ بلدیاتی مسائل الگ محکموں کو تفویض ہو سکتے ہیں۔ ہر محکمے کا افسر، آخری وقت اور کام کا اسٹیٹس الگ ہو سکتا ہے۔ ایک بنیادی مسئلے سے پیدا ہونے والی علامات ایک محکمے سے متعلق ہو سکتی ہیں؛ پیچیدہ شکایت جائزے میں جا سکتی ہے۔",
   },
   {
     id: 'faq-9',
     category: 'routing',
     questionEn: 'What does "Under Review" mean?',
     questionUr: '"زیرِ جائزہ" (Under Review) کا کیا مطلب ہے؟',
-    answerEn:
-      '"Under Review" indicates that the complaint requires human administrative verification. This occurs when a complaint contains complex multi-department issues (3 or more departments) or ambiguous details needing human triage before field dispatch.',
-    answerUr:
-      '"زیرِ جائزہ" کا مطلب ہے کہ شکایت کو انسانی جانچ یا تصدیق کی ضرورت ہے۔ یہ اس وقت ہوتا ہے جب شکایت ۳ یا اس سے زیادہ محکموں کے مسائل پر مشتمل ہو، تاکہ غلط تفویض سے بچا جا سکے۔',
+    answerEn: "Some reports need human review because their routing is uncertain or complex. Authorized department heads can review eligible cases and confirm up to two departments. For citizens, unconfirmed routing is shown as a neutral received status rather than a misleading department assignment.",
+    answerUr: "غیر واضح یا پیچیدہ تفویض والی شکایت انسانی جائزے میں جا سکتی ہے۔ مجاز محکمانہ سربراہ اہل شکایات کا جائزہ لے کر زیادہ سے زیادہ دو محکموں کی تصدیق کر سکتے ہیں۔ شہری کو غیر تصدیق شدہ تفویض کی جگہ شکایت موصول ہونے کا عمومی اسٹیٹس دکھایا جاتا ہے۔",
   },
   {
     id: 'faq-10',
     category: 'tracking',
     questionEn: 'How will I know if my complaint has been resolved?',
     questionUr: 'مجھے کیسے معلوم ہوگا کہ شکایت حل ہو گئی ہے؟',
-    answerEn:
-      'When the field team completes resolution work and records the official completion event, the status in your tracking timeline updates to "Resolved". If you provided an optional email, status notifications will also be sent.',
-    answerUr:
-      'جب متعلقہ محکمہ کام مکمل کر کے سرکاری ریکارڈ میں تصدیق درج کرے گا تو ٹریکنگ ٹائم لائن پر اسٹیٹس "حل شدہ" (Resolved) ہو جائے گا۔ اگر آپ نے ای میل درج کی تھی تو نوٹیفکیشن بھی موصول ہوگی۔',
+    answerEn: "An officer submits completion evidence for the department head to review. Work submitted for review is not yet verified resolution. Check the tracking status and, when signed in as the owner, available verified evidence and closure options. Separate departments may finish at different times. Email notifications are not guaranteed.",
+    answerUr: "افسر تکمیل کا ثبوت محکمانہ سربراہ کے جائزے کے لیے بھیجتا ہے۔ زیر جائزہ کام ابھی تصدیق شدہ حل نہیں ہے۔ ٹریکنگ اسٹیٹس دیکھیں اور مالک کے طور پر لاگ ان کر کے دستیاب تصدیق شدہ ثبوت اور تکمیل کے اختیارات دیکھیں۔ محکموں کے کام مختلف وقت پر مکمل ہو سکتے ہیں۔ ای میل اطلاعات کی ضمانت نہیں۔",
   },
   {
     id: 'faq-11',
     category: 'routing',
     questionEn: 'Can a complaint assigned to the wrong department be corrected?',
     questionUr: 'اگر شکایت غلط محکمے کو چلی جائے تو کیا اسے درست کیا جا سکتا ہے؟',
-    answerEn:
-      'Yes. Field staff can flag misclassified complaints from their department portal. Flagged complaints move under review, and the central administrator reviews the case to confirm and reassign the true responsible department.',
-    answerUr:
-      'جی ہاں۔ محکمے کا عملہ غلط درجہ بندی والی شکایت کو منتظم (ایڈمن) کے جائزے کے لیے بھیج سکتا ہے۔ ایڈمن جانچ کے بعد شکایت کو درست محکمے کے سپرد کر دیتا ہے۔',
+    answerEn: "Yes. An authorized department head can correct eligible routing and transfer a department's complaint scope, including certain active assignments. Existing evidence or pending review can prevent a transfer. Independent work in another department is preserved.",
+    answerUr: "جی ہاں۔ مجاز محکمانہ سربراہ اہل شکایت کی تفویض درست کر کے متعلقہ محکمانہ حصہ منتقل کر سکتا ہے، بعض جاری کام بھی۔ موجودہ ثبوت یا زیر جائزہ کارروائی منتقلی روک سکتی ہے۔ دوسرے محکمے کا الگ کام برقرار رہتا ہے۔",
   },
   {
     id: 'faq-12',
     category: 'privacy',
     questionEn: 'Is my personal information protected?',
     questionUr: 'کیا میری ذاتی معلومات محفوظ ہیں؟',
-    answerEn:
-      'Yes. Your contact information (phone number, CNIC, email, and home address) is isolated in server-side private tables protected by Supabase Row-Level Security. Municipal field officers only see the public incident location and sanitized complaint statement.',
-    answerUr:
-      'جی ہاں۔ آپ کا فون نمبر، شناختی کارڈ، ای میل اور گھر کا پتہ سرور کی سخت سیکیورٹی میں علیحدہ محفوظ کیا جاتا ہے۔ محکمے کے عملے یا پبلک ٹریکنگ پر آپ کی نجی معلومات کبھی ظاہر نہیں ہوتیں۔',
+    answerEn: "Contact details and home address are kept in private records with access controls. Staff see the incident location and sanitized complaint text needed for their work. Automated redaction may miss some information, so avoid including personal identifiers in text or photos. Guest tracking does not display original text or private contact details.",
+    answerUr: "رابطے کی معلومات اور گھر کا پتہ رسائی کے قواعد کے تحت نجی ریکارڈ میں رکھے جاتے ہیں۔ عملے کو کام کے لیے مسئلے کا مقام اور ذاتی معلومات سے صاف شدہ متن دکھایا جاتا ہے۔ خودکار فلٹر سے غلطی ہو سکتی ہے، لہٰذا متن یا تصویر میں نجی شناخت شامل نہ کریں۔ مہمان ٹریکنگ پر اصل متن یا نجی رابطے کی معلومات نہیں دکھتیں۔",
+  },
+  {
+    id: 'faq-13',
+    category: 'submission',
+    questionEn: "Why do I need GPS and a live photo?",
+    questionUr: "GPS اور براہ راست تصویر کیوں ضروری ہیں؟",
+    answerEn: "They help identify the actual incident and provide evidence for review. Use Add location only when safely at the issue site. Automatic area identification shares coordinates and IP with BigDataCloud; GPS only is available. Do not enter dangerous areas or photograph private information.",
+    answerUr: "یہ اصل مسئلے کی جگہ اور جائزے کے لیے ثبوت فراہم کرتے ہیں۔ محفوظ طور پر اصل مقام پر مقام شامل کریں منتخب کریں۔ خودکار شناخت میں GPS اور IP BigDataCloud کو بھیجے جاتے ہیں؛ صرف GPS بھی دستیاب ہے۔ خطرناک جگہ یا نجی معلومات کی تصویر سے گریز کریں۔",
+  },
+  {
+    id: 'faq-14',
+    category: 'tracking',
+    questionEn: "When does the officer deadline begin?",
+    questionUr: "افسر کا آخری وقت کب شروع ہوتا ہے؟",
+    answerEn: "The work timer starts automatically when an officer is assigned. The department head sets the deadline and may approve an extension. Tracking displays the available effective deadline for each department separately.",
+    answerUr: "افسر مقرر ہوتے ہی کام کا وقت خود شروع ہوتا ہے۔ سربراہ آخری وقت مقرر کرتا ہے اور توسیع منظور کر سکتا ہے۔ ٹریکنگ میں ہر محکمے کا دستیاب آخری وقت الگ دکھتا ہے۔",
+  },
+  {
+    id: 'faq-15',
+    category: 'tracking',
+    questionEn: "How can I report an overdue officer assignment?",
+    questionUr: "تاخیر پر افسر کی رپورٹ کیسے دوں؟",
+    answerEn: "If the assignment is still unresolved 48 hours after its effective deadline, an eligible signed-in complaint owner can select Report officer, give a rating from 1 to 5 and submit a written note to the department head. Guest tracking alone does not authorize a report.",
+    answerUr: "مؤثر آخری وقت کے ۴۸ گھنٹے بعد کام حل نہ ہو تو اہل لاگ ان شدہ مالک افسر کی رپورٹ منتخب کر کے ۱ سے ۵ ریٹنگ اور تحریری نوٹ سربراہ کو بھیج سکتا ہے۔ صرف مہمان ٹریکنگ رپورٹ کی اجازت نہیں دیتی۔",
+  },
+  {
+    id: 'faq-16',
+    category: 'routing',
+    questionEn: "What happens if an officer flags a false complaint?",
+    questionUr: "افسر شکایت کو غلط قرار دے تو کیا ہوگا؟",
+    answerEn: "A flag is not a final decision. The department head reviews it and may approve or decline it. An approved flag closes the affected complaint scope without automatically closing independent work in another department.",
+    answerUr: "نشان دہی حتمی فیصلہ نہیں۔ سربراہ جائزہ لے کر اسے منظور یا رد کر سکتا ہے۔ منظوری متعلقہ محکمانہ حصہ بند کرتی ہے، دوسرے محکمے کا الگ کام خود بخود بند نہیں ہوتا۔",
+  },
+  {
+    id: 'faq-17',
+    category: 'privacy',
+    questionEn: "Can I manage cookies and browser storage?",
+    questionUr: "کیا کوکیز اور براؤزر اسٹوریج کی ترتیبات بدل سکتا ہوں؟",
+    answerEn: "Use Cookie settings in the footer. Essential browser storage supports authentication and preferences. Advertising and analytics cookies are not used. Clearing browser data may remove local drafts and saved preferences; keep your tracking receipt separately.",
+    answerUr: "صفحے کے آخر میں کوکیز کی ترتیبات استعمال کریں۔ ضروری براؤزر اسٹوریج تصدیق اور ترجیحات کے لیے ہے۔ اشتہاری اور تجزیاتی کوکیز استعمال نہیں ہوتیں۔ براؤزر ڈیٹا صاف کرنے سے مسودے اور ترجیحات مٹ سکتی ہیں؛ رسید الگ محفوظ رکھیں۔",
+  },
+  {
+    id: 'faq-18',
+    category: 'submission',
+    questionEn: "Is this an official emergency reporting service?",
+    questionUr: "کیا یہ سرکاری ہنگامی شکایتی سروس ہے؟",
+    answerEn: "No. This independent academic platform does not guarantee official response or repairs. For immediate danger or urgent intervention, contact the appropriate official emergency service instead.",
+    answerUr: "نہیں۔ یہ آزاد تعلیمی پلیٹ فارم سرکاری کارروائی یا مرمت کی ضمانت نہیں دیتا۔ فوری خطرے یا ہنگامی مدد کے لیے متعلقہ سرکاری ایمرجنسی سروس سے رابطہ کریں۔",
   },
 ];
 
@@ -187,8 +211,8 @@ export const FaqPage: React.FC = () => {
           </h1>
           <p className="text-sm sm:text-base text-[#4A453E] max-w-2xl leading-[1.6] font-medium">
             {ur
-              ? 'شکایات درج کروانے، ٹریکنگ نمبرز، خودکار بلدیاتی تفویض اور ذاتی کوائف کے تحفظ سے متعلق اہم سوالات کے جوابات۔'
-              : 'Find answers about submitting civic complaints, guest tracking numbers, departmental assignment, and personal data protection.'}
+              ? 'شکایت کے اندراج، نجی ٹریکنگ کوڈ، محکمانہ تفویض، آخری وقت، ثبوت اور ذاتی معلومات کے تحفظ سے متعلق سوالات کے جوابات۔'
+              : 'Find answers about submitting civic complaints, private tracking codes, departmental assignment, deadlines, evidence and data protection.'}
           </p>
         </div>
 
@@ -198,6 +222,7 @@ export const FaqPage: React.FC = () => {
             <Search className={`w-5 h-5 text-[#6A625C] absolute top-1/2 -translate-y-1/2 ${isRTL ? 'right-5' : 'left-5'}`} />
             <input
               type="text"
+              aria-label={ur ? "سوال تلاش کریں" : "Search questions"}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={ur ? 'سوال یا موضوع تلاش کریں…' : 'Search questions or keywords…'}
@@ -213,6 +238,7 @@ export const FaqPage: React.FC = () => {
                 key={cat.id}
                 type="button"
                 onClick={() => setSelectedCategory(cat.id)}
+                aria-pressed={selectedCategory === cat.id}
                 className={`rounded-full px-3.5 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold transition cursor-pointer select-none ${
                   selectedCategory === cat.id
                     ? 'bg-[#681822] text-white shadow-xs'
