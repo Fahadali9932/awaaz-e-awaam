@@ -48,7 +48,7 @@ export interface HeadIndependentComplaintRow {
   district: string;
   issueTypes: string[];
   status: ComplaintStatus;
-  workOrderStatus?: 'assigned' | 'in_progress' | 'pending_review' | 'verified' | 'returned' | null;
+  workOrderStatus?: 'assigned' | 'in_progress' | 'pending_review' | 'verified' | 'returned' | 'rejected' | null;
   workOrderId?: string | null;
   assignedOfficerId?: string | null;
   assignedOfficerName?: string | null;
