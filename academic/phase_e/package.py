@@ -35,9 +35,13 @@ def main():
     require(hashlib.sha256((temp/"phase-d"/"lab.pcap").read_bytes()).hexdigest()==d["pcap_sha256"],"PCAP integrity")
     require(d["capture_plaintext_secret_screen"]=="passed","capture privacy")
     for summary in (a,b,c,d):require(summary["deployment"] is False,"deployment flag")
-    shutil.copytree(DOC,out/"documentation")
+    shutil.copytree(DOC,out/"docs/academic")
+    (out/"docs/ml").mkdir()
+    for name in ("00_BASELINE_AND_GAPS.md","03_DATASET_PROVENANCE_AND_PRIVACY.md","04_SPLIT_LEAKAGE_AUDIT.md","05_MODEL_EXPERIMENTS_AND_METRICS.md"):
+        shutil.copy2(ROOT/"docs/ml"/name,out/"docs/ml"/name)
     for phase in ("a","b","c","d"):
-        shutil.copy2(ROOT/"academic"/("phase_"+phase)/"README.md",out/("phase-"+phase+"-method.md"))
+        dest=out/"academic"/("phase_"+phase);dest.mkdir(parents=True)
+        shutil.copy2(ROOT/"academic"/("phase_"+phase)/"README.md",dest/"README.md")
     for source,allowed in [("phase-a-evidence",{".json",".dot",".svg"}),("phase-b",{".json"}),("phase-c",{".json",".txt",".out",".log"}),("phase-d",{".json",".txt",".csv",".pcap"})]:
         dest=out/source;dest.mkdir()
         for f in (temp/source).iterdir():
