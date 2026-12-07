@@ -102,6 +102,20 @@ export const ComplaintTracker: React.FC = () => {
     setTrackingNumber(formatTrackingNumber(input));
   };
 
+  useEffect(() => {
+    const digits = trackingNumber.replace(/\D/g, '');
+    if (!record?.found || digits.length !== 24) return;
+    let active = true;
+    const timer = setInterval(async () => {
+      if (inFlight.current || document.visibilityState === 'hidden') return;
+      inFlight.current = true;
+      try { const fresh = await complaintService.trackGuestComplaint(digits); if (active && fresh.found) setRecord(fresh); }
+      catch { /* Preserve the last confirmed snapshot on transient failures. */ }
+      finally { inFlight.current = false; }
+    }, 30000);
+    return () => { active = false; clearInterval(timer); };
+  }, [record?.found, trackingNumber]);
+
   const stage = record ? getTrackingStage(record) : 'received';
   const copy = stage === 'in_progress' && record?.public_work?.length
     ? { title: ur ? 'فیلڈ افسر کو تفویض' : 'Assigned to field officer', explanation: ur ? 'محکمے نے شکایت فیلڈ افسر کو تفویض کر دی ہے۔' : 'The department has assigned the complaint to a field officer.', next: ur ? 'تصدیق شدہ پیش رفت یہاں دکھائی جائے گی۔' : 'The department will confirm completion after reviewing the evidence.' }
