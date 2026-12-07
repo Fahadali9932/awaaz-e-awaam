@@ -40,6 +40,20 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION app_private.v42_release_scope(uuid,uuid,text,uuid,text,text) FROM PUBLIC,anon,authenticated,service_role;
 
+-- Prevent legacy assignment RPCs from silently reopening a scope closed by an approved false complaint.
+CREATE OR REPLACE FUNCTION app_private.v42_guard_closed_scope() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $
+BEGIN
+ IF EXISTS(SELECT 1 FROM app_private.v42_released_work_scopes x
+ WHERE x.complaint_id=NEW.complaint_id AND x.department_id=NEW.department_id AND x.action='false_complaint')
+ THEN RAISE EXCEPTION 'This complaint scope was closed by supervisor review' USING ERRCODE='23514'; END IF;
+ RETURN NEW;
+END $;
+REVOKE ALL ON FUNCTION app_private.v42_guard_closed_scope() FROM PUBLIC,anon,authenticated,service_role;
+DROP TRIGGER IF EXISTS z_v42_guard_closed_scope ON public.department_work_order_reports;
+CREATE TRIGGER z_v42_guard_closed_scope BEFORE INSERT OR UPDATE ON public.department_work_order_reports FOR EACH ROW EXECUTE FUNCTION app_private.v42_guard_closed_scope();
+
+
 CREATE OR REPLACE FUNCTION public.v42_hod_transfer_complaint(p_complaint uuid,p_source text,p_target text,p_reason text) RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
 DECLARE actor uuid:=app_private.v38_require_head(p_source); c public.complaints%ROWTYPE; old_labels text[]; labels text[]; order_row record; next_status text;
@@ -58,6 +72,7 @@ BEGIN
  OR EXISTS(SELECT 1 FROM app_private.v40_false_complaint_flags f WHERE f.complaint_id=c.id AND f.department_id=p_source AND f.status='pending')
  OR EXISTS(SELECT 1 FROM public.department_work_orders o WHERE o.department_id=p_target AND o.anchor_complaint_id=c.id)
  OR EXISTS(SELECT 1 FROM public.department_work_order_reports r WHERE r.complaint_id=c.id AND r.department_id=p_target)
+ OR EXISTS(SELECT 1 FROM app_private.v42_released_work_scopes x WHERE x.complaint_id=c.id AND x.department_id=p_target AND x.action='false_complaint')
  THEN RAISE EXCEPTION 'Scope not eligible for transfer'; END IF;
  SELECT array_agg(CASE WHEN x=p_source THEN p_target ELSE x END ORDER BY ord) INTO labels FROM unnest(old_labels) WITH ORDINALITY AS u(x,ord);
  IF cardinality(labels) NOT BETWEEN 1 AND 2 OR EXISTS(SELECT 1 FROM unnest(labels) x WHERE x IS NULL) THEN RAISE EXCEPTION 'Invalid routing state'; END IF;
