@@ -1028,7 +1028,10 @@ export const SimplifiedComplaintContainer: React.FC = () => {
                   }}
                   className="mx-auto max-w-2xl space-y-5 text-start"
                 >
-                  {areaLookupState !== 'resolved' && areaLookupState !== 'loading' && <>
+                  <IncidentPinPicker
+                    value={incidentPin}
+                    allowAreaLookup
+                    locationFields={<>
                   <div>
                     <KarachiAreaCombobox
                       id="locality"
@@ -1097,10 +1100,7 @@ export const SimplifiedComplaintContainer: React.FC = () => {
                     <p className="mt-2 text-xs text-[#6B6864]">{copy.streetHelp}</p>
                   </Field>
 
-                  </>}
-                  <IncidentPinPicker
-                    value={incidentPin}
-                    allowAreaLookup
+                    </>}
                     onChange={(pin, identifyArea) => {
                       const generation = ++lookupGeneration.current;
                       setIncidentPin(pin);
@@ -1111,7 +1111,7 @@ export const SimplifiedComplaintContainer: React.FC = () => {
                       void resolveCurrentIncidentArea(pin.latitude, pin.longitude).then((resolved) => {
                         if (generation !== lookupGeneration.current) return;
                         if (resolved) {
-                          updateLocation({ ...resolved, isDistrictAutoResolved: true, districtNeedsConfirmation: false });
+                          updateLocation({ ...resolved, publicLocation: formData.location.publicLocation.trim() || resolved.publicLocation, isDistrictAutoResolved: true, districtNeedsConfirmation: false });
                           setAreaLookupState('resolved');
                         } else {
                           setAreaLookupState('fallback');
@@ -1124,6 +1124,8 @@ export const SimplifiedComplaintContainer: React.FC = () => {
                   {areaLookupState === 'loading' && <p role="status" className="text-sm">{ur ? 'علاقہ معلوم کیا جا رہا ہے۔' : 'Identifying the incident area…'}</p>}
                   {areaLookupState === 'resolved' && <p role="status" className="text-sm font-semibold">{formData.location.locality} · {formData.location.district}</p>}
                   {areaLookupState === 'fallback' && <p role="status" className="text-sm">{ur ? 'علاقہ خودکار طور پر معلوم نہیں ہو سکا۔ براہ کرم علاقے اور ضلع کی تصدیق کریں۔' : 'Area could not be identified automatically. Please confirm the area and district.'}</p>}
+                  {incidentPin && areaLookupState !== 'loading' && areaLookupState !== 'resolved' && <p className="text-sm">{formData.location.publicLocation || formData.location.locality || (ur ? 'مقام کی تفصیل کے لیے مقام تبدیل کریں۔' : 'Use Update location to enter the exact site details.')}{formData.location.district ? ` · ${formData.location.district}` : ''}</p>}
+                  {(errors.locality || errors.district || errors.publicLocation) && <p role="alert" className="text-xs font-semibold text-[#B4233E]">{ur ? 'مقام کی تفصیل مکمل کرنے کے لیے مقام شامل کریں یا تبدیل کریں۔' : 'Open Add location or Update location to complete the required site details.'}</p>}
 
                   <Field htmlFor="applicantAddress" label={copy.address} required error={errors.applicantAddress}>
                     <div className="relative">
