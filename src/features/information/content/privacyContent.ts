@@ -12,35 +12,35 @@ export const privacyContent: InfoDocumentContent = {
         id: 'information-you-share',
         title: 'Information You Share',
         paragraphs: [
-          'When drafting a complaint, you may provide a name, Pakistani phone number, Karachi district, locality landmark, and a description of the public-service issue (up to 200 words). These fields are collected to structure a clear, readable civic grievance and assist in identifying the proper service category.',
+          "Complaint submission collects your name, Pakistani mobile number, optional email, required home address, complaint description (up to 200 words), incident location and live camera evidence. The exact incident GPS location is different from your home address unless the issue is at home. Account and complaint records also include status, timestamps and ownership information.",
         ],
       },
       {
         id: 'how-we-use-information',
         title: 'How We Use Information',
         paragraphs: [
-          'The information you provide is processed to demonstrate automated complaint classification across civic categories such as electricity, water, sanitation, and gas. We do not sell, rent, or distribute your personal details to commercial advertising networks, data brokers, or third parties.',
+          "We use information to validate the report, classify up to two independent issues, route and review complaints, track work and deadlines, verify evidence and handle citizen feedback. Contact details and home address are kept in private records. Department staff receive the incident location and sanitized complaint content needed for their work. Automated redaction is designed to remove personal identifiers but is not infallible; avoid placing sensitive information in the description or photograph.",
         ],
       },
       {
         id: 'storage-and-privacy',
         title: 'Storage and Privacy',
         paragraphs: [
-          'Submitted complaints and account information are stored in a protected database. Limited draft data may remain in browser session storage. Essential browser storage supports authentication, language and cookie preferences. Cookie preferences are remembered for up to 180 days. We do not use analytics, advertising or tracking cookies. You can review cookie settings in the footer.',
+          "Submitted records are stored using Supabase with access controls. Signed-in owners may view their submitted complaint text; guest tracking exposes limited status and confirmed department information, not the original text or contact details. Keep tracking codes private. Limited draft data may remain in browser session storage. Essential browser storage supports authentication, language and preferences. Cookie choices are remembered for up to 180 days; advertising and analytics cookies are not used. Review preferences in the footer.",
         ],
       },
       {
         id: 'third-party-services',
         title: 'Third-Party Services',
         paragraphs: [
-          'We load typography from Google Fonts so the platform renders cleanly in both English and Urdu. Google receives standard network requests from your browser to serve those font files. We do not incorporate social media trackers, external analytics suites, or behavioral tracking scripts.',
+          "Cloudflare hosts the website and Supabase provides database, authentication and storage services. If you choose automatic area identification, BigDataCloud receives GPS coordinates and your internet IP to identify the area. You may choose GPS only instead. Google Fonts, where loaded, receive ordinary browser network requests. We do not use advertising or analytics cookies.",
         ],
       },
       {
         id: 'questions-and-updates',
         title: 'Questions and Updates',
         paragraphs: [
-          'As an academic project at Greenwich University in Karachi, inquiries regarding this policy can be shared through authorized institutional academic channels. This academic platform is not an official municipal complaint system. We will update this policy as data handling changes.',
+          "For privacy concerns use the institutional project channels described on Contact Us. Do not share tracking codes, passwords or personal records publicly. This independent academic project is not an official municipal complaint system. No fixed record-deletion timetable is represented here; this policy may be updated as data handling changes.",
         ],
       },
     ],
@@ -56,35 +56,35 @@ export const privacyContent: InfoDocumentContent = {
         id: 'information-you-share',
         title: 'معلومات جو آپ فراہم کرتے ہیں',
         paragraphs: [
-          'شکایت کے اندراج کے دوران آپ اپنا نام، پاکستانی فون نمبر، کراچی کا متعلقہ ضلع، علاقائی پتہ اور مسئلے کی تفصیل (۲۰۰ الفاظ تک) درج کر سکتے ہیں۔ یہ معلومات شکایت کو واضح شکل دینے اور متعلقہ بلدیاتی شعبے کی شناخت کے لیے جمع کی جاتی ہیں۔',
+          "شکایت درج کرتے وقت نام، پاکستانی موبائل نمبر، اختیاری ای میل، لازمی گھر کا پتہ، زیادہ سے زیادہ ۲۰۰ الفاظ میں تفصیل، مسئلے کا مقام اور براہ راست کیمرے سے ثبوت لیا جاتا ہے۔ مسئلے کا درست GPS مقام گھر کے پتے سے الگ ہے، سوائے اس صورت کے جب مسئلہ گھر پر ہو۔ اکاؤنٹ اور شکایت میں اسٹیٹس، اوقات اور ملکیت کا ریکارڈ بھی شامل ہے۔",
         ],
       },
       {
         id: 'how-we-use-information',
         title: 'معلومات کا استعمال',
         paragraphs: [
-          'فراہم کردہ معلومات بجلی، پانی، گیس اور نکاسی آب جیسے عوامی شعبوں میں شکایات کی خودکار درجہ بندی کے لیے استعمال ہوتی ہے۔ ہم آپ کی ذاتی معلومات کسی اشتہاری کمپنی یا تیسرے فریق کو فروخت یا فراہم نہیں کرتے۔',
+          "معلومات شکایت کی تصدیق، زیادہ سے زیادہ دو الگ مسائل کی درجہ بندی، محکمانہ تفویض، جائزے، آخری وقت، ثبوت اور شہری رائے کے لیے استعمال ہوتی ہیں۔ رابطے کی تفصیلات اور گھر کا پتہ نجی ریکارڈ میں رکھے جاتے ہیں۔ محکمانہ عملے کو کام کے لیے ضروری مسئلے کا مقام اور ذاتی معلومات سے صاف شدہ متن دکھایا جاتا ہے۔ خودکار رازداری فلٹر سے غلطی ہو سکتی ہے، اس لیے متن اور تصویر میں حساس معلومات شامل نہ کریں۔",
         ],
       },
       {
         id: 'storage-and-privacy',
         title: 'ڈیٹا کا ذخیرہ اور رازداری',
         paragraphs: [
-          'جمع شدہ شکایات اور اکاؤنٹ کی معلومات محفوظ ڈیٹا بیس میں رکھی جاتی ہیں۔ مسودے کی محدود معلومات براؤزر سیشن میں رہ سکتی ہیں۔ ضروری براؤزر اسٹوریج تصدیق، زبان اور کوکیز کی ترجیحات کے لیے استعمال ہوتی ہے۔ کوکیز کی ترجیحات زیادہ سے زیادہ ۱۸۰ دن محفوظ رہتی ہیں۔ ہم تجزیاتی، اشتہاری یا ٹریکنگ کوکیز استعمال نہیں کرتے۔ آپ صفحے کے آخر سے کوکیز کی ترتیبات دیکھ سکتے ہیں۔',
+          "ریکارڈ Supabase کے رسائی کنٹرول کے تحت محفوظ ہوتے ہیں۔ لاگ ان شدہ مالک اپنی شکایت کا اصل متن دیکھ سکتا ہے؛ مہمان ٹریکنگ پر صرف محدود اسٹیٹس اور تصدیق شدہ محکمہ دکھایا جاتا ہے، اصل متن یا رابطہ معلومات نہیں۔ ٹریکنگ کوڈ نجی رکھیں۔ محدود مسودہ براؤزر سیشن میں رہ سکتا ہے۔ ضروری اسٹوریج تصدیق، زبان اور ترجیحات کے لیے ہے۔ کوکیز کی ترجیحات ۱۸۰ دن تک محفوظ رہتی ہیں؛ اشتہاری یا تجزیاتی کوکیز استعمال نہیں ہوتیں۔ نیچے سے ترتیبات دیکھیں۔",
         ],
       },
       {
         id: 'third-party-services',
         title: 'بیرونی خدمات',
         paragraphs: [
-          'اردو اور انگریزی کی خوبصورت نمائش کے لیے گوگل فونٹس استعمال کیے جاتے ہیں۔ اس دوران براؤزر گوگل کو فونٹس ڈاؤن لوڈ کرنے کی معیاری درخواست بھیجتا ہے۔ ویب سائٹ پر کوئی سوشل میڈیا ٹریکر یا اشتہاری کوڈ شامل نہیں ہے۔',
+          "Cloudflare ویب سائٹ کی ہوسٹنگ اور Supabase ڈیٹا بیس، تصدیق اور اسٹوریج فراہم کرتے ہیں۔ خودکار علاقہ شناخت منتخب کرنے پر BigDataCloud کو GPS مقام اور انٹرنیٹ IP ملتا ہے۔ آپ صرف GPS بھی منتخب کر سکتے ہیں۔ جہاں Google Fonts لوڈ ہوں وہاں براؤزر عام نیٹ ورک درخواست بھیجتا ہے۔ اشتہاری یا تجزیاتی کوکیز استعمال نہیں ہوتیں۔",
         ],
       },
       {
         id: 'questions-and-updates',
         title: 'سوالات اور ترامیم',
         paragraphs: [
-          'گرین وچ یونیورسٹی کے تعلیمی منصوبے کے تحت پالیسی سے متعلق سوالات تعلیمی ذرائع کے ذریعے پوچھے جا سکتے ہیں۔ یہ تعلیمی پلیٹ فارم سرکاری بلدیاتی شکایتی نظام نہیں ہے۔ ڈیٹا کے استعمال میں تبدیلی کی صورت میں یہ پالیسی اپ ڈیٹ کی جائے گی۔',
+          "رازداری کے سوالات کے لیے رابطے کے صفحے پر بیان کردہ تعلیمی ذرائع استعمال کریں۔ ٹریکنگ کوڈ، پاس ورڈ یا ذاتی ریکارڈ عوامی طور پر شیئر نہ کریں۔ یہ آزاد تعلیمی منصوبہ سرکاری شکایتی نظام نہیں۔ ریکارڈ حذف کرنے کی کوئی مقررہ مدت یہاں بیان نہیں کی گئی۔ معلومات کے استعمال میں تبدیلی پر پالیسی اپ ڈیٹ ہو سکتی ہے۔",
         ],
       },
     ],
