@@ -3,6 +3,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { ParallaxComplaintList, type ParallaxComplaintItem } from './ParallaxComplaintList';
 import { ImageLightbox } from './ImageLightbox';
+import { KARACHI_DEPARTMENTS } from '../../../../mocks/complaints';
 import { type HeadIndependentComplaintRow } from '../../../../services/CaseOperationsService';
 import { type DepartmentOfficer, type CandidateWorkOrderMatch } from '../../services/fieldOperations';
 import { MapPin, CheckCircle2, X, Search, AlertTriangle, ArrowLeft, Send, Clock } from 'lucide-react';
@@ -76,6 +77,7 @@ export interface HodComplaintsViewProps {
     instructions: string,
     attachToOrderId?: string
   ) => Promise<void>;
+  onTransferComplaint?: (complaintId: string, target: string, reason: string) => Promise<void>;
   onFindCandidates?: (lat: number, lng: number, issueTypes: string[]) => Promise<CandidateWorkOrderMatch[]>;
   isLoading?: boolean;
 }
@@ -96,11 +98,13 @@ export interface HodComplaintsViewProps {
  *   7. Direct dispatch confirmation.
  */
 export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
+  departmentId,
   departmentCode,
   complaints,
   officers,
   onRejectComplaint,
   onAssignComplaint,
+  onTransferComplaint,
   onFindCandidates,
   isLoading = false,
 }) => {
@@ -113,6 +117,13 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
   const [isRejectOpen, setIsRejectOpen] = useState(false);
   const [rejectReason, setRejectReason] = useState('');
   const [isSubmittingReject, setIsSubmittingReject] = useState(false);
+  const [transferOpen, setTransferOpen] = useState(false);
+  const [transferTarget, setTransferTarget] = useState('');
+  const [transferReason, setTransferReason] = useState('');
+  const [transferError, setTransferError] = useState('');
+  const [transferNotice, setTransferNotice] = useState(false);
+  const [transferBusy, setTransferBusy] = useState(false);
+  const transferInFlight = useRef(false);
 
   // Dedicated Assignment View State
   const [isAssignOpen, setIsAssignOpen] = useState(false);
@@ -226,6 +237,16 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
         console.warn('Candidate advisory search error:', err);
       }
     }
+  };
+
+  const handleTransfer = async () => {
+    if (!activeComplaint || !onTransferComplaint || !transferTarget || transferReason.trim().length < 5 || transferInFlight.current) return;
+    transferInFlight.current = true; setTransferBusy(true); setTransferError('');
+    try {
+      await onTransferComplaint(activeComplaint.id, transferTarget, transferReason.trim());
+      setTransferOpen(false); setSelectedComplaintId(null); setTransferNotice(true);
+    } catch { setTransferError('Transfer not confirmed. Check the destination and ensure no work order has been dispatched.'); }
+    finally { transferInFlight.current = false; setTransferBusy(false); }
   };
 
   const handleConfirmReject = async () => {
@@ -941,6 +962,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
               </div>
             )}
 
+            {activeComplaint.status === 'under_review' && <strong style={{ fontSize: 18, fontWeight: 900 }}>NEEDS REVIEW</strong>}
             {/* 5. Reject & Accept Controls */}
             <div
               style={{
@@ -952,6 +974,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
                 borderTop: '1px solid var(--v20-glass-border)',
               }}
             >
+              {onTransferComplaint && !activeComplaint.workOrderId && ['submitted','assigned','accepted'].includes(activeComplaint.status) && <button type="button" className="v19-nav-tab" onClick={() => { setTransferTarget(''); setTransferReason(''); setTransferError(''); setTransferOpen(true); }}>Transfer complaint</button>}
               <button
                 type="button"
                 className="v19-nav-tab"
@@ -996,6 +1019,20 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
         />
       )}
 
+      {transferOpen && <div className="v19-lightbox-backdrop" role="dialog" aria-modal="true" aria-label="Transfer complaint">
+        <div className="v19-glass-card" style={{ padding: 24, width: '100%', maxWidth: 480, display: 'grid', gap: 12 }}>
+          <h3>Transfer complaint</h3>
+          <label>Destination department<select value={transferTarget} disabled={transferBusy} onChange={e => setTransferTarget(e.target.value)} style={{ display: 'block', width: '100%' }}>
+            <option value="">Select department</option>
+            {Object.values(KARACHI_DEPARTMENTS).filter(d => d.id !== departmentId).map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
+          </select></label>
+          <label>Reason<textarea value={transferReason} maxLength={500} disabled={transferBusy} onChange={e => setTransferReason(e.target.value)} style={{ display: 'block', width: '100%' }} /></label>
+          {transferError && <p role="alert">{transferError}</p>}
+          <button type="button" className="v19-nav-tab" disabled={transferBusy || !transferTarget || transferReason.trim().length < 5} onClick={() => void handleTransfer()}>Confirm transfer</button>
+          <button type="button" disabled={transferBusy} onClick={() => setTransferOpen(false)}>Cancel</button>
+        </div>
+      </div>}
+      {transferNotice && <div className="v19-lightbox-backdrop" role="dialog" aria-modal="true" aria-label="Transfer confirmed"><div className="v19-glass-card" style={{ padding: 24 }}><h3>Complaint transferred successfully.</h3><button type="button" onClick={() => setTransferNotice(false)}>Close</button></div></div>}
       {/* Rejection Reason Modal */}
       {isRejectOpen && (
         <div className="v19-lightbox-backdrop" role="dialog" aria-modal="true" aria-label="Reject complaint">
