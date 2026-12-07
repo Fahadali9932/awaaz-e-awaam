@@ -4,8 +4,8 @@ CREATE OR REPLACE FUNCTION app_private.v38_require_head(p_department text) RETUR
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path='' AS $$
 DECLARE actor uuid:=auth.uid();
 BEGIN
- IF actor IS NULL OR auth.jwt()->>'aal' IS DISTINCT FROM 'aal2'
- OR NOT public.v16_staff_operational_access(actor,p_department,'head')
+ IF actor IS NULL OR p_department IS NULL OR auth.jwt()->>'aal' IS DISTINCT FROM 'aal2'
+ OR NOT coalesce(public.v16_staff_operational_access(actor,p_department,'head'),false)
  OR NOT EXISTS(SELECT 1 FROM auth.sessions s WHERE s.user_id=actor AND s.id::text=auth.jwt()->>'session_id' AND s.aal::text='aal2' AND (s.not_after IS NULL OR s.not_after>now()))
  THEN RAISE EXCEPTION 'Head authorization required' USING ERRCODE='42501'; END IF;
  RETURN actor;
