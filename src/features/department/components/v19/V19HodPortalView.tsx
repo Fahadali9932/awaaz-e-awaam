@@ -64,6 +64,7 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
   const [proofs, setProofs] = useState<Record<string, DepartmentProof>>({});
   const [isLoading, setIsLoading] = useState(true);
   const [reloadKey, setReloadKey] = useState(0);
+  useEffect(() => { if (isLocalFieldDemo()) return; const timer = setInterval(() => setReloadKey(n => n + 1), 15000); return () => clearInterval(timer); }, []);
   const [currentTime,setCurrentTime] = useState<number>(() => Date.now());
   useEffect(() => { const timer = setInterval(() => setCurrentTime(Date.now()), 30000); return () => clearInterval(timer); }, []);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -129,7 +130,7 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
   ).length;
 
   const overdueOrders = orders.filter((o) => {
-    if (o.status === 'verified') return false;
+    if (['verified','rejected','pending_review'].includes(o.status)) return false;
     const dueTime = new Date(o.effective_deadline_at || o.due_at).getTime();
     return Number.isFinite(dueTime) && dueTime < currentTime;
   });
