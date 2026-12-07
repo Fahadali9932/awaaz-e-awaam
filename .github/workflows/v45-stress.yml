@@ -1,0 +1,61 @@
+name: V45 Sindh Roman Urdu stress test
+on:
+  pull_request:
+    branches: [main]
+    paths: ['tools/ai_factory/v45/**', '.github/workflows/v45-stress.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: v45-stress-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  stress:
+    if: github.event_name == 'pull_request' && github.head_ref == 'experiment/v45-sindh-stress' || github.event_name == 'workflow_dispatch' && github.ref_name == 'experiment/v45-sindh-stress'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    env:
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          name: v44-isolated-experiment
+          path: ${{ runner.temp }}/v44
+          run-id: '47807646542'
+          github-token: ${{ github.token }}
+      - name: Install pinned inference dependencies
+        run: python -m pip install numpy==1.26.4 scipy==1.13.1 scikit-learn==1.5.2 joblib==1.4.2 threadpoolctl==3.5.0
+      - name: Generate and freeze 136000 unique Roman Urdu cases
+        run: python tools/ai_factory/v45/generate.py --prior "$RUNNER_TEMP/v44" --out "$RUNNER_TEMP/v45"
+      - name: Evaluate frozen V44 candidate
+        run: python tools/ai_factory/v45/candidate.py --prior "$RUNNER_TEMP/v44" --out "$RUNNER_TEMP/v45"
+      - name: Evaluate frozen production Run004 artifact
+        run: node tools/ai_factory/v45/baseline.mjs "$RUNNER_TEMP/v45"
+      - name: Produce comparable model report
+        run: python tools/ai_factory/v45/report.py --out "$RUNNER_TEMP/v45"
+      - name: Archive benchmark, predictions and metrics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v45-sindh-stress-evidence
+          path: ${{ runner.temp }}/v45/
+          retention-days: 30
+          if-no-files-found: warn
+      - name: Assert live model artifact unchanged
+        if: always()
+        run: |
+          test "$(git hash-object supabase/functions/submit-classified-complaint/v11_model.json)" = 4c850fd5c7339b38c6c7a6bd202557a3c0277c86
+          test "$(git hash-object src/models/v11_candidate_model.json)" = 4c850fd5c7339b38c6c7a6bd202557a3c0277c86
