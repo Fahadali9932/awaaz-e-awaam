@@ -143,6 +143,7 @@ describe('AWAAZ-E-AWAM — Citizen Portal Camera & Location Refinement', () => {
       await screen.findByRole('heading', { level: 2, name: /tell us where/i });
       const addBtn = screen.getByRole('button', { name: /add location/i });
       fireEvent.click(addBtn);
+      fireEvent.click(screen.getByRole('button', { name: /^(Confirm and add location|مقام کی تصدیق کریں)$/i }));
 
       // Verify confirmation badge appears
       await waitFor(() => {
