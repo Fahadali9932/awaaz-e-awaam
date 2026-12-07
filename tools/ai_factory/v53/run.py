@@ -6,7 +6,7 @@ import numpy as np
 import joblib
 BASE=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(BASE/"v52"));sys.path.insert(0,str(BASE/"v51"))
-from components import BIO,Heads,HEADS,label,items,focus_items,train_records,sfeatures,chunks
+from components import BIO,Heads,HEADS,label,items,focus_items,train_records,sfeatures,chunks,stable_proba
 from adaptive_train import TraceModel,span_features,baseline_model,evaluate,as_prediction,read,BalancedCandidate,Candidate
 from contracts import from_annotated,Partition,State,Relation,Graph,Issue,Decision,route
 from extractor import entities
@@ -74,7 +74,7 @@ class Integrated:
         newx=self.heads.h.transform(sfeatures(s) for s in ts);probs={};models={}
         for k in HEADS:
             m=self.heads.m[k] if k in self.selected else self.base.heads[k]
-            models[k]=m;probs[k]=m.predict_proba(newx if k in self.selected else oldx)
+            models[k]=m;probs[k]=stable_proba(m,newx if k in self.selected else oldx)
         issues=[];root=None
         for j,(a,b) in enumerate(spans):
             def top(k):
