@@ -94,6 +94,8 @@ def main():
             (out/"listeners.txt").write_text(listeners)
             results=[]
             for role in ("client1","client2"):
+                ip(role,"neigh","flush","dev","lab0")
+                ip("server","neigh","flush","dev","lab0")
                 ping=run(*ns(role,"ping","-c","2","-W","2",IPS["server"]))
                 (out/(role+"-ping.txt")).write_text(ping)
                 raw=run(*unpriv(role,HERE/"client.py","--cert",cert,"--token-file",tokenfile,"--client",IPS[role]),env=env,cwd=ROOT)
@@ -101,7 +103,10 @@ def main():
                 assert {r["worker_pid"] for r in result["requests"]}<=set(info["workers"])
                 results.append(result)
             assert {r["worker_pid"] for c in results for r in c["requests"]}==set(info["workers"])
+            print("PHASE_D_CLIENT_CHECKS",json.dumps({"successful_requests":sum(len(c["requests"]) for c in results),"checks":[c["checks"] for c in results]}),flush=True)
             stop(service);service=None
+            # Packet delivery to libpcap can be buffered even with -U; drain before stop.
+            time.sleep(1.5)
             capture.send_signal(signal.SIGINT)
             _,err=capture.communicate(timeout=15)
             if capture.returncode!=0:raise RuntimeError("capture failed")
@@ -117,13 +122,14 @@ def main():
                 if filter_expr:cmd+=["-Y",filter_expr]
                 return [x for x in run(*cmd).splitlines() if x.strip()]
             counts={label:len(packets(filt)) for label,filt in {
-              "all":"","arp":"arp","icmp":"icmp","tcp":"tcp","syn":"tcp.flags.syn==1 && tcp.flags.ack==0","tls_client_hello":"tls.handshake.type==1","tls_server_hello":"tls.handshake.type==2","tls_application_data":"tls.record.content_type==23"}.items()}
-            assert all(counts[k]>0 for k in counts)
+              "all":"","arp":"arp","icmp":"icmp","tcp":"tcp","syn":"tcp.flags.syn==1 && tcp.flags.ack==0","tls_client_hello":"tls.handshake.type==1","tls_server_hello":"tls.handshake.type==2","tls_application_data":"tls.record.content_type==23 || tls.record.opaque_type==23"}.items()}
+            print("PHASE_D_PACKET_COUNTS",json.dumps(counts),flush=True)
+            assert all(counts[k]>0 for k in counts),counts
             src=set(packets("ip","ip.src"));dst=set(packets("ip","ip.dst"))
             assert src|dst==set(IPS.values()),(src,dst)
             for role in ("client1","client2"):
                 assert packets("ip.src=="+IPS[role]+" && tls.handshake.type==1")
-                assert packets("ip.dst=="+IPS[role]+" && tls.record.content_type==23")
+                assert packets("ip.dst=="+IPS[role]+" && (tls.record.content_type==23 || tls.record.opaque_type==23)")
             table=run("tshark","-n","-r",str(pcap),"-d","tcp.port==8443,tls","-T","fields","-E","header=y","-E","separator=,","-e","frame.number","-e","frame.time_relative","-e","ip.src","-e","ip.dst","-e","tcp.srcport","-e","tcp.dstport","-e","_ws.col.Protocol","-e","frame.len")
             (out/"packet-metadata.csv").write_text(table)
             summary={"address_plan":IPS,"subnet":"10.77.0.0/24","switch":"isolated Linux bridge, no uplink or IP","transport":"HTTPS with certificate and IP validation","server_port":8443,"worker_pids":info["workers"],"clients":results,"successful_classifications":sum(len(r["requests"]) for r in results),"parity_mismatches":0,"network_security_checks_per_client":len(results[0]["checks"]),"no_default_route":True,"pcap_sha256":hashlib.sha256(data).hexdigest(),"packet_counts":counts,"capture_plaintext_secret_screen":"passed","deployment":False}
