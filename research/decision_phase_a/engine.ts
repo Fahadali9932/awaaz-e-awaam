@@ -145,10 +145,12 @@ export function decidePhaseA(input: string, artifact: V11ModelArtifact): Decisio
     const historical=evidence.filter(e=>e.source==="whole"&&e.status==="resolved");
     const resolvedProof=historicalTarget!==null&&!p.needsReview&&original.length>0&&historical.length>0
       && historical.some(e=>e.department===historicalTarget)
-      && historical.every(e=>!original.includes(e.department)&&explicitCompletedRepair(text.slice(e.start,e.end)))
+      && historical.every(e=>!original.includes(e.department)&&!/^\s*[?؟]/u.test(text.slice(e.end))&&explicitCompletedRepair(text.slice(e.start,e.end))
+        && !historical.some(other=>other.department!==e.department&&other.start===e.start&&other.end===e.end))
       && !ambiguousWaterPower(text,p)&&!ambiguousLandmarkAsset(p)&&!ambiguousIncompleteSecondary(text,p)
       && !unresolvedSegment;
     const seedDepartments=resolvedProof?original:baselineDepartments;
+    if(/\b(?:alag\s+se|is\s+ke\s+ilawa|separately|in\s+addition|another\s+(?:issue|problem)(?:\s+is)?|independently)\W*$/iu.test(text))return finish("review","DANGLING_INDEPENDENCE",proposed);
     if(proposed.length>2||p.departments.length>2)return finish("review","DEPARTMENT_CAP",proposed);
     if(base.state==="review")return finish("review",base.reason,proposed);
     if(base.state==="ask"&&!resolvedProof)return finish("ask",base.question.id,proposed);
