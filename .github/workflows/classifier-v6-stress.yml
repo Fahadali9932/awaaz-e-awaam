@@ -1,0 +1,44 @@
+name: V6 compositional stress regression
+on:
+  push:
+    branches: [classifier/v6-compositional-engine]
+    paths: ['research/decision_v6/**','.github/workflows/classifier-v6-stress.yml']
+permissions:
+  contents: read
+concurrency:
+  group: v6-stress
+  cancel-in-progress: true
+jobs:
+  stress:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: '2.2.12'
+      - name: Verify frozen prior phases and production
+        run: |
+          git diff --exit-code 58d8ab96b19e2c7b7e2f4970e51b9098d46dbeb2 HEAD -- research/decision_v5 research/decision_phase_a research/decision_phase_b src supabase public academic package.json package-lock.json
+          deno check --no-config research/decision_v6/stress_eval.ts
+      - name: Run exact 60k stress regression
+        run: |
+          root="$RUNNER_TEMP/v6"
+          mkdir -p "$root"
+          deno run --no-config --allow-env=GITHUB_SHA --allow-write="$root" research/decision_v6/stress_eval.ts "$root"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v6-stress-development
+          path: ${{ runner.temp }}/v6
+          if-no-files-found: error
+          retention-days: 30
+      - name: Enforce development targets
+        run: |
+          python - "$RUNNER_TEMP/v6/report.json" <<'PY'
+          import json,sys
+          d=json.load(open(sys.argv[1]));print("V6_GATES",d["gates"])
+          if not all(d["gates"].values()):raise SystemExit("development thresholds not met")
+          PY
