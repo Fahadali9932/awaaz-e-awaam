@@ -10,7 +10,7 @@ const domains:Domain[]=[
  {d:"kwsc",assets:/\b(?:water(?:\s+utility)?|sewer|manhole|tap|hydrant|water\s+main|water\s+tank|reservoir|sewerage\s+pumping\s+station|sewer\s+pump|water\s+valve)\b/giu,faults:f("leak|burst|overflow|blocked|stopped|low|dirty|supply\\s+absent|backflow|backing\\s+up|not\\s+working|sediment|ret|mitti|smell|wapis|flowing\\s+back|not\\s+arrived")},
  {d:"ssgc",assets:/\b(?:gas(?:\s+utility)?|gas\s+burner|regulator|flame)\b/giu,faults:f("leak|burst|smell|hiss\\w*|stopped|low|extinguished|supply\\s+absent|not\\s+working|incorrect|blocked|corrosion|escaping|not\\s+arrived")},
  {d:"sswmb",assets:/\b(?:garbage|municipal\s+bin|waste(?:\s+utility)?|sweeping|waste\\s+container|dumpster|dust\\s*bin|refuse\\s+truck|dead\\s+animal|carcass|janwar|furniture|collection\\s+(?:crew|truck|service))\b/giu,faults:f("accumulated|overflow|smell|rotting|burned|smoke|not\\s+collected|not\\s+arrived|not\\s+working|left|full|dumped|phenk\\w*|pari|para|pada|not\\s+doing|stopped")},
- {d:"sbca",assets:/\b(?:building(?:\s+authority)?|construction|builder|foundation|balcony|structural\\s+(?:column|beam|slab)|excavation|basement|floor|plaza|residential\\s+plot|roof|slab|reinforcement|approved\\s+plans)\b/giu,faults:f("unauthorized|illegal|sunken|hanging|cut|non\\s+safe|no\\s+approval|resumed|violation|qabza|approved\\s+plans\\s+nahi|no\\s+approved\\s+plans|not\\s+approved|pass\\s+nahi|unapproved")},
+ {d:"sbca",assets:/\b(?:building(?:\s+authority)?|construction|builder|emergency\s+exit|foundation|balcony|structural\\s+(?:column|beam|slab)|excavation|basement|floor|plaza|residential\\s+plot|roof|slab|reinforcement|approved\\s+plans)\b/giu,faults:f("unauthorized|illegal|sunken|hanging|cut|non\\s+safe|no\\s+approval|resumed|violation|qabza|approved\\s+plans\\s+nahi|no\\s+approved\\s+plans|not\\s+approved|pass\\s+nahi|unapproved")},
 ];
 const order=(v:Iterable<Dept>)=>[...new Set(v)].sort();
 const statusUncertain=/\b(?:uncertain|unconfirmed|shayad|maybe|perhaps|pata\s+nahi\s+(?:ab|sach|waqai|kya|kis\s+ka|kis\s+cheez)|maloom\s+nahi|yaqeen\s+nahi|confirm\s+nahi|cannot\s+confirm|cannot\s+tell|cannot\s+describe|do\s+not\s+know\s+whether|not\s+sure\s+(?:whether|what)|only\s+(?:a\s+)?rumou?r|ya\s+sirf\s+afwah|ya\s+nahi|baad\s+mein\s+bata\w*|tafseel\s+maloom\s+nahi)\b/iu;
@@ -44,8 +44,8 @@ function contextOnly(t:string,h:Hit,hs:Hit[]){
  // Treat a locative as context only when it introduces another owned
  // subject, not when it locates a fault belonging to the same asset.
  if(following&&/^\s*(?:of\s+)?(?:the\s+)?(?:meter|pole|wire|tank|container|pipe|line|transformer|building|main|station|road|bridge)?\s*(?:near|ke\s+paas|ke\s+neeche|on|par|ke\s+kinare|in\s+front)\b/iu.test(after))return true;
- if(following&&/\b(?:near|beside|outside)\s+(?:the\s+)?$/iu.test(prior)&&following.start-h.end<100)return true;
- if(preceding&&/\b(?:near|beside|outside)\s+(?:the\s+)?$/iu.test(prior)&&faultAny.test(t.slice(preceding.end,h.start)))return true;
+ if(following&&/\b(?:near|beside|outside)\s+(?:(?:the|public|municipal|local|main)\s+)*$/iu.test(prior)&&following.start-h.end<100)return true;
+ if(preceding&&/\b(?:near|beside|outside)\s+(?:(?:the|public|municipal|local|main)\s+)*$/iu.test(prior)&&faultAny.test(t.slice(preceding.end,h.start)))return true;
  return false;
 }
 export function ownership(text:string):Owned[]{
@@ -158,6 +158,12 @@ export function parseScopes(input:string):{scopes:Scope[];reviewReason:string|nu
     if(!owners.length&&cause[1].toLowerCase()==="because"&&/^supply(?:\s|$)/iu.test(root)){
      const local=ownership(dependent);
      if(local.length===1&&local[0].d==="ssgc"){scopes.push({text:dependent,role:"active",owners:["ssgc"]});groupAccounted=true;continue;}
+    }
+    // Resolve a demonstrative reference to the immediately preceding, 
+    // uniquely grounded active event, not to an arbitrary earlier mention.
+    if(!owners.length&&cause[1].toLowerCase()==="consequently"&&/^\s*(?:isi|is|this|that|the\s+same)\s+(?:leak|fault|damage|issue|problem|construction|garbage|waste|outage)\s*,?\s*$/iu.test(root)){
+     const prev=scopes.at(-1);
+     if(prev?.role==="active"&&prev.owners.length===1)owners=[{d:prev.owners[0],strength:3}];
     }
     if(owners.length!==1)return review("AMBIGUOUS_CAUSE");
     scopes.push({text:root,role:"active",owners:[owners[0].d]});
