@@ -24,7 +24,7 @@ jobs:
         run: git diff --exit-code 353bf4806db6e8c97bc5aa1983ecb07912df7b45 HEAD -- src supabase research/decision_phase_a research/decision_phase_b package.json package-lock.json public academic
       - name: Graph type check and invariants
         run: |
-          deno check --no-config research/decision_v5/graph_test.ts research/decision_v5/graph_eval.ts research/decision_v5/legacy_eval.ts
+          deno check --no-config research/decision_v5/graph_test.ts research/decision_v5/graph_eval.ts research/decision_v5/legacy_eval.ts research/decision_v5/independent_eval.ts
           deno test --no-config research/decision_v5/graph_test.ts
       - name: Development regression and error strata
         run: |
