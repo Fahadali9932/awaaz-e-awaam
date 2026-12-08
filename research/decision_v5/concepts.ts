@@ -5,6 +5,11 @@
 import {normalizeRomanUrduText} from "../../supabase/functions/_shared/v11-engine.ts";
 type Rule=[RegExp,string];
 const urduPhrases:Rule[]=[
+ [/خرابی\s+سے/gu," fault consequently "],
+ [/بند\s+ہونے\s+سے/gu," stopped consequently "],
+ [/تھا(?=\s|[۔،.!?;]|$)/gu," was "],
+ [/تھی(?=\s|[۔،.!?;]|$)/gu," was "],
+ [/الگ\s+سے/gu," separately "],
  [/بارش\s+کے\s+پانی\s+(?:والے|کی|کے)\s+(?:بلدیاتی\s+)?نال[ےہ]/gu," stormwater drain "],
  [/ہنگامی\s+(?:راستہ|راستے|خروج)/gu," emergency exit "],
  [/خالی\s+نہیں\s+کیے\s+جا\s+رہے/gu," not collected "],
@@ -80,6 +85,12 @@ const urduWords:Record<string,string>={
  "غائب":"missing","خراب":"faulty","خرابی":"fault","ٹوٹ":"broken","ٹوٹی":"broken","ٹوٹے":"broken","پھٹ":"burst","رس":"leak","رساؤ":"leak","نکل":"escaping","بہہ":"flowing","بہا":"flowing","شگاف":"crack","دراڑ":"crack","جل":"burned","دھواں":"smoke","چنگاری":"spark","چنگاریاں":"sparks","لٹک":"hanging","جھک":"leaning","اکھڑ":"damaged","گر":"falling","گرنے":"collapse","بند":"stopped","جام":"blocked","کم":"low","زیادہ":"high","گندا":"dirty","کالا":"black","بدبودار":"foul","بدبو":"smell","بو":"smell","غلط":"incorrect","کٹ":"cut","کاٹ":"cut","اتار":"removed","اتر":"removed","اٹھایا":"collected","جمع":"accumulated","بھرا":"full","بھر":"full","سڑا":"rotting","سڑی":"rotting","پڑی":"left","پڑا":"left","دھنس":"sunken","بیٹھ":"sunken","کٹا":"cut","ڈھیلا":"loose","زنگ":"corrosion","پگھل":"melted","پھینک":"dumped","غیر":"non","محفوظ":"safe","خطرہ":"danger","خطرناک":"dangerous","مرمت":"repair","مکمل":"completed","ٹھیک":"normal","رہا":"is","رہی":"is","رہے":"are","ہے":"is","ہیں":"are","تھا":"was","تھی":"was","گیا":"gone","گئی":"gone","ہو":"become","ہوا":"became","اب":"now","پہلے":"previously","نہیں":"not","اور":"and","لیکن":"but","مگر":"but","کے":"of","کی":"of","کا":"of","میں":"in","سے":"from","پر":"on"
 };
 const en:Rule[]=[
+ [/\b(?:manzoor\s+shuda\s+(?:plan|naqsh\w*)|approved\s+plan\w*)\s+ke\s+(?:baghair|beghair)\b/giu," unauthorized "],
+ [/\b(?:dobara|again)\s+shuru\s+ho\s+(?:gai|gayi|gaya|gayee|hui|hua)(?:\s+hai)?\b/giu," resumed "],
+ [/\b(?:alag\s+masla\s+yeh?\s+hai(?:\s+ke)?|alag\s+masla)\b/giu," separately "],
+ [/\b(?:block|blocked)\s+hone\s+se\b/giu," blocked consequently "],
+ [/\b(?:utility\s+wires|electrical\s+wires|live\s+wires)\b/giu," utility wire "],
+ [/\b(?:cutting|cutting\s+away)\b/giu," cut "],
  [/\b(?:is\s+se\s+(?:bilkul\s+)?alag(?:\s*,?\s*doosr[aeiy]+\s+(?:block|jagah|taraf))?|is\s+ke\s+ilawa)\b/giu," separately "],
  [/\b(?:barish\s+ke\s+pani\s+wal[aeiy]\s+(?:municipal\s+)?naal\w*|rainwater\s+drain|storm\s*water(?:\s+drain)?)\b/giu," stormwater drain "],
  [/\b(?:not\s+being\s+emptied|not\s+being\s+collected|never\s+emptied)\b/giu," not collected "],
