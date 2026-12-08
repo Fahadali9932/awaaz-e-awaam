@@ -1,0 +1,44 @@
+name: Frozen V5 60k multilingual noisy stress test
+on:
+  push:
+    branches: [classifier/v5-stress-60k]
+    paths: ['.github/workflows/classifier-v5-stress60k.yml']
+permissions:
+  contents: read
+jobs:
+  stress:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: '2.2.12'
+      - name: Verify immutable inference and frozen test generator
+        run: |
+          git diff --exit-code b8f2d2b4228a5e7b552318de5d0a8385855de072 HEAD -- research/decision_v5/concepts.ts research/decision_v5/graph_engine.ts research/decision_phase_a research/decision_phase_b src supabase package.json package-lock.json public academic
+          git diff --exit-code 6e6e131e64859edba0104f6756f5dc4cd525a674 HEAD -- research/decision_v5/stress60k_generator.ts
+          git diff --exit-code cf89118d3bb778408b6e9c9c4ec6f74f120cac03 HEAD -- src supabase package.json package-lock.json public academic
+          deno check --no-config research/decision_v5/stress60k_eval.ts
+      - name: Execute all 60,000 cases without training
+        run: |
+          root="$RUNNER_TEMP/stress60k"
+          mkdir -p "$root"
+          deno run --no-config --allow-write="$root" research/decision_v5/stress60k_eval.ts "$root"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v5-60k-stress-evidence
+          path: ${{ runner.temp }}/stress60k/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Acceptance metrics gate
+        run: |
+          python - "$RUNNER_TEMP/stress60k/report.json" <<'PY'
+          import json,sys
+          d=json.load(open(sys.argv[1]))
+          print("STRESS_GATES",d["gates"])
+          if not all(d["gates"].values()):raise SystemExit("candidate did not satisfy stress quality targets")
+          PY
