@@ -9,7 +9,7 @@ export type UnitEvidence={start:number;end:number;role:Role;departments:Departme
 export type V4Result=Result&{units:UnitEvidence[]};
 const order=(ds:Iterable<DepartmentId>)=>[...new Set(ds)].sort();
 const equal=(a:DepartmentId[],b:DepartmentId[])=>JSON.stringify(order(a))===JSON.stringify(order(b));
-const independent=/\b(?:aur\s+alag\s+(?:masla\s+yeh?\s+hai|se)|alag\s+se|is\s*ke\s+ilawa|(?:ek|aik)\s+aur\s+alag\s+(?:masla|problem)|doosr[ai]\s+(?:taraf|masla|issue)|dus[r]?i\s+taraf|a\s+separate\s+issue\s+is|another\s+(?:issue|problem)(?:\s+is)?|independently|separately|in\s+addition|plus)\b|(?:اور\s+الگ\s+مسئلہ\s+یہ\s+ہے|اس\s+کے\s+علاوہ|دوسرا\s+مسئلہ|ایک\s+اور\s+مسئلہ|الگ\s+سے)/giu;
+const independent=/\b(?:aur\s+alag\s+(?:masla\s+yeh?\s+(?:hai|hy|h)|se)|alag\s+se|is\s*ke\s+ilawa|(?:ek|aik)\s+aur\s+alag\s+(?:masla|problem)|doosr[ai]\s+(?:taraf|masla|issue)|dus[r]?i\s+taraf|a\s+separate\s+issue\s+is|another\s+(?:issue|problem)(?:\s+is)?|independently|separately|in\s+addition|plus)\b|(?:اور\s+الگ\s+مسئلہ\s+یہ\s+ہے|اس\s+کے\s+علاوہ|دوسرا\s+مسئلہ|ایک\s+اور\s+مسئلہ|الگ\s+سے)/giu;
 const denyPrefix=/\b(?:ye\s+baat\s+ghalat\s+hai\s+ke|ab\s+ye\s+masla\s+nahi\s+hai\s+ke|it\s+is\s+not\s+true\s+that|there\s+is\s+no\s+current\s+issue\s+that)\b/iu;
 const pastPrefix=/\b(?:pehle\s+ye\s+masla\s+tha\s+ke|purani\s+complaint\s+thi\s+ke|earlier\s+issue\s+was\s+that|previously\s+we\s+reported\s+that)\b/iu;
 const closed=/\b(?:magar\s+wo[h]?\s+ab\s+theek\s+ho\s+chuk[ai]\s+hai|but\s+that\s+issue\s+has\s+now\s+been\s+fixed|ab\s+theek\s+ho\s+(?:gaya|gayi|chuka|chuki)\s+hai|(?:repair|marammat|theek|hal|solve|durust)\s+ho\s+(?:gaya|gayi|chuka|chuki)\s+hai)\b/iu;
@@ -54,10 +54,12 @@ export function decideV4(input:string,artifact:V11ModelArtifact,model:Model,thre
   let s=normalizeV4(p.text);
   const full=ontologyEvidence(s);
   const mentioned=order(full.map(x=>x.department));
-  if(uncertain.test(s)&&mentioned.length){push(p,"uncertain",mentioned,"UNCONFIRMED_SUBJECT");unresolved=true;continue;}
+  if(uncertain.test(s)){push(p,"uncertain",mentioned,"UNCONFIRMED_SUBJECT");unresolved=true;continue;}
   if(denyPrefix.test(s)){push(p,"denied",mentioned,"EXPLICIT_DENIAL");groups.add(p.group);continue;}
   if(pastPrefix.test(s)||closed.test(s)){
-   if(closed.test(s)&&!uncertainReport.test(s)&&!/\b(?:still|abhi\s+bhi|phir\s+se|dobara|dubara)\b/iu.test(s)){
+   const completion=closed.exec(s);
+   const continuation=completion?s.slice(completion.index+completion[0].length):s;
+   if(completion&&!uncertainReport.test(s)&&!/\b(?:still|abhi\s+bhi|phir\s+se|dobara|dubara)\b/iu.test(continuation)){
     // Completion is scoped to a single named subject. Multiple owners in
     // the same statement are not automatically all resolved.
     if(mentioned.length<=1){push(p,"resolved",mentioned,"EXPLICIT_COMPLETION");groups.add(p.group);continue;}
