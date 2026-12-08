@@ -50,7 +50,7 @@ const deck:S[]=[
  ["roman_urdu","mandatory_review","Log keh rahe hain bijli ke junction box ka fault theek ho gaya, mujhe yaqeen nahi. Pani ki public line abhi bhi leak kar rahi hai.",[U("kelectric"),A("kwsc")]],
  ["urdu","mandatory_review","پتہ نہیں گیس کی سپلائی کا مسئلہ ختم ہوا یا نہیں۔ اس کے علاوہ کوڑا نہیں اٹھایا گیا۔",[U("ssgc"),A("sswmb")]],
  ["english","mandatory_review","The resident cannot tell whether the fault is in the water supply or the electrical pump. The cause is not established.",[U("kwsc"),U("kelectric")]],
- ["roman_urdu","mandatory_review","Sarak par gaddhe hain aur aik aur alag complaint bhi hai lekin abhi bata nahi sakta.",[A("kmc"),U("sswmb")]],
+ ["roman_urdu","mandatory_review","Sarak par gaddhe hain aur aik aur kachray ka masla bhi batana hai lekin abhi uski tafseel maloom nahi.",[A("kmc"),U("sswmb")]],
  ["urdu","mandatory_review","میرے گھر کا انٹرنیٹ راؤٹر کام نہیں کر رہا، انٹرنیٹ کمپنی کو شکایت ہے۔",[]],
  ["english","mandatory_review","The complaint concerns a personal dispute over rent, not a municipal service.",[]],
  ["roman_urdu","dual","Gas ka meter ke paas public gas connection leak hai. Dusre mohallay mein building ki basement extension bina manzoori ban rahi hai.",[A("ssgc"),A("sbca")]],
