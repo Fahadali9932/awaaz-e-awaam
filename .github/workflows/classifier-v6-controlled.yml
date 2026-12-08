@@ -1,0 +1,28 @@
+name: V6 controlled fresh behavioral challenge
+on:
+  push:
+    branches: [classifier/v6-compositional-engine]
+    paths: ['.github/workflows/classifier-v6-controlled.yml']
+permissions:
+  contents: read
+jobs:
+  controlled:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: '2.2.12'
+      - name: Verify exact frozen candidate and independently committed test
+        run: |
+          git diff --exit-code 5adf943452d04ad726e9da9c4ff7630163905b3b HEAD -- research/decision_v6/concepts.ts research/decision_v6/graph_engine.ts
+          git diff --exit-code cf89118d3bb778408b6e9c9c4ec6f74f120cac03 HEAD -- src supabase public academic package.json package-lock.json
+          git show f8b8a52db19694e085c37837e1d4335466dd861f:research/decision_v6/controlled_oracle.ts > research/decision_v6/controlled_oracle.ts
+          deno check --no-config research/decision_v6/controlled_eval.ts
+          deno run --no-config research/decision_v6/controlled_oracle.ts
+      - name: First score on controlled behavioral challenge
+        run: deno run --no-config research/decision_v6/controlled_eval.ts

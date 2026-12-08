@@ -1,0 +1,30 @@
+name: V6 frozen contrastive generalization and runtime
+on:
+  push:
+    branches: [classifier/v6-compositional-engine]
+    paths: ['.github/workflows/classifier-v6-contrast.yml']
+permissions:
+  contents: read
+jobs:
+  contrast:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: '2.2.12'
+      - name: Verify pinned graph and oracle
+        run: |
+          git diff --exit-code 37d1e958dc8a99c4041a05fd50e77b3b3037e014 HEAD -- research/decision_v6/concepts.ts research/decision_v6/graph_engine.ts
+          git diff --exit-code cf89118d3bb778408b6e9c9c4ec6f74f120cac03 HEAD -- src supabase public academic package.json package-lock.json
+          git show 5ecbcab700b73830147ac10cfa2891741289c108:research/decision_v6/contrast_oracle.ts > research/decision_v6/contrast_oracle.ts
+          git show 94ed68a1bdba69ee93797ad89650c0ad6a93ff74:research/decision_v6/final_oracle.ts > research/decision_v6/final_oracle.ts
+          deno check --no-config research/decision_v6/contrast_eval.ts research/decision_v6/runtime.ts
+      - name: Isolated inference profile
+        run: deno run --no-config research/decision_v6/runtime.ts
+      - name: Frozen contrastive test
+        run: deno run --no-config research/decision_v6/contrast_eval.ts
