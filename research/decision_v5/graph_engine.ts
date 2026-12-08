@@ -158,6 +158,16 @@ export function parseScopes(input:string):{scopes:Scope[];reviewReason:string|nu
    if(past.test(s)&&/\b(?:tha|thi|was|were|used\s+to)\b/iu.test(s)&&!ongoing.test(s)&&!/\b(?:repair\s+chahiye|still\s+needs|needs\s+repair)\b/iu.test(s)&&!/\b(?:dono\s+ki\s+shikayat|both\s+(?:issues|need\s+repair)|do\s+different\s+complaints)\b/iu.test(t))return review("UNRESOLVED_HISTORY");
    // Reverse and forward causal statements are distinct. Keep the asserted
    // root only. A root without owned fault evidence is not presumed valid.
+   // Causative predicates can encode the same directed relation without
+   // an explicit connective: a feeder fault has stopped the water pump.
+   const implicit=/\b(?:has|have|had)\s+(?:stopped|blocked|disabled|interrupted)\s+(?=(?:the\s+)?(?:water\s+pump|gas\s+supply|electricity\s+supply|waste\s+collection|traffic)\b)/iu.exec(s);
+   if(implicit&&!/\b(?:because|consequently)\b/iu.test(s)){
+    const root=s.slice(0,implicit.index),effect=s.slice(implicit.index);
+    const ro=ownership(root);
+    if(ro.length===1&&hits(effect).some(x=>x.d!==ro[0].d)){
+     scopes.push({text:root,role:"active",owners:[ro[0].d]},{text:effect,role:"consequence",owners:order(hits(effect).map(x=>x.d))});groupAccounted=true;continue;
+    }
+   }
    let cause=/\b(because|consequently)\b/iu.exec(s);
    // "X therefore is not working because Y failed" is a reverse
    // causal construction; do not mistake the discourse adverb for a root.
@@ -192,7 +202,7 @@ export function parseScopes(input:string):{scopes:Scope[];reviewReason:string|nu
    // is handled as an explicit shared assertion.
    // Shared explicit outage of two coordinated utility subjects must be
    // handled before nearest-predicate ownership can drop the first subject.
-   const shared=/\b(electricity|gas|water)\s+and\s+(electricity|gas|water)\s+(?:both|dono)\s+(?:stopped|supply\s+absent|not\s+working)\b/iu.exec(s);
+   const shared=/\b(electricity|gas|water)\s+and\s+(electricity|gas|water)\s+(?:both|dono)\s+(?:stopped|supply\s+absent|not\s+working)\b/iu.exec(s)??/\b(?:both|dono)\s+(electricity|gas|water)\s+and\s+(electricity|gas|water)\s+(?:(?:have|has|are|is)\s+)?(?:stopped|supply\s+absent|not\s+working)\b/iu.exec(s);
    if(shared&&mentioned.length===2&&shared[1]!==shared[2]){
     scopes.push({text:s,role:"active",owners:mentioned});groupAccounted=true;continue;
    }
