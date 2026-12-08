@@ -5,6 +5,17 @@
 import {normalizeRomanUrduText} from "../../supabase/functions/_shared/v11-engine.ts";
 type Rule=[RegExp,string];
 const urduPhrases:Rule[]=[
+ [/بارش\s+کے\s+پانی\s+(?:والے|کی|کے)\s+(?:بلدیاتی\s+)?نال[ےہ]/gu," stormwater drain "],
+ [/ہنگامی\s+(?:راستہ|راستے|خروج)/gu," emergency exit "],
+ [/خالی\s+نہیں\s+کیے\s+جا\s+رہے/gu," not collected "],
+ [/صفائی\s+(?:کرنا\s+)?چھوڑ\s+دی/gu," sweeping stopped "],
+ [/ریت\s+اور\s+مٹی/gu," sediment "],
+ [/تیل\s+ٹپک|تیل\s+رس/gu," oil leak "],
+ [/بار\s+بار\s+رکتی/gu," repeatedly stopped "],
+ [/اوورلوڈ/gu," overload "],
+ [/بریکر\s+گرتا/gu," breaker trip "],
+ [/منہ\s+ٹوٹ/gu," outlet broken "],
+ [/کھلے\s+ہیں|کھلی\s+ہے/gu," exposed "],
  [/اب\s+یہ\s+مسئلہ\s+نہیں\s+(?:ہے\s+)?کہ/gu," it is not true that "],
  [/اور\s+الگ\s+مسئلہ\s+یہ\s+ہے|اور\s+الگ\s+سے/gu," separately "],
  [/انڈر\s*پاس/gu," underpass "],
@@ -69,6 +80,20 @@ const urduWords:Record<string,string>={
  "غائب":"missing","خراب":"faulty","خرابی":"fault","ٹوٹ":"broken","ٹوٹی":"broken","ٹوٹے":"broken","پھٹ":"burst","رس":"leak","رساؤ":"leak","نکل":"escaping","بہہ":"flowing","بہا":"flowing","شگاف":"crack","دراڑ":"crack","جل":"burned","دھواں":"smoke","چنگاری":"spark","چنگاریاں":"sparks","لٹک":"hanging","جھک":"leaning","اکھڑ":"damaged","گر":"falling","گرنے":"collapse","بند":"stopped","جام":"blocked","کم":"low","زیادہ":"high","گندا":"dirty","کالا":"black","بدبودار":"foul","بدبو":"smell","بو":"smell","غلط":"incorrect","کٹ":"cut","کاٹ":"cut","اتار":"removed","اتر":"removed","اٹھایا":"collected","جمع":"accumulated","بھرا":"full","بھر":"full","سڑا":"rotting","سڑی":"rotting","پڑی":"left","پڑا":"left","دھنس":"sunken","بیٹھ":"sunken","کٹا":"cut","ڈھیلا":"loose","زنگ":"corrosion","پگھل":"melted","پھینک":"dumped","غیر":"non","محفوظ":"safe","خطرہ":"danger","خطرناک":"dangerous","مرمت":"repair","مکمل":"completed","ٹھیک":"normal","رہا":"is","رہی":"is","رہے":"are","ہے":"is","ہیں":"are","تھا":"was","تھی":"was","گیا":"gone","گئی":"gone","ہو":"become","ہوا":"became","اب":"now","پہلے":"previously","نہیں":"not","اور":"and","لیکن":"but","مگر":"but","کے":"of","کی":"of","کا":"of","میں":"in","سے":"from","پر":"on"
 };
 const en:Rule[]=[
+ [/\b(?:is\s+se\s+(?:bilkul\s+)?alag|is\s+ke\s+ilawa)\b/giu," separately "],
+ [/\b(?:barish\s+ke\s+pani\s+wal[aeiy]\s+(?:municipal\s+)?naal\w*|rainwater\s+drain|storm\s*water(?:\s+drain)?)\b/giu," stormwater drain "],
+ [/\b(?:not\s+being\s+emptied|not\s+being\s+collected|never\s+emptied)\b/giu," not collected "],
+ [/\b(?:sweeping|safai)\s+karna\s+chhor\s+diya\b/giu," sweeping stopped "],
+ [/\b(?:gas\s+chhor\s+rah[aei]|gas\s+bahar\s+aa\s+rah[aei])\b/giu," gas leak "],
+ [/\b(?:oil\s+tapak\s+rah[aei]|losing\s+(?:insulating\s+)?oil)\b/giu," oil leak "],
+ [/\b(?:bar\s+bar\s+rukti|interrupting\s+service|service\s+cannot\s+be\s+restored)\b/giu," stopped "],
+ [/\b(?:stuck|jammed)\b/giu," blocked "],
+ [/\b(?:disappeared|gone\s+missing)\b/giu," missing "],
+ [/\b(?:without\s+(?:an?\s+)?approved\s+(?:structural\s+)?plan\w*|approved\s+(?:structural\s+)?design\s+ke\s+baghair)\b/giu," unauthorized "],
+ [/\b(?:removing\s+a\s+load-bearing\s+column|load-bearing\s+column\s+(?:removed|cut))\b/giu," structural column removed "],
+ [/\b(?:darwaza\s+utar\s+gaya|cover\s+has\s+come\s+off)\b/giu," cover removed "],
+ [/\b(?:zinda\s+(?:utility\s+)?(?:wire|taar)\s+khulay|live\s+wires?\s+(?:are\s+)?exposed)\b/giu," live wire exposed "],
+ [/\b(?:emergency\s+(?:exit|escape\s+route))\b/giu," emergency exit "],
  [/\b(?:nahi\s+bhar\s+rah[aei]|nahi\s+mil\s+rah[aei]|nahi\s+bharta)\b/giu," supply absent "],
  [/\b(?:garbage|waste|kachr\w*)\s+collection\s+(?:bilkul\s+)?(?:nahi\s+(?:ho\s+rah[aei]|hui|hua)|na\s+hone)\b/giu," garbage not collected "],
  [/\b(?:garbage|waste|kachr\w*)\s+(?:collection\s+)?(?:bilkul\s+)?nahi\s+ho\s+rah[aei]\b/giu," garbage not collected "],
@@ -130,7 +155,7 @@ const en:Rule[]=[
  [/\b(?:kharab|kharabi|malfunction\w*|failure|failed|failing)\b/giu," fault "],
  [/\b(?:ghayab|gayab|ghaib|absent|missing|chori|stolen)\b/giu," missing "],
  [/\b(?:phat\w*|ruptur\w*|burst)\b/giu," burst "],
- [/\b(?:leak\w*|ris\w*|seep\w*|escaping|discharging|releasing)\b/giu," leak "],
+ [/\b(?:leak\w*|ris(?:na|ne|ta|ti|te|ing)|seep\w*|escaping|discharging|releasing)\b/giu," leak "],
  [/\b(?:jam|choke\w*|clogged|blocked|obstructed)\b/giu," blocked "],
  [/\b(?:gir\w*|falling|collapse|collapsing|deflected)\b/giu," falling "],
  [/\b(?:jal\w*|burn\w*|short\s+circuit|short\s+ho|melt\w*)\b/giu," burned "],
@@ -170,5 +195,6 @@ export function normalizeV5(input:string):string{
  s=s.replace(/\p{Script=Arabic}+/gu,w=>urduWords[w]?" "+urduWords[w]+" ":w);
  s=normalizeRomanUrduText(s);
  for(const [p,r] of en)s=s.replace(p,r);
+ s=s.replace(/\bstormwater\s+drain(?:\s+drain)+\b/giu,'stormwater drain');
  return s.replace(/[\s]+/gu," ").trim();
 }
