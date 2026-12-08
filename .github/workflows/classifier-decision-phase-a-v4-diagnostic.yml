@@ -1,0 +1,41 @@
+name: Classifier Phase A focused V4 diagnostics
+on:
+  push:
+    branches: [classifier/phase-a-decision-engine]
+    paths: ['research/decision_phase_a/decision_v4*', 'research/decision_phase_a/ontology_v4.ts', 'research/decision_phase_a/v4_eval.ts', '.github/workflows/classifier-decision-phase-a-v4-diagnostic.yml']
+permissions:
+  contents: read
+concurrency:
+  group: classifier-v4-diagnostic-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  diagnostic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: '2.2.12'
+      - name: Verify original production files
+        run: git diff --exit-code cf89118d3bb778408b6e9c9c4ec6f74f120cac03 HEAD -- src supabase package.json package-lock.json public academic
+      - name: V4 invariants
+        run: deno test --no-config research/decision_phase_a/decision_v4_test.ts
+      - name: V4 synthetic diagnostics
+        run: |
+          set -euo pipefail
+          source="$RUNNER_TEMP/frozen-v44"
+          mkdir -p "$source"
+          git show 0d553fffda9c627be89b75b5e3109a9a3c4e140f:tools/ai_factory/v44/generate.py > "$source/generate.py"
+          git show 0d553fffda9c627be89b75b5e3109a9a3c4e140f:tools/ai_factory/v44/catalog.json > "$source/catalog.json"
+          python research/decision_phase_a/sample_frozen_v44.py "$source/generate.py" "$source/sample.jsonl"
+          python research/decision_phase_a/sample_frozen_v44.py "$source/generate.py" "$source/validation.jsonl" validation
+          deno run --no-config --allow-read="$source" research/decision_phase_a/v4_eval.ts "$source/catalog.json" "$source/validation.jsonl" "$source/sample.jsonl" --synthetic-diagnostics > "$source/v4.json"
+          python - "$source/v4.json" <<'PY'
+          import json,sys
+          d=json.load(open(sys.argv[1]))
+          print(json.dumps({k:v for k,v in d.items() if k!="rows"},indent=2))
+          PY
