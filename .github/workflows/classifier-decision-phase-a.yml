@@ -32,9 +32,9 @@ jobs:
           test "$(git hash-object supabase/functions/submit-classified-complaint/v11_model.json)" = 4c850fd5c7339b38c6c7a6bd202557a3c0277c86
           test "$(git hash-object supabase/functions/_shared/v11-engine.ts)" = 1f2cc58742518def2ccf0d1b3577cc7c8737b22b
       - name: Type check
-        run: deno check --no-config research/decision_phase_a/engine.ts research/decision_phase_a/engine_test.ts research/decision_phase_a/stress.ts research/decision_phase_a/challenge.ts research/decision_phase_a/assertion_diagnostic.ts research/decision_phase_a/decision_v2_test.ts research/decision_phase_a/frozen_eval.ts research/decision_phase_a/v3_eval.ts
+        run: deno check --no-config research/decision_phase_a/engine.ts research/decision_phase_a/engine_test.ts research/decision_phase_a/stress.ts research/decision_phase_a/challenge.ts research/decision_phase_a/assertion_diagnostic.ts research/decision_phase_a/decision_v2_test.ts research/decision_phase_a/frozen_eval.ts research/decision_phase_a/v3_eval.ts research/decision_phase_a/decision_v3_test.ts
       - name: Safety and functional tests
-        run: deno test --no-config research/decision_phase_a/engine_test.ts research/decision_phase_a/decision_v2_test.ts
+        run: deno test --no-config research/decision_phase_a/engine_test.ts research/decision_phase_a/decision_v2_test.ts research/decision_phase_a/decision_v3_test.ts
       - name: Baseline comparison
         run: |
           mkdir -p "$RUNNER_TEMP/decision-phase-a"
@@ -114,3 +114,13 @@ jobs:
           path: ${{ runner.temp }}/decision-phase-a/
           if-no-files-found: error
           retention-days: 30
+      - name: Enforce provisional quality acceptance (not deployment approval)
+        run: |
+          python - "$RUNNER_TEMP/decision-phase-a/v3.json" <<'PY'
+          import json,sys
+          d=json.load(open(sys.argv[1]))
+          failed=[k for k,v in d["gate"].items() if not v]
+          print("FAILED_QUALITY_GATES", failed)
+          if failed:
+              raise SystemExit(1)
+          PY
