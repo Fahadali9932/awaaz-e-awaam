@@ -43,20 +43,43 @@ jobs:
       - name: Former frozen challenge (now inspected regression)
         run: |
           git show 49c6766a141e73746d152b55264e85e135c9e38e:research/decision_v5/final_challenge.ts > research/decision_v5/final_challenge.ts
-          deno run --no-config research/decision_v5/inspected_eval.ts
+          set -o pipefail
+          deno run --no-config research/decision_v5/inspected_eval.ts | tee "$RUNNER_TEMP/v5graph/output/inspected.log"
       - name: Former second challenge (now inspected regression)
         run: |
           git show 513a2558913eb360d1afe05da7f8cd1637cff513:research/decision_v5/second_challenge.ts > research/decision_v5/second_challenge.ts
-          deno run --no-config research/decision_v5/second_eval.ts
+          set -o pipefail
+          deno run --no-config research/decision_v5/second_eval.ts | tee "$RUNNER_TEMP/v5graph/output/second.log"
       - name: Former third challenge (now inspected regression)
         run: |
           git show 00bf55d250c7ee37a274837c437d073a67a158b1:research/decision_v5/third_challenge.ts > research/decision_v5/third_challenge.ts
-          deno run --no-config research/decision_v5/third_eval.ts
+          set -o pipefail
+          deno run --no-config research/decision_v5/third_eval.ts | tee "$RUNNER_TEMP/v5graph/output/third.log"
       - name: Former fourth challenge (now inspected regression)
         run: |
           git show c24693b4b813f51567bc5ddd6872c759db6b7cc1:research/decision_v5/fourth_challenge.ts > research/decision_v5/fourth_challenge.ts
-          deno run --no-config research/decision_v5/fourth_eval.ts
+          set -o pipefail
+          deno run --no-config research/decision_v5/fourth_eval.ts | tee "$RUNNER_TEMP/v5graph/output/fourth.log"
+      - name: Enforce zero regression on every inspected suite
+        run: |
+          python - "$RUNNER_TEMP/v5graph/output" <<'PY'
+          import json,pathlib,sys
+          root=pathlib.Path(sys.argv[1])
+          graph=json.loads((root/"graph-report.json").read_text())
+          legacy=json.loads((root/"legacy-report.json").read_text())
+          checks={name: (row["summary"]["v5"]["correct"],row["summary"]["v5"]["n"],row["summary"]["v5"]["wrongReady"]) for name,row in graph["summary"].items()}
+          checks.update({name:(row["correct"],row["n"],row["wrongReady"]) for name,row in legacy.items()})
+          for name,prefix in [("inspected","V5_INSPECTED "),("second","V5_SECOND_REPORT "),("third","V5_THIRD_REPORT "),("fourth","V5_FOURTH_REPORT ")]:
+              lines=(root/(name+".log")).read_text().splitlines()
+              row=json.loads(next(x[len(prefix):] for x in lines if x.startswith(prefix)))
+              row=row.get("all",row)
+              checks[name]=(row["correct"],row.get("n",row.get("total")),row["wrong"])
+          print("V5_REGRESSION_GATE",json.dumps(checks))
+          if not all(c==n and w==0 for c,n,w in checks.values()):
+              raise SystemExit("regression quality gate failed")
+          PY
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: v5-graph-development
           path: ${{ runner.temp }}/v5graph/output
