@@ -1,3 +1,4 @@
+import {decideV6 as repaired,normalizeV6 as normalizeRepaired} from "./live/functions/submit-classified-complaint/v6_bundle/decision_v6/graph_engine_repair.ts";
 import {normalizeV6} from "./live/functions/submit-classified-complaint/v6_bundle/decision_v6/concepts.ts";
 import cases from "./fixtures.json" with {type:"json"};
 import * as legacy from "./live/functions/_shared/v11-engine.ts";
@@ -18,12 +19,23 @@ methods["live combined"]=t=>{const d=decide(t,legacy,art),g=applyV30_1RoutingGua
 methods["V11 + guard only"]=t=>{const d=decide(t,legacy,art),g=applyV30_1RoutingGuard(t,d.labels as any,undefined);return {...d,review:d.review||g.hold,reason:g.reason??d.reason}};
 methods["V6 + guard only"]=t=>{const d=decideV6(t),g=applyV30_1RoutingGuard(t,d.departments,undefined);return {labels:d.departments,review:d.state!=="ready"||g.hold,reason:g.reason??d.reason}};
 methods["agreement without guard"]=t=>{const d=decide(t,legacy,art),v=v6Gate(t,d.labels,d.review);return {labels:d.labels,review:v.status!=="agree",reason:v.status}};
+methods["V6 normalization + causal repair"]=t=>{const d=repaired(t);return {labels:d.departments,review:d.state!=="ready",reason:d.reason}};
+methods["V6 repair + guard"]=t=>{const d=repaired(t),g=applyV30_1RoutingGuard(t,d.departments,undefined);return {labels:d.departments,review:d.state!=="ready"||g.hold,reason:g.reason??d.reason}};
 methods["V5"]=t=>{const d=decideGraph(t);return {labels:d.departments,review:d.state!=="ready",reason:d.reason}};
 methods["repository V11/live weights"]=t=>decide(t,old,art);
 for(const [name,p] of [["Run004","../../data/v11/curriculum_runs/run_004/candidate_model.json"],["Run006","../../data/v11/curriculum_runs/run_006/candidate_model.json"],["Registry candidate","../../tools/ai_factory/registry/candidate_model.json"]]){try{const a=JSON.parse(await Deno.readTextFile(new URL(p,import.meta.url)));methods[name]=t=>decide(t,old,a)}catch(e){errors[name]=String(e)}}
 for(const v of ["2","4","5","6"]){try{const e=await import("../../src/services/v13_"+v+"/v13_"+v+"_engine.ts");methods["V13."+v]=t=>{const d=e["assessComplaintDraftV13_"+v](t,art);return {labels:d.state==="ready"?d.departments:[],review:d.state!=="ready"||d.departments.length>2,reason:d.reason??d.state}}}catch(e){errors["V13."+v]=String(e)}}
 try{const m=await import("../../src/services/multiLabelClassifier.ts");methods["V10"]=t=>{const d=m.classifyMultiLabel(t,{hasLocation:true});return {labels:d.departments,review:d.needsReview||d.departments.length>2,reason:d.reviewReason}}}catch(e){errors.V10=String(e)}
 try{await initialize();methods["Final20K"]=t=>{const d=classify(t);return {labels:d.predicted,review:d.review,reason:"neural"}}}catch(e){errors.Final20K=String(e)}
+// Exact branch snapshots, populated by the historical inventory job.
+try{
+ for(const item of JSON.parse(await Deno.readTextFile("historical-inventory.json")).snapshots){
+  for(const [engine,entry,fn] of [["phaseA","research/decision_phase_a/engine.ts","decidePhaseA"],["V5","research/decision_v5/graph_engine.ts","decideGraph"],["V6","research/decision_v6/graph_engine.ts","decideV6"]]){
+   const name=item.branch+" / "+engine;
+   try{const p=item.directory+"/"+entry;await Deno.stat(p);const mod=await import("file://"+p);const a=JSON.parse(await Deno.readTextFile(item.directory+"/supabase/functions/submit-classified-complaint/v11_model.json"));if(typeof mod[fn]!=="function")throw Error("export missing");methods[name]=t=>{const d=mod[fn](t,a);return {labels:d.departments??[],review:d.state!=="ready",reason:d.reason}}}catch(e){errors[name]=String(e)}
+  }
+ }
+}catch(e){errors["historical inventory"]=String(e)}
 const results:Record<string,unknown>={};
 const fresh=[
 {bucket:"single",expected:["kelectric"],text:"raat ke do baje se meter ki screen bujhi hui hai aur poora ghar andhere mein hai"},
@@ -62,10 +74,40 @@ const diagnosticCases=[
 ["causal power clause","kal se light nahi aa rahi"],
 ["causal independent contrast","kal se light nahi aa rahi aur alag se municipal kachra bhi nahi uthaya ja raha"]
 ] as const;
-for(const [name,t] of diagnosticCases){const normalized=normalizeV6(t),parsed=parseScopes(t),d=decideV6(t);console.log("TRACE "+JSON.stringify({name,text:t,normalized,owners:ownership(normalized),scopes:parsed.scopes,reviewReason:parsed.reviewReason,decision:d,legacy:decide(t,legacy,art)}));}
+for(const [name,t] of diagnosticCases){const normalized=normalizeV6(t),parsed=parseScopes(t),d=decideV6(t);console.log("TRACE "+JSON.stringify({name,text:t,normalized,repairedNormalized:normalizeRepaired(t),repaired:repaired(t),owners:ownership(normalized),scopes:parsed.scopes,reviewReason:parsed.reviewReason,decision:d,legacy:decide(t,legacy,art)}));}
+const independent=[
+{bucket:"single",expected:["kelectric"],text:"hamaray flat mein raat bhar se batti nahi hai, gali ke sab ghar andheray mein hain"},
+{bucket:"single",expected:["kwsc"],text:"water valve se lagatar pani ris raha hai"},
+{bucket:"single",expected:["ssgc"],text:"gas regulator se seeti ki awaz ke sath boo arahi hai"},
+{bucket:"single",expected:["kmc"],text:"pedestrian bridge ki railing toot kar latak rahi hai"},
+{bucket:"single",expected:["sswmb"],text:"mohalle ka dustbin overflow ho raha hai"},
+{bucket:"single",expected:["sbca"],text:"builder approved plan ke baghair basement khod raha hai"},
+{bucket:"dual",expected:["kelectric","kmc"],text:"phase bar bar trip karta hai; alag se park ka footpath toot gaya hai"},
+{bucket:"dual",expected:["kwsc","sswmb"],text:"manhole se sewage bahar aa raha hai aur alag se dumpster bhara hua hai"},
+{bucket:"dual",expected:["sbca","ssgc"],text:"unauthorized floor construction chal rahi hai. doosri taraf gas regulator leak kar raha hai"},
+{bucket:"dual",expected:["kmc","ssgc"],text:"traffic signal kharab hai. gas pressure bhi zero hai"},
+{bucket:"dual",expected:["kelectric","sbca"],text:"feeder damaged hai; builder ne illegal extension bana di"},
+{bucket:"dual",expected:["kwsc","ssgc"],text:"pani ki supply ni arhi aur gas ki supply bhi ni arhi"},
+{bucket:"causal",expected:["kelectric"],text:"feeder fault hone ki wajah se ghar ka water pump ruk gaya. pani na hone ki wajah se kapray nahi dhul rahe"},
+{bucket:"causal",expected:["kwsc"],text:"sewer burst ki wajah se sarak par pani phail gaya, is liye school jana mushkil hai"},
+{bucket:"causal",expected:["kelectric"],text:"paani ni arha qk bijli ni arhi"},
+{bucket:"causal",expected:["ssgc"],text:"gas pressure kam hone ki wajah se roti pak nahi rahi"},
+{bucket:"causal_independent",expected:["kelectric","sswmb"],text:"light ki supply ni arhi jis ki wajah se motor ruki hai. alag se public dustbin overflow hai"},
+{bucket:"causal_independent",expected:["kwsc","sbca"],text:"sewer blockage ke sabab street mein pani jama hai. separately building ke approved plans nahi hain"},
+{bucket:"negated",expected:["kelectric"],text:"gas ki supply normal hai magar bijli ka feeder trip ho raha hai"},
+{bucket:"negated",expected:["sswmb"],text:"sarak ka koi masla nahi. garbage collection nahi hui"},
+{bucket:"negated",expected:["kwsc"],text:"light ka issue nahi hai; water supply ni arhi"},
+{bucket:"resolved",expected:["ssgc"],text:"transformer was repaired. gas pressure ab bhi low hai"},
+{bucket:"resolved",expected:["kmc"],text:"pani ki supply restored hai magar road toot chuki hai"},
+{bucket:"resolved",expected:["sbca"],text:"garbage has been collected. illegal construction has resumed"},
+{bucket:"mandatory_review",expected:[],text:"gas leak ki afwah suni hai, khud nahi dekha"},
+{bucket:"mandatory_review",expected:[],text:"gas supply band hai, transformer kharab hai aur road toot gayi hai"},
+{bucket:"mandatory_review",expected:[],text:"mera mobile kharab hai screen replace karni hai"},
+{bucket:"mandatory_review",expected:[],text:"light nahi aa rahi thi ab supply restored hai"}
+];
 const originalCount=cases.length;
-const allCases=[...cases,...fresh];
+const allCases=[...cases,...fresh,...independent];
 
-for(const [name,fn] of Object.entries(methods)){const records=allCases.map((c,i)=>{const start=performance.now();try{const d=fn(c.text),labels=d.review?[]:[...new Set(d.labels)].sort();return {i,bucket:c.bucket,expected:c.expected,actual:labels,review:d.review,correct:JSON.stringify(labels)===JSON.stringify(c.expected),elapsedMs:performance.now()-start,reason:d.reason}}catch(e){return {i,bucket:c.bucket,expected:c.expected,actual:[],review:true,correct:false,elapsedMs:performance.now()-start,error:String(e)}}});const stats=(rr:typeof records)=>({n:rr.length,correct:rr.filter(x=>x.correct).length,routed:rr.filter(x=>x.actual.length).length,wrong:rr.filter(x=>x.actual.length&&!x.correct).length,errors:rr.filter(x=>"error" in x).length,p95ms:rr.map(x=>x.elapsedMs).sort((a,b)=>a-b)[Math.ceil(rr.length*.95)-1]});const baseline=records.slice(0,originalCount),challenge=records.slice(originalCount);const buckets=Object.fromEntries([...new Set(cases.map(c=>c.bucket))].map(b=>[b,stats(baseline.filter(x=>x.bucket===b))]));const freshBuckets=Object.fromEntries([...new Set(fresh.map(c=>c.bucket))].map(b=>[b,stats(challenge.filter(x=>x.bucket===b))]));results[name]={overall:stats(baseline),buckets,challenge:stats(challenge),freshBuckets,records};console.log("BENCH "+JSON.stringify({name,overall:stats(baseline),buckets,challenge:stats(challenge),freshBuckets}));console.log("REGRESSIONS "+JSON.stringify({name,records:records.filter(x=>x.i<3||/PRIVATE ADDRESS REDACTED/.test(allCases[x.i].text))}));console.log("FAILURE_REASONS "+JSON.stringify({name,reasons:Object.fromEntries([...new Set(records.filter(x=>!x.correct).map(x=>x.reason??"unknown"))].map(r=>[r,records.filter(x=>!x.correct&&(x.reason??"unknown")===r).length]))}));}
+for(const [name,fn] of Object.entries(methods)){const records=allCases.map((c,i)=>{const start=performance.now();try{const d=fn(c.text),labels=d.review?[]:[...new Set(d.labels)].sort();return {i,bucket:c.bucket,expected:c.expected,actual:labels,review:d.review,correct:JSON.stringify(labels)===JSON.stringify(c.expected),elapsedMs:performance.now()-start,reason:d.reason}}catch(e){return {i,bucket:c.bucket,expected:c.expected,actual:[],review:true,correct:false,elapsedMs:performance.now()-start,error:String(e)}}});const stats=(rr:typeof records)=>({n:rr.length,correct:rr.filter(x=>x.correct).length,routed:rr.filter(x=>x.actual.length).length,wrong:rr.filter(x=>x.actual.length&&!x.correct).length,errors:rr.filter(x=>"error" in x).length,p95ms:rr.map(x=>x.elapsedMs).sort((a,b)=>a-b)[Math.ceil(rr.length*.95)-1]});const baseline=records.slice(0,originalCount),challenge=records.slice(originalCount,originalCount+fresh.length),verification=records.slice(originalCount+fresh.length);const buckets=Object.fromEntries([...new Set(cases.map(c=>c.bucket))].map(b=>[b,stats(baseline.filter(x=>x.bucket===b))]));const freshBuckets=Object.fromEntries([...new Set(fresh.map(c=>c.bucket))].map(b=>[b,stats(challenge.filter(x=>x.bucket===b))]));results[name]={overall:stats(baseline),buckets,challenge:stats(challenge),verification:stats(verification),freshBuckets,records};console.log("BENCH "+JSON.stringify({name,overall:stats(baseline),buckets,challenge:stats(challenge),verification:stats(verification),freshBuckets}));console.log("REGRESSIONS "+JSON.stringify({name,records:records.filter(x=>x.i<3||/PRIVATE ADDRESS REDACTED/.test(allCases[x.i].text))}));console.log("FAILURE_REASONS "+JSON.stringify({name,reasons:Object.fromEntries([...new Set(records.filter(x=>!x.correct).map(x=>x.reason??"unknown"))].map(r=>[r,records.filter(x=>!x.correct&&(x.reason??"unknown")===r).length]))}));}
 console.log("LOAD_ERRORS "+JSON.stringify(errors));
 await Deno.writeTextFile("model-audit-results.json",JSON.stringify({cases:allCases,originalCount,results,errors},null,2));
