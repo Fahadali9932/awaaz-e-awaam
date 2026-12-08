@@ -17,7 +17,7 @@ const statusUncertain=/\b(?:uncertain|unconfirmed|shayad|maybe|perhaps|pata\s+na
 const denialPrefix=/\b(?:it\s+is\s+(?:not\s+true|false)\s+that|main\s+yeh?\s+nahi\s+keh\s+raha\s+ke|yeh?\s+baat\s+incorrect\s+hai\s+ke|is\s+shikayat\s+ki\s+tasdeeq\s+nahi|there\s+is\s+no\s+current\s+(?:issue|fault)|i\s+am\s+not\s+reporting|not\s+the\s+complaint)\b/iu;
 const denialSuffix=/\b(?:claim\s+is\s+false|claim\s+was\s+false|claim\s+is\s+incorrect|yeh?\s+baat\s+(?:bilkul\s+)?incorrect\s+hai|yeh?\s+incorrect\s+khabar\s+hai|that\s+claim\s+is\s+false|that\s+is\s+not\s+the\s+complaint|there\s+is\s+no\s+such\s+fault|no\s+issue|no\s+(?:gas|water|electricity|road|building)\s+(?:fault|issue|problem)|(?:masla|shikayat|kharabi|fault|issue|problem)\s+nahi|(?:is|are|bilkul)\s+normal|normal\s+(?:hai|hain|chal\s+rahi|chal\s+raha)|no\s+fault)\b/iu;
 const complete=/\b(?:repair\s+completed|now\s+normal|repair\s+is\s+complete|it\s+has\s+been\s+resolved|issue\s+is\s+no\s+longer\s+present|problem\s+is\s+gone|(?:all|everything)\s+is\s+normal|ab\s+(?:sab\s+)?normal|normal\s+ho\s+chuk\w*|(?:kaam|repair)\s+mukammal|(?:team|staff)\s+(?:sara\s+)?garbage\s+utha\s+kar\s+le\s+gay[ae])\b/iu;
-const past=/\b(?:previously|purana|purani|pehle|pehlay|kal\s+tak|old\s+report|earlier\s+complaint|used\s+to|was|tha|thi)\b/iu;
+const past=/\b(?:previously|purana|purani|pehle|pehlay|kal\s+tak|old\s+report|earlier\s+complaint|used\s+to)\b/iu;
 const ongoing=/\b(?:still|abhi\s+bhi|again|dobara|phir\s+se|not\s+yet|nahi\s+hua|nahi\s+hui|not\s+completed|not\s+resolved)\b/iu;
 const irrelevant=/\b(?:landlord|rent\s+dispute|personal\s+dispute|private\s+dispute|private\s+jhagra|internet\s+provider|internet\s+company|wifi|wi-fi|router)\b/iu;
 const explicitNew=/\b(?:separately|actual\s+(?:complaint|fault|issue)|asal\s+(?:shikayat|masla)|ab\s+|now\s+|another\s+|unrelated)\b/iu;
@@ -109,7 +109,7 @@ export function parseScopes(input:string):{scopes:Scope[];reviewReason:string|nu
     scopes.push({text:s,role:"context",owners:[]});continue;
    }
    const completion=complete.exec(s);
-   if(completion&&!ongoing.test(s.slice(completion.index+completion[0].length))&&!/\b(?:not|nahi)\s+(?:repair\s+completed|now\s+normal)\b/iu.test(s)){
+   if(completion&&!ongoing.test(s.slice(Math.max(0,completion.index-25)))&&!/\b(?:not|nahi)\s+(?:repair\s+completed|now\s+normal)\b/iu.test(s)){
     if(mentioned.length>1&&ownership(s).length>1)return review("COMPLETION_SCOPE");
     scopes.push({text:s,role:"resolved",owners:mentioned});groupAccounted=true;continue;
    }
