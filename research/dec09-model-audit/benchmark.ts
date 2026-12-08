@@ -1,7 +1,8 @@
+import {normalizeV6} from "./live/functions/submit-classified-complaint/v6_bundle/decision_v6/concepts.ts";
 import cases from "./fixtures.json" with {type:"json"};
 import * as legacy from "./live/functions/_shared/v11-engine.ts";
 import art from "./live/functions/submit-classified-complaint/v11_model.json" with {type:"json"};
-import {decideV6} from "./live/functions/submit-classified-complaint/v6_bundle/decision_v6/graph_engine.ts";
+import {decideV6,parseScopes,ownership} from "./live/functions/submit-classified-complaint/v6_bundle/decision_v6/graph_engine.ts";
 import {v6Gate} from "./live/functions/submit-classified-complaint/v6_bundle/gate.ts";
 import {applyV30_1RoutingGuard} from "./live/functions/_shared/v30_1-routing-guard.ts";
 import * as old from "../../supabase/functions/_shared/v11-engine.ts";
@@ -52,6 +53,16 @@ const fresh=[
 {bucket:"mandatory_review",expected:[],text:"shayad meter kharab hai ya andar ki wiring ka issue hai, abhi pata nahi"},
 {bucket:"mandatory_review",expected:[],text:"meri private wifi service bar bar disconnect hoti hai"}
 ];
+const diagnosticCases=[
+["short original","light ni arhi"],["short expanded","light nahi aa rahi"],["short second","light nhi aarahi"],
+["causal original",cases.find(c=>/PRIVATE ADDRESS REDACTED/.test(c.text))!.text],
+["causal placeholders removed",cases.find(c=>/PRIVATE ADDRESS REDACTED/.test(c.text))!.text.replace(/\[NAME REDACTED\]|\[PRIVATE ADDRESS REDACTED\]/g,"")],
+["causal isolated","bijli band hone ki wajah se ghar ki pani ki motor nahi chalti"],
+["causal spelling expanded","mere ghar me kal raat se pani nahi aa raha kyun ke kal se light nahi aa rahi. pani na hone ki wajah se ghar me kachra jama ho gaya hai"],
+["causal power clause","kal se light nahi aa rahi"],
+["causal independent contrast","kal se light nahi aa rahi aur alag se municipal kachra bhi nahi uthaya ja raha"]
+] as const;
+for(const [name,t] of diagnosticCases){const normalized=normalizeV6(t),parsed=parseScopes(t),d=decideV6(t);console.log("TRACE "+JSON.stringify({name,text:t,normalized,owners:ownership(normalized),scopes:parsed.scopes,reviewReason:parsed.reviewReason,decision:d,legacy:decide(t,legacy,art)}));}
 const originalCount=cases.length;
 const allCases=[...cases,...fresh];
 
