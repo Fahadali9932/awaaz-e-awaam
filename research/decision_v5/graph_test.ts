@@ -27,3 +27,19 @@ Deno.test("Urdu punctuation and deterministic privacy-safe output",()=>{
  check(JSON.stringify(a)===JSON.stringify(decideGraph(x)),"deterministic");
  check(parseScopes(x).scopes.length>0,"scope");
 });
+
+Deno.test("locative subject must not absorb a later denial of the landmark",()=>{
+ exact("Near the gas meter, the municipal pavement has broken apart. There is no gas fault.",["kmc"]);
+ exact("Transformer ke neeche municipal waste ka dher pada hai. Transformer bilkul sahi chal raha hai.",["sswmb"]);
+ exact("عمارت کے سامنے پانی کی پائپ لائن سے پانی نکل رہا ہے۔ عمارت کی کوئی شکایت نہیں ہے۔",["kwsc"]);
+});
+Deno.test("compound assets and completed repairs preserve current route",()=>{
+ exact("The electric meter reading is incorrect but that issue has now been fixed. Separately the traffic signal is malfunctioning.",["kmc"]);
+ exact("مین ہول کا ڈھکن غائب ہے۔",["kwsc"]);
+ exact("A dead animal has not been removed.",["sswmb"]);
+ exact("The public footbridge has damaged steps.",["kmc"]);
+});
+Deno.test("negated defects are not service deprivation",()=>{
+ check(decideGraph("The gas pipe is not leaking.").state==="review","false fault");
+ exact("Gas nahi aa rahi.",["ssgc"]);
+});
