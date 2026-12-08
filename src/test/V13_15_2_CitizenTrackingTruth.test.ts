@@ -22,6 +22,12 @@ describe('V13.15.2: concise public status without invented progress or unverifie
     expect(getTrackingStage(base(status))).toBe(expected);
   });
 
+  it.each(['received', 'review'] as const)('keeps internal assignment uncertainty out of %s copy', stage => {
+    const copy = getTrackingCopy(stage, false);
+    expect(copy.explanation).toBe('Your complaint has been successfully registered.');
+    expect(copy.next).not.toMatch(/department confirmation|assignment/i);
+  });
+
   it('never suggests that work started on an assigned but not started case', () => {
     const copy = getTrackingCopy(getTrackingStage(base('assigned')), false);
     expect(copy.title).toBe('Sent to department');

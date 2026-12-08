@@ -161,7 +161,7 @@ interface DomainLexicon {
 export const DOMAIN_EVIDENCE: Record<AgencyId, DomainLexicon> = {
   kmc: {
     assets: [
-      /\bsarak\b/i, /\bsadak\b/i, /\broad\b/i, /\bfootpath\b/i, /\bfoot\s*path\b/i,
+      /\bsarak\b/i, /\bsadak\b/i, /\broad\b/i, /\bgali\b/i, /\bfootpath\b/i, /\bfoot\s*path\b/i,
       /\bstreet\s*lights?\b/i, /\bbatti\b/i, /\bbattiyan\b/i, /\bchauraha\b/i,
       /\bchowk\b/i, /\bbridge\b/i, /\bpul\b/i, /\bunderpass\b/i, /\btiles\b/i,
       /\basphalt\b/i, /\bpavement\b/i, /\bnaali\b/i, /\bnaala\b/i, /\bnullah\b/i,
@@ -187,7 +187,8 @@ export const DOMAIN_EVIDENCE: Record<AgencyId, DomainLexicon> = {
       /\bbarish\b[^.!?;]{0,100}\bpani\s*khara\b/i,
     ],
     denials: [
-      /\bsarak\s+(?:bilkul\s+)?theek\b/i,
+      /\b(?:sarak|gali)\s+(?:bilkul\s+)?theek\b/i,
+      /\bgali\s+(?:sari\s+)?toot\s+(?:hui\s+)?nahi\b/i,
       /\broad\s+(?:toot|tooti)\s+(?:hui\s+)?na?h?i\b/i,
       /\bsarak\s+(?:toot|tooti)\s+(?:hui\s+)?na?h?i\b/i,
       /\bfootpath\s+kharab\s+(?:hua\s+)?na?h?i\b/i,
@@ -461,6 +462,8 @@ export function normalizeRomanUrduText(text: string): string {
   t = t.replace(/\bubhal\b/g, 'ubal');
   t = t.replace(/\bubhalta\b/g, 'ubalta');
   t = t.replace(/\b(nhi|nai|naheen|nhn)\b/g, 'nahi');
+  // Colloquial 'ni' is a negator in these explicit service/fault contexts, not a standalone civic signal.
+  t = t.replace(/\bni\s+(?=aa\s*rah[ai]|a{1,2}r(?:a?h[ai]|h[ai])|hai\b|ha\b|chal\b|uth\b|jal\b)/g, 'nahi ');
   t = t.replace(/\b(aarhi|arhi|aarahi|arahi)\b/g, 'aa rahi');
   t = t.replace(/\b(aarha|arha|aaraha|araha)\b/g, 'aa raha');
   t = t.replace(/\b(waja|vajha|vaja)\b/g, 'wajah');
@@ -468,7 +471,7 @@ export function normalizeRomanUrduText(text: string): string {
   t = t.replace(/\b(choolha|chula|chulh+a)\b/g, 'chulha');
   t = t.replace(/\b(gadda|gadha)\b/g, 'gaddha');
   t = t.replace(/\b(khrab|xrab|khara+b)\b/g, 'kharab');
-  t = t.replace(/\b(too+t|tooti|toota)\b/g, 'toot');
+  t = t.replace(/\b(too+t|tooti|toota|tuti|tuta|tute)\b/g, 'toot');
   t = t.replace(/\b(phat+a|phati|phtti)\b/g, 'phat');
   t = t.replace(/\b(leee+k|leek)\b/g, 'leak');
   t = t.replace(/\b(dhamak+a|dhmaka)\b/g, 'dhamaka');
@@ -486,7 +489,9 @@ export function normalizeRomanUrduText(text: string): string {
   t = t.replace(/\b(badbu|bad-?boo)\b/g, 'badboo');
   t = t.replace(/\bbhee\b/g, 'bhi');
   t = t.replace(/\bpaani\b/g, 'pani');
-  t = t.replace(/\b(pni|paney)\b/g, 'pani');
+  t = t.replace(/\b(pni|paney|panni)\b/g, 'pani');
+  t = t.replace(/\b(kuky|kyuky|kyunke|kyunkey)\b/g, 'kyunki');
+  t = t.replace(/\b(howi|howi)\b/g, 'hui');
   t = t.replace(/\b(bjl|bijlee)\b/g, 'bijli');
   t = t.replace(/\b(srk|sark)\b/g, 'sarak');
   return t;

@@ -61,14 +61,22 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
   const [officerProfile, setOfficerProfile] = useState<DepartmentOfficer | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [reloadKey, setReloadKey] = useState(0);
-  useEffect(() => { if (isLocalFieldDemo()) return; const timer = setInterval(() => setReloadKey(n => n + 1), 15000); return () => clearInterval(timer); }, []);
 
   // Notifications State
   const [notifications, setNotifications] = useState<OfficerNotificationItem[]>([]);
 
-  // Load operational data
+  // Schedule after each completed load to avoid cancelling slow requests.
   useEffect(() => {
     let active = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let settled = false;
+    const onFocus = () => {
+      if (active && settled && !isLocalFieldDemo()) {
+        clearTimeout(timer);
+        setReloadKey(n => n + 1);
+      }
+    };
+    window.addEventListener('focus', onFocus);
 
     Promise.all([
       fieldOperations.orders(departmentId).catch(() => [] as DepartmentWorkOrder[]),
@@ -143,10 +151,15 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
       .catch((err) => {
         console.error('Failed to load Officer V19 data:', err);
         if (active) setIsLoading(false);
+      }).finally(() => {
+        settled = true;
+        if (active && !isLocalFieldDemo()) timer = setTimeout(() => setReloadKey(n => n + 1), 10000);
       });
 
     return () => {
       active = false;
+      clearTimeout(timer);
+      window.removeEventListener('focus', onFocus);
     };
   }, [departmentId, username, reloadKey, sessionUserId]);
 
