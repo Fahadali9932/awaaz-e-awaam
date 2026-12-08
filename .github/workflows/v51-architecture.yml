@@ -1,0 +1,65 @@
+name: V51 adaptive architecture verification
+on:
+  pull_request:
+    branches: [main]
+    paths: ['tools/ai_factory/v51/**', '.github/workflows/v51-architecture.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: v51-architecture-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    if: github.event_name == 'pull_request' && github.head_ref == 'experiment/v51-adaptive-architecture' || github.event_name == 'workflow_dispatch' && github.ref_name == 'experiment/v51-adaptive-architecture'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify Phase A reasoning and controller
+        run: python tools/ai_factory/v51/test_architecture.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: v50-evidence-corpus
+          path: ${{ runner.temp }}/v50-data
+          run-id: '47833629465'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: v50-hybrid-evidence
+          path: ${{ runner.temp }}/v50-results
+          run-id: '47833629465'
+          github-token: ${{ github.token }}
+      - name: Import historical decisions without training
+        run: python tools/ai_factory/v51/import_diagnostics.py --corpus "$RUNNER_TEMP/v50-data/test.jsonl" --predictions "$RUNNER_TEMP/v50-results/v50_final_predictions.jsonl" --out "$RUNNER_TEMP/v51-evidence"
+      - name: Verify database integrity and preserve diagnostic registry
+        run: |
+          python - <<'PY'
+          import os, sqlite3
+          p=os.path.join(os.environ["RUNNER_TEMP"],"v51-evidence","mistakes.sqlite")
+          with sqlite3.connect(p) as db:
+              assert db.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
+              assert db.execute("SELECT COUNT(*) FROM observations").fetchone()[0]==20000
+              assert db.execute("SELECT COUNT(*) FROM observations WHERE correct=0").fetchone()[0]==6422
+              assert db.execute("SELECT COUNT(*) FROM cases WHERE partition!='diagnostic'").fetchone()[0]==0
+              assert db.execute("SELECT COUNT(*) FROM plans WHERE status='planned'").fetchone()[0]==1
+          print("V51_REGISTRY_INTEGRITY passed; no training")
+          PY
+      - name: Archive diagnostic registry and corrective plan
+        uses: actions/upload-artifact@v4
+        with:
+          name: v51-phase-a-diagnostic-evidence
+          path: ${{ runner.temp }}/v51-evidence/
+          retention-days: 90
+          if-no-files-found: error
+      - name: Assert production artifacts unchanged
+        if: always()
+        run: |
+          test "$(git hash-object supabase/functions/submit-classified-complaint/v11_model.json)" = 4c850fd5c7339b38c6c7a6bd202557a3c0277c86
+          test "$(git hash-object src/models/v11_candidate_model.json)" = 4c850fd5c7339b38c6c7a6bd202557a3c0277c86
