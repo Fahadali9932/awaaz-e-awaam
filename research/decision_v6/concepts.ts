@@ -4,6 +4,7 @@
 import {normalizeV5} from "../decision_v5/concepts.ts";
 type Rule=[RegExp,string];
 const pre:Rule[]=[
+ [/گڑھوں|کھڈوں/gu," potholes "],
  [/کی\s+شکایت\s+غلط\s+ہے|کی\s+خبر\s+غلط\s+ہے/gu," claim is false "],
  [/\b(?:ki\s+baat\s+ghalat\s+hai|ki\s+khabar\s+ghalat\s+hai|ki\s+shikayat\s+ghalat\s+hai)\b/giu," claim is false "],
  [/\b(?:no\s+way\s+to\s+confirm|cannot\s+establish\s+whether|unable\s+to\s+confirm\s+whether)\b/giu," uncertain "],
