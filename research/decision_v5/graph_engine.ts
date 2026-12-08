@@ -81,7 +81,7 @@ export function parseScopes(input:string):{scopes:Scope[];reviewReason:string|nu
  const groups=t.split(/\bseparately\b/iu);
  if(groups.length>12||groups.some(g=>!g.replace(/[\s.!?;۔،,:]/gu,"")))return review("DANGLING_INDEPENDENT");
  for(const g of groups){
-  const parts=g.split(/[.!?;۔؛\n]+/u).map(s=>s.trim()).filter(Boolean);
+  const parts=g.split(/[.!?;۔؛\n]+|\bbut\s+(?=complaint\s+actually|actual\s+complaint|meri\s+asal\s+shikayat)/iu).map(s=>s.trim()).filter(Boolean);
   if(parts.length>24)return review("CLAUSE_LIMIT");
   let groupAccounted=false;
   for(let i=0;i<parts.length;i++){
