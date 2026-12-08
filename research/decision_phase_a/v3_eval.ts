@@ -1,5 +1,5 @@
 import {train,type Catalog} from "./prototypes.ts";
-import {decideV3,type Thresholds} from "./decision_v3.ts";
+import {decideV3,applySelectiveGate,fitReliability,type Thresholds} from "./decision_v3.ts";
 import {assessComplaintDraft,type DepartmentId,type V11ModelArtifact} from "../../supabase/functions/_shared/v11-engine.ts";
 import model from "../../supabase/functions/submit-classified-complaint/v11_model.json" with {type:"json"};
 import {cases} from "./challenge.ts";
@@ -27,6 +27,8 @@ if(import.meta.main){
  const grid:Thresholds[]=[{score:.12,margin:.02},{score:.18,margin:.04},{score:.24,margin:.06},{score:.32,margin:.10}];
  const trial=grid.map(t=>({thresholds:t,...metric(samples(validation,t))})).sort((a,b)=>(b.correct-b.wrongReady)-(a.correct-a.wrongReady)||b.correct-a.correct);
  const thresholds=trial[0].thresholds;
+ const cal=samples(validation,thresholds).filter(r=>r.state==="ready"&&r.confidence==="corroborated");
+ const reliability=fitReliability(cal.length,cal.filter(r=>r.correct).length);
  const rssBefore=Deno.memoryUsage().rss;
  const rows=samples(test,thresholds);
  const grouped=(field:"language"|"bucket"|"confidence")=>Object.fromEntries([...new Set(rows.map(r=>r[field]))].map(k=>[k,metric(rows.filter(r=>r[field]===k))]));
@@ -34,5 +36,7 @@ if(import.meta.main){
  const stress=build("evaluation").map(c=>({text:c.text,expected:c.expected==="defer"?[]:c.expected,review:c.expected==="defer",bucket:c.bucket,language:"mixed"}));
  const baseline= test.map(r=>{const b=assessComplaintDraft(r.text,artifact);return correct(r,b.state,b.state==="ready"?b.departments:[]);});
  const overall=metric(rows);
- console.log(JSON.stringify({scope:"V3 prototype experiment, 36 training incident families, 12 disjoint validation families, previously inspected V44 test-family sample; not independent citizen labels",model:{families:model.familyCount,prototypes:model.prototypes.length,bytes:new TextEncoder().encode(JSON.stringify(model)).length},validation:trial,thresholds,overall,baselineCorrect:baseline.filter(Boolean).length,byBucket:grouped("bucket"),byLanguage:grouped("language"),byConfidence:grouped("confidence"),challenge:metric(samples(challenge,thresholds)),stress:metric(samples(stress,thresholds)),rssBefore,rssAfter:Deno.memoryUsage().rss,gate:{exact95:overall.correct/overall.n>=.95,mandatoryReview99:overall.correctDefer/overall.requiredDefer>=.99,wrongReadyAtMost1Percent:overall.ready>0&&overall.wrongReady/overall.ready<=.01,nonRegression:overall.correct>=baseline.filter(Boolean).length,independentHumanLabels:false},rows},null,2));
+ const selectiveRows=rows.map((r,i)=>{const d=applySelectiveGate(r,reliability);return {...r,...d,correct:correct(test[i],d.state,d.departments)};});
+ const selective=metric(selectiveRows);
+ console.log(JSON.stringify({scope:"V3 prototype experiment, 36 training incident families, 12 disjoint validation families, previously inspected V44 test-family sample; not independent citizen labels",model:{families:model.familyCount,prototypes:model.prototypes.length,bytes:new TextEncoder().encode(JSON.stringify(model)).length},validation:trial,thresholds,reliability,overall,selective,baselineCorrect:baseline.filter(Boolean).length,byBucket:grouped("bucket"),byLanguage:grouped("language"),byConfidence:grouped("confidence"),challenge:metric(samples(challenge,thresholds)),stress:metric(samples(stress,thresholds)),rssBefore,rssAfter:Deno.memoryUsage().rss,gate:{exact95:overall.correct/overall.n>=.95,mandatoryReview99:overall.correctDefer/overall.requiredDefer>=.99,wrongReadyAtMost1Percent:overall.ready>0&&overall.wrongReady/overall.ready<=.01,nonRegression:overall.correct>=baseline.filter(Boolean).length,independentHumanLabels:false},rows},null,2));
 }
