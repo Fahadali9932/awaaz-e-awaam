@@ -4,6 +4,12 @@
 import {normalizeV5} from "../decision_v5/concepts.ts";
 type Rule=[RegExp,string];
 const pre:Rule[]=[
+ [/کی\s+شکایت\s+غلط\s+ہے|کی\s+خبر\s+غلط\s+ہے/gu," claim is false "],
+ [/\b(?:ki\s+baat\s+ghalat\s+hai|ki\s+khabar\s+ghalat\s+hai|ki\s+shikayat\s+ghalat\s+hai)\b/giu," claim is false "],
+ [/\b(?:no\s+way\s+to\s+confirm|cannot\s+establish\s+whether|unable\s+to\s+confirm\s+whether)\b/giu," uncertain "],
+ [/\b(?:pani\s+zaya\s+hot[ai]\s+hai|water\s+is\s+being\s+lost)\b/giu," water leak "],
+ [/\b(?:energized\s+terminals?|live\s+electrical\s+terminals?)\b/giu," live utility wire "],
+ [/\b(?:split\s+open|split\s+apart)\b/giu," damaged "],
  [/سنا\s+ہے\s+کہ|میں\s+نے\s+خود\s+نہیں\s+دیکھا/gu," uncertain "],
  [/بندش/gu," blockage "],
  [/سوراخ/gu," crack "],
