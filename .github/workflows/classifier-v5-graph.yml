@@ -2,7 +2,7 @@ name: Classifier V5 graph development verification
 on:
   push:
     branches: [classifier/v5-semantic-engine]
-    paths: ['research/decision_v5/concepts.ts','research/decision_v5/graph*.ts','.github/workflows/classifier-v5-graph.yml']
+    paths: ['research/decision_v5/concepts.ts','research/decision_v5/graph*.ts','research/decision_v5/legacy_eval.ts','.github/workflows/classifier-v5-graph.yml']
 permissions:
   contents: read
 concurrency:
@@ -24,7 +24,7 @@ jobs:
         run: git diff --exit-code 353bf4806db6e8c97bc5aa1983ecb07912df7b45 HEAD -- src supabase research/decision_phase_a research/decision_phase_b package.json package-lock.json public academic
       - name: Graph type check and invariants
         run: |
-          deno check --no-config research/decision_v5/graph_test.ts research/decision_v5/graph_eval.ts
+          deno check --no-config research/decision_v5/graph_test.ts research/decision_v5/graph_eval.ts research/decision_v5/legacy_eval.ts
           deno test --no-config research/decision_v5/graph_test.ts
       - name: Development regression and error strata
         run: |
@@ -33,6 +33,13 @@ jobs:
           mkdir -p "$root"
           git show 0d553fffda9c627be89b75b5e3109a9a3c4e140f:tools/ai_factory/v44/catalog.json > "$root/catalog.json"
           deno run --no-config --allow-read="$root" --allow-write="$root" research/decision_v5/graph_eval.ts "$root/catalog.json" "$root/output"
+      - name: Phase A historical regression guard
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/v5graph"
+          git show 0d553fffda9c627be89b75b5e3109a9a3c4e140f:tools/ai_factory/v44/generate.py > "$root/generate.py"
+          python research/decision_phase_a/sample_frozen_v44.py "$root/generate.py" "$root/legacy.jsonl"
+          deno run --no-config --allow-read="$root" --allow-write="$root/output" research/decision_v5/legacy_eval.ts "$root/catalog.json" "$root/legacy.jsonl" "$root/output/legacy-report.json"
       - uses: actions/upload-artifact@v4
         with:
           name: v5-graph-development
