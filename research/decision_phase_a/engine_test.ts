@@ -1,4 +1,5 @@
 import {decidePhaseA, independentSegments, evidenceStatus, explicitCompletedRepair} from "./engine.ts";
+import {projectComplaint,mapInterval} from "./projection.ts";
 import {assessComplaintDraft,type DepartmentId,type V11ModelArtifact,type IssueCandidate} from "../../supabase/functions/_shared/v11-engine.ts";
 import model from "../../supabase/functions/submit-classified-complaint/v11_model.json" with {type:"json"};
 const artifact=model as unknown as V11ModelArtifact;
@@ -66,6 +67,18 @@ Deno.test("completed-repair proof requires affirmative terminal evidence",()=>{
   for(const t of ["Pehle gas band thi ab theek ho gayi hai.","Bijli ka masla solve ho gaya hai;","Pani ki pipe repair ho chuki hai."])assert(explicitCompletedRepair(t),t);
   for(const t of ["Pehle gas band thi","Gas theek ho gayi hai?","Gas shayad theek ho gayi hai","Gas theek nahi ho gayi hai","Gas theek ho gayi hai lekin phir band hai","Officer ne kaha gas theek ho gayi hai","Agar gas theek ho gayi hai"])assert(!explicitCompletedRepair(t),t);
 });
+Deno.test("linguistic projection preserves source ranges and asset ownership",()=>{
+  const raw="Road kharab nahi hai. Electric wire is broken.";
+  const p=projectComplaint(raw);
+  assert(p.text.includes("Road ka masla nahi hai")&&p.text.includes("electric wire toot"),"expected projection");
+  equal(mapInterval(p,0,p.text.length),[0,raw.length],"full map");
+  const ix=p.text.indexOf("electric wire toot");
+  const mapped=mapInterval(p,ix,ix+"electric wire toot".length)!;
+  equal(raw.slice(mapped[0],mapped[1]),"Electric wire is broken","mapped evidence");
+  equal(projectComplaint("gas pipeline is leaking").text,"gas pipeline is leaking","gas must not become water");
+  equal(projectComplaint("water is not leaking").text,"water is not leaking","preserve denial");
+  equal(projectComplaint("Pani nahi aa raha").text,"Pani nahi aa raha","preserve active outage");
+});
 Deno.test("input bounds and no leaked free text in response",()=>{
   equal(decidePhaseA("",artifact).state,"invalid","empty");
   equal(decidePhaseA("x".repeat(8193),artifact).state,"invalid","length");
@@ -79,7 +92,7 @@ Deno.test("safe decision invariants across every fixture",()=>{
     const b=baseRoute(c.text), d=decidePhaseA(c.text,artifact);
     assert(d.departments.length<=2,c.id+" cap");
     assert(d.state==="ready"||d.departments.length===0,c.id+" nonready route");
-    assert(b.state==="ready"||d.state!=="ready"||(b.state==="ask"&&d.reason==="EXPLICIT_RESOLVED_PROOF"),c.id+" baseline protection bypass");
+    assert(b.state==="ready"||d.state!=="ready"||(b.state==="ask"&&(d.reason==="EXPLICIT_RESOLVED_PROOF"||d.reason==="LEXICAL_GROUNDING_PROOF")),c.id+" baseline protection bypass");
     assert(d.state!=="ready"||d.departments.every(x=>d.evidence.some(e=>e.department===x&&e.status==="active")),c.id+" ungrounded route");
     assert(d.evidence.every(e=>e.start>=0&&e.end<=c.text.trim().length&&e.start<=e.end),c.id+" invalid offset");
     equal(decidePhaseA(c.text,artifact),d,c.id+" nondeterminism");
