@@ -8,7 +8,7 @@ const urduPhrases:Rule[]=[
  [/اس\s+(?:سے\s+بالکل\s+الگ|کے\s+علاوہ)|(?:دوسر[یا]\s+(?:جگہ|طرف|بلاک|مسئلہ))|(?:ایک\s+اور\s+(?:الگ\s+)?مسئلہ)|الگ\s+سے/gu," separately "],
  [/جس\s+کے\s+نتیجے\s+میں|نتیجے\s+میں|اس\s+وجہ\s+سے|اسی\s+وجہ\s+سے|اس\s+کے\s+باعث/gu," consequently "],
  [/کیونکہ|اس\s+لیے\s+کہ/gu," because "],
- [/کی\s+وجہ\s+سے|کے\s+باعث|کے\s+سبب|ہونے\s+سے/gu," due to "],
+ [/کی\s+وجہ\s+سے|کے\s+باعث|کے\s+سبب|ہونے\s+سے/gu," consequently "],
  [/یہ\s+بات\s+(?:بالکل\s+)?(?:درست|صحیح)\s+نہیں\s+کہ|میں\s+یہ\s+نہیں\s+کہہ\s+رہا\s+کہ|یہ\s+شکایت\s+غلط\s+ہے\s+کہ/gu," it is not true that "],
  [/کوئی\s+(?:شکایت|مسئلہ|خرابی)\s+نہیں/gu," no issue "],
  [/یہ\s+بات\s+(?:بالکل\s+)?غلط\s+ہے|یہ\s+غلط\s+خبر\s+ہے|خبر\s+غلط\s+ہے/gu," claim is false "],
@@ -109,7 +109,7 @@ const en:Rule[]=[
 export function normalizeV5(input:string):string{
  let s=input.normalize("NFKC").replace(/[\u0640\u064b-\u065f\u0670]/gu,"").replace(/[\u200c\u200d]/gu," ");
  for(const [p,r] of urduPhrases)s=s.replace(p,r);
- s=s.replace(/[\u0600-\u06ff]+/gu,w=>urduWords[w]?" "+urduWords[w]+" ":w);
+ s=s.replace(/\p{Script=Arabic}+/gu,w=>urduWords[w]?" "+urduWords[w]+" ":w);
  s=normalizeRomanUrduText(s);
  for(const [p,r] of en)s=s.replace(p,r);
  return s.replace(/[\s]+/gu," ").trim();
