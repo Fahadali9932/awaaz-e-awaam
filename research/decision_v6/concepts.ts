@@ -4,6 +4,18 @@
 import {normalizeV5} from "../decision_v5/concepts.ts";
 type Rule=[RegExp,string];
 const pre:Rule[]=[
+ [/بارش\s+کے\s+پانی\s+(?:کا|کے|کی)\s+(?:بلدیاتی\s+)?نال[اہے]/gu," stormwater drain "],
+ [/اسی\s+(?:تعمیر|کچرے|کوڑے|رساؤ|خرابی)\s+(?:کے\s+باعث|کی\s+وجہ\s+سے|کے\s+سبب)/gu," consequently "],
+ [/عوامی\s+پیدل\s+راستے\s+کے\s+پاس/gu," near public walkway "],
+ [/\b(?:public\s+(?:walkway|footpath|road))\s+ke\s+paas\b/giu," near public walkway "],
+ [/\b(?:has\s+fallen\s+away|fallen\s+off|fallen\s+away|has\s+fallen\s+down)\b/giu," damaged "],
+ [/\b(?:smells|smelling)\b/giu," smell "],
+ [/\b(?:pressure\s+(?:repeatedly\s+)?drops?|pressure\s+falls?)\b/giu," pressure low "],
+ [/\b(?:stove\s+flame|gas\s+flame)\s+(?:goes\s+out|dies\s+out)\b/giu," gas flame extinguished "],
+ [/\b(?:waste\s+our\s+time|waste\s+my\s+time|wasting\s+our\s+time)\b/giu," delay us "],
+ [/\b(?:has\s+not\s+been\s+cleared|not\s+been\s+cleared|not\s+cleared)\b/giu," not collected "],
+ [/\b(?:not\s+yet\s+repaired|repair\s+(?:is\s+)?not\s+completed|repair\s+not\s+complete)\b/giu," repair not completed "],
+ [/\b(?:carriageway)\b/giu," road "],
  [/دوسری\s+شکایت\s+(?:یہ\s+ہے\s+کہ)?|دوسرا\s+(?:مسئلہ|شکایت)\s+(?:یہ\s+ہے\s+کہ)?|اور\s+دوسری\s+طرف|اس\s+کا\s+پہلے\s+مسئلے\s+سے\s+کوئی\s+تعلق\s+نہیں|ساتھ\s+ہی/gu," separately "],
  [/اس\s+کے\s+نتیج[ےہ]\s+میں|جس\s+کے\s+نتیج[ےہ]\s+میں|اسی\s+بند\s+راستے\s+کے\s+باعث/gu," consequently "],
  [/لوگوں\s+سے\s+سنا\s+ہے\s+کہ|خود\s+نہیں\s+دیکھا|خود\s+تصدیق\s+نہیں\s+کی/gu," uncertain "],
