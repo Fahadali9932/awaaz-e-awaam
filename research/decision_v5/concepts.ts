@@ -88,6 +88,8 @@ const urduWords:Record<string,string>={
  "غائب":"missing","خراب":"faulty","خرابی":"fault","ٹوٹ":"broken","ٹوٹی":"broken","ٹوٹے":"broken","پھٹ":"burst","رس":"leak","رساؤ":"leak","نکل":"escaping","بہہ":"flowing","بہا":"flowing","شگاف":"crack","دراڑ":"crack","جل":"burned","دھواں":"smoke","چنگاری":"spark","چنگاریاں":"sparks","لٹک":"hanging","جھک":"leaning","اکھڑ":"damaged","گر":"falling","گرنے":"collapse","بند":"stopped","جام":"blocked","کم":"low","زیادہ":"high","گندا":"dirty","کالا":"black","بدبودار":"foul","بدبو":"smell","بو":"smell","غلط":"incorrect","کٹ":"cut","کاٹ":"cut","اتار":"removed","اتر":"removed","اٹھایا":"collected","جمع":"accumulated","بھرا":"full","بھر":"full","سڑا":"rotting","سڑی":"rotting","پڑی":"left","پڑا":"left","دھنس":"sunken","بیٹھ":"sunken","کٹا":"cut","ڈھیلا":"loose","زنگ":"corrosion","پگھل":"melted","پھینک":"dumped","غیر":"non","محفوظ":"safe","خطرہ":"danger","خطرناک":"dangerous","مرمت":"repair","مکمل":"completed","ٹھیک":"normal","رہا":"is","رہی":"is","رہے":"are","ہے":"is","ہیں":"are","تھا":"was","تھی":"was","گیا":"gone","گئی":"gone","ہو":"become","ہوا":"became","اب":"now","پہلے":"previously","نہیں":"not","اور":"and","لیکن":"but","مگر":"but","کے":"of","کی":"of","کا":"of","میں":"in","سے":"from","پر":"on"
 };
 const en:Rule[]=[
+ [/\b(?:confirm|tasdeeq)\s+(?:nahi|not)\s+(?:kar\s+s(?:aka|aki|ake)|kar\s+pa[yi]a|working\s+saka)\b/giu," uncertain "],
+ [/\b(?:afwah|rumou?r)\s+(?:suni|suna|heard)\b/giu," unconfirmed "],
  [/\b(?:has|have)\s+(?:now\s+)?been\s+repaired\b/giu," repair completed "],
  [/\b(?:dobara|again)\s+(?:construction|tameer)\s+shuru\s+(?:kar|ho)\s+(?:rah[aei]|chuk[aei])(?:\s+hai)?\b/giu," construction resumed "],
  [/\b(?:without|lacking)\s+(?:the\s+)?(?:necessary\s+|required\s+)?(?:approval|permission|authorization|permit|noc)\b/giu," unauthorized "],
@@ -213,6 +215,7 @@ export function normalizeV5(input:string):string{
  s=normalizeRomanUrduText(s);
  for(const [p,r] of en)s=s.replace(p,r);
  s=s.replace(/\b(?:dobara|again)\s+shuru\s+(?:ho\s+)?(?:gai|gayi|gaya|gayee|hui|hua)(?:\s+hai){0,2}\b/giu,' resumed ');
+ s=s.replace(/\b(?:confirm|tasdeeq)\s+not\s+working\s+s(?:aka|aki|ake)\b/giu,' uncertain ');
  s=s.replace(/\bseparately\s*[,،]?\s*separately\b/giu,'separately');
  s=s.replace(/\bstormwater\s+drain(?:\s+drain)+\b/giu,'stormwater drain');
  return s.replace(/[\s]+/gu," ").trim();
