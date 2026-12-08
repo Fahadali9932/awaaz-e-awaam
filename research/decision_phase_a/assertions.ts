@@ -31,7 +31,7 @@ const domains:Domain[]=[
 const order=(xs:Iterable<DepartmentId>)=>[...new Set(xs)].sort();
 const uncertainPattern=/\b(?:pata\s+nahi|maloom\s+nahi|yaqeen\s+nahi|confirm\s+nahi|shayad|maybe|perhaps|not\s+sure|unsure|samajh\s+nahi\s+(?:aata|aa\s+raha)|ya\s+nahi|baad\s+mein\s+bata\w*|cannot\s+describe|don't\s+know)\b/i;
 const dangling=/\b(?:aur\s+(?:aik\s+)?(?:aur|alag\s+se)|alag\s+se|another\s+(?:issue|problem)(?:\s+is)?|in\s+addition|separately|something\s+else|doosr[ai]\s+(?:masla|issue))\W*$/i;
-const explicitNeg=/\b(?:koi\s+(?:\w+\s+){0,3}(?:masla|problem|issue|fault|kharabi|gaddh\w*|overflow|leak\w*)\s+nahi|(?:masla|issue|fault|problem|kharab|broken|khula|overflow|leak\w*)\s+nahi|(?:complaint|shikayat)\s+nahi|(?:bilkul\s+)?(?:theek|sahi|safe)\s*(?:hai|hain)?\b|(?:not|no)\s+(?:broken|damaged|fault|issue|problem|leak\w*)|aa\s+rahi\s+hai|(?:repair|team)\s+mat\s+bhej\w*)\b/i;
+const explicitNeg=/\b(?:koi\s+(?:\w+\s+){0,3}(?:masla|problem|issue|fault|kharabi|gaddh\w*|overflow|leak\w*)\s+nahi|(?:masla|issue|fault|problem|kharab|broken|khula|overflow|leak\w*)\s+nahi|(?:complaint|shikayat)\s+nahi|(?:bilkul\s+)?(?:theek|sahi|safe)\s*(?:hai|hain)?\b|(?:not|no)\s+(?:broken|damaged|fault|issue|problem|leak\w*)|(?:repair|team)\s+mat\s+bhej\w*)\b/i;
 const completed=/\b(?:(?:theek|sahi|hal|solve|repair|fix|durust|saaf|marammat)\s+(?:\w+\s+){0,2}ho\s*(?:gay[ai]|chuk[ai])(?:\s+hai)?|(?:repair|marammat)\s+(?:\w+\s+){0,3}mukammal\s+ho\s+gay[ai]|restore\s+kar\s+di\s+gayi|(?:fixed|repaired|resolved|restored)\s*(?:now|already)?|supply\s+wapis\s+aa\s+gayi)\b/i;
 const historical=/\b(?:pehle|purana|purani|kal\s+tak|past\s+issue|used\s+to)\b/i;
 const continued=/\b(?:abhi\s+bhi|still|dobara|dubara|phir\s+se|baqi\s+hai|pehle\s+se)\b/i;
@@ -94,7 +94,7 @@ function assertionsFor(c:Clause):Assertion[]{
   const assetContext=contextual.test(after.slice(0,35))||/\b(?:near|beside|outside)\s*$/i.test(before);
   // "no defect" differs from service deprivation ("no water"). Affirmative
   // service restoration is not inferred from a negative outage predicate.
-  const denial=explicitNeg.test(span)||/\bna\s*$/i.test(before)&&/\b(?:masla|issue|fault)\b/i.test(tail);
+  const denial=explicitNeg.test(span)||(/^(?:bijli|light|gas|pani)$/i.test(h.asset)&&/^\s+(?:bilkul\s+)?aa\s+rahi\s+hai\b/i.test(tail))||/\bna\s*$/i.test(before)&&/\b(?:masla|issue|fault)\b/i.test(tail);
   if(denial&&!continued.test(span)){
    add(h.d.id,"negated","EXPLICIT_POLARITY");continue;
   }
@@ -119,7 +119,8 @@ function assertionsFor(c:Clause):Assertion[]{
   if(fault){
    if(historical.test(span)&&!continued.test(span)&&!request.test(span)&&/\b(?:tha|thi|thay|were|was)\b/i.test(span))add(h.d.id,"uncertain","HISTORICAL_UNRESOLVED");
    else add(h.d.id,"active","ASSET_PREDICATE");
-  } else add(h.d.id,"context","NO_LOCAL_DEFECT");
+  } else if(historical.test(span)&&/\b(?:masla|issue|fault|kharabi|problem)\b/i.test(span)&&!continued.test(span))add(h.d.id,"uncertain","HISTORICAL_UNRESOLVED");
+  else add(h.d.id,"context","NO_LOCAL_DEFECT");
  }
  // Generic road damage predicates with no named road asset (pothole/gaddha)
  // are acceptable only when no other subject owns the predicate.
@@ -136,12 +137,20 @@ export function analyzeAssertions(text:string):Analysis{
  const active=order(assertions.filter(a=>a.status==="active").map(a=>a.department));
  // A historical subject may be current if the narrative explicitly asks both
  // departments to act. Otherwise defer ambiguity, not silently choose.
+ // A contrast followed by an explicit anaphoric normal state may close the immediately preceding past issue, never a remote subject.
+ for(let i=0;i<parts.length-1;i++){
+  const p=parts[i],next=parts[i+1];
+  if(!historical.test(p.text)||!/^\s*(?:ab|now)\s+(?:bilkul\s+)?(?:theek|sahi|fixed|repaired|resolved)\s+(?:hai|hain|now)?\s*$/i.test(next.text))continue;
+  const prior=assertions.filter(a=>a.start===p.start&&a.end===p.end&&a.status==="uncertain");
+  if(order(prior.map(a=>a.department)).length===1&&!hits(normalizeRomanUrduText(next.text)).length&&!uncertainPattern.test(text))for(const a of prior){a.status="resolved";a.rule="ADJACENT_COMPLETION";}
+ }
  const history=assertions.filter(a=>a.status==="uncertain");
  if(history.some(a=>!active.includes(a.department))&&!/\b(?:dono\s+ki\s+shikayat|dono\s+ki\s+repair|both\s+(?:issues|need\s+repair))\b/i.test(text))uncertain=true;
  // An explicit unresolved second complaint is not absorbed into a known route.
  if(/\b(?:aur\s+(?:aik\s+)?aur\s+masla|doosra\s+masla|another\s+(?:issue|problem))\b[^.!?;]{0,80}\b(?:baad\s+mein|something\s+is\s+wrong|something\s+else|pata\s+nahi)\b/i.test(text))uncertain=true;
  // A clause mentioning only a contextual object can coexist with a grounded
  // issue. A separate explicit unresolved fault with no classified assertion cannot.
+ if(/\b(?:something\s+else\s+is\s+(?:also\s+)?wrong|aik\s+aur\s+masla)\b/i.test(text))uncertain=true;
  const coverage=parts.every(p=>{
   const t=normalizeRomanUrduText(p.text);
   if(assertions.some(a=>a.start===p.start&&a.end===p.end&&a.status!=="context"))return true;
