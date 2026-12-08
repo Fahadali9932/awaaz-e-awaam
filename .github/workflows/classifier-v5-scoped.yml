@@ -1,0 +1,59 @@
+name: Classifier V5 scoped semantic teacher
+on:
+  push:
+    branches: [classifier/v5-semantic-engine]
+    paths: ['research/decision_v5/scoped_export.ts','research/decision_v5/scoped_teacher.py','.github/workflows/classifier-v5-scoped.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: classifier-v5-scoped-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  scoped:
+    if: github.ref_name == 'classifier/v5-semantic-engine'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_XET: '1'
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: '2.2.12'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify frozen prior phases and production code
+        run: git diff --exit-code 353bf4806db6e8c97bc5aa1983ecb07912df7b45 HEAD -- research/decision_phase_a research/decision_phase_b src supabase package.json package-lock.json public academic
+      - name: Export role-specific supervision and inferred scopes
+        run: |
+          root="$RUNNER_TEMP/v5scoped"
+          mkdir -p "$root"
+          deno check --no-config research/decision_v5/scoped_export.ts
+          deno run --no-config --allow-write="$root" research/decision_v5/scoped_export.ts "$root/data"
+      - name: Install pinned offline dependencies
+        run: python -m pip install --disable-pip-version-check numpy==1.26.4 scipy==1.13.1 scikit-learn==1.5.2 onnxruntime==1.20.1 tokenizers==0.20.3 huggingface-hub==0.27.1
+      - name: Train and evaluate scoped semantic teacher and student
+        run: python -u research/decision_v5/scoped_teacher.py "$RUNNER_TEMP/v5scoped/data" "$RUNNER_TEMP/v5scoped/output"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v5-scoped-semantic-results
+          path: ${{ runner.temp }}/v5scoped/output
+          if-no-files-found: error
+          retention-days: 30
+      - name: Research gate
+        run: |
+          python - "$RUNNER_TEMP/v5scoped/output/scoped-report.json" <<'PY'
+          import json,sys
+          d=json.load(open(sys.argv[1]))
+          print("SELECTED_POLICY",d["selected"])
+          print("PRODUCTION_AUTHORIZED",False)
+          PY
