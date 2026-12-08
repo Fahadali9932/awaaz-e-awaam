@@ -1,0 +1,29 @@
+name: V6 final frozen synthetic and resource verification
+on:
+  push:
+    branches: [classifier/v6-compositional-engine]
+    paths: ['.github/workflows/classifier-v6-final.yml']
+permissions:
+  contents: read
+jobs:
+  final:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: '2.2.12'
+      - name: Verify frozen graph and challenge source
+        run: |
+          git diff --exit-code 42dfbed62d5c9e14c43e299df7f84cf54e20596b HEAD -- research/decision_v6/concepts.ts research/decision_v6/graph_engine.ts
+          git diff --exit-code cf89118d3bb778408b6e9c9c4ec6f74f120cac03 HEAD -- src supabase public academic package.json package-lock.json
+          git show 94ed68a1bdba69ee93797ad89650c0ad6a93ff74:research/decision_v6/final_oracle.ts > research/decision_v6/final_oracle.ts
+          deno check --no-config research/decision_v6/final_eval.ts research/decision_v6/runtime.ts
+      - name: Isolated runtime benchmark
+        run: deno run --no-config research/decision_v6/runtime.ts
+      - name: First pass frozen final challenge
+        run: deno run --no-config research/decision_v6/final_eval.ts
