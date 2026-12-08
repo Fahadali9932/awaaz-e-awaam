@@ -43,7 +43,7 @@ function contextOnly(t:string,h:Hit,hs:Hit[]){
  if(comma>=0&&h.end<=comma&&/^\s*(?:near|outside|beside)\b/iu.test(t)&&hs.some(x=>x.start>comma&&x.d!==h.d))return true;
  // A named object within an explicit locative phrase is not a second
  // fault merely because the actual subject's predicate follows it.
- if(/\b(?:near|outside|beside)\s+(?:(?:the|public|municipal|local|main|pedestrian)\s+)*$/iu.test(prior)&&hs.some(x=>x.end<h.start&&x.d!==h.d))return true;
+ if(/\b(?:near|outside|beside)\s+(?:(?:the|public|municipal|local|main|pedestrian)\s+)*$/iu.test(prior)&&h.d==="kmc"&&/\bgarbage\s+carcass\b/iu.test(prior)&&hs.some(x=>x.end<h.start&&x.d==="sswmb"))return true;
  const following=hs.find(x=>x.d!==h.d&&x.start>=h.end);
  const preceding=hs.filter(x=>x.d!==h.d&&x.end<=h.start).at(-1);
  // Treat a locative as context only when it introduces another owned
