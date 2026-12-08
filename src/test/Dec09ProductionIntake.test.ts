@@ -12,6 +12,7 @@ describe('Production intake — Dec 9 Roman Urdu reports', () => {
   ])('routes %s without review', (input, dept) => {
     const result = assessComplaintDraft(input, artifact);
     expect(result.state).toBe('ready');
+    if (result.state !== 'ready') throw new Error('Expected ready classification: ' + result.state);
     expect(result.prediction.departments).toEqual([dept]);
     expect(result.prediction.needsReview).toBe(false);
   });
@@ -20,6 +21,8 @@ describe('Production intake — Dec 9 Roman Urdu reports', () => {
     expect(normalizeRomanUrduText('panni ni arha')).toBe('pani nahi aa raha');
   });
   it('does not auto-route a denied road fault as KMC', () => {
-    expect(assessComplaintDraft('gali toot hui nahi, gas leak hai', artifact).prediction.departments).not.toContain('kmc');
+    const result = assessComplaintDraft('gali toot hui nahi, gas leak hai', artifact);
+    if (result.state === 'invalid') throw new Error('Unexpected invalid complaint');
+    expect(result.prediction.departments).not.toContain('kmc');
   });
 });
