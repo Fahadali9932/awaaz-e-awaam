@@ -8,7 +8,7 @@
  * - Independent location completeness vs model confidence separation.
  */
 import type { DepartmentId, ComplaintStatus } from '../types';
-import modelData from '../../ml/multilabel_model.json';
+import modelData from '../../ml/multilabel_model.json' with { type: 'json' };
 
 export interface MultiLabelModelArtifact {
   model_version: string;
