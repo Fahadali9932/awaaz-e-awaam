@@ -1,0 +1,21 @@
+name: V5 frozen challenge integrity only
+on:
+  push:
+    branches: [classifier/v5-frozen-challenge]
+permissions:
+  contents: read
+jobs:
+  integrity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: '2.2.12'
+      - name: Validate oracle and record hash without inference
+        run: |
+          deno check --no-config research/decision_v5/final_challenge.ts
+          deno run --no-config research/decision_v5/final_challenge.ts
