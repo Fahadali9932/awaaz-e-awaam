@@ -4,6 +4,11 @@
 import {normalizeV5} from "../decision_v5/concepts.ts";
 type Rule=[RegExp,string];
 const pre:Rule[]=[
+ [/\b(?:leak(?:age)?|ris(?:na|ne)?)\s+(?:nahi|nai|ni)\s+(?:kar|ho|aa)\s+rah[aei]\b/giu," not leak "],
+ [/\b(?:not\s+leaking|no\s+leakage)\b/giu," not leak "],
+ [/\b(?:unverified\s+report|unconfirmed\s+report|report\s+has\s+not\s+been\s+verified)\b/giu," unconfirmed "],
+ [/\b(?:block\s+ho\s+gay[ai]|block\s+ho\s+chuk[ai])\b/giu," blocked "],
+ [/رساؤ\s+نہیں\s+ہو\s+رہا|گیس\s+نہیں\s+رس\s+رہی/gu," not leak "],
  [/گڑھوں|کھڈوں/gu," potholes "],
  [/کی\s+شکایت\s+غلط\s+ہے|کی\s+خبر\s+غلط\s+ہے/gu," claim is false "],
  [/\b(?:ki\s+baat\s+ghalat\s+hai|ki\s+khabar\s+ghalat\s+hai|ki\s+shikayat\s+ghalat\s+hai)\b/giu," claim is false "],
