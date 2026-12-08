@@ -14,6 +14,9 @@ const decide=(text:string,e:any,a:any):Decision=>{const d=e.assessComplaintDraft
 methods["deployed V11"]=t=>decide(t,legacy,art);
 methods["deployed V6"]=t=>{const d=decideV6(t);return {labels:d.departments,review:d.state!=="ready",reason:d.reason}};
 methods["live combined"]=t=>{const d=decide(t,legacy,art),g=applyV30_1RoutingGuard(t,d.labels as any,undefined),ds=g.hold?[]:d.labels,v=v6Gate(t,ds,d.review||g.hold);return {labels:ds,review:v.status!=="agree",reason:v.status}};
+methods["V11 + guard only"]=t=>{const d=decide(t,legacy,art),g=applyV30_1RoutingGuard(t,d.labels as any,undefined);return {...d,review:d.review||g.hold,reason:g.reason??d.reason}};
+methods["V6 + guard only"]=t=>{const d=decideV6(t),g=applyV30_1RoutingGuard(t,d.departments,undefined);return {labels:d.departments,review:d.state!=="ready"||g.hold,reason:g.reason??d.reason}};
+methods["agreement without guard"]=t=>{const d=decide(t,legacy,art),v=v6Gate(t,d.labels,d.review);return {labels:d.labels,review:v.status!=="agree",reason:v.status}};
 methods["V5"]=t=>{const d=decideGraph(t);return {labels:d.departments,review:d.state!=="ready",reason:d.reason}};
 methods["repository V11/live weights"]=t=>decide(t,old,art);
 for(const [name,p] of [["Run004","../../data/v11/curriculum_runs/run_004/candidate_model.json"],["Run006","../../data/v11/curriculum_runs/run_006/candidate_model.json"],["Registry candidate","../../tools/ai_factory/registry/candidate_model.json"]]){try{const a=JSON.parse(await Deno.readTextFile(new URL(p,import.meta.url)));methods[name]=t=>decide(t,old,a)}catch(e){errors[name]=String(e)}}
@@ -21,6 +24,37 @@ for(const v of ["2","4","5","6"]){try{const e=await import("../../src/services/v
 try{const m=await import("../../src/services/multiLabelClassifier.ts");methods["V10"]=t=>{const d=m.classifyMultiLabel(t,{hasLocation:true});return {labels:d.departments,review:d.needsReview||d.departments.length>2,reason:d.reviewReason}}}catch(e){errors.V10=String(e)}
 try{await initialize();methods["Final20K"]=t=>{const d=classify(t);return {labels:d.predicted,review:d.review,reason:"neural"}}}catch(e){errors.Final20K=String(e)}
 const results:Record<string,unknown>={};
-for(const [name,fn] of Object.entries(methods)){const records=cases.map((c,i)=>{const start=performance.now();try{const d=fn(c.text),labels=d.review?[]:[...new Set(d.labels)].sort();return {i,bucket:c.bucket,expected:c.expected,actual:labels,review:d.review,correct:JSON.stringify(labels)===JSON.stringify(c.expected),elapsedMs:performance.now()-start,reason:d.reason}}catch(e){return {i,bucket:c.bucket,expected:c.expected,actual:[],review:true,correct:false,elapsedMs:performance.now()-start,error:String(e)}}});const stats=(rr:typeof records)=>({n:rr.length,correct:rr.filter(x=>x.correct).length,routed:rr.filter(x=>x.actual.length).length,wrong:rr.filter(x=>x.actual.length&&!x.correct).length,errors:rr.filter(x=>"error" in x).length,p95ms:rr.map(x=>x.elapsedMs).sort((a,b)=>a-b)[Math.ceil(rr.length*.95)-1]});const buckets=Object.fromEntries([...new Set(cases.map(c=>c.bucket))].map(b=>[b,stats(records.filter(x=>x.bucket===b))]));results[name]={overall:stats(records),buckets,records};console.log("BENCH "+JSON.stringify({name,overall:stats(records),buckets}));}
+const fresh=[
+{bucket:"single",expected:["kelectric"],text:"raat ke do baje se meter ki screen bujhi hui hai aur poora ghar andhere mein hai"},
+{bucket:"single",expected:["kwsc"],text:"nal kholo to sirf hawa nikalti hai poori gali mein yahi haal hai"},
+{bucket:"single",expected:["ssgc"],text:"choolha jalate hi shola bujh jata hai, poore block ka yehi haal hai"},
+{bucket:"single",expected:["kmc"],text:"school jane wali sarak ka beech wala hissa baith gaya hai"},
+{bucket:"single",expected:["sswmb"],text:"mohalle ki safai gaari teen din se hamari gali chhor kar ja rahi hai"},
+{bucket:"single",expected:["sbca"],text:"sealed plot pe malik ne dobara bina ijazat manzil banana shuru kar di"},
+{bucket:"dual",expected:["kelectric","kwsc"],text:"feeder baar baar band ho raha hai; doosri baat main pipe se pani sadak par beh raha hai"},
+{bucket:"dual",expected:["kmc","sswmb"],text:"gali ka raasta dhans gaya hai. safai wali gaari bhi kachray ka dher chhor jati hai"},
+{bucket:"dual",expected:["sbca","ssgc"],text:"plaza ki extra manzil bina naqshay ke ban rahi hai, is se alag gali ke gas meter se hiss ki awaz hai"},
+{bucket:"dual",expected:["kelectric","sswmb"],text:"utility pole se taar latak raha hai aur mohallay ka kooda uthaya nahi ja raha"},
+{bucket:"dual",expected:["kwsc","ssgc"],text:"sewer ka pani ghar mein wapas aa raha hai; gas ka pressure bhi poore block mein khatam hai"},
+{bucket:"dual",expected:["kmc","sbca"],text:"footpath toot chuka hai aur samne wali imarat mein ghair qanooni extension chal rahi hai"},
+{bucket:"causal",expected:["kelectric"],text:"feeder ki kharabi se pump ruk gaya is liye hamari tanki khali hai"},
+{bucket:"causal",expected:["kwsc"],text:"sewer overflow ki badboo ke sabab ghar ke bahar baithna mushkil hai"},
+{bucket:"causal_independent",expected:["kelectric","kmc"],text:"bijli ki bandish se motor nahi chalti. is se alag pul ki satah toot gayi hai"},
+{bucket:"causal_independent",expected:["ssgc","sswmb"],text:"gas na hone ke sabab khana nahi bana. alag masla ye hai ke gali ka kooda jama hai"},
+{bucket:"negated",expected:["kwsc"],text:"bijli ki koi shikayat nahi hai, nalon mein pani bilkul nahi mil raha"},
+{bucket:"negated",expected:["kmc"],text:"kachra roz uth jata hai, meri shikayat to footpath tootne ki hai"},
+{bucket:"negated",expected:["ssgc"],text:"pani ki supply theek hai magar chulhe mein gas ka pressure nahi"},
+{bucket:"resolved",expected:["sswmb"],text:"kal feeder theek kar diya gaya tha. ab sirf kooda nahi uthaya ja raha"},
+{bucket:"resolved",expected:["sbca"],text:"sewer team ne blockage khol diya, lekin ghair qanooni tameer abhi jari hai"},
+{bucket:"resolved",expected:["kwsc"],text:"gas ka pressure wapas aa chuka hai magar ab tak public pani ki supply nahi aayi"},
+{bucket:"mandatory_review",expected:[],text:"feeder kharab hai, sewer ubal raha hai aur kooda bhi nahi uthaya"},
+{bucket:"mandatory_review",expected:[],text:"bhai masla hal kar do, tafseel baad mein dunga"},
+{bucket:"mandatory_review",expected:[],text:"shayad meter kharab hai ya andar ki wiring ka issue hai, abhi pata nahi"},
+{bucket:"mandatory_review",expected:[],text:"meri private wifi service bar bar disconnect hoti hai"}
+];
+const originalCount=cases.length;
+const allCases=[...cases,...fresh];
+
+for(const [name,fn] of Object.entries(methods)){const records=allCases.map((c,i)=>{const start=performance.now();try{const d=fn(c.text),labels=d.review?[]:[...new Set(d.labels)].sort();return {i,bucket:c.bucket,expected:c.expected,actual:labels,review:d.review,correct:JSON.stringify(labels)===JSON.stringify(c.expected),elapsedMs:performance.now()-start,reason:d.reason}}catch(e){return {i,bucket:c.bucket,expected:c.expected,actual:[],review:true,correct:false,elapsedMs:performance.now()-start,error:String(e)}}});const stats=(rr:typeof records)=>({n:rr.length,correct:rr.filter(x=>x.correct).length,routed:rr.filter(x=>x.actual.length).length,wrong:rr.filter(x=>x.actual.length&&!x.correct).length,errors:rr.filter(x=>"error" in x).length,p95ms:rr.map(x=>x.elapsedMs).sort((a,b)=>a-b)[Math.ceil(rr.length*.95)-1]});const baseline=records.slice(0,originalCount),challenge=records.slice(originalCount);const buckets=Object.fromEntries([...new Set(cases.map(c=>c.bucket))].map(b=>[b,stats(baseline.filter(x=>x.bucket===b))]));const freshBuckets=Object.fromEntries([...new Set(fresh.map(c=>c.bucket))].map(b=>[b,stats(challenge.filter(x=>x.bucket===b))]));results[name]={overall:stats(baseline),buckets,challenge:stats(challenge),freshBuckets,records};console.log("BENCH "+JSON.stringify({name,overall:stats(baseline),buckets,challenge:stats(challenge),freshBuckets}));console.log("REGRESSIONS "+JSON.stringify({name,records:records.filter(x=>x.i<3||/PRIVATE ADDRESS REDACTED/.test(allCases[x.i].text))}));console.log("FAILURE_REASONS "+JSON.stringify({name,reasons:Object.fromEntries([...new Set(records.filter(x=>!x.correct).map(x=>x.reason??"unknown"))].map(r=>[r,records.filter(x=>!x.correct&&(x.reason??"unknown")===r).length]))}));}
 console.log("LOAD_ERRORS "+JSON.stringify(errors));
-await Deno.writeTextFile("model-audit-results.json",JSON.stringify({cases,results,errors},null,2));
+await Deno.writeTextFile("model-audit-results.json",JSON.stringify({cases:allCases,originalCount,results,errors},null,2));
