@@ -1,0 +1,43 @@
+name: Frozen V6 pattern-breaking 60k challenge
+on:
+  push:
+    branches: [classifier/v6-pattern-break-60k]
+    paths: ['.github/workflows/classifier-v6-pattern-break.yml']
+permissions:
+  contents: read
+jobs:
+  challenge:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: '2.2.12'
+      - name: Verify frozen candidate and oracle
+        run: |
+          git diff --exit-code 7cae93a2d4caea6b7e5bc7f7a909d15e0b58a106 HEAD -- research/decision_v6/graph_engine.ts research/decision_v6/concepts.ts research/decision_v5 research/decision_phase_a research/decision_phase_b src supabase public academic package.json package-lock.json
+          git diff --exit-code 3f78cf17a080e791c3553a2a848370f1c3a1977f HEAD -- research/decision_v6/pattern_break_generator.ts
+          git diff --exit-code cf89118d3bb778408b6e9c9c4ec6f74f120cac03 HEAD -- src supabase public academic package.json package-lock.json
+          deno check --no-config research/decision_v6/pattern_break_eval.ts
+      - name: Score 60k new cases without fitting
+        run: |
+          root="$RUNNER_TEMP/pattern-break"
+          mkdir -p "$root"
+          deno run --no-config --allow-env=GITHUB_SHA --allow-write="$root" research/decision_v6/pattern_break_eval.ts "$root"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v6-pattern-break-first-pass
+          path: ${{ runner.temp }}/pattern-break
+          if-no-files-found: error
+          retention-days: 30
+      - name: Enforce first-pass numerical quality targets
+        run: |
+          python - "$RUNNER_TEMP/pattern-break/report.json" <<'PY'
+          import json,sys
+          r=json.load(open(sys.argv[1]));print("PATTERN_BREAK_GATES",r["gates"])
+          if not all(r["gates"].values()):raise SystemExit("fresh synthetic challenge thresholds not met")
+          PY
