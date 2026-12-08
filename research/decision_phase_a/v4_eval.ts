@@ -36,6 +36,15 @@ if(import.meta.main){
  const challenge=cases.map(c=>({text:c.text,expected:c.expected==="defer"?[]:c.expected,review:c.expected==="defer",bucket:c.bucket,language:"mixed"}));
  const stress=build("evaluation").map(c=>({text:c.text,expected:c.expected==="defer"?[]:c.expected,review:c.expected==="defer",bucket:c.bucket,language:"mixed"}));
  const baseline= test.map(r=>{const b=assessComplaintDraft(r.text,artifact);return correct(r,b.state,b.state==="ready"?b.departments:[]);});
+ if(Deno.env.get("PHASE_A_SYNTHETIC_DIAGNOSTICS")==="1"){
+  const failed=rows.filter(r=>!r.correct);
+  const seen=new Set<string>();
+  for(const r of failed){
+   const key=r.bucket+":"+r.language+":"+r.expected.join(",")+":"+r.departments.join(",")+":"+r.reason;
+   if(seen.has(key))continue;seen.add(key);
+   console.error("SYNTHETIC_ERROR "+JSON.stringify({id:r.id,bucket:r.bucket,language:r.language,expected:r.expected,review:r.review,actual:r.departments,state:r.state,reason:r.reason,confidence:r.confidence,units:r.units,text:test[r.id].text}));
+  }
+ }
  const overall=metric(rows);
  const selectiveRows=rows.map((r,i)=>{const d=applySelectiveGate(r,reliability);return {...r,...d,correct:correct(test[i],d.state,d.departments)};});
  const selective=metric(selectiveRows);
