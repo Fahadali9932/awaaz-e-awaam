@@ -35,6 +35,6 @@ def decomp(directory,config,weights):
  d=root/directory;cfg=read(d/config);p=d/weights
  if "model_sha256" in cfg:assert hashlib.sha256(p.read_bytes()).hexdigest()==cfg["model_sha256"]
  v=cfg["vocab"];m=Decomposer(len(v)+2);m.load_state_dict(load_file(str(p)));return [decision(a,b,cfg["policy"]) for a,b in zip(infer(m,[enc(r,v) for r in inputs]),old)]
-for name,d,c,w in [("Targeted decomposer","targeted/targeted-output","config.json","decomposer.safetensors"),("Long narrative decomposer","long/long10k-output","config.json","decomposer.safetensors"),("Final20K pattern stage","final/final20k-output","config-stage1.json","pattern-stage1.safetensors"),("Final20K dual stage","final/final20k-output","config-stage2.json","dual-stage2.safetensors")]:
+for name,d,c,w in [("Targeted decomposer","targeted/targeted-output","config.json","decomposer.safetensors"),("Long narrative decomposer","long/long10k-output","config.json","long-decomposer.safetensors"),("Final20K pattern stage","final/final20k-output","config-stage1.json","pattern-stage1.safetensors"),("Final20K dual stage","final/final20k-output","config-stage2.json","dual-stage2.safetensors")]:
  score(name,lambda d=d,c=c,w=w:decomp(d,c,w))
 Path("compact-archive-results.json").write_text(json.dumps({"results":results,"errors":errors},indent=2));print("COMPACT_TOTAL "+json.dumps({"completed":len(results),"errors":errors}),flush=True)
