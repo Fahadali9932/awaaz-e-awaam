@@ -1,0 +1,27 @@
+name: V5 third frozen synthetic challenge
+on:
+  push:
+    branches: [classifier/v5-semantic-engine]
+    paths: ['.github/workflows/classifier-v5-third.yml']
+permissions:
+  contents: read
+jobs:
+  third:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: '2.2.12'
+      - name: Verify candidate and prior production integrity
+        run: |
+          git diff --exit-code b02925bb0dead1d1dc5492c1a8be20f71fec5f9b HEAD -- research/decision_v5/concepts.ts research/decision_v5/graph_engine.ts
+          git diff --exit-code cf89118d3bb778408b6e9c9c4ec6f74f120cac03 HEAD -- src supabase package.json package-lock.json public academic
+          git show 00bf55d250c7ee37a274837c437d073a67a158b1:research/decision_v5/third_challenge.ts > research/decision_v5/third_challenge.ts
+          deno check --no-config research/decision_v5/third_eval.ts
+      - name: First score of third challenge
+        run: deno run --no-config research/decision_v5/third_eval.ts

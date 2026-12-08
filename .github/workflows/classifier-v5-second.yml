@@ -1,0 +1,26 @@
+name: V5 second frozen synthetic challenge
+on:
+  push:
+    branches: [classifier/v5-semantic-engine]
+    paths: ['.github/workflows/classifier-v5-second.yml']
+permissions:
+  contents: read
+jobs:
+  second:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: '2.2.12'
+      - name: Verify exact candidate and pinned oracle
+        run: |
+          git diff --exit-code 6b8386d0b7c92aa0daf644d847dc2c63691be025 HEAD -- research/decision_v5/graph_engine.ts research/decision_v5/concepts.ts
+          git show 513a2558913eb360d1afe05da7f8cd1637cff513:research/decision_v5/second_challenge.ts > research/decision_v5/second_challenge.ts
+          deno run --no-config research/decision_v5/second_challenge.ts
+      - name: First score of separately authored cases
+        run: deno run --no-config research/decision_v5/second_eval.ts
