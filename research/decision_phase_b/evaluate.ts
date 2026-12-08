@@ -2,6 +2,8 @@ import {buildTraining} from "./training_graph.ts";
 import {buildEvaluation} from "./behavioral_eval_graph.ts";
 import {train,version,selectResearchVersion,predict,type Model} from "./learner.ts";
 import {decide,type Thresholds} from "./policy.ts";
+import {decideScoped} from "./scoped_policy.ts";
+import {compress,decompress} from "./compact.ts";
 import {DEPTS,sha256,verifyPartitions,same,type Dept,type Scenario} from "./contracts.ts";
 import {decideV4,sourceSpans} from "../decision_phase_a/decision_v4.ts";
 import {train as trainPrototypes,type Catalog} from "../decision_phase_a/prototypes.ts";
@@ -9,10 +11,10 @@ import {assessComplaintDraft,type V11ModelArtifact} from "../../supabase/functio
 import rawModel from "../../supabase/functions/submit-classified-complaint/v11_model.json" with {type:"json"};
 const artifact=rawModel as unknown as V11ModelArtifact;
 type Outcome={state:string;departments:Dept[];ms:number;reason?:string};
-type Row={id:string;bucket:string;language:string;expected:Dept[]|"defer";pair?:Scenario["pair"];baseline:Outcome;v4:Outcome;learned:Outcome;candidate:Outcome};
+type Row={id:string;bucket:string;language:string;expected:Dept[]|"defer";pair?:Scenario["pair"];baseline:Outcome;v4:Outcome;learned:Outcome;strict:Outcome;candidate:Outcome};
 const route=(o:Outcome):Dept[]|"defer"=>o.state==="ready"?o.departments:"defer";
 const correct=(r:Row,k:Key)=>r.expected==="defer"?["review","ask"].includes(r[k].state):r[k].state==="ready"&&same(r.expected,r[k].departments);
-type Key="baseline"|"v4"|"learned"|"candidate";
+type Key="baseline"|"v4"|"learned"|"strict"|"candidate";
 const timed=<T,>(f:()=>T)=>{const t=performance.now(),out=f();return {...out,ms:performance.now()-t};};
 function learnedOnly(s:string,m:Model,t:Thresholds):Outcome{
  const start=performance.now(),active=new Set<Dept>();let uncertain=false;
@@ -46,15 +48,16 @@ if(import.meta.main){
  const proto=trainPrototypes(catalog);
  const t0=performance.now(),trainRows=buildTraining("train",10000,172121),cal=buildTraining("calibration",1200,731121);
  // Train and select thresholds before instantiating the evaluation rows.
- const model=await train(trainRows),v=await version(model,null),trainingMs=performance.now()-t0;
+ const full=await train(trainRows),compact=await compress(full),model=await decompress(compact),v=await version(model,null),trainingMs=performance.now()-t0;
  const grid:Thresholds[]=[{active:.35,uncertainty:.45},{active:.45,uncertainty:.45},{active:.55,uncertainty:.5},{active:.65,uncertainty:.55}];
  const run=(rows:Scenario[],t:Thresholds):Row[]=>rows.map(s=>{
   const baseline=timed(()=>{const b=assessComplaintDraft(s.text,artifact);return {state:b.state,departments:b.state==="ready"?[...new Set(b.departments)].sort():[]};});
   const v4=timed(()=>decideV4(s.text,artifact,proto,{score:.12,margin:.02}));
   const learned=learnedOnly(s.text,model,t);
-  const candidate=timed(()=>decide(s.text,artifact,proto,model,t));
-  for(const o of [learned,candidate])if(o.departments.length>2||o.state!=="ready"&&o.departments.length)throw Error("route invariant");
-  return {id:s.id,bucket:s.bucket,language:s.language,expected:s.expected,pair:s.pair,baseline,v4,learned,candidate};
+  const strict=timed(()=>decide(s.text,artifact,proto,model,t));
+  const candidate=timed(()=>decideScoped(s.text,artifact,proto,model,t));
+  for(const o of [learned,strict,candidate])if(o.departments.length>2||o.state!=="ready"&&o.departments.length)throw Error("route invariant");
+  return {id:s.id,bucket:s.bucket,language:s.language,expected:s.expected,pair:s.pair,baseline,v4,learned,strict,candidate};
  });
  const trials=grid.map(t=>{const rows=run(cal,t),m=metrics(rows,"candidate");return {t,...m};});
  trials.sort((a,b)=>(b.correct-4*b.wrongReady)-(a.correct-4*a.wrongReady)||b.correct-a.correct);
@@ -64,7 +67,9 @@ if(import.meta.main){
  if(hashes.train!==model.trainingHash)throw Error("training hash mismatch");
  const memoryBefore=Deno.memoryUsage().rss;
  const rows=run(holdout,threshold);
- const keys:Key[]=["baseline","v4","learned","candidate"];
+ let maxProbabilityDrift=0,thresholdFlips=0;
+ for(const r of holdout)for(const u of r.units){const a=predict(u.text,full),b=predict(u.text,model);for(const d of DEPTS){maxProbabilityDrift=Math.max(maxProbabilityDrift,Math.abs(a.active[d]-b.active[d]));if((a.active[d]>=threshold.active)!==(b.active[d]>=threshold.active))thresholdFlips++;}maxProbabilityDrift=Math.max(maxProbabilityDrift,Math.abs(a.uncertainty-b.uncertainty));if((a.uncertainty>=threshold.uncertainty)!==(b.uncertainty>=threshold.uncertainty))thresholdFlips++;}
+ const keys:Key[]=["baseline","v4","learned","strict","candidate"];
  const summarize=(rs:Row[])=>Object.fromEntries(keys.map(k=>[k,metrics(rs,k)]));
  const summary=summarize(rows),byBucket=Object.fromEntries([...new Set(rows.map(r=>r.bucket))].map(b=>[b,summarize(rows.filter(r=>r.bucket===b))]));
  const byLanguage=Object.fromEntries([...new Set(rows.map(r=>r.language))].map(l=>[l,summarize(rows.filter(r=>r.language===l))]));
@@ -75,7 +80,8 @@ if(import.meta.main){
  const dir=args[1];
  await Deno.mkdir(dir,{recursive:true});
  await Deno.writeTextFile(dir+"/candidate-model.json",JSON.stringify(v));
- const report={scope:"Phase B graph-labeled synthetic evaluation; different incident families and renderer from training; same author; not real-world or independently human-labeled",integrity,counts:{train:trainRows.length,calibration:cal.length,evaluation:holdout.length,trainingUnits:model.examples},hashes,model:{id:v.id,bytes:new TextEncoder().encode(JSON.stringify(model)).length,trainingMs,epochs:model.epochs},threshold,trials,summary,byBucket,byLanguage,behavior,memory:{rssBefore:memoryBefore,rssAfter:Deno.memoryUsage().rss,sharedProcess:true},promotion:{selected:promotion.selected?.id??null,reason:promotion.reason,productionAuthorized:false},gates:{exact95:evidence.exact>=.95,review99:evidence.reviewRecall>=.99,wrongReady1:evidence.wrongReadyFraction<=.01,nonRegression:evidence.exact>=evidence.baselineExact,coverage50:evidence.coverage>=.5,independentHumanLabels:false}};
+ await Deno.writeTextFile(dir+"/compact-model.json",JSON.stringify(compact));
+ const report={scope:"Phase B second experiment; previously inspected 2400-case behavioral regression, same author, synthetic only",integrity,counts:{train:trainRows.length,calibration:cal.length,evaluation:holdout.length,trainingUnits:model.examples},hashes,model:{id:v.id,bytes:new TextEncoder().encode(JSON.stringify(full)).length,compactBytes:new TextEncoder().encode(JSON.stringify(compact)).length,maxProbabilityDrift,thresholdFlips,trainingMs,epochs:model.epochs},threshold,trials,summary,byBucket,byLanguage,behavior,memory:{rssBefore:memoryBefore,rssAfter:Deno.memoryUsage().rss,sharedProcess:true},promotion:{selected:promotion.selected?.id??null,reason:promotion.reason,productionAuthorized:false},gates:{exact95:evidence.exact>=.95,review99:evidence.reviewRecall>=.99,wrongReady1:evidence.wrongReadyFraction<=.01,nonRegression:evidence.exact>=evidence.baselineExact,coverage50:evidence.coverage>=.5,independentHumanLabels:false}};
  await Deno.writeTextFile(dir+"/report.json",JSON.stringify(report,null,2));
  // Keep only synthetic case-level decisions; do not export complaint text.
  await Deno.writeTextFile(dir+"/synthetic-decisions.json",JSON.stringify(rows));
