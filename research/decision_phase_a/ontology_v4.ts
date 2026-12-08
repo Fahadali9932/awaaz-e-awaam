@@ -8,6 +8,9 @@ import {canonicalize} from "./concepts.ts";
 import {type DepartmentId} from "../../supabase/functions/_shared/v11-engine.ts";
 type Rule=[RegExp,string];
 const expansions:Rule[]=[
+ [/پلاسٹک/gu," plastic "],[/سروس/gu," service "],
+ [/\b(yeh?|ab|aaj|kal|roz|raat|subah|public|municipal|residential|underground|service|gas|water|electric|road|underpass|feeder)(?=(?:baat|yeh?|feeder|transformer|sewer|gutter|water|pipe|pipeline|wire|cable|service|chulh(?:a|ay|e)|plot|bar|ki|ka|ke)\b)/giu,"$1 "],
+
  [/(?:غیر\s+مجاز|غیر\s+منظور\s+شدہ)/gu," illegal "],
  [/پلاز[اہ]/gu," plaza "],[/پلاٹ/gu," plot "],[/چھت/gu," roof "],[/رہائشی/gu," residential "],
  [/انڈر\s*پاس/gu," underpass "],[/ڈیوائیڈر/gu," divider "],[/بکھر[ےی]?/gu," scattered "],
@@ -33,7 +36,7 @@ const expansions:Rule[]=[
 ];
 export function normalizeV4(input:string):string{
  let s=input.normalize("NFKC").replace(/[\u0640\u064b-\u065f\u0670]/gu,"");
- for(const [p,r] of expansions)s=s.replace(p,r);
+ for(let pass=0;pass<2;pass++)for(const [p,r] of expansions)s=s.replace(p,r);
  s=canonicalize(s);
  return s.replace(/\b(?:gya|gyi|gye)\b/giu,"gaya").replace(/\b(?:thik|thek)\b/giu,"theek").replace(/\s+/gu," ").trim();
 }
