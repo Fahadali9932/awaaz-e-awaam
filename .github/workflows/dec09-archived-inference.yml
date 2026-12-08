@@ -1,0 +1,113 @@
+name: Dec09 archived Python classifier inference
+on:
+  push:
+    branches: [research/dec09-model-audit]
+    paths:
+      - 'research/dec09-model-audit/archived_inference.py'
+      - '.github/workflows/dec09-archived-inference.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: b0a2aa8f4084d467657ca3c017f3ab2468cc1629
+          path: history
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Recover audit frozen artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: model-audit-results
+          run-id: '48157711684'
+          path: ${{ runner.temp }}/audit
+          github-token: ${{ github.token }}
+      - name: Recover v44 frozen artifact
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: v44-isolated-experiment
+          run-id: '47807646542'
+          path: ${{ runner.temp }}/v44
+          github-token: ${{ github.token }}
+      - name: Recover v47 frozen artifact
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: v47-training-evidence
+          run-id: '47815954849'
+          path: ${{ runner.temp }}/v47
+          github-token: ${{ github.token }}
+      - name: Recover v48 frozen artifact
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: v48-balanced-evidence
+          run-id: '47821195229'
+          path: ${{ runner.temp }}/v48
+          github-token: ${{ github.token }}
+      - name: Recover v49 frozen artifact
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: v49-contextual-evidence
+          run-id: '47828746250'
+          path: ${{ runner.temp }}/v49
+          github-token: ${{ github.token }}
+      - name: Recover v50 frozen artifact
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: v50-hybrid-evidence
+          run-id: '47833629465'
+          path: ${{ runner.temp }}/v50
+          github-token: ${{ github.token }}
+      - name: Recover v51 frozen artifact
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: v51b-adaptive-evidence
+          run-id: '47841119888'
+          path: ${{ runner.temp }}/v51
+          github-token: ${{ github.token }}
+      - name: Recover v53 frozen artifact
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: v53-component-repair-evidence
+          run-id: '47858760041'
+          path: ${{ runner.temp }}/v53
+          github-token: ${{ github.token }}
+      - name: Recover v54 frozen artifact
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: v54-arbitration-evidence
+          run-id: '47866897621'
+          path: ${{ runner.temp }}/v54
+          github-token: ${{ github.token }}
+      - name: Install pinned CPU inference dependencies
+        run: |
+          python -m pip install numpy==1.26.4 scipy==1.13.1 scikit-learn==1.5.2 joblib==1.4.2 threadpoolctl==3.5.0
+          python -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+      - name: Compare archived models without training
+        run: python research/dec09-model-audit/archived_inference.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: archived-model-results
+          path: archived-model-results.json
