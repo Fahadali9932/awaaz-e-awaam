@@ -2,7 +2,7 @@ name: Classifier V5 semantic teacher pilot
 on:
   push:
     branches: [classifier/v5-semantic-engine]
-    paths: ['research/decision_v5/**', '.github/workflows/classifier-v5-semantic.yml']
+    paths: ['research/decision_v5/semantic_pilot.py', 'research/decision_v5/export.ts', '.github/workflows/classifier-v5-semantic.yml']
   workflow_dispatch:
 permissions:
   contents: read
