@@ -1,0 +1,13 @@
+import fs from "node:fs";
+import path from "node:path";
+import {evaluatePolicy} from "../../history/tools/ai_factory/run007/run010-policy.mjs";
+import {applyV30_1RoutingGuard} from "../../history/tools/ai_factory/run007/v30_1-routing-guard.ts";
+import {predictHead,extractRoute} from "../../history/tools/ai_factory/arif/run012/extractor.mjs";
+const root=process.env.RUNNER_TEMP,read=p=>JSON.parse(fs.readFileSync(p,"utf8"));
+const rows=read(path.join(root,"audit/model-audit-results.json")).cases;
+const D=["kelectric","kmc","kwsc","sbca","ssgc","sswmb"],sets=[...D.map(d=>[d]),...D.flatMap((d,i)=>D.slice(i+1).map(e=>[d,e]))];
+const m10=read(path.join(root,"run010/regularized.json")),p10=read(path.join(root,"run010/run010-selected-policy.json"));
+const m12=read(path.join(root,"run012/manifest.json")),role=read(path.join(root,"run012/role-model.json")),dept=read(path.join(root,"run012/department-model.json"));
+const cfg=m12.candidate,encode=p=>D.map(d=>p.predicted.includes(d));
+const signals=rows.map(r=>{let t=performance.now();const legacy=evaluatePolicy(r.text,m10,p10),legacy_ms=performance.now()-t;t=performance.now();const extract=extractRoute(r.text,{...cfg,role:s=>predictHead(role,s),dept:s=>{const p=predictHead(dept,s)[0];return {predicted:[p.label],review:false,confidence:p.prob};}}),extract_ms=performance.now()-t;t=performance.now();const guards=sets.map(s=>applyV30_1RoutingGuard(r.text,s).hold),guard_ms=performance.now()-t;return {legacy:encode(legacy),legacy_review:legacy.review,extract:encode(extract),extract_review:extract.review,guards,legacy_ms,extract_ms,guard_ms}});
+fs.writeFileSync(path.join(root,"semantic-signals.json"),JSON.stringify(signals));console.log("SEMANTIC_SIGNALS_READY",signals.length);
