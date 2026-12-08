@@ -32,7 +32,7 @@ jobs:
           test "$(git hash-object supabase/functions/submit-classified-complaint/v11_model.json)" = 4c850fd5c7339b38c6c7a6bd202557a3c0277c86
           test "$(git hash-object supabase/functions/_shared/v11-engine.ts)" = 1f2cc58742518def2ccf0d1b3577cc7c8737b22b
       - name: Type check
-        run: deno check --no-config research/decision_phase_a/engine.ts research/decision_phase_a/engine_test.ts research/decision_phase_a/stress.ts research/decision_phase_a/challenge.ts research/decision_phase_a/assertion_diagnostic.ts research/decision_phase_a/decision_v2_test.ts research/decision_phase_a/frozen_eval.ts
+        run: deno check --no-config research/decision_phase_a/engine.ts research/decision_phase_a/engine_test.ts research/decision_phase_a/stress.ts research/decision_phase_a/challenge.ts research/decision_phase_a/assertion_diagnostic.ts research/decision_phase_a/decision_v2_test.ts research/decision_phase_a/frozen_eval.ts research/decision_phase_a/v3_eval.ts
       - name: Safety and functional tests
         run: deno test --no-config research/decision_phase_a/engine_test.ts research/decision_phase_a/decision_v2_test.ts
       - name: Baseline comparison
@@ -94,6 +94,16 @@ jobs:
           python research/decision_phase_a/sample_frozen_v44.py "$source/generate.py" "$source/sample.jsonl"
           deno run --no-config --allow-read="$source/sample.jsonl" research/decision_phase_a/frozen_eval.ts "$source/sample.jsonl" > "$RUNNER_TEMP/decision-phase-a/frozen-evaluation.json"
           python - "$RUNNER_TEMP/decision-phase-a/frozen-evaluation.json" <<'PY'
+          import json,sys
+          data=json.load(open(sys.argv[1]))
+          print(json.dumps({k:v for k,v in data.items() if k!="rows"},indent=2))
+          PY
+      - name: Scoped lightweight classifier prototype experiment
+        run: |
+          source="$RUNNER_TEMP/frozen-v44"
+          python research/decision_phase_a/sample_frozen_v44.py "$source/generate.py" "$source/validation.jsonl" validation
+          deno run --no-config --allow-read="$source" research/decision_phase_a/v3_eval.ts "$source/catalog.json" "$source/validation.jsonl" "$source/sample.jsonl" > "$RUNNER_TEMP/decision-phase-a/v3.json"
+          python - "$RUNNER_TEMP/decision-phase-a/v3.json" <<'PY'
           import json,sys
           data=json.load(open(sys.argv[1]))
           print(json.dumps({k:v for k,v in data.items() if k!="rows"},indent=2))
