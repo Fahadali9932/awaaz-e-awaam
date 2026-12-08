@@ -1,0 +1,33 @@
+name: Dec09 larger frozen challenge
+on:
+  push:
+    branches: [research/dec09-model-audit]
+    paths:
+      - 'research/dec09-model-audit/large_challenge.ts'
+      - '.github/workflows/dec09-large-challenge.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - uses: actions/download-artifact@v4
+        with:
+          name: independent-challenge3000-evidence
+          run-id: '47654353500'
+          path: ${{ runner.temp }}/challenge
+          github-token: ${{ github.token }}
+      - name: Verify archived hash and compare frozen candidates
+        run: deno run --node-modules-dir=auto --no-check --unstable-sloppy-imports --allow-read --allow-write=large-challenge-results.json --allow-net research/dec09-model-audit/large_challenge.ts "${RUNNER_TEMP}/challenge"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: large-challenge-results
+          path: large-challenge-results.json
