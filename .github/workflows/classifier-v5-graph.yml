@@ -60,6 +60,11 @@ jobs:
           git show c24693b4b813f51567bc5ddd6872c759db6b7cc1:research/decision_v5/fourth_challenge.ts > research/decision_v5/fourth_challenge.ts
           set -o pipefail
           deno run --no-config research/decision_v5/fourth_eval.ts | tee "$RUNNER_TEMP/v5graph/output/fourth.log"
+      - name: Former fifth challenge (now inspected regression)
+        run: |
+          git show 8239e9ec3655b62c49d537c07e3e58fd426f8bef:research/decision_v5/fifth_challenge.ts > research/decision_v5/fifth_challenge.ts
+          set -o pipefail
+          deno run --no-config research/decision_v5/fifth_eval.ts | tee "$RUNNER_TEMP/v5graph/output/fifth.log"
       - name: Enforce zero regression on every inspected suite
         run: |
           python - "$RUNNER_TEMP/v5graph/output" <<'PY'
@@ -69,7 +74,7 @@ jobs:
           legacy=json.loads((root/"legacy-report.json").read_text())
           checks={name: (row["summary"]["v5"]["correct"],row["summary"]["v5"]["n"],row["summary"]["v5"]["wrongReady"]) for name,row in graph["summary"].items()}
           checks.update({name:(row["correct"],row["n"],row["wrongReady"]) for name,row in legacy.items()})
-          for name,prefix in [("inspected","V5_INSPECTED "),("second","V5_SECOND_REPORT "),("third","V5_THIRD_REPORT "),("fourth","V5_FOURTH_REPORT ")]:
+          for name,prefix in [("inspected","V5_INSPECTED "),("second","V5_SECOND_REPORT "),("third","V5_THIRD_REPORT "),("fourth","V5_FOURTH_REPORT "),("fifth","V5_FIFTH_REPORT ")]:
               lines=(root/(name+".log")).read_text().splitlines()
               row=json.loads(next(x[len(prefix):] for x in lines if x.startswith(prefix)))
               row=row.get("all",row)
