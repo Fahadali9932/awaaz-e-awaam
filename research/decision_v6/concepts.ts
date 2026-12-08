@@ -98,9 +98,9 @@ const pre:Rule[]=[
  [/\b(?:construction\s+has\s+resumed|dobara\s+construction\s+shuru\s+kar\s+di)\b/giu," construction resumed "],
 ];
 const post:Rule[]=[
+ [/\b(sewer|drain|pipe|line)\s+block\s+(?=hai\b|is\b|ہیں|ہے)/giu,"$1 blocked "],
  [/\b(?:hole\s+defect)\b/giu," crack "],
  [/\b(?:unavailable)\b/giu," missing "],
- [/\b(?:gas\s+and\s+electricity|electricity\s+and\s+gas|water\s+and\s+electricity|electricity\s+and\s+water|gas\s+and\s+water|water\s+and\s+gas)\s+(?:(?:ki|ka|of)\s+)?(?:supply\s+)?(?:are\s+)?(?:both|dono)\s+(?:missing|stopped)\b/giu,"const post:Rule[]=["],
  [/\b(?:and\s+as\s+a\s+direct\s+result)\b/giu," consequently "],
  [/\b(?:and\s+)?consequently\b/giu," consequently "],
  [/\b(?:fault\s+ne)\s+(water\s+ki\s+motor|water\s+pump)\s+ko\s+stopped\b/giu,"fault consequently $1 stopped "],
