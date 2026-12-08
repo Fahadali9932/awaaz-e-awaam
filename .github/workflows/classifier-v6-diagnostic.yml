@@ -1,0 +1,20 @@
+name: V6 V5 error diagnostics
+on:
+  push:
+    branches: [classifier/v6-compositional-engine]
+    paths: ['.github/workflows/classifier-v6-diagnostic.yml']
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: '2.2.12'
+      - name: Verify source and run synthetic diagnostic
+        run: |
+          git diff --exit-code 58d8ab96b19e2c7b7e2f4970e51b9098d46dbeb2 HEAD -- research/decision_v5 src supabase public package.json package-lock.json
+          deno run --no-config research/decision_v6/diagnostic.ts
