@@ -19,7 +19,7 @@ const denialSuffix=/\b(?:claim\s+is\s+false|claim\s+was\s+false|claim\s+is\s+inc
 const complete=/\b(?:repair\s+completed|now\s+normal|repair\s+is\s+complete|it\s+has\s+been\s+resolved|issue\s+is\s+no\s+longer\s+present|problem\s+is\s+gone|(?:all|everything)\s+is\s+normal|ab\s+(?:sab\s+)?normal|normal\s+ho\s+chuk\w*|(?:kaam|repair)\s+mukammal|(?:team|staff)\s+(?:sara\s+)?garbage\s+utha\s+kar\s+le\s+gay[ae])\b/iu;
 const past=/\b(?:previously|purana|purani|pehle|pehlay|kal\s+tak|old\s+report|earlier\s+complaint|used\s+to)\b/iu;
 const ongoing=/\b(?:still|abhi\s+bhi|again|dobara|phir\s+se|not\s+yet|nahi\s+hua|nahi\s+hui|not\s+completed|not\s+resolved)\b/iu;
-const irrelevant=/\b(?:cable\s+tv|private\s+internet|landlord|rent\s+dispute|personal\s+dispute|private\s+dispute|private\s+jhagra|internet\s+provider|internet\s+company|wifi|wi-fi|router)\b/iu;
+const irrelevant=/\b(?:television\s+cable|cable\s+subscription|cable\s+tv|private\s+internet|landlord|rent\s+dispute|personal\s+dispute|private\s+dispute|private\s+jhagra|internet\s+provider|internet\s+company|wifi|wi-fi|router)\b/iu;
 const explicitNew=/\b(?:separately|actual\s+(?:complaint|fault|issue)|asal\s+(?:shikayat|masla)|ab\s+|now\s+|another\s+|unrelated)\b/iu;
 const faultAny=/\b(?:defective|fault|damaged|broken|missing|burst|leak|blocked|stopped|unauthorized|illegal|falling|crack|dangerous|burned|sparks?|smoke|dirty|overflow|accumulated|supply\s+absent|not\s+working|not\s+collected|not\s+arrived|incorrect|sunken|hanging|smell|low|high|cut|rotting|dumped)\b/iu;
 type Hit={d:Dept;start:number;end:number;word:string};
@@ -125,6 +125,12 @@ export function parseScopes(input:string):{scopes:Scope[];reviewReason:string|nu
      if((denialPrefix.test(a)||denialSuffix.test(a))&&hits(a).length&&hits(b).length&&hits(b).some(x=>!hits(a).some(y=>y.d===x.d))){s=a;parts.splice(i+1,0,b);}
     }
    }
+   // Explicit causal conjunction "so" only when two domain-bearing
+   // clauses and a grounded root coexist; avoid narrative "so".
+   const so=/,\s*so\s+/iu.exec(s);
+   if(so&&ownership(s.slice(0,so.index)).length===1&&hits(s.slice(so.index+so[0].length)).length){
+    s=s.slice(0,so.index)+" consequently "+s.slice(so.index+so[0].length);
+   }
    const comma2=s.indexOf(",");
    if(comma2>0){
     const a=s.slice(0,comma2),b=s.slice(comma2+1);
@@ -150,12 +156,6 @@ export function parseScopes(input:string):{scopes:Scope[];reviewReason:string|nu
     if(ro.length===1&&!denialSuffix.test(root)&&!complete.test(root)&&denialSuffix.test(effect)){
      scopes.push({text:root,role:"active",owners:[ro[0].d]},{text:effect,role:"consequence",owners:order(hits(effect).map(x=>x.d))});groupAccounted=true;continue;
     }
-   }
-   // Explicit causal conjunction "so" only when two domain-bearing
-   // clauses and a grounded root coexist; avoid narrative "so".
-   const so=/,\s*so\s+/iu.exec(s);
-   if(so&&ownership(s.slice(0,so.index)).length===1&&hits(s.slice(so.index+so[0].length)).length){
-    s=s.slice(0,so.index)+" consequently "+s.slice(so.index+so[0].length);
    }
    const h=hits(s),mentioned=order(h.map(x=>x.d));
    if(!mentioned.length){
