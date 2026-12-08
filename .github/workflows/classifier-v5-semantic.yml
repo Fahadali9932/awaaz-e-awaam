@@ -1,0 +1,67 @@
+name: Classifier V5 semantic teacher pilot
+on:
+  push:
+    branches: [classifier/v5-semantic-engine]
+    paths: ['research/decision_v5/**', '.github/workflows/classifier-v5-semantic.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: classifier-v5-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  pilot:
+    if: github.ref_name == 'classifier/v5-semantic-engine'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_XET: '1'
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: '2.2.12'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify frozen Phase A, B and production code
+        run: |
+          git diff --exit-code 353bf4806db6e8c97bc5aa1983ecb07912df7b45 HEAD -- research/decision_phase_a research/decision_phase_b src supabase package.json package-lock.json public academic
+          git diff --exit-code cf89118d3bb778408b6e9c9c4ec6f74f120cac03 HEAD -- src supabase package.json package-lock.json public academic
+      - name: Type check and export frozen pilot data
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/v5"
+          mkdir -p "$root"
+          git show 0d553fffda9c627be89b75b5e3109a9a3c4e140f:tools/ai_factory/v44/catalog.json > "$root/catalog.json"
+          deno check --no-config research/decision_v5/export.ts
+          deno run --no-config --allow-read="$root" --allow-write="$root" research/decision_v5/export.ts "$root/catalog.json" "$root/data"
+      - name: Install pinned offline semantic dependencies
+        run: python -m pip install --disable-pip-version-check numpy==1.26.4 scipy==1.13.1 scikit-learn==1.5.2 onnxruntime==1.20.1 tokenizers==0.20.3 huggingface-hub==0.27.1
+      - name: Train semantic teacher and distilled lexical student
+        run: |
+          python -u research/decision_v5/semantic_pilot.py "$RUNNER_TEMP/v5/data" "$RUNNER_TEMP/v5/output"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v5-semantic-pilot
+          path: ${{ runner.temp }}/v5/output
+          if-no-files-found: error
+          retention-days: 30
+      - name: Enforce pilot quality gates
+        run: |
+          python - "$RUNNER_TEMP/v5/output/report.json" <<'PY'
+          import json,sys
+          r=json.load(open(sys.argv[1]))
+          c=r["results"]["challenge"]["distilledStudent"]
+          b=r["results"]["challenge"]["v4"]
+          gates={"exact95":c["exact"]>=.95,"precision99":(c["precision"] or 0)>=.99,"review99":(c["reviewRecall"] or 0)>=.99,"coverage50":c["coverage"]>=.5,"nonRegression":c["exact"]>=b["exact"],"independentRealWorldEvidence":False,"targetRuntimeVerified":False}
+          print("V5_GATES",gates)
+          if not all(gates.values()):raise SystemExit(1)
+          PY
