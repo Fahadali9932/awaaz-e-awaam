@@ -14,7 +14,7 @@ jobs:
         with:
           deno-version: v2.x
       - name: Run shared benchmark without live writes
-        run: deno run --no-check --unstable-sloppy-imports --allow-read --allow-write=model-audit-results.json --allow-net research/dec09-model-audit/benchmark.ts
+        run: deno run --node-modules-dir=auto --no-check --unstable-sloppy-imports --allow-read --allow-write=model-audit-results.json --allow-net research/dec09-model-audit/benchmark.ts
       - uses: actions/upload-artifact@v4
         with:
           name: model-audit-results
