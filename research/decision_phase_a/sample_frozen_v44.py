@@ -12,8 +12,11 @@ if spec is None or spec.loader is None:
     raise RuntimeError("cannot import frozen generator")
 gen=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(gen)
-rng=random.Random(441208)
-plan=[("single",d,100) for d in gen.DEPTS]+[(b,None,600) for b in ("dual","causal","negated_resolved","review")]
+partition=sys.argv[3] if len(sys.argv)>3 else "test"
+assert partition in ("validation","test")
+size=100 if partition=="test" else 20
+rng=random.Random(441208 if partition=="test" else 441209)
+plan=[("single",d,size) for d in gen.DEPTS]+[(b,None,size*6) for b in ("dual","causal","negated_resolved","review")]
 seen=set(map(gen.normalized,gen.REGRESSION))
 rows=[]
 for bucket,dept,n in plan:
@@ -23,12 +26,12 @@ for bucket,dept,n in plan:
         attempts+=1
         if attempts>n*100:
             raise RuntimeError("insufficient unique examples")
-        rec=gen.render("test",rng,bucket,dept)
+        rec=gen.render(partition,rng,bucket,dept)
         key=gen.normalized(rec["text"])
         if key in seen or not 1<=len(rec["text"].split())<=200:
             continue
         seen.add(key);rows.append(rec);count+=1
 rng.shuffle(rows)
-assert len(rows)==3000
+assert len(rows)==size*30
 out.write_text("".join(json.dumps(r,ensure_ascii=False)+"\n" for r in rows),encoding="utf-8")
-print("Frozen V44 synthetic test sample:",len(rows),dict(Counter(r["bucket"] for r in rows)),dict(Counter(r["language"] for r in rows)),flush=True)
+print("Frozen V44 synthetic "+partition+" sample:",len(rows),dict(Counter(r["bucket"] for r in rows)),dict(Counter(r["language"] for r in rows)),flush=True)
