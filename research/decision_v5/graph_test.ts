@@ -43,3 +43,9 @@ Deno.test("negated defects are not service deprivation",()=>{
  check(decideGraph("The gas pipe is not leaking.").state==="review","false fault");
  exact("Gas nahi aa rahi.",["ssgc"]);
 });
+
+Deno.test("polysemous current and reverse causal marker",()=>{
+ exact("There is no current fault: construction lacks approved plans. Separately, the manhole cover is missing.",["kwsc"]);
+ exact("پانی کی موٹر اس لیے نہیں چل رہی کیونکہ بجلی کی تقسیم والی لائن خراب ہے۔ پانی کی لائن ٹھیک ہے۔",["kelectric"]);
+ exact("Sewer ki public line band hai, isi liye sarak par ganda pani aa gaya. Sarak tootne ki koi shikayat nahi, sewer saaf karain.",["kwsc"]);
+});
