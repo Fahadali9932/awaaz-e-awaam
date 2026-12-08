@@ -52,6 +52,10 @@ jobs:
         run: |
           git show 00bf55d250c7ee37a274837c437d073a67a158b1:research/decision_v5/third_challenge.ts > research/decision_v5/third_challenge.ts
           deno run --no-config research/decision_v5/third_eval.ts
+      - name: Former fourth challenge (now inspected regression)
+        run: |
+          git show c24693b4b813f51567bc5ddd6872c759db6b7cc1:research/decision_v5/fourth_challenge.ts > research/decision_v5/fourth_challenge.ts
+          deno run --no-config research/decision_v5/fourth_eval.ts
       - uses: actions/upload-artifact@v4
         with:
           name: v5-graph-development
