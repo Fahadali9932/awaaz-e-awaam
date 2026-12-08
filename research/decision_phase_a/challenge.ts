@@ -1,9 +1,9 @@
 /**
- * Fresh hand-authored challenge cases added after the development stress run.
- * Freeze the candidate before observing these outcomes. This is not an
+ * Frozen hand-authored challenge; inspected during v2 development.
+ * The v1 candidate was frozen before initial outcomes; v2 used this as regression. This is not an
  * independently annotated production dataset; retain errors as release gates.
  */
-import {decidePhaseA} from "./engine.ts";
+import {decidePhaseA2 as decidePhaseA} from "./decision_v2.ts";
 import {assessComplaintDraft,type DepartmentId,type V11ModelArtifact} from "../../supabase/functions/_shared/v11-engine.ts";
 import model from "../../supabase/functions/submit-classified-complaint/v11_model.json" with {type:"json"};
 const artifact=model as unknown as V11ModelArtifact;
@@ -133,5 +133,5 @@ if(import.meta.main){
    return {id:i,bucket:c.bucket,expected:c.expected,baseline:{state:b.state,departments:bd},candidate:{state:d.state,departments:d.departments,reason:d.reason},baselineCorrect,candidateCorrect};
  });
  const summary=(r:typeof rows)=>({n:r.length,baselineCorrect:r.filter(x=>x.baselineCorrect).length,candidateCorrect:r.filter(x=>x.candidateCorrect).length,baselineWrongReady:r.filter(x=>x.baseline.state==="ready"&&!x.baselineCorrect).length,candidateWrongReady:r.filter(x=>x.candidate.state==="ready"&&!x.candidateCorrect).length});
- console.log(JSON.stringify({scope:"fresh same-author challenge, not independently labeled production validation; do not tune and call it blind",...summary(rows),byBucket:Object.fromEntries([...new Set(rows.map(r=>r.bucket))].map(b=>[b,summary(rows.filter(r=>r.bucket===b))])),rows},null,2));
+ console.log(JSON.stringify({scope:"historical 60-case challenge used for v2 development; regression only",...summary(rows),byBucket:Object.fromEntries([...new Set(rows.map(r=>r.bucket))].map(b=>[b,summary(rows.filter(r=>r.bucket===b))])),rows},null,2));
 }
