@@ -48,6 +48,11 @@ jobs:
           set -o pipefail
           git show 94ed68a1bdba69ee93797ad89650c0ad6a93ff74:research/decision_v6/final_oracle.ts > research/decision_v6/final_oracle.ts
           deno run --no-config research/decision_v6/final_eval.ts "$GITHUB_SHA" --diagnostic | tee "$RUNNER_TEMP/v6/final-inspected.log"
+      - name: Previously inspected contrast challenge
+        run: |
+          set -o pipefail
+          git show 5ecbcab700b73830147ac10cfa2891741289c108:research/decision_v6/contrast_oracle.ts > research/decision_v6/contrast_oracle.ts
+          deno run --no-config research/decision_v6/contrast_eval.ts "$GITHUB_SHA" --diagnostic | tee "$RUNNER_TEMP/v6/contrast-inspected.log"
       - name: Run exact 60k stress regression
         run: |
           root="$RUNNER_TEMP/v6"
@@ -70,7 +75,7 @@ jobs:
           nonregression=all(v['correct']>=v['base'] and v['wrong']==0 for v in hist.values())
           print('V6_HISTORICAL_NONREGRESSION',nonregression)
           root=p.parent
-          for name,prefix in [('controlled-inspected','V6_CONTROLLED '),('final-inspected','V6_FINAL_REPORT ')]:
+          for name,prefix in [('controlled-inspected','V6_CONTROLLED '),('final-inspected','V6_FINAL_REPORT '),('contrast-inspected','V6_CONTRAST_REPORT ')]:
               rec=json.loads(next(l[len(prefix):] for l in (root/(name+'.log')).read_text().splitlines() if l.startswith(prefix)))
               m=rec['all']['v6']; passed=m['correct']==m['n'] and m['wrongReady']==0
               print('V6_INSPECTED_GATE',name,passed)
