@@ -28,7 +28,7 @@ jobs:
           git diff --exit-code cf89118d3bb778408b6e9c9c4ec6f74f120cac03 HEAD -- src supabase package.json package-lock.json public academic
       - name: Type checks and contract tests
         run: |
-          deno check --no-config research/decision_phase_b/evaluate.ts research/decision_phase_b/phase_b_test.ts
+          deno check --no-config research/decision_phase_b/evaluate.ts research/decision_phase_b/phase_b_test.ts research/decision_phase_b/fresh_eval.ts research/decision_phase_b/runtime_bench.ts
           deno test --no-config research/decision_phase_b/phase_b_test.ts
       - name: Deterministic training and frozen behavioral evaluation
         run: |
@@ -37,6 +37,12 @@ jobs:
           mkdir -p "$root"
           git show 0d553fffda9c627be89b75b5e3109a9a3c4e140f:tools/ai_factory/v44/catalog.json > "$root/catalog.json"
           deno run --no-config --allow-read="$root/catalog.json" --allow-write="$root/output" research/decision_phase_b/evaluate.ts "$root/catalog.json" "$root/output"
+      - name: Post-freeze natural-language challenge and isolated runtime measurements
+        run: |
+          root="$RUNNER_TEMP/phase-b"
+          deno run --no-config --allow-read="$root" --allow-write="$root/output" research/decision_phase_b/fresh_eval.ts "$root/catalog.json" "$root/output"
+          deno run --no-config --allow-read="$root" --allow-write="$root/output" research/decision_phase_b/runtime_bench.ts v4 "$root/catalog.json" "$root/output"
+          deno run --no-config --allow-read="$root" --allow-write="$root/output" research/decision_phase_b/runtime_bench.ts candidate "$root/catalog.json" "$root/output"
       - uses: actions/upload-artifact@v4
         with:
           name: phase-b-research-results
