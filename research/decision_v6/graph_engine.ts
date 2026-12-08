@@ -6,8 +6,8 @@ const common="damaged|broken|defective|fault|faulty|missing|falling|crack|unsafe
 const f=(x:string)=>new RegExp("\\b(?:"+common+"|"+x+")\\b","giu");
 const domains:Domain[]=[
  {d:"kelectric",assets:/\b(?:electric(?:ity|al)?(?:\s+utility)?|utility\s+(?:wires?|poles?|conductors?)|power|transformer|voltage|feeder|phase|fuse|breaker|insulator|cables?|wires?|light|pole|electric\s+current|distribution\s+(?:box|cabinet)|substation|load\s*shedding)\b/giu,faults:f("burned|blast|sparks?|smoke|hanging|stopped|low|high|trip\\w*|supply\\s+absent|not\\s+working|incorrect(?:ly)?|leak|exposed|down|insulation\s+removed|strained")},
- {d:"kmc",assets:/\b(?:road|footpath|foot\s+path|pavement|potholes?|street\s+lamp|traffic\s+signal|bridge|underpass|park|stormwater\s+drain|drain|median|divider|kerb|bollards?|playground|public\\s+walkway|asphalt|(?:pedestrian|municipal|public)\s+(?:crossing|island|refuge))\b/giu,faults:f("potholes?|blocked|stopped|sunken|scattered|dislodged|obstruct\\w*|encroach\\w*|qabza|unauthorized|not\\s+working|dark|accumulated")},
- {d:"kwsc",assets:/\b(?:water(?:\s+utility)?|sewer|manhole|tap|hydrant|water\s+main|water\s+tank|reservoir|sewerage\s+pumping\s+station|sewer\s+pump|water\s+valve)\b/giu,faults:f("leak|burst|overflow|blocked|stopped|low|dirty|supply\\s+absent|backflow|backing\\s+up|not\\s+working|sediment|ret|mitti|smell|wapis|wapas|flowing\\s+back|not\\s+arrived")},
+ {d:"kmc",assets:/\b(?:road|footpath|foot\s+path|pavement|potholes?|street\s+lamp|traffic\s+signal|bridge|underpass|park|stormwater\s+drain|drain|median|divider|kerb|bollards?|playground|public\\s+walkway|asphalt|(?:pedestrian|municipal|public)\s+(?:crossing|island|refuge|ramp))\b/giu,faults:f("potholes?|blocked|stopped|sunken|scattered|dislodged|obstruct\\w*|encroach\\w*|qabza|unauthorized|not\\s+working|dark|accumulated")},
+ {d:"kwsc",assets:/\b(?:water(?:\s+utility)?|sewer|manhole|tap|hydrant|water\s+main|water\s+tank|reservoir|sewerage\s+pumping\s+station|sewer\s+pump|water\s+valve)\b/giu,faults:f("leak|burst|overflow|blocked|blockage|stopped|low|dirty|supply\\s+absent|backflow|backing\\s+up|not\\s+working|sediment|ret|mitti|smell|wapis|wapas|flowing\\s+back|not\\s+arrived")},
  {d:"ssgc",assets:/\b(?:gas(?:\s+utility)?|gas\s+burner|regulator|flame)\b/giu,faults:f("leak|burst|smell|hiss\\w*|stopped|low|extinguished|supply\\s+absent|not\\s+working|incorrect(?:ly)?|blocked|corrosion|escaping|not\\s+arrived")},
  {d:"sswmb",assets:/\b(?:garbage|municipal\s+bin|waste(?:\s+utility)?|sweeping|waste\\s+container|dumpster|dust\\s*bin|refuse\\s+truck|dead\\s+animal|carcass|janwar|furniture|collection\\s+(?:crew|truck|service))\b/giu,faults:f("accumulated|overflow|smell|rotting|burned|smoke|not\\s+collected|not\\s+arrived|not\\s+working|left|full|dumped|phenk\\w*|pari|para|pada|not\\s+doing|stopped")},
  {d:"sbca",assets:/\b(?:building(?:\s+authority)?|construction|builder|emergency\s+exit|foundation|balcony|structural\\s+(?:column|beam|slab)|excavation|basement|floor|plaza|residential\\s+plot|roof|slab|reinforcement|approved\\s+plans)\b/giu,faults:f("unauthorized|illegal|sunken|hanging|cut|non\\s+safe|no\\s+approval|resumed|violation|qabza|approved\\s+plans\\s+nahi|no\\s+approved\\s+plans|not\\s+approved|pass\\s+nahi|unapproved")},
@@ -19,7 +19,7 @@ const denialSuffix=/\b(?:claim\s+is\s+false|claim\s+was\s+false|claim\s+is\s+inc
 const complete=/\b(?:repair\s+completed|now\s+normal|repair\s+is\s+complete|it\s+has\s+been\s+resolved|issue\s+is\s+no\s+longer\s+present|problem\s+is\s+gone|(?:all|everything)\s+is\s+normal|ab\s+(?:sab\s+)?normal|normal\s+ho\s+chuk\w*|(?:kaam|repair)\s+mukammal|(?:team|staff)\s+(?:sara\s+)?garbage\s+utha\s+kar\s+le\s+gay[ae])\b/iu;
 const past=/\b(?:previously|purana|purani|pehle|pehlay|kal\s+tak|old\s+report|earlier\s+complaint|used\s+to)\b/iu;
 const ongoing=/\b(?:still|abhi\s+bhi|again|dobara|phir\s+se|not\s+yet|nahi\s+hua|nahi\s+hui|not\s+completed|not\s+resolved)\b/iu;
-const irrelevant=/\b(?:landlord|rent\s+dispute|personal\s+dispute|private\s+dispute|private\s+jhagra|internet\s+provider|internet\s+company|wifi|wi-fi|router)\b/iu;
+const irrelevant=/\b(?:cable\s+tv|private\s+internet|landlord|rent\s+dispute|personal\s+dispute|private\s+dispute|private\s+jhagra|internet\s+provider|internet\s+company|wifi|wi-fi|router)\b/iu;
 const explicitNew=/\b(?:separately|actual\s+(?:complaint|fault|issue)|asal\s+(?:shikayat|masla)|ab\s+|now\s+|another\s+|unrelated)\b/iu;
 const faultAny=/\b(?:defective|fault|damaged|broken|missing|burst|leak|blocked|stopped|unauthorized|illegal|falling|crack|dangerous|burned|sparks?|smoke|dirty|overflow|accumulated|supply\s+absent|not\s+working|not\s+collected|not\s+arrived|incorrect|sunken|hanging|smell|low|high|cut|rotting|dumped)\b/iu;
 type Hit={d:Dept;start:number;end:number;word:string};
@@ -83,7 +83,13 @@ export function parseScopes(input:string):{scopes:Scope[];reviewReason:string|nu
  if(irrelevant.test(t))return review("OUT_OF_SCOPE");
  if(statusUncertain.test(t))return review("UNCONFIRMED");
  // Do not silently drop explicit unaccounted independent groups.
- const groups=t.split(/\bseparately\b/iu);
+ // A mid-clause independence adverb can modify an already named
+ // subject ("building separately damaged"); don't split off its predicate.
+ const repaired=t.replace(/([^.!?;۔؛\n]+?)\bseparately\b([^.!?;۔؛\n]+)/giu,(whole,left:string,right:string)=>{
+   if(hits(left).length&&!hits(right).length&&faultAny.test(right)&&!faultAny.test(left))return left+" "+right;
+   return whole;
+ });
+ const groups=repaired.split(/\bseparately\b/iu);
  if(groups.length>12||groups.some((g,i)=>i!==0&&!g.replace(/[\s.!?;۔،,:]/gu,"")))return review("DANGLING_INDEPENDENT");
  for(const [groupIndex,g] of groups.entries()){
   const parts=g.split(/[.!?;۔؛\n]+|\bbut\s+(?=complaint\s+actually|actual\s+complaint|meri\s+asal\s+shikayat)/iu).map(s=>s.trim()).filter(Boolean);
@@ -144,6 +150,12 @@ export function parseScopes(input:string):{scopes:Scope[];reviewReason:string|nu
     if(ro.length===1&&!denialSuffix.test(root)&&!complete.test(root)&&denialSuffix.test(effect)){
      scopes.push({text:root,role:"active",owners:[ro[0].d]},{text:effect,role:"consequence",owners:order(hits(effect).map(x=>x.d))});groupAccounted=true;continue;
     }
+   }
+   // Explicit causal conjunction "so" only when two domain-bearing
+   // clauses and a grounded root coexist; avoid narrative "so".
+   const so=/,\s*so\s+/iu.exec(s);
+   if(so&&ownership(s.slice(0,so.index)).length===1&&hits(s.slice(so.index+so[0].length)).length){
+    s=s.slice(0,so.index)+" consequently "+s.slice(so.index+so[0].length);
    }
    const h=hits(s),mentioned=order(h.map(x=>x.d));
    if(!mentioned.length){
@@ -207,7 +219,7 @@ export function parseScopes(input:string):{scopes:Scope[];reviewReason:string|nu
    // is handled as an explicit shared assertion.
    // Shared explicit outage of two coordinated utility subjects must be
    // handled before nearest-predicate ownership can drop the first subject.
-   const shared=/\b(electricity|gas|water)\s+and\s+(electricity|gas|water)\s+(?:both|dono)\s+(?:(?:ki|ka|of)\s+)?(?:supply\s+)?(?:stopped|supply\s+absent|not\s+working)\b/iu.exec(s)??/\b(?:both|dono)\s+(electricity|gas|water)\s+and\s+(electricity|gas|water)\s+(?:suppl(?:y|ies)\s+)?(?:(?:have|has|are|is)\s+)?(?:stopped|supply\s+absent|not\s+working)\b/iu.exec(s);
+   const shared=/\b(electricity|gas|water)\s+and\s+(electricity|gas|water)\s+(?:(?:ki|ka|of)\s+)?(?:supply\s+)?(?:are\s+)?(?:both|dono)\s+(?:(?:ki|ka|of)\s+)?(?:supply\s+)?(?:stopped|missing|supply\s+absent|not\s+working)\b/iu.exec(s)??/\b(?:both|dono)\s+(electricity|gas|water)\s+and\s+(electricity|gas|water)\s+(?:suppl(?:y|ies)\s+)?(?:(?:have|has|are|is)\s+)?(?:stopped|missing|supply\s+absent|not\s+working)\b/iu.exec(s);
    if(shared&&mentioned.length===2&&shared[1]!==shared[2]){
     scopes.push({text:s,role:"active",owners:mentioned});groupAccounted=true;continue;
    }
