@@ -39,6 +39,11 @@ function hits(t:string):Hit[]{
 }
 function contextOnly(t:string,h:Hit,hs:Hit[]){
  const prior=t.slice(Math.max(0,h.start-45),h.start),after=t.slice(h.end,h.end+55);
+ const comma=t.search(/[,،]/u);
+ if(comma>=0&&h.end<=comma&&/^\s*(?:near|outside|beside)\b/iu.test(t)&&hs.some(x=>x.start>comma&&x.d!==h.d))return true;
+ // A named object within an explicit locative phrase is not a second
+ // fault merely because the actual subject's predicate follows it.
+ if(/\b(?:near|outside|beside)\s+(?:(?:the|public|municipal|local|main|pedestrian)\s+)*$/iu.test(prior)&&hs.some(x=>x.end<h.start&&x.d!==h.d))return true;
  const following=hs.find(x=>x.d!==h.d&&x.start>=h.end);
  const preceding=hs.filter(x=>x.d!==h.d&&x.end<=h.start).at(-1);
  // Treat a locative as context only when it introduces another owned
@@ -79,7 +84,7 @@ export function parseScopes(input:string):{scopes:Scope[];reviewReason:string|nu
  if(statusUncertain.test(t))return review("UNCONFIRMED");
  // Do not silently drop explicit unaccounted independent groups.
  const groups=t.split(/\bseparately\b/iu);
- if(groups.length>12||groups.some(g=>!g.replace(/[\s.!?;۔،,:]/gu,"")))return review("DANGLING_INDEPENDENT");
+ if(groups.length>12||groups.some((g,i)=>i!==0&&!g.replace(/[\s.!?;۔،,:]/gu,"")))return review("DANGLING_INDEPENDENT");
  for(const [groupIndex,g] of groups.entries()){
   const parts=g.split(/[.!?;۔؛\n]+|\bbut\s+(?=complaint\s+actually|actual\s+complaint|meri\s+asal\s+shikayat)/iu).map(s=>s.trim()).filter(Boolean);
   if(parts.length>24)return review("CLAUSE_LIMIT");
@@ -146,7 +151,7 @@ export function parseScopes(input:string):{scopes:Scope[];reviewReason:string|nu
     scopes.push({text:s,role:"context",owners:[]});continue;
    }
    const completion=complete.exec(s);
-   if(completion&&!ongoing.test(s.slice(Math.max(0,completion.index-25)))&&!/\b(?:not|nahi)\s+(?:repair\s+completed|now\s+normal)\b/iu.test(s)){
+   if(completion&&!ongoing.test(s.slice(completion.index+completion[0].length))&&!/\b(?:not|nahi)\s+(?:repair\s+completed|now\s+normal)\b/iu.test(s)){
     if(mentioned.length>1&&ownership(s).length>1)return review("COMPLETION_SCOPE");
     scopes.push({text:s,role:"resolved",owners:mentioned});groupAccounted=true;continue;
    }
@@ -188,7 +193,7 @@ export function parseScopes(input:string):{scopes:Scope[];reviewReason:string|nu
     }
     // Resolve a demonstrative reference to the immediately preceding, 
     // uniquely grounded active event, not to an arbitrary earlier mention.
-    if(!owners.length&&cause[1].toLowerCase()==="consequently"&&/^\s*(?:isi|is|this|that|the\s+same)\s+(?:leak|fault|damage|issue|problem|construction|garbage|waste|outage)\s*,?\s*$/iu.test(root)){
+    if(!owners.length&&cause[1].toLowerCase()==="consequently"&&/^\s*(?:isi|is|this|that|the\s+same|اسی|اس)\s+(?:leak|fault|damage|issue|problem|construction|garbage|waste|outage)\s*,?\s*$/iu.test(root)){
      const prev=scopes.at(-1);
      if(prev?.role==="active"&&prev.owners.length===1)owners=[{d:prev.owners[0],strength:3}];
     }
@@ -245,7 +250,7 @@ export function parseScopes(input:string):{scopes:Scope[];reviewReason:string|nu
   if(groups.length>1&&!groupAccounted){
    // A preamble before the first explicit independent issue is not itself
    // an issue. Only discard it when it carries no owned asset or predicate.
-   const neutralPreamble=groupIndex===0&&!hits(g).length;
+   const neutralPreamble=groupIndex===0&&scopes.every(x=>x.role==="context"&&x.owners.length===0);
    if(!neutralPreamble)return review("UNACCOUNTED_INDEPENDENT");
   }
  }
