@@ -206,6 +206,7 @@ export function normalizeV5(input:string):string{
  s=s.replace(/\p{Script=Arabic}+/gu,w=>urduWords[w]?" "+urduWords[w]+" ":w);
  s=normalizeRomanUrduText(s);
  for(const [p,r] of en)s=s.replace(p,r);
+ s=s.replace(/\b(?:dobara|again)\s+shuru\s+(?:ho\s+)?(?:gai|gayi|gaya|gayee|hui|hua)(?:\s+hai){0,2}\b/giu,' resumed ');
  s=s.replace(/\bseparately\s*[,،]?\s*separately\b/giu,'separately');
  s=s.replace(/\bstormwater\s+drain(?:\s+drain)+\b/giu,'stormwater drain');
  return s.replace(/[\s]+/gu," ").trim();
