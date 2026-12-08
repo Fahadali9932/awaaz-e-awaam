@@ -82,7 +82,7 @@ function pointInPolygonRings(lon: number, lat: number, rings: readonly LinearRin
 
 function isInsideFeatureCollection(lat: number, lon: number): boolean {
   const features = SINDH_BOUNDARY_GEOJSON?.features;
-  if (!Array.isArray(features) || features.length === 0) {
+  if (!Array.isArray(features) || (features as readonly unknown[]).length === 0) {
     throw new Error("LOCATION_VERIFICATION_UNAVAILABLE");
   }
   for (const feature of features) {
