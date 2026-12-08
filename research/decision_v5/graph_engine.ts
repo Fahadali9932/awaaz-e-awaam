@@ -5,7 +5,7 @@ type Domain={d:Dept;assets:RegExp;faults:RegExp};
 const common="damaged|broken|fault|faulty|missing|falling|crack|unsafe|dangerous|danger|removed|cut|loose|repair\\s+needed";
 const f=(x:string)=>new RegExp("\\b(?:"+common+"|"+x+")\\b","giu");
 const domains:Domain[]=[
- {d:"kelectric",assets:/\b(?:electric(?:ity|al)?(?:\s+utility)?|utility\s+(?:wire|pole|conductor)|power|transformer|voltage|feeder|phase|fuse|breaker|insulator|cable|wire|current|distribution\s+(?:box|cabinet)|substation|load\s*shedding)\b/giu,faults:f("burned|sparks?|smoke|hanging|stopped|low|high|trip\\w*|supply\\s+absent|not\\s+working|incorrect|leak|exposed|down")},
+ {d:"kelectric",assets:/\b(?:electric(?:ity|al)?(?:\s+utility)?|utility\s+(?:wire|pole|conductor)|power|transformer|voltage|feeder|phase|fuse|breaker|insulator|cable|wire|electric\s+current|distribution\s+(?:box|cabinet)|substation|load\s*shedding)\b/giu,faults:f("burned|sparks?|smoke|hanging|stopped|low|high|trip\\w*|supply\\s+absent|not\\s+working|incorrect|leak|exposed|down")},
  {d:"kmc",assets:/\b(?:road|footpath|foot\s+path|pavement|potholes?|street\s+lamp|traffic\s+signal|bridge|underpass|park|stormwater\s+drain|drain|median|divider|kerb|bollards?|playground|public\\s+walkway|asphalt|pedestrian\s+(?:crossing|island|refuge))\b/giu,faults:f("potholes?|blocked|stopped|sunken|scattered|dislodged|obstruct\\w*|encroach\\w*|qabza|unauthorized|not\\s+working|dark|accumulated")},
  {d:"kwsc",assets:/\b(?:water(?:\s+utility)?|sewer|manhole|tap|hydrant|water\s+main|water\s+tank|reservoir|sewerage\s+pumping\s+station|sewer\s+pump|water\s+valve)\b/giu,faults:f("leak|burst|overflow|blocked|stopped|low|dirty|supply\\s+absent|backflow|backing\\s+up|not\\s+working|sediment|ret|mitti|smell|wapis|flowing\\s+back|not\\s+arrived")},
  {d:"ssgc",assets:/\b(?:gas(?:\s+utility)?|gas\s+burner|regulator|flame)\b/giu,faults:f("leak|burst|smell|hiss\\w*|stopped|low|extinguished|supply\\s+absent|not\\s+working|incorrect|blocked|corrosion|escaping|not\\s+arrived")},
@@ -106,6 +106,14 @@ export function parseScopes(input:string):{scopes:Scope[];reviewReason:string|nu
      s=prior;parts.splice(i+1,0,tail);
     }
    }
+   // A denial before a comma may be followed by a new, independent
+   // subject or an explicit request. Resolve that subject separately.
+   if(denialPrefix.test(s)||denialSuffix.test(s)){
+    const comma=s.indexOf(",");
+    if(comma>0){const a=s.slice(0,comma),b=s.slice(comma+1);
+     if((denialPrefix.test(a)||denialSuffix.test(a))&&hits(a).length&&hits(b).length&&hits(b).some(x=>!hits(a).some(y=>y.d===x.d))){s=a;parts.splice(i+1,0,b);}
+    }
+   }
    const h=hits(s),mentioned=order(h.map(x=>x.d));
    if(!mentioned.length){
     if(/\b(?:another\s+(?:issue|problem)|alag\s+masla|fault\s+hai|kharabi\s+hai)\b/iu.test(s))return review("UNACCOUNTED_FAULT");
@@ -124,7 +132,11 @@ export function parseScopes(input:string):{scopes:Scope[];reviewReason:string|nu
    if(past.test(s)&&/\b(?:tha|thi|was|were|used\s+to)\b/iu.test(s)&&!ongoing.test(s)&&!/\b(?:repair\s+chahiye|still\s+needs|needs\s+repair)\b/iu.test(s))return review("UNRESOLVED_HISTORY");
    // Reverse and forward causal statements are distinct. Keep the asserted
    // root only. A root without owned fault evidence is not presumed valid.
-   const cause=/\b(because|consequently)\b/iu.exec(s);
+   let cause=/\b(because|consequently)\b/iu.exec(s);
+   // "X therefore is not working because Y failed" is a reverse
+   // causal construction; do not mistake the discourse adverb for a root.
+   if(cause?.[1].toLowerCase()==="consequently"&&!ownership(s.slice(0,cause.index)).length){const reverse=/\bbecause\b/iu.exec(s);if(reverse&&reverse.index>cause.index)cause=reverse as RegExpExecArray;}
+   if(cause&&cause[0].toLowerCase()==="because"&&cause[1]===undefined)cause[1]="because";
    if(cause){
     const left=s.slice(0,cause.index).trim(),right=s.slice(cause.index+cause[0].length).trim();
     const root=cause[1].toLowerCase()==="because"?right:left;
