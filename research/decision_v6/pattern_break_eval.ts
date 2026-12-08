@@ -2,6 +2,7 @@
 import {createHash} from "node:crypto";
 import {generate,departments,type Row,type Dept} from "./pattern_break_generator.ts";
 import {decideV6} from "./graph_engine.ts";
+import {decideGraph} from "../decision_v5/graph_engine.ts";
 import {normalizeV6} from "./concepts.ts";
 import {parseScopes} from "./graph_engine.ts";
 type Metrics={n:number;correct:number;ready:number;correctReady:number;wrongReady:number;review:number;correctReview:number;valid:number;falseDefer:number;invalid:number};
@@ -35,7 +36,9 @@ for(const row of generate(10000)){
  if(d.departments.length>2||d.state!=="ready"&&d.departments.length)throw Error("routing cap invariant");
  const actual=d.state==="ready"?d.departments:"defer";
  const ok=same(row.expected,actual)&&d.state!=="invalid";
- for(const k of ["all","primary/"+row.primary,"bucket/"+row.bucket,"primaryBucket/"+row.primary+"/"+row.bucket,"language/"+row.language,"size/"+(row.flags.long?"long":"short"),"length/"+(row.words<25?"under25":row.words<60?"25-59":row.words<120?"60-119":"120-200"),"pattern/"+row.pattern,"identity/"+row.flags.identity,"abuse/"+row.flags.abuse,"government/"+row.flags.government,"allNoise/"+(row.flags.identity&&row.flags.abuse&&row.flags.government)])update(k,row,actual,d.state);
+ for(const k of ["all","primary/"+row.primary,"primarySize/"+row.primary+"/"+(row.flags.long?"long":"short"),"bucket/"+row.bucket,"primaryBucket/"+row.primary+"/"+row.bucket,"language/"+row.language,"size/"+(row.flags.long?"long":"short"),"length/"+(row.words<25?"under25":row.words<60?"25-59":row.words<120?"60-119":"120-200"),"pattern/"+row.pattern,"identity/"+row.flags.identity,"abuse/"+row.flags.abuse,"government/"+row.flags.government,"allNoise/"+(row.flags.identity&&row.flags.abuse&&row.flags.government)])update(k,row,actual,d.state);
+ const baseline=decideGraph(row.text),baselineActual=baseline.state==="ready"?baseline.departments:"defer";
+ for(const k of ["all","primary/"+row.primary,"bucket/"+row.bucket,"size/"+(row.flags.long?"long":"short")])update("v5/"+k,row,baselineActual,baseline.state);
  if(row.expected!=="defer"){
   for(const x of row.expected){expectedDept[x]=(expectedDept[x]??0)+1;if(actual!=="defer"&&actual.includes(x))correctDept[x]=(correctDept[x]??0)+1;}
   if(row.expected.length===2){const pair=[...row.expected].sort().join("+");pairCounts[pair]=(pairCounts[pair]??0)+1;}
