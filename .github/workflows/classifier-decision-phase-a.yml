@@ -32,7 +32,7 @@ jobs:
           test "$(git hash-object supabase/functions/submit-classified-complaint/v11_model.json)" = 4c850fd5c7339b38c6c7a6bd202557a3c0277c86
           test "$(git hash-object supabase/functions/_shared/v11-engine.ts)" = 1f2cc58742518def2ccf0d1b3577cc7c8737b22b
       - name: Type check
-        run: deno check --no-config research/decision_phase_a/engine.ts research/decision_phase_a/engine_test.ts research/decision_phase_a/stress.ts
+        run: deno check --no-config research/decision_phase_a/engine.ts research/decision_phase_a/engine_test.ts research/decision_phase_a/stress.ts research/decision_phase_a/challenge.ts
       - name: Safety and functional tests
         run: deno test --no-config research/decision_phase_a/engine_test.ts
       - name: Baseline comparison
@@ -61,6 +61,17 @@ jobs:
           for row in data["rows"]:
               if row["baselineCorrect"] and not row["candidateCorrect"]:
                   print("REGRESSION", row["id"], row["bucket"], row["expected"], row["baseline"], row["candidate"], row["reason"])
+          PY
+      - name: Fresh natural-language challenge (diagnostic)
+        run: |
+          deno run --no-config research/decision_phase_a/challenge.ts > "$RUNNER_TEMP/decision-phase-a/challenge.json"
+          python - "$RUNNER_TEMP/decision-phase-a/challenge.json" <<'PY'
+          import json,sys
+          data=json.load(open(sys.argv[1]))
+          print(json.dumps({k:v for k,v in data.items() if k!="rows"},indent=2))
+          for row in data["rows"]:
+              if not row["candidateCorrect"]:
+                  print("CHALLENGE_ERROR",row)
           PY
       - uses: actions/upload-artifact@v4
         with:
