@@ -32,6 +32,8 @@ jobs:
         run: |
           root="$RUNNER_TEMP/v5final"
           deno run --no-config --allow-read="$root/catalog.json" --allow-write="$root/output" research/decision_v5/final_eval.ts "$root/catalog.json" "$root/output"
+      - name: Post-acceptance inspected error diagnostics
+        run: deno run --no-config research/decision_v5/final_diagnostic.ts
       - name: Isolated graph runtime benchmark
         run: |
           root="$RUNNER_TEMP/v5final"
