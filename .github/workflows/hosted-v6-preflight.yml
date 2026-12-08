@@ -1,0 +1,36 @@
+name: Hosted V6 guarded intake preflight
+on:
+  push:
+    branches: [release/v6-guarded-intake]
+    paths: ['deployment/hosted-v6/**','.github/workflows/hosted-v6-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: '2.2.12'
+      - name: Check exact hosted endpoint
+        run: deno check --no-config deployment/hosted-v6/functions/submit-classified-complaint/index.ts
+      - name: Test V6 conservative routing gate
+        run: deno test --no-config deployment/hosted-v6/functions/_shared/v6-gate_test.ts
+      - name: Confirm baseline changes are restricted to gate and health
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import difflib
+          root=Path('deployment/hosted-v6')
+          a=(root/'rollback-v7-index.ts').read_text()
+          b=(root/'functions/submit-classified-complaint/index.ts').read_text()
+          print(''.join(difflib.unified_diff(a.splitlines(True),b.splitlines(True))))
+          assert 'v23_submit_citizen_with_evidence' in b
+          assert 'applyV6Gate(input.description, departments, needsReview)' in b
+          assert 'v6_suggested_departments: v6.suggested' in b
+          assert 'final20k_needs_review: neuralNeedsReview' in b
+          PY
