@@ -15,7 +15,7 @@ const domains:Domain[]=[
 const order=(v:Iterable<Dept>)=>[...new Set(v)].sort();
 const statusUncertain=/\b(?:uncertain|unconfirmed|shayad|maybe|perhaps|pata\s+nahi\s+(?:ab|sach|waqai|kya|kis\s+ka|kis\s+cheez)|maloom\s+nahi|yaqeen\s+nahi|confirm\s+nahi|cannot\s+confirm|cannot\s+tell|cannot\s+describe|do\s+not\s+know\s+whether|not\s+sure\s+(?:whether|what)|only\s+(?:a\s+)?rumou?r|ya\s+sirf\s+afwah|ya\s+nahi|baad\s+mein\s+bata\w*|tafseel\s+maloom\s+nahi)\b/iu;
 const denialPrefix=/\b(?:it\s+is\s+(?:not\s+true|false)\s+that|main\s+yeh?\s+nahi\s+keh\s+raha\s+ke|yeh?\s+baat\s+incorrect\s+hai\s+ke|is\s+shikayat\s+ki\s+tasdeeq\s+nahi|there\s+is\s+no\s+current\s+(?:issue|fault)|i\s+am\s+not\s+reporting|not\s+the\s+complaint)\b/iu;
-const denialSuffix=/\b(?:claim\s+is\s+false|claim\s+was\s+false|claim\s+is\s+incorrect|yeh?\s+baat\s+(?:bilkul\s+)?incorrect\s+hai|yeh?\s+incorrect\s+khabar\s+hai|that\s+claim\s+is\s+false|that\s+is\s+not\s+the\s+complaint|there\s+is\s+no\s+such\s+fault|no\s+issue|no\s+(?:gas|water|electricity|road|building)\s+(?:fault|issue|problem)|(?:masla|shikayat|kharabi|fault|issue|problem)\s+nahi|(?:is|are|bilkul)\s+normal|normal\s+(?:hai|hain|chal\s+rahi|chal\s+raha)|no\s+fault|(?:not|nahi)\s+(?:leak|damaged|broken|unsafe|overflow)|(?:leak|damaged|broken|overflow|fault)\s+nahi)\b/iu;
+const denialSuffix=/\b(?:claim\s+is\s+false|claim\s+was\s+false|claim\s+is\s+incorrect|yeh?\s+baat\s+(?:bilkul\s+)?incorrect\s+hai|yeh?\s+incorrect\s+khabar\s+hai|that\s+claim\s+is\s+false|that\s+is\s+not\s+the\s+complaint|there\s+is\s+no\s+such\s+fault|no\s+issue|no\s+(?:gas|water|electricity|road|building)\s+(?:(?:supply|service)\s+)?(?:fault|issue|problem)|(?:masla|shikayat|kharabi|fault|issue|problem)\s+nahi|(?:is|are|bilkul)\s+normal|normal\s+(?:hai|hain|chal\s+rahi|chal\s+raha)|no\s+fault|(?:not|nahi)\s+(?:leak|damaged|broken|unsafe|overflow)|(?:leak|damaged|broken|overflow|fault)\s+nahi)\b/iu;
 const complete=/\b(?:repair\s+completed|now\s+normal|repair\s+is\s+complete|it\s+has\s+been\s+resolved|issue\s+is\s+no\s+longer\s+present|problem\s+is\s+gone|(?:all|everything)\s+is\s+normal|ab\s+(?:sab\s+)?normal|normal\s+ho\s+chuk\w*|(?:kaam|repair)\s+mukammal|(?:team|staff)\s+(?:sara\s+)?garbage\s+utha\s+kar\s+le\s+gay[ae])\b/iu;
 const past=/\b(?:previously|purana|purani|pehle|pehlay|kal\s+tak|old\s+report|earlier\s+complaint|used\s+to)\b/iu;
 const ongoing=/\b(?:still|abhi\s+bhi|again|dobara|phir\s+se|not\s+yet|nahi\s+hua|nahi\s+hui|not\s+completed|not\s+resolved)\b/iu;
@@ -56,7 +56,7 @@ export function ownership(text:string):Owned[]{
   for(const h of localHits){
    const prev=hs.filter(x=>x.d!==h.d&&x.end<=h.start&&!contextOnly(t,x,hs)).at(-1);
    const next=hs.find(x=>x.d!==h.d&&x.start>=h.end&&!contextOnly(t,x,hs));
-   const start=Math.max(0,prev?.end??0,h.start-35),end=Math.min(t.length,next?.start??t.length,h.end+130);
+   const start=Math.max(0,prev?.end??0,h.start-(d.d==="sbca"&&/\bunauthorized\s+extension\b/iu.test(t)?75:35)),end=Math.min(t.length,next?.start??t.length,h.end+130);
    const span=t.slice(start,end);
    if(d.d==="sbca"&&/\bresumed\b/iu.test(span)&&!/\b(?:sealed|unauthorized|illegal|stop\s+work)\b/iu.test(t))continue;
    const fs=[...span.matchAll(d.faults)];
@@ -202,7 +202,7 @@ export function parseScopes(input:string):{scopes:Scope[];reviewReason:string|nu
    // is handled as an explicit shared assertion.
    // Shared explicit outage of two coordinated utility subjects must be
    // handled before nearest-predicate ownership can drop the first subject.
-   const shared=/\b(electricity|gas|water)\s+and\s+(electricity|gas|water)\s+(?:both|dono)\s+(?:(?:ki|ka|of)\s+)?(?:supply\s+)?(?:stopped|supply\s+absent|not\s+working)\b/iu.exec(s)??/\b(?:both|dono)\s+(electricity|gas|water)\s+and\s+(electricity|gas|water)\s+(?:(?:have|has|are|is)\s+)?(?:stopped|supply\s+absent|not\s+working)\b/iu.exec(s);
+   const shared=/\b(electricity|gas|water)\s+and\s+(electricity|gas|water)\s+(?:both|dono)\s+(?:(?:ki|ka|of)\s+)?(?:supply\s+)?(?:stopped|supply\s+absent|not\s+working)\b/iu.exec(s)??/\b(?:both|dono)\s+(electricity|gas|water)\s+and\s+(electricity|gas|water)\s+(?:suppl(?:y|ies)\s+)?(?:(?:have|has|are|is)\s+)?(?:stopped|supply\s+absent|not\s+working)\b/iu.exec(s);
    if(shared&&mentioned.length===2&&shared[1]!==shared[2]){
     scopes.push({text:s,role:"active",owners:mentioned});groupAccounted=true;continue;
    }
