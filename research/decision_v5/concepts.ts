@@ -5,6 +5,11 @@
 import {normalizeRomanUrduText} from "../../supabase/functions/_shared/v11-engine.ts";
 type Rule=[RegExp,string];
 const urduPhrases:Rule[]=[
+ [/منظور\s+شدہ\s+نقش[ہے]\s+کے\s+بغیر/gu," unauthorized "],
+ [/مین\s*ہول/gu," manhole "],
+ [/مرا\s+ہوا\s+جانور|مردہ\s+جانور/gu," garbage carcass "],
+ [/اس\s+لیے|اسی\s+لیے/gu," consequently "],
+ [/دوبارہ\s+(?:تعمیر|کام)\s+شروع/gu," construction resumed "],
  [/اس\s+(?:سے\s+بالکل\s+الگ|کے\s+علاوہ)|(?:دوسر[یا]\s+(?:جگہ|طرف|بلاک|مسئلہ))|(?:ایک\s+اور\s+(?:الگ\s+)?مسئلہ)|الگ\s+سے/gu," separately "],
  [/جس\s+کے\s+نتیجے\s+میں|نتیجے\s+میں|اس\s+وجہ\s+سے|اسی\s+وجہ\s+سے|اس\s+کے\s+باعث/gu," consequently "],
  [/کیونکہ|اس\s+لیے\s+کہ/gu," because "],
@@ -54,6 +59,15 @@ const urduWords:Record<string,string>={
  "غائب":"missing","خراب":"faulty","خرابی":"fault","ٹوٹ":"broken","ٹوٹی":"broken","ٹوٹے":"broken","پھٹ":"burst","رس":"leak","رساؤ":"leak","نکل":"escaping","بہہ":"flowing","بہا":"flowing","شگاف":"crack","دراڑ":"crack","جل":"burned","دھواں":"smoke","چنگاری":"spark","چنگاریاں":"sparks","لٹک":"hanging","جھک":"leaning","اکھڑ":"damaged","گر":"falling","گرنے":"collapse","بند":"stopped","جام":"blocked","کم":"low","زیادہ":"high","گندا":"dirty","کالا":"black","بدبودار":"foul","بدبو":"smell","بو":"smell","غلط":"incorrect","کٹ":"cut","کاٹ":"cut","اتار":"removed","اتر":"removed","اٹھایا":"collected","جمع":"accumulated","بھرا":"full","بھر":"full","سڑا":"rotting","سڑی":"rotting","پڑی":"left","پڑا":"left","دھنس":"sunken","بیٹھ":"sunken","کٹا":"cut","ڈھیلا":"loose","زنگ":"corrosion","پگھل":"melted","پھینک":"dumped","غیر":"non","محفوظ":"safe","خطرہ":"danger","خطرناک":"dangerous","مرمت":"repair","مکمل":"completed","ٹھیک":"normal","رہا":"is","رہی":"is","رہے":"are","ہے":"is","ہیں":"are","تھا":"was","تھی":"was","گیا":"gone","گئی":"gone","ہو":"become","ہوا":"became","اب":"now","پہلے":"previously","نہیں":"not","اور":"and","لیکن":"but","مگر":"but","کے":"of","کی":"of","کا":"of","میں":"in","سے":"from","پر":"on"
 };
 const en:Rule[]=[
+ [/\b(?:footbridge|pedestrian\s+overpass)\b/giu," bridge "],
+ [/\b(?:main\s+hole|man\s+hole)\b/giu," manhole "],
+ [/\b(?:dead\s+animal|animal\s+carcass|mara\s+hua\s+janwar)\b/giu," garbage carcass "],
+ [/\b(?:lacks?|without)\s+(?:the\s+required\s+)?approved\s+(?:plans?|design|permission)\b/giu," unauthorized "],
+ [/\b(?:approved\s+plans?\s+of\s+بغیر|approved\s+plans?\s+ke\s+baghair)\b/giu," unauthorized "],
+ [/\b(?:being\s+built|is\s+being\s+constructed|being\s+constructed)\b/giu," construction "],
+ [/\b(?:has\s+now\s+been\s+fixed|has\s+now\s+been\s+repaired|has\s+now\s+been\s+resolved)\b/giu," repair completed "],
+ [/\b(?:apni\s+jagah\s+se\s+nikal\s+gay[ai]|dislodged|displaced)\b/giu," damaged "],
+ [/\b(?:isi\s+liye|is\s+liye)\b/giu," consequently "],
  [/\b(?:k-?electric|ke\s+ki\s+supply|electricity\s+utility)\b/giu," electricity utility "],
  [/\b(?:sui\s+gas|natural\s+gas|piped\s+gas|cooking\s+gas)\b/giu," gas "],
  [/\b(?:kwsc|water\s+board)\b/giu," water utility "],[/\bssgc\b/giu," gas utility "],[/\bsswmb\b/giu," waste utility "],[/\bsbca\b/giu," building authority "],
