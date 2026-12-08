@@ -38,11 +38,11 @@ if(import.meta.main){
   const summarize=(rs:Row[])=>Object.fromEntries(keys.map(k=>[k,metric(rs,k)]));
   summary[name]={hash:await sha256(JSON.stringify(data)),summary:summarize(rows),byBucket:Object.fromEntries([...new Set(rows.map(r=>r.bucket))].map(b=>[b,summarize(rows.filter(r=>r.bucket===b))])),byLanguage:Object.fromEntries([...new Set(rows.map(r=>r.language))].map(l=>[l,summarize(rows.filter(r=>r.language===l))]))};
   // Only synthetic development errors. Never log raw production data.
-  if(name!=="calibration"){
+  {
    const byId=new Map(data.map(s=>[s.id,s]));
    for(const r of rows.filter(r=>!correct(r,"v5"))){
     const key=name+":"+r.bucket+":"+r.language+":"+r.expected+":"+r.v5.departments+":"+r.v5.reason;
-    if(errorStrata.has(key)||errorStrata.size>=100)continue;errorStrata.add(key);
+    if(errorStrata.has(key)||[...errorStrata].filter(k=>k.startsWith(name+":")).length>=(name==="challenge"?60:name==="calibration"?45:35))continue;errorStrata.add(key);
     const text=byId.get(r.id)!.text;
     console.log("V5_GRAPH_ERROR "+JSON.stringify({split:name,id:r.id,bucket:r.bucket,language:r.language,expected:r.expected,actual:r.v5.departments,reason:r.v5.reason,text,normal:normalizeV5(text),scopes:parseScopes(text).scopes}));
    }
