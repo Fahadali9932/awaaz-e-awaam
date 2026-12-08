@@ -119,7 +119,7 @@ function metrics(rows:Row[],key:"baseline"|"candidate"){
 // Bin by observable decision evidence, not true label or raw TF-IDF score.
 // Wilson interval bounds are descriptive of this synthetic population only.
 function lower95(n:number,k:number){if(!n)return 0;const p=k/n,z=1.959963984540054;return (p+z*z/(2*n)-z*Math.sqrt((p*(1-p)+z*z/(4*n))/n))/(1+z*z/n);}
-const group=(r:Row)=>r.confidence+":"+r.candidate.departments.length+":"+(r.reason==="EXPLICIT_RESOLVED_PROOF"?"historical":r.reason==="RECOVERED_EXPLICIT_INDEPENDENT"?"recovered":"baseline");
+const group=(r:Row)=>r.confidence+":"+r.candidate.departments.length+":"+(r.reason==="EXPLICIT_RESOLVED_PROOF"?"historical":r.reason==="RECOVERED_EXPLICIT_INDEPENDENT"?"recovered":r.reason==="LEXICAL_GROUNDING_PROOF"?"lexical":"baseline");
 function fit(rows:Row[]){
   const ready=rows.filter(r=>r.candidate.state==="ready");
   return Object.fromEntries([...new Set(ready.map(group))].map(key=>{
