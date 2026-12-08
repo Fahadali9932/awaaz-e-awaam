@@ -2,7 +2,7 @@
  * V5 multilingual civic concepts. Normalization is a deterministic projection,
  * not a general translation. Keep punctuation and semantic connectors.
  */
-import {normalizeRomanUrduText} from "../../supabase/functions/_shared/v11-engine.ts";
+import {normalizeRomanUrduText} from "../../../supabase/functions/_shared/v11-engine.ts";
 type Rule=[RegExp,string];
 const urduPhrases:Rule[]=[
  [/اب\s+یہ\s+مسئلہ\s+نہیں\s+(?:ہے\s+)?کہ/gu," it is not true that "],
