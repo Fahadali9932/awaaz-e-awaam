@@ -4,18 +4,25 @@ on:
     branches: [research/dec09-model-audit]
 permissions:
   contents: read
+  actions: read
 jobs:
   compare:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
+      - name: Restore and inventory historical classifier references
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python research/dec09-model-audit/historical_inventory.py
       - name: Run shared benchmark without live writes
         run: deno run --node-modules-dir=auto --no-check --unstable-sloppy-imports --allow-read --allow-write=model-audit-results.json --allow-net research/dec09-model-audit/benchmark.ts
       - uses: actions/upload-artifact@v4
         with:
           name: model-audit-results
-          path: model-audit-results.json
+          path: |
+            model-audit-results.json
+            historical-inventory.json
