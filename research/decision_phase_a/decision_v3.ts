@@ -84,3 +84,23 @@ export function decideV3(input:string,artifact:V11ModelArtifact,model:Model,thre
  if(!ds.length)return review("NO_ACTIVE_ISSUE");
  return {state:"ready",departments:ds,reason:"SCOPED_CLASSIFICATION",confidence:corroborated?"corroborated":"rule_only"};
 }
+
+/** Fail-closed selective policy. Validation evidence is supplied explicitly;
+ * there is no automatically trusted confidence value or default approval.
+ * A review decision retains no authorized departments.
+ */
+export type ReliabilityGate={sampleCount:number;correctCount:number;lower95:number;eligible:boolean};
+export function fitReliability(sampleCount:number,correctCount:number):ReliabilityGate{
+ if(!Number.isSafeInteger(sampleCount)||!Number.isSafeInteger(correctCount)||sampleCount<=0||correctCount<0||correctCount>sampleCount)
+  return {sampleCount:0,correctCount:0,lower95:0,eligible:false};
+ const p=correctCount/sampleCount,z=1.959963984540054;
+ const lower95=(p+z*z/(2*sampleCount)-z*Math.sqrt((p*(1-p)+z*z/(4*sampleCount))/sampleCount))/(1+z*z/sampleCount);
+ return {sampleCount,correctCount,lower95,eligible:sampleCount>=50&&lower95>=.95};
+}
+export function applySelectiveGate(result:Result,gate:ReliabilityGate):Result{
+ if(result.state!=="ready")return result;
+ const verified=fitReliability(gate.sampleCount,gate.correctCount);
+ if(result.confidence!=="corroborated"||!verified.eligible||result.departments.length<1||result.departments.length>2)
+  return {state:"review",departments:[],reason:"UNVERIFIED_ROUTE_CONFIDENCE",confidence:"uncertain"};
+ return result;
+}
