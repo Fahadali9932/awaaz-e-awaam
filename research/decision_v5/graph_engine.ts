@@ -202,7 +202,7 @@ export function parseScopes(input:string):{scopes:Scope[];reviewReason:string|nu
    // is handled as an explicit shared assertion.
    // Shared explicit outage of two coordinated utility subjects must be
    // handled before nearest-predicate ownership can drop the first subject.
-   const shared=/\b(electricity|gas|water)\s+and\s+(electricity|gas|water)\s+(?:both|dono)\s+(?:stopped|supply\s+absent|not\s+working)\b/iu.exec(s)??/\b(?:both|dono)\s+(electricity|gas|water)\s+and\s+(electricity|gas|water)\s+(?:(?:have|has|are|is)\s+)?(?:stopped|supply\s+absent|not\s+working)\b/iu.exec(s);
+   const shared=/\b(electricity|gas|water)\s+and\s+(electricity|gas|water)\s+(?:both|dono)\s+(?:(?:ki|ka|of)\s+)?(?:supply\s+)?(?:stopped|supply\s+absent|not\s+working)\b/iu.exec(s)??/\b(?:both|dono)\s+(electricity|gas|water)\s+and\s+(electricity|gas|water)\s+(?:(?:have|has|are|is)\s+)?(?:stopped|supply\s+absent|not\s+working)\b/iu.exec(s);
    if(shared&&mentioned.length===2&&shared[1]!==shared[2]){
     scopes.push({text:s,role:"active",owners:mentioned});groupAccounted=true;continue;
    }
