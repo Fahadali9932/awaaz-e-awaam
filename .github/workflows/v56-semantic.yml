@@ -1,0 +1,232 @@
+name: V56 semantic foundation stages 1-3
+on:
+  pull_request:
+    branches: [main]
+    paths: ['tools/ai_factory/v56/**', '.github/workflows/v56-semantic.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: v56-semantic-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  OPENBLAS_NUM_THREADS: '2'
+  OMP_NUM_THREADS: '4'
+  MKL_NUM_THREADS: '4'
+  PYTHONUNBUFFERED: '1'
+  HF_HUB_DISABLE_TELEMETRY: '1'
+  HF_HUB_DISABLE_XET: '1'
+jobs:
+  prepare:
+    if: github.event_name == 'pull_request' && github.head_ref == 'experiment/v56-semantic-foundation' || github.event_name == 'workflow_dispatch' && github.ref_name == 'experiment/v56-semantic-foundation'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: v44-isolated-experiment
+          path: ${{ runner.temp }}/v44-data
+          run-id: '47807646542'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: v45-sindh-stress-evidence
+          path: ${{ runner.temp }}/v45-data
+          run-id: '47809798010'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: v47-curriculum
+          path: ${{ runner.temp }}/v47-data
+          run-id: '47815954849'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: v48-balanced-corpus
+          path: ${{ runner.temp }}/v48-data
+          run-id: '47821195229'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: v49-contrastive-corpus
+          path: ${{ runner.temp }}/v49-data
+          run-id: '47828746250'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: v50-evidence-corpus
+          path: ${{ runner.temp }}/v50-data
+          run-id: '47833629465'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: v51b-annotated-corpus
+          path: ${{ runner.temp }}/v51-data
+          run-id: '47841119888'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: v53-repair-corpus
+          path: ${{ runner.temp }}/v53-data
+          run-id: '47858760041'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: v54-evaluation-corpus
+          path: ${{ runner.temp }}/v54-data
+          run-id: '47866897621'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: v55-authored-challenge-evidence
+          path: ${{ runner.temp }}/v55-data
+          run-id: '47873025481'
+          github-token: ${{ github.token }}
+      - name: Install pinned numerical dependencies
+        run: python -m pip install numpy==1.26.4 scipy==1.13.1 scikit-learn==1.5.2 joblib==1.4.2 threadpoolctl==3.5.0
+      - name: Validate metric and routing contracts
+        run: python tools/ai_factory/v56/test_contract.py
+      - name: Audit archives and freeze pilot benchmark
+        run: python tools/ai_factory/v56/prepare.py --v51 "$RUNNER_TEMP/v51-data" --v54 "$RUNNER_TEMP/v54-data" --prior "$RUNNER_TEMP/v44-data" "$RUNNER_TEMP/v45-data" "$RUNNER_TEMP/v47-data" "$RUNNER_TEMP/v48-data" "$RUNNER_TEMP/v49-data" "$RUNNER_TEMP/v50-data" "$RUNNER_TEMP/v51-data" "$RUNNER_TEMP/v53-data" "$RUNNER_TEMP/v54-data" "$RUNNER_TEMP/v55-data" --out "$RUNNER_TEMP/v56-data"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v56-pilot-data
+          path: ${{ runner.temp }}/v56-data/
+          retention-days: 90
+          if-no-files-found: error
+  baselines:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: '2.2.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: v56-pilot-data
+          path: ${{ runner.temp }}/v56-data
+      - uses: actions/download-artifact@v4
+        with:
+          name: v51b-adaptive-evidence
+          path: ${{ runner.temp }}/v51-results
+          run-id: '47841119888'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: v53-component-repair-evidence
+          path: ${{ runner.temp }}/v53-results
+          run-id: '47858760041'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: v48-balanced-evidence
+          path: ${{ runner.temp }}/v48-results
+          run-id: '47821195229'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: v49-contextual-evidence
+          path: ${{ runner.temp }}/v49-results
+          run-id: '47828746250'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: v50-hybrid-evidence
+          path: ${{ runner.temp }}/v50-results
+          run-id: '47833629465'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: v54-arbitration-evidence
+          path: ${{ runner.temp }}/v54-results
+          run-id: '47866897621'
+          github-token: ${{ github.token }}
+      - name: Install pinned numerical dependencies
+        run: python -m pip install numpy==1.26.4 scipy==1.13.1 scikit-learn==1.5.2 joblib==1.4.2 threadpoolctl==3.5.0
+      - name: Install pinned CPU Torch
+        run: python -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+      - name: Assert production engine and model match main snapshot
+        run: |
+          test "$(git hash-object supabase/functions/_shared/v11-engine.ts)" = 1f2cc58742518def2ccf0d1b3577cc7c8737b22b
+          test "$(git hash-object supabase/functions/submit-classified-complaint/index.ts)" = 5f342c25b74203e7fc8f881a34ea970853de5fb5
+          test "$(git hash-object supabase/functions/submit-classified-complaint/v11_model.json)" = 4c850fd5c7339b38c6c7a6bd202557a3c0277c86
+      - name: Benchmark production routing, lexical control, V50 and V54
+        run: python tools/ai_factory/v56/baselines.py --data "$RUNNER_TEMP/v56-data" --v51ev "$RUNNER_TEMP/v51-results" --v53ev "$RUNNER_TEMP/v53-results" --v48p "$RUNNER_TEMP/v48-results" --v49p "$RUNNER_TEMP/v49-results" --v50p "$RUNNER_TEMP/v50-results" --v54ev "$RUNNER_TEMP/v54-results" --out "$RUNNER_TEMP/v56-baselines"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v56-baselines
+          path: ${{ runner.temp }}/v56-baselines/
+          retention-days: 90
+          if-no-files-found: warn
+  encoders:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        model: [minilm, e5-small, distilbert, xlmr]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: v56-pilot-data
+          path: ${{ runner.temp }}/v56-data
+      - name: Install pinned numerical dependencies
+        run: python -m pip install numpy==1.26.4 scipy==1.13.1 scikit-learn==1.5.2 joblib==1.4.2 threadpoolctl==3.5.0
+      - name: Install pinned CPU Torch
+        run: python -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+      - name: Install pinned pretrained-model dependencies
+        run: python -m pip install transformers==4.48.3 huggingface-hub==0.28.1 safetensors==0.5.2 sentencepiece==0.2.0 protobuf==5.29.3
+      - name: Evaluate frozen pretrained representation
+        run: python tools/ai_factory/v56/encoder_probe.py --model "${{ matrix.model }}" --data "$RUNNER_TEMP/v56-data" --out "$RUNNER_TEMP/v56-encoder"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v56-encoder-${{ matrix.model }}
+          path: ${{ runner.temp }}/v56-encoder/
+          retention-days: 90
+          if-no-files-found: warn
+  summarize:
+    if: always() && needs.prepare.result == 'success'
+    needs: [prepare, baselines, encoders]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: v56-*
+          path: ${{ runner.temp }}/v56-collected
+      - name: Summarize all available results without automatic promotion
+        run: python tools/ai_factory/v56/summarize.py --root "$RUNNER_TEMP/v56-collected" --out "$RUNNER_TEMP/v56-summary"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v56-summary
+          path: ${{ runner.temp }}/v56-summary/
+          retention-days: 90
