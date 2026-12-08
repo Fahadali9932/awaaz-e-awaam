@@ -5,17 +5,17 @@ type Domain={d:Dept;assets:RegExp;faults:RegExp};
 const common="damaged|broken|fault|faulty|missing|falling|crack|unsafe|dangerous|danger|removed|cut|loose|repair\\s+needed";
 const f=(x:string)=>new RegExp("\\b(?:"+common+"|"+x+")\\b","giu");
 const domains:Domain[]=[
- {d:"kelectric",assets:/\b(?:electric(?:ity|al)?(?:\s+utility)?|utility\s+(?:wire|pole|conductor)|power|transformer|voltage|feeder|phase|fuse|breaker|insulator|cable|wire|electric\s+current|distribution\s+(?:box|cabinet)|substation|load\s*shedding)\b/giu,faults:f("burned|sparks?|smoke|hanging|stopped|low|high|trip\\w*|supply\\s+absent|not\\s+working|incorrect|leak|exposed|down")},
+ {d:"kelectric",assets:/\b(?:electric(?:ity|al)?(?:\s+utility)?|utility\s+(?:wire|pole|conductor)|power|transformer|voltage|feeder|phase|fuse|breaker|insulator|cable|wire|light|pole|electric\s+current|distribution\s+(?:box|cabinet)|substation|load\s*shedding)\b/giu,faults:f("burned|blast|sparks?|smoke|hanging|stopped|low|high|trip\\w*|supply\\s+absent|not\\s+working|incorrect|leak|exposed|down")},
  {d:"kmc",assets:/\b(?:road|footpath|foot\s+path|pavement|potholes?|street\s+lamp|traffic\s+signal|bridge|underpass|park|stormwater\s+drain|drain|median|divider|kerb|bollards?|playground|public\\s+walkway|asphalt|pedestrian\s+(?:crossing|island|refuge))\b/giu,faults:f("potholes?|blocked|stopped|sunken|scattered|dislodged|obstruct\\w*|encroach\\w*|qabza|unauthorized|not\\s+working|dark|accumulated")},
  {d:"kwsc",assets:/\b(?:water(?:\s+utility)?|sewer|manhole|tap|hydrant|water\s+main|water\s+tank|reservoir|sewerage\s+pumping\s+station|sewer\s+pump|water\s+valve)\b/giu,faults:f("leak|burst|overflow|blocked|stopped|low|dirty|supply\\s+absent|backflow|backing\\s+up|not\\s+working|sediment|ret|mitti|smell|wapis|flowing\\s+back|not\\s+arrived")},
  {d:"ssgc",assets:/\b(?:gas(?:\s+utility)?|gas\s+burner|regulator|flame)\b/giu,faults:f("leak|burst|smell|hiss\\w*|stopped|low|extinguished|supply\\s+absent|not\\s+working|incorrect|blocked|corrosion|escaping|not\\s+arrived")},
- {d:"sswmb",assets:/\b(?:garbage|waste(?:\s+utility)?|sweeping|waste\\s+container|dumpster|dust\\s*bin|refuse\\s+truck|dead\\s+animal|carcass|janwar|furniture|collection\\s+(?:crew|truck|service))\b/giu,faults:f("accumulated|overflow|smell|rotting|burned|smoke|not\\s+collected|not\\s+arrived|not\\s+working|left|full|dumped|phenk\\w*|pari|para|pada|not\\s+doing|stopped")},
+ {d:"sswmb",assets:/\b(?:garbage|municipal\s+bin|waste(?:\s+utility)?|sweeping|waste\\s+container|dumpster|dust\\s*bin|refuse\\s+truck|dead\\s+animal|carcass|janwar|furniture|collection\\s+(?:crew|truck|service))\b/giu,faults:f("accumulated|overflow|smell|rotting|burned|smoke|not\\s+collected|not\\s+arrived|not\\s+working|left|full|dumped|phenk\\w*|pari|para|pada|not\\s+doing|stopped")},
  {d:"sbca",assets:/\b(?:building(?:\s+authority)?|construction|builder|foundation|balcony|structural\\s+(?:column|beam|slab)|excavation|basement|floor|plaza|residential\\s+plot|roof|slab|reinforcement|approved\\s+plans)\b/giu,faults:f("unauthorized|illegal|sunken|hanging|cut|non\\s+safe|no\\s+approval|resumed|violation|qabza|approved\\s+plans\\s+nahi|no\\s+approved\\s+plans|not\\s+approved|pass\\s+nahi|unapproved")},
 ];
 const order=(v:Iterable<Dept>)=>[...new Set(v)].sort();
 const statusUncertain=/\b(?:uncertain|unconfirmed|shayad|maybe|perhaps|pata\s+nahi\s+(?:ab|sach|waqai|kya|kis\s+ka|kis\s+cheez)|maloom\s+nahi|yaqeen\s+nahi|confirm\s+nahi|cannot\s+confirm|cannot\s+tell|cannot\s+describe|do\s+not\s+know\s+whether|not\s+sure\s+(?:whether|what)|only\s+(?:a\s+)?rumou?r|ya\s+sirf\s+afwah|ya\s+nahi|baad\s+mein\s+bata\w*|tafseel\s+maloom\s+nahi)\b/iu;
 const denialPrefix=/\b(?:it\s+is\s+(?:not\s+true|false)\s+that|main\s+yeh?\s+nahi\s+keh\s+raha\s+ke|yeh?\s+baat\s+incorrect\s+hai\s+ke|is\s+shikayat\s+ki\s+tasdeeq\s+nahi|there\s+is\s+no\s+current\s+(?:issue|fault)|i\s+am\s+not\s+reporting|not\s+the\s+complaint)\b/iu;
-const denialSuffix=/\b(?:claim\s+is\s+false|claim\s+was\s+false|claim\s+is\s+incorrect|yeh?\s+baat\s+(?:bilkul\s+)?incorrect\s+hai|yeh?\s+incorrect\s+khabar\s+hai|that\s+claim\s+is\s+false|that\s+is\s+not\s+the\s+complaint|there\s+is\s+no\s+such\s+fault|no\s+issue|no\s+(?:gas|water|electricity|road|building)\s+(?:fault|issue|problem)|(?:masla|shikayat|kharabi|fault|issue|problem)\s+nahi|(?:is|are|bilkul)\s+normal|normal\s+(?:hai|hain|chal\s+rahi|chal\s+raha)|no\s+fault|(?:not|nahi)\s+(?:leak|damaged|broken|unsafe)|(?:leak|damaged|broken)\s+nahi)\b/iu;
+const denialSuffix=/\b(?:claim\s+is\s+false|claim\s+was\s+false|claim\s+is\s+incorrect|yeh?\s+baat\s+(?:bilkul\s+)?incorrect\s+hai|yeh?\s+incorrect\s+khabar\s+hai|that\s+claim\s+is\s+false|that\s+is\s+not\s+the\s+complaint|there\s+is\s+no\s+such\s+fault|no\s+issue|no\s+(?:gas|water|electricity|road|building)\s+(?:fault|issue|problem)|(?:masla|shikayat|kharabi|fault|issue|problem)\s+nahi|(?:is|are|bilkul)\s+normal|normal\s+(?:hai|hain|chal\s+rahi|chal\s+raha)|no\s+fault|(?:not|nahi)\s+(?:leak|damaged|broken|unsafe|overflow)|(?:leak|damaged|broken|overflow|fault)\s+nahi)\b/iu;
 const complete=/\b(?:repair\s+completed|now\s+normal|repair\s+is\s+complete|it\s+has\s+been\s+resolved|issue\s+is\s+no\s+longer\s+present|problem\s+is\s+gone|(?:all|everything)\s+is\s+normal|ab\s+(?:sab\s+)?normal|normal\s+ho\s+chuk\w*|(?:kaam|repair)\s+mukammal|(?:team|staff)\s+(?:sara\s+)?garbage\s+utha\s+kar\s+le\s+gay[ae])\b/iu;
 const past=/\b(?:previously|purana|purani|pehle|pehlay|kal\s+tak|old\s+report|earlier\s+complaint|used\s+to)\b/iu;
 const ongoing=/\b(?:still|abhi\s+bhi|again|dobara|phir\s+se|not\s+yet|nahi\s+hua|nahi\s+hui|not\s+completed|not\s+resolved)\b/iu;
@@ -114,6 +114,15 @@ export function parseScopes(input:string):{scopes:Scope[];reviewReason:string|nu
      if((denialPrefix.test(a)||denialSuffix.test(a))&&hits(a).length&&hits(b).length&&hits(b).some(x=>!hits(a).some(y=>y.d===x.d))){s=a;parts.splice(i+1,0,b);}
     }
    }
+   const comma2=s.indexOf(",");
+   if(comma2>0){
+    const a=s.slice(0,comma2),b=s.slice(comma2+1);
+    const ao=ownership(a),bo=ownership(b),ah=hits(a),bh=hits(b);
+    const separateFaults=ao.length===1&&bo.length===1&&ao[0].d!==bo[0].d&&!/\b(?:because|consequently)\b/iu.test(b);
+    const separateDenial=(denialPrefix.test(a)||denialSuffix.test(a))&&bo.length===1&&ah.some(x=>x.d!==bo[0].d)
+      ||(denialPrefix.test(b)||denialSuffix.test(b))&&ao.length===1&&bh.some(x=>x.d!==ao[0].d);
+    if(separateFaults||separateDenial){s=a;parts.splice(i+1,0,b);}
+   }
    const h=hits(s),mentioned=order(h.map(x=>x.d));
    if(!mentioned.length){
     if(/\b(?:another\s+(?:issue|problem)|alag\s+masla|fault\s+hai|kharabi\s+hai)\b/iu.test(s))return review("UNACCOUNTED_FAULT");
@@ -129,7 +138,7 @@ export function parseScopes(input:string):{scopes:Scope[];reviewReason:string|nu
     if(mentioned.length>1&&ownership(s).length>1)return review("DENIAL_SCOPE");
     scopes.push({text:s,role:"denied",owners:mentioned});groupAccounted=true;continue;
    }
-   if(past.test(s)&&/\b(?:tha|thi|was|were|used\s+to)\b/iu.test(s)&&!ongoing.test(s)&&!/\b(?:repair\s+chahiye|still\s+needs|needs\s+repair)\b/iu.test(s))return review("UNRESOLVED_HISTORY");
+   if(past.test(s)&&/\b(?:tha|thi|was|were|used\s+to)\b/iu.test(s)&&!ongoing.test(s)&&!/\b(?:repair\s+chahiye|still\s+needs|needs\s+repair)\b/iu.test(s)&&!/\b(?:dono\s+ki\s+shikayat|both\s+(?:issues|need\s+repair)|do\s+different\s+complaints)\b/iu.test(t))return review("UNRESOLVED_HISTORY");
    // Reverse and forward causal statements are distinct. Keep the asserted
    // root only. A root without owned fault evidence is not presumed valid.
    let cause=/\b(because|consequently)\b/iu.exec(s);
@@ -142,7 +151,14 @@ export function parseScopes(input:string):{scopes:Scope[];reviewReason:string|nu
     const root=cause[1].toLowerCase()==="because"?right:left;
     const dependent=cause[1].toLowerCase()==="because"?left:right;
     if(!root||!dependent)return review("UNBOUND_CAUSE");
-    const owners=ownership(root);
+    let owners=ownership(root);
+    // A same-service supply explanation does not introduce a new agency.
+    // It is safe only when a single gas asset has a grounded current fault
+    // and the causal complement explicitly says supply, not another asset.
+    if(!owners.length&&cause[1].toLowerCase()==="because"&&/^supply(?:\s|$)/iu.test(root)){
+     const local=ownership(dependent);
+     if(local.length===1&&local[0].d==="ssgc"){scopes.push({text:dependent,role:"active",owners:["ssgc"]});groupAccounted=true;continue;}
+    }
     if(owners.length!==1)return review("AMBIGUOUS_CAUSE");
     scopes.push({text:root,role:"active",owners:[owners[0].d]});
     scopes.push({text:dependent,role:"consequence",owners:order(hits(dependent).map(x=>x.d))});
