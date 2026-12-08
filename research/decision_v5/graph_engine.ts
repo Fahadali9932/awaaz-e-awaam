@@ -5,7 +5,7 @@ type Domain={d:Dept;assets:RegExp;faults:RegExp};
 const common="damaged|broken|fault|faulty|missing|falling|crack|unsafe|dangerous|danger|removed|cut|loose|repair\\s+needed";
 const f=(x:string)=>new RegExp("\\b(?:"+common+"|"+x+")\\b","giu");
 const domains:Domain[]=[
- {d:"kelectric",assets:/\b(?:electric(?:ity|al)?(?:\s+utility)?|utility\s+(?:wire|pole|conductor)|power|transformer|voltage|feeder|phase|fuse|breaker|insulator|cable|wire|light|pole|electric\s+current|distribution\s+(?:box|cabinet)|substation|load\s*shedding)\b/giu,faults:f("burned|blast|sparks?|smoke|hanging|stopped|low|high|trip\\w*|supply\\s+absent|not\\s+working|incorrect|leak|exposed|down")},
+ {d:"kelectric",assets:/\b(?:electric(?:ity|al)?(?:\s+utility)?|utility\s+(?:wires?|poles?|conductors?)|power|transformer|voltage|feeder|phase|fuse|breaker|insulator|cables?|wires?|light|pole|electric\s+current|distribution\s+(?:box|cabinet)|substation|load\s*shedding)\b/giu,faults:f("burned|blast|sparks?|smoke|hanging|stopped|low|high|trip\\w*|supply\\s+absent|not\\s+working|incorrect|leak|exposed|down")},
  {d:"kmc",assets:/\b(?:road|footpath|foot\s+path|pavement|potholes?|street\s+lamp|traffic\s+signal|bridge|underpass|park|stormwater\s+drain|drain|median|divider|kerb|bollards?|playground|public\\s+walkway|asphalt|pedestrian\s+(?:crossing|island|refuge))\b/giu,faults:f("potholes?|blocked|stopped|sunken|scattered|dislodged|obstruct\\w*|encroach\\w*|qabza|unauthorized|not\\s+working|dark|accumulated")},
  {d:"kwsc",assets:/\b(?:water(?:\s+utility)?|sewer|manhole|tap|hydrant|water\s+main|water\s+tank|reservoir|sewerage\s+pumping\s+station|sewer\s+pump|water\s+valve)\b/giu,faults:f("leak|burst|overflow|blocked|stopped|low|dirty|supply\\s+absent|backflow|backing\\s+up|not\\s+working|sediment|ret|mitti|smell|wapis|flowing\\s+back|not\\s+arrived")},
  {d:"ssgc",assets:/\b(?:gas(?:\s+utility)?|gas\s+burner|regulator|flame)\b/giu,faults:f("leak|burst|smell|hiss\\w*|stopped|low|extinguished|supply\\s+absent|not\\s+working|incorrect|blocked|corrosion|escaping|not\\s+arrived")},
@@ -93,7 +93,7 @@ export function parseScopes(input:string):{scopes:Scope[];reviewReason:string|nu
    const nextOwners=order(nextHits.map(x=>x.d));
    // Keep an explicit correction or closure with its immediately preceding
    // subject only if the following sentence does not report a new asset.
-   if(currentHits.length&&next&&currentOwners.length===1&&(!nextHits.length||nextOwners.length===1&&nextOwners[0]===currentOwners[0])&&!explicitNew.test(next)&& (denialSuffix.test(next)||complete.test(next))){
+   if(currentHits.length&&next&&currentOwners.length===1&&(!nextHits.length||nextOwners.length===1&&nextOwners[0]===currentOwners[0])&&(!explicitNew.test(next)||!nextHits.length&&complete.test(next))&& (denialSuffix.test(next)||complete.test(next))){
     s+=" "+next;i++;
    }
    // When one sentence contains a contrast followed by a genuinely new
@@ -122,6 +122,23 @@ export function parseScopes(input:string):{scopes:Scope[];reviewReason:string|nu
     const separateDenial=(denialPrefix.test(a)||denialSuffix.test(a))&&bo.length===1&&ah.some(x=>x.d!==bo[0].d)
       ||(denialPrefix.test(b)||denialSuffix.test(b))&&ao.length===1&&bh.some(x=>x.d!==ao[0].d);
     if(separateFaults||separateDenial){s=a;parts.splice(i+1,0,b);}
+   }
+   // A sentence-level consequence inherits only the immediately preceding
+   // unique active event in the same discourse group.
+   if(/^\s*consequently\b/iu.test(s)){
+    const prev=scopes.at(-1);
+    if(!groupAccounted||prev?.role!=="active"||prev.owners.length!==1)return review("UNBOUND_CAUSE");
+    scopes.push({text:s,role:"consequence",owners:order(hits(s).map(x=>x.d))});continue;
+   }
+   // A denial inside a consequence does not negate its independently
+   // asserted root. Preserve the root only when its own polarity is clear.
+   const forward=/\bconsequently\b/iu.exec(s);
+   if(forward&&denialSuffix.test(s)&&!denialPrefix.test(s)){
+    const root=s.slice(0,forward.index),effect=s.slice(forward.index+forward[0].length);
+    const ro=ownership(root);
+    if(ro.length===1&&!denialSuffix.test(root)&&!complete.test(root)&&denialSuffix.test(effect)){
+     scopes.push({text:root,role:"active",owners:[ro[0].d]},{text:effect,role:"consequence",owners:order(hits(effect).map(x=>x.d))});groupAccounted=true;continue;
+    }
    }
    const h=hits(s),mentioned=order(h.map(x=>x.d));
    if(!mentioned.length){
@@ -173,6 +190,12 @@ export function parseScopes(input:string):{scopes:Scope[];reviewReason:string|nu
    // Split conjunctions only when both sides express separately owned
    // predicates. A shared service-outage predicate ("gas and water stopped")
    // is handled as an explicit shared assertion.
+   // Shared explicit outage of two coordinated utility subjects must be
+   // handled before nearest-predicate ownership can drop the first subject.
+   const shared=/\b(electricity|gas|water)\s+and\s+(electricity|gas|water)\s+(?:both|dono)\s+(?:stopped|supply\s+absent|not\s+working)\b/iu.exec(s);
+   if(shared&&mentioned.length===2&&shared[1]!==shared[2]){
+    scopes.push({text:s,role:"active",owners:mentioned});groupAccounted=true;continue;
+   }
    const candidates=ownership(s);
    if(candidates.length>1){
     const and=/\b(?:and|plus|saath\s+hi|sath\s+hi)\b/giu;
