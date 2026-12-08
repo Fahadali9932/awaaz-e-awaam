@@ -1,0 +1,37 @@
+name: V5 current graph resource verification
+on:
+  push:
+    branches: [classifier/v5-semantic-engine]
+    paths: ['.github/workflows/classifier-v5-runtime.yml']
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: '2.2.12'
+      - name: Verify exact inference candidate and unchanged production
+        run: |
+          git diff --exit-code 6fd9450600e07bc446a9f6bb3ddfd134f7a5455b HEAD -- research/decision_v5/concepts.ts research/decision_v5/graph_engine.ts
+          git diff --exit-code cf89118d3bb778408b6e9c9c4ec6f74f120cac03 HEAD -- src supabase public academic package.json package-lock.json
+          git show 49c6766a141e73746d152b55264e85e135c9e38e:research/decision_v5/final_challenge.ts > research/decision_v5/final_challenge.ts
+          git show 25deada6ebd18d5631f81ed4cf003b89069d66bc:research/decision_v5/final_runtime.ts > research/decision_v5/final_runtime.ts
+      - name: Isolated CPU inference resource gates
+        run: |
+          root="$RUNNER_TEMP/v5-runtime"
+          mkdir -p "$root"
+          deno run --no-config --allow-write="$root" research/decision_v5/final_runtime.ts "$root"
+          python - "$root/runtime.json" <<'PY'
+          import json,sys
+          p=json.load(open(sys.argv[1]))
+          gates={"median":p["p50Ms"]<5,"p95":p["p95Ms"]<15,"rss":p["observedPeakRssBytes"]<180*1024*1024,"weights":p["additionalRuntimeModelBytes"]<5*1024*1024}
+          print("V5_RUNTIME_GATES",gates)
+          if not all(gates.values()):raise SystemExit(1)
+          PY
