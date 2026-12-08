@@ -5,6 +5,15 @@
 import {normalizeRomanUrduText} from "../../supabase/functions/_shared/v11-engine.ts";
 type Rule=[RegExp,string];
 const urduPhrases:Rule[]=[
+ [/اب\s+یہ\s+مسئلہ\s+نہیں\s+ہے\s+کہ/gu," it is not true that "],
+ [/اور\s+الگ\s+مسئلہ\s+یہ\s+ہے|اور\s+الگ\s+سے/gu," separately "],
+ [/انڈر\s*پاس/gu," underpass "],
+ [/اس\s+سے(?!\s+پہلے)/gu," consequently "],
+ [/بجھ\s+جاتی|بجھ\s+جاتا/gu," extinguished "],
+ [/ڈیوائیڈر/gu," divider "],
+ [/بکھر[ےا]/gu," scattered "],
+ [/ٹرپ/gu," trip "],
+ [/سمجھ\s+نہیں\s+آ\s+رہا\s+کس\s+سے\s+بات\s+کریں/gu," unsure who to contact "],
  [/منظور\s+شدہ\s+نقش[ہے]\s+کے\s+بغیر/gu," unauthorized "],
  [/مین\s*ہول/gu," manhole "],
  [/مرا\s+ہوا\s+جانور|مردہ\s+جانور/gu," garbage carcass "],
@@ -59,6 +68,22 @@ const urduWords:Record<string,string>={
  "غائب":"missing","خراب":"faulty","خرابی":"fault","ٹوٹ":"broken","ٹوٹی":"broken","ٹوٹے":"broken","پھٹ":"burst","رس":"leak","رساؤ":"leak","نکل":"escaping","بہہ":"flowing","بہا":"flowing","شگاف":"crack","دراڑ":"crack","جل":"burned","دھواں":"smoke","چنگاری":"spark","چنگاریاں":"sparks","لٹک":"hanging","جھک":"leaning","اکھڑ":"damaged","گر":"falling","گرنے":"collapse","بند":"stopped","جام":"blocked","کم":"low","زیادہ":"high","گندا":"dirty","کالا":"black","بدبودار":"foul","بدبو":"smell","بو":"smell","غلط":"incorrect","کٹ":"cut","کاٹ":"cut","اتار":"removed","اتر":"removed","اٹھایا":"collected","جمع":"accumulated","بھرا":"full","بھر":"full","سڑا":"rotting","سڑی":"rotting","پڑی":"left","پڑا":"left","دھنس":"sunken","بیٹھ":"sunken","کٹا":"cut","ڈھیلا":"loose","زنگ":"corrosion","پگھل":"melted","پھینک":"dumped","غیر":"non","محفوظ":"safe","خطرہ":"danger","خطرناک":"dangerous","مرمت":"repair","مکمل":"completed","ٹھیک":"normal","رہا":"is","رہی":"is","رہے":"are","ہے":"is","ہیں":"are","تھا":"was","تھی":"was","گیا":"gone","گئی":"gone","ہو":"become","ہوا":"became","اب":"now","پہلے":"previously","نہیں":"not","اور":"and","لیکن":"but","مگر":"but","کے":"of","کی":"of","کا":"of","میں":"in","سے":"from","پر":"on"
 };
 const en:Rule[]=[
+ [/\b(yeh?|ab|aaj|kal|roz|raat|subah|public|municipal|residential|underground|service|gas|water|electric|road|underpass|feeder)(?=(?:baat|yeh?|feeder|transformer|sewer|gutter|water|pipe|pipeline|wire|cable|service|chulh(?:a|ay|e)|plot|bar|ki|ka|ke)\b)/giu,"$1 "],
+ [/\b(?:thik|thek)\b/giu," theek "],
+ [/\b(?:gya|gyi|gye)\b/giu," gaya "],
+ [/\b(?:repair|marammat|durust|theek|hal|sahi|solve|fixed)\s+ho\s+chuk[ai](?:\s+hai)?\b/giu," repair completed "],
+ [/\b(?:repair|marammat|durust|theek|hal|sahi|solve)\s+ho\s+gay[ai](?:\s+hai)?\b/giu," repair completed "],
+ [/\b(?:supply\s+wapis\s+aa\s+gayi|supply\s+restored|ab\s+aa\s+rahi\s+hai)\b/giu," now normal "],
+ [/\b(?:bikhre|bikhra|scattered|displaced)\b/giu," damaged "],
+ [/\b(?:municipal\s+bin|dustbin|dust\s+bin)\b/giu," garbage container "],
+ [/\b(?:garbage|waste)\s+collection\s+(?:nahi\s+(?:ho\s+rah[aei]|hui|hua)|na\s+hone)\b/giu," garbage not collected "],
+ [/\b(?:street\s+ki\s+light|poori\s+street\s+ki\s+light)\b/giu," electricity "],
+ [/\b(?:is\s+sabab\s+se|is\s+wajah\s+se|isi\s+liye|is\s+liye|is\s+se(?!\s+pehle))\b/giu," consequently "],
+ [/\b(?:fault|kharabi)\s+se\b/giu," fault consequently "],
+ [/\b(?:band|stopped)\s+(?:hua|hui|ho\s+gaya)\s+to\b/giu," stopped consequently "],
+ [/\b(?:jab\s+ke|whereas|while\s+separately)\b/giu," separately "],
+ [/\b(?:doosri\s+(?:gali|lane)|dusri\s+(?:gali|lane))\b/giu," separately "],
+ [/\b(?:samajh\s+nahi\s+aa\s+raha\s+kis\s+se\s+baat\s+kar\w*)\b/giu," unsure who to contact "],
  [/\b(?:footbridge|pedestrian\s+overpass)\b/giu," bridge "],
  [/\b(?:main\s+hole|man\s+hole)\b/giu," manhole "],
  [/\b(?:dead\s+animal|animal\s+carcass|mara\s+hua\s+janwar)\b/giu," garbage carcass "],
