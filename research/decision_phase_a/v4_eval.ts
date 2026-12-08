@@ -36,7 +36,7 @@ if(import.meta.main){
  const challenge=cases.map(c=>({text:c.text,expected:c.expected==="defer"?[]:c.expected,review:c.expected==="defer",bucket:c.bucket,language:"mixed"}));
  const stress=build("evaluation").map(c=>({text:c.text,expected:c.expected==="defer"?[]:c.expected,review:c.expected==="defer",bucket:c.bucket,language:"mixed"}));
  const baseline= test.map(r=>{const b=assessComplaintDraft(r.text,artifact);return correct(r,b.state,b.state==="ready"?b.departments:[]);});
- if(Deno.env.get("PHASE_A_SYNTHETIC_DIAGNOSTICS")==="1"){
+ if(Deno.args.includes("--synthetic-diagnostics")){
   const failed=rows.filter(r=>!r.correct);
   const seen=new Set<string>();
   for(const r of failed){
