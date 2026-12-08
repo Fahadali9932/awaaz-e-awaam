@@ -3,7 +3,7 @@
  * This module is NOT imported by any production endpoint.
  */
 import {
-  assessComplaintDraft, analyzeComplaintRelationAware, normalizeRomanUrduText,
+  assessComplaintDraft, analyzeComplaintRelationAware,
   type DepartmentId, type IssueCandidate, type UnderstandingResult, type V11ModelArtifact,
 } from "../../supabase/functions/_shared/v11-engine.ts";
 
@@ -97,6 +97,7 @@ export function decidePhaseA(input: string, artifact: V11ModelArtifact): Decisio
     // Do not split on a leading independence marker and treat a fragment as a new issue.
     const hasExplicitBoundary=chunks.length>1;
     const locallyConfirmed=new Set<DepartmentId>();
+    const locallyObserved=new Set<DepartmentId>();
     let unresolvedSegment=false;
     if(hasExplicitBoundary){
       for(const chunk of chunks){
@@ -109,6 +110,7 @@ export function decidePhaseA(input: string, artifact: V11ModelArtifact): Decisio
           if(!localEvidence.length||localEvidence.some(e=>e.status==="uncertain"))unresolvedSegment=true;
           continue;
         }
+        for(const d of localActive)locallyObserved.add(d);
         const assessment=assessComplaintDraft(chunk.text,artifact);
         if(assessment.state!=="ready"||assessment.prediction.needsReview||!same(uniq(assessment.departments),localActive)){
           unresolvedSegment=true;continue;
@@ -123,7 +125,7 @@ export function decidePhaseA(input: string, artifact: V11ModelArtifact): Decisio
         }
       }
     }
-    const proposed=uniq([...active,...original,...locallyConfirmed]);
+    const proposed=uniq([...active,...original,...locallyObserved]);
     // Mandatory review and clarification are monotonic: a new heuristic cannot
     // override a baseline protection or invent a citizen's answer.
     if(proposed.length>2||p.departments.length>2)return finish("review","DEPARTMENT_CAP",proposed);
@@ -137,7 +139,7 @@ export function decidePhaseA(input: string, artifact: V11ModelArtifact): Decisio
     // corroborated explicit clause can recover a diluted second complaint.
     if(baselineDepartments.some(d=>!active.includes(d)&&!locallyConfirmed.has(d)))return finish("review","UNGROUNDED_ROUTE",proposed);
     const candidate=uniq([...baselineDepartments,...locallyConfirmed]);
-    if(active.some(d=>!candidate.includes(d)))return finish("review","UNROUTED_ACTIVE_EVIDENCE",proposed);
+    if([...active,...locallyObserved].some(d=>!candidate.includes(d)))return finish("review","UNROUTED_ACTIVE_EVIDENCE",proposed);
     if(candidate.length>2)return finish("review","DEPARTMENT_CAP",proposed);
     // A contradicted contextual/causal/negative mention is not enough on its own;
     // require an independently confirmed separate active clause in that case.
