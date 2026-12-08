@@ -1,3 +1,4 @@
+import {decideV6 as chainCandidate} from "./live/functions/submit-classified-complaint/v6_bundle/decision_v6/graph_engine_chain.ts";
 import {decideV6 as repaired,normalizeV6 as normalizeRepaired} from "./live/functions/submit-classified-complaint/v6_bundle/decision_v6/graph_engine_repair.ts";
 import {normalizeV6} from "./live/functions/submit-classified-complaint/v6_bundle/decision_v6/concepts.ts";
 import cases from "./fixtures.json" with {type:"json"};
@@ -21,6 +22,7 @@ methods["V6 + guard only"]=t=>{const d=decideV6(t),g=applyV30_1RoutingGuard(t,d.
 methods["agreement without guard"]=t=>{const d=decide(t,legacy,art),v=v6Gate(t,d.labels,d.review);return {labels:d.labels,review:v.status!=="agree",reason:v.status}};
 methods["V6 normalization + causal repair"]=t=>{const d=repaired(t);return {labels:d.departments,review:d.state!=="ready",reason:d.reason}};
 methods["V6 repair + guard"]=t=>{const d=repaired(t),g=applyV30_1RoutingGuard(t,d.departments,undefined);return {labels:d.departments,review:d.state!=="ready"||g.hold,reason:g.reason??d.reason}};
+methods["V6 postposed chain + scoped guard"]=t=>{const d=chainCandidate(t),g=applyV30_1RoutingGuard(t,d.departments,undefined);const explained=new Set(d.scopes.filter(s=>s.role==="active"||s.role==="consequence").flatMap(s=>s.owners));const exception=d.state==="ready"&&d.reason==="POSTPOSED_CAUSAL_CHAIN"&&g.reason==="THREE_OR_MORE_POSSIBLE_DOMAINS"&&g.reviewCandidates.every(x=>explained.has(x))&&!/\b(?:teen|3|char|chaar|4|five|paanch|5|six|6)\s+(?:alag\s+|independent\s+|separate\s+)?(?:issues?|problems?|masl\w*|shikayat\w*)\b/iu.test(t);return {labels:d.departments,review:d.state!=="ready"||(g.hold&&!exception),reason:exception?"EXPLICIT_CHAIN_ALL_DOMAINS_EXPLAINED":g.reason??d.reason}};
 methods["V5"]=t=>{const d=decideGraph(t);return {labels:d.departments,review:d.state!=="ready",reason:d.reason}};
 methods["repository V11/live weights"]=t=>decide(t,old,art);
 for(const [name,p] of [["Run004","../../data/v11/curriculum_runs/run_004/candidate_model.json"],["Run006","../../data/v11/curriculum_runs/run_006/candidate_model.json"],["Registry candidate","../../tools/ai_factory/registry/candidate_model.json"]]){try{const a=JSON.parse(await Deno.readTextFile(new URL(p,import.meta.url)));methods[name]=t=>decide(t,old,a)}catch(e){errors[name]=String(e)}}
@@ -105,6 +107,23 @@ const independent=[
 {bucket:"mandatory_review",expected:[],text:"mera mobile kharab hai screen replace karni hai"},
 {bucket:"mandatory_review",expected:[],text:"light nahi aa rahi thi ab supply restored hai"}
 ];
+const chainChecks=[
+{bucket:"causal",expected:["kelectric"],text:"pani ni arha qk light ni arhi ghar ke kachray ka dher lag gaya pani na hone ki wajah se"},
+{bucket:"causal",expected:["kelectric"],text:"paani nahi aa raha kyun ke bijli nahi aa rahi flat mein garbage jama hai pani na hone ki wajah se"},
+{bucket:"causal",expected:["kelectric"],text:"water supply absent because electricity supply absent domestic garbage accumulated water supply absent consequently"},
+{bucket:"causal",expected:["kelectric"],text:"water supply absent because power supply absent home garbage accumulated water supply absent consequently"},
+{bucket:"causal_independent",expected:["kelectric","sswmb"],text:"pani nahi aa raha kyun ke light nahi aa rahi. alag se municipal garbage collection nahi ho rahi"},
+{bucket:"dual",expected:["kelectric","kwsc"],text:"light ni arhi aur alag se water supply ni arhi"},
+{bucket:"mandatory_review",expected:[],text:"water supply absent because electricity supply absent public garbage not collected water supply absent consequently"},
+{bucket:"mandatory_review",expected:[],text:"pani ni arha kuky light ni arhi ghar mein kachra jama hai gas na hone ki wajah se"},
+{bucket:"mandatory_review",expected:[],text:"water supply absent because electricity supply absent garbage accumulated water supply absent consequently"},
+{bucket:"mandatory_review",expected:[],text:"water supply absent because electricity supply absent domestic garbage accumulated gas supply absent consequently"},
+{bucket:"mandatory_review",expected:[],text:"water supply absent because electricity supply absent domestic garbage accumulated water supply absent consequently and road damaged"},
+{bucket:"mandatory_review",expected:[],text:"water supply absent because electricity supply absent domestic garbage accumulated water supply absent consequently three independent issues"},
+{bucket:"mandatory_review",expected:[],text:"maybe water supply absent because electricity supply absent domestic garbage accumulated water supply absent consequently"},
+{bucket:"mandatory_review",expected:[],text:"water supply absent because electricity supply absent domestic garbage accumulated water supply absent consequently; gas regulator broken; road damaged"}
+];
+for(const [name,fn] of Object.entries(methods).filter(([n])=>["V6 repair + guard","V6 postposed chain + scoped guard","live combined"].includes(n))){const details=chainChecks.map(c=>{const d=fn(c.text),actual=d.review?[]:[...new Set(d.labels)].sort();return {...c,actual,correct:JSON.stringify(actual)===JSON.stringify(c.expected),reason:d.reason}});console.log("CHAIN_CHECK "+JSON.stringify({name,n:details.length,correct:details.filter(x=>x.correct).length,wrong:details.filter(x=>x.actual.length&&!x.correct).length,details}));}
 const originalCount=cases.length;
 const allCases=[...cases,...fresh,...independent];
 
