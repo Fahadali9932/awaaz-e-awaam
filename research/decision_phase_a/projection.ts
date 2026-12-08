@@ -20,10 +20,10 @@ export function projectComplaint(raw:string):Projection{
   // Gender/inflection aliases for completed repairs. This preserves the
   // completed aspect rather than interpreting a request to repair.
   apply(/\brepair\s+ho\s+chuka\s+hai\b/giu,()=>"repair ho chuki hai");
-  apply(/\b(?:ghair|gheir|illegal)\s+(?:qanooni\s+)?tameer\b/giu,()=>"ghair qanooni construction");
+  apply(/\b(?:(?:ghair|gheir)\s+qanooni|illegal)\s+tameer\b/giu,()=>"ghair qanooni construction");
   apply(/\belectric(?:ity)?\s+cables?\b/giu,()=>"electric wire");
-  apply(/\b(?:electric\s+)?wire\s+(?:is|has\s+been)\s+broken\b/giu,()=>"electric wire toot");
-  apply(/\b(?:water\s+)?pipeline\s+(?:is\s+)?leaking\b/giu,()=>"water pipeline leak");
+  apply(/\belectric\s+wire\s+(?:is|has\s+been)\s+broken\b/giu,()=>"electric wire toot");
+  apply(/\bwater\s+pipeline\s+(?:is\s+)?leaking\b/giu,()=>"water pipeline leak");
   // Street denotes a municipal road only when a pothole predicate is attached.
   apply(/\bstreet(\s+(?:number|no\.?)\s*\d+)?\s+(?:par|pe|has|with)\s+(?:deep\s+)?potholes?\b/giu,m=>"road"+(m[1]??"")+" par potholes");
   // Explicit denial of a defect, not a service outage ("pani nahi aa raha").
