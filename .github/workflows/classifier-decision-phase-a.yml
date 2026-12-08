@@ -1,0 +1,135 @@
+name: Classifier decision Phase A shadow verification
+on:
+  push:
+    branches: [classifier/phase-a-decision-engine]
+    paths: ['research/decision_phase_a/**', '.github/workflows/classifier-decision-phase-a.yml']
+  pull_request:
+    branches: [main]
+    paths: ['research/decision_phase_a/**', '.github/workflows/classifier-decision-phase-a.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: classifier-decision-phase-a-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  shadow:
+    if: github.event_name == 'pull_request' && github.head_ref == 'classifier/phase-a-decision-engine' || (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref_name == 'classifier/phase-a-decision-engine'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: '2.2.12'
+      - name: Verify frozen production baseline
+        run: |
+          set -euo pipefail
+          git diff --exit-code cf89118d3bb778408b6e9c9c4ec6f74f120cac03 HEAD -- src supabase package.json package-lock.json public academic
+          test "$(git hash-object supabase/functions/submit-classified-complaint/v11_model.json)" = 4c850fd5c7339b38c6c7a6bd202557a3c0277c86
+          test "$(git hash-object supabase/functions/_shared/v11-engine.ts)" = 1f2cc58742518def2ccf0d1b3577cc7c8737b22b
+      - name: Type check
+        run: deno check --no-config research/decision_phase_a/engine.ts research/decision_phase_a/engine_test.ts research/decision_phase_a/stress.ts research/decision_phase_a/challenge.ts research/decision_phase_a/assertion_diagnostic.ts research/decision_phase_a/decision_v2_test.ts research/decision_phase_a/frozen_eval.ts research/decision_phase_a/v3_eval.ts research/decision_phase_a/decision_v3_test.ts research/decision_phase_a/v4_eval.ts research/decision_phase_a/decision_v4_test.ts research/decision_phase_a/independent_eval.ts research/decision_phase_a/independent_eval_test.ts
+      - name: Safety and functional tests
+        run: deno test --no-config research/decision_phase_a/engine_test.ts research/decision_phase_a/decision_v2_test.ts research/decision_phase_a/decision_v3_test.ts research/decision_phase_a/decision_v4_test.ts research/decision_phase_a/independent_eval_test.ts
+      - name: Baseline comparison
+        run: |
+          mkdir -p "$RUNNER_TEMP/decision-phase-a"
+          deno run --no-config research/decision_phase_a/engine_test.ts > "$RUNNER_TEMP/decision-phase-a/comparison.json"
+          python - "$RUNNER_TEMP/decision-phase-a/comparison.json" <<'PY'
+          import json,sys
+          data=json.load(open(sys.argv[1]))
+          print(json.dumps({k:v for k,v in data.items() if k!="rows"},indent=2))
+          assert data["n"] >= 30
+          for r in data["rows"]:
+              assert len(r["candidate"]["departments"]) <= 2
+              if not r["candidateCorrect"] or not r["baselineCorrect"] or r["expected"] == "defer":
+                  print(r["id"], r["expected"], r["baseline"], r["candidate"])
+              if r["expected"] == "defer":
+                  assert r["candidate"]["state"] in ("ask","review"), r["id"]
+          PY
+      - name: Synthetic stress and confidence calibration
+        run: |
+          deno run --no-config research/decision_phase_a/stress.ts > "$RUNNER_TEMP/decision-phase-a/stress.json"
+          python - "$RUNNER_TEMP/decision-phase-a/stress.json" <<'PY'
+          import json,sys
+          data=json.load(open(sys.argv[1]))
+          print(json.dumps({k:v for k,v in data.items() if k!="rows"},indent=2))
+          for row in data["rows"]:
+              if row["baselineCorrect"] and not row["candidateCorrect"]:
+                  print("REGRESSION", row["id"], row["bucket"], row["expected"], row["baseline"], row["candidate"], row["reason"])
+          PY
+      - name: Historical natural-language challenge (regression)
+        run: |
+          deno run --no-config research/decision_phase_a/challenge.ts > "$RUNNER_TEMP/decision-phase-a/challenge.json"
+          python - "$RUNNER_TEMP/decision-phase-a/challenge.json" <<'PY'
+          import json,sys
+          data=json.load(open(sys.argv[1]))
+          print(json.dumps({k:v for k,v in data.items() if k!="rows"},indent=2))
+          for row in data["rows"]:
+              if not row["candidateCorrect"]:
+                  print("CHALLENGE_ERROR",row)
+          PY
+      - name: Scoped assertion diagnostics
+        run: |
+          deno run --no-config research/decision_phase_a/assertion_diagnostic.ts > "$RUNNER_TEMP/decision-phase-a/assertions.json"
+          python - "$RUNNER_TEMP/decision-phase-a/assertions.json" <<'PY'
+          import json,sys
+          data=json.load(open(sys.argv[1]))
+          print(json.dumps({"challenge": {k:v for k,v in data["challenge"].items() if k!="rows"},"stress":data["stress"]},indent=2))
+          for row in data["challenge"]["rows"]:
+              print("ASSERTION",json.dumps(row,separators=(",",":")))
+          PY
+      - name: Pre-existing frozen V44 test-family evaluation
+        run: |
+          set -euo pipefail
+          source="$RUNNER_TEMP/frozen-v44"
+          mkdir -p "$source"
+          git show 0d553fffda9c627be89b75b5e3109a9a3c4e140f:tools/ai_factory/v44/generate.py > "$source/generate.py"
+          git show 0d553fffda9c627be89b75b5e3109a9a3c4e140f:tools/ai_factory/v44/catalog.json > "$source/catalog.json"
+          sha256sum "$source/generate.py" "$source/catalog.json"
+          python research/decision_phase_a/sample_frozen_v44.py "$source/generate.py" "$source/sample.jsonl"
+          deno run --no-config --allow-read="$source/sample.jsonl" research/decision_phase_a/frozen_eval.ts "$source/sample.jsonl" > "$RUNNER_TEMP/decision-phase-a/frozen-evaluation.json"
+          python - "$RUNNER_TEMP/decision-phase-a/frozen-evaluation.json" <<'PY'
+          import json,sys
+          data=json.load(open(sys.argv[1]))
+          print(json.dumps({k:v for k,v in data.items() if k!="rows"},indent=2))
+          PY
+      - name: Scoped lightweight classifier prototype experiment
+        run: |
+          source="$RUNNER_TEMP/frozen-v44"
+          python research/decision_phase_a/sample_frozen_v44.py "$source/generate.py" "$source/validation.jsonl" validation
+          deno run --no-config --allow-read="$source" research/decision_phase_a/v3_eval.ts "$source/catalog.json" "$source/validation.jsonl" "$source/sample.jsonl" > "$RUNNER_TEMP/decision-phase-a/v3.json"
+          python - "$RUNNER_TEMP/decision-phase-a/v3.json" <<'PY'
+          import json,sys
+          data=json.load(open(sys.argv[1]))
+          print(json.dumps({k:v for k,v in data.items() if k!="rows"},indent=2))
+          PY
+      - name: V4 source-aligned ontology experiment
+        run: |
+          source="$RUNNER_TEMP/frozen-v44"
+          deno run --no-config --allow-read="$source" research/decision_phase_a/v4_eval.ts "$source/catalog.json" "$source/validation.jsonl" "$source/sample.jsonl" > "$RUNNER_TEMP/decision-phase-a/v4.json"
+          python - "$RUNNER_TEMP/decision-phase-a/v4.json" <<'PY'
+          import json,sys
+          d=json.load(open(sys.argv[1]))
+          print(json.dumps({k:v for k,v in d.items() if k!="rows"},indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: decision-phase-a-comparison
+          path: ${{ runner.temp }}/decision-phase-a/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Enforce provisional quality acceptance (not deployment approval)
+        run: |
+          python - "$RUNNER_TEMP/decision-phase-a/v4.json" <<'PY'
+          import json,sys
+          d=json.load(open(sys.argv[1]))
+          failed=[k for k,v in d["gate"].items() if not v]
+          print("FAILED_QUALITY_GATES", failed)
+          if failed:
+              raise SystemExit(1)
+          PY
