@@ -7,6 +7,7 @@ import {
   ambiguousWaterPower, ambiguousLandmarkAsset, ambiguousIncompleteSecondary,
   type DepartmentId, type IssueCandidate, type UnderstandingResult, type V11ModelArtifact,
 } from "../../supabase/functions/_shared/v11-engine.ts";
+import {projectComplaint,mapInterval,type Projection} from "./projection.ts";
 
 const allowed = new Set<DepartmentId>(["kmc","kwsc","kelectric","ssgc","sswmb","sbca"]);
 const MAX_CHARS = 8192;
@@ -45,11 +46,11 @@ export function evidenceStatus(c: IssueCandidate): EvidenceStatus {
 // Only explicit independence markers split the complaint. Generic conjunctions
 // and causal connectors remain intact for the underlying relation engine.
 export function independentSegments(text: string): Segment[] {
-  const separator = /\b(?:aur\s+alag\s+se|alag\s+se|is\s+ke\s+ilawa|doosra\s+masla(?:\s+yeh?\s+hai\s+ke)?|teesra\s+masla|separately|in\s+addition|another\s+(?:issue|problem)(?:\s+is)?|independently)\b|(?:اس کے علاوہ|علاوہ ازیں|الگ سے|دوسرا مسئلہ)/giu;
+  const separator = /\b(?:aur\s+alag\s+se|alag\s+se|is\s+ke\s+ilawa|doosra\s+masla(?:\s+yeh?\s+hai\s+ke)?|teesra\s+masla|separately|in\s+addition|another\s+(?:issue|problem)(?:\s+is)?|independently|plus)\b|(?:اس کے علاوہ|علاوہ ازیں|الگ سے|دوسرا مسئلہ)/giu;
   const out: Segment[]=[];
   let from=0;
   function add(start:number,end:number) {
-    while(start<end && /\s/u.test(text[start]))start++;
+    while(start<end && /[\s,;:]/u.test(text[start]))start++;
     while(end>start && /\s/u.test(text[end-1]))end--;
     if(start<end)out.push({start,end,text:text.slice(start,end)});
   }
@@ -62,12 +63,14 @@ export function independentSegments(text: string): Segment[] {
   return out;
 }
 
-function collect(candidates: IssueCandidate[], offset:number, length:number, source: Evidence["source"]): Evidence[] {
+function collect(candidates: IssueCandidate[], offset:number, length:number, source: Evidence["source"],projection?:Projection): Evidence[] {
   const evidence: Evidence[]=[];
   for(const c of candidates){
     if(!validDept(c.department)) continue;
     if(!Number.isInteger(c.span_start)||!Number.isInteger(c.span_end)||c.span_start<0||c.span_end<c.span_start||c.span_end>length)continue;
-    evidence.push({department:c.department,start:offset+c.span_start,end:offset+c.span_end,status:evidenceStatus(c),source,fallback:c.span_id.startsWith("iss_fb_")});
+    const interval=projection?mapInterval(projection,c.span_start,c.span_end):[c.span_start,c.span_end];
+    if(!interval)continue;
+    evidence.push({department:c.department,start:offset+interval[0],end:offset+interval[1],status:evidenceStatus(c),source,fallback:c.span_id.startsWith("iss_fb_")});
   }
   return evidence;
 }
@@ -96,12 +99,20 @@ export function decidePhaseA(input: string, artifact: V11ModelArtifact): Decisio
   if(!text) return finish("invalid","EMPTY");
   if(text.split(/\s+/u).length>MAX_WORDS)return finish("invalid","WORD_LIMIT");
   try {
-    const base=assessComplaintDraft(text,artifact);
-    baselineState=base.state;
-    if(base.state==="invalid")return finish("invalid",base.reason);
+    const baseline=assessComplaintDraft(text,artifact);
+    baselineState=baseline.state;
+    if(baseline.state==="invalid")return finish("invalid",baseline.reason);
+    baselineDepartments=baseline.state==="ready"?uniq(baseline.departments):[];
+    // Never replace a mandatory baseline review or a safety/historical question
+    // with a different interpretation simply because an alias matched.
+    const projection=projectComplaint(text);
+    const changed=projection.text!==text;
+    const lexicalAllowed=baseline.state==="ask"&&baseline.question.id==="describe_issue"&&baseline.prediction.reviewReason==="UNCERTAIN_DEFECT";
+    const useProjection=changed&&(baseline.state==="ready"||lexicalAllowed);
+    const base=useProjection?assessComplaintDraft(projection.text,artifact):baseline;
+    if(base.state==="invalid")return finish("review","PROJECTION_INVALID");
     const p=base.prediction;
-    baselineDepartments=base.state==="ready"?uniq(base.departments):[];
-    evidence.push(...collect(p.issueCandidates,0,text.length,"whole"));
+    evidence.push(...collect(p.issueCandidates,0,useProjection?projection.text.length:text.length,"whole",useProjection?projection:undefined));
     const active=uniq(evidence.filter(e=>e.status==="active").map(e=>e.department));
     const original=uniq(p.departments.filter(validDept));
     const chunks=independentSegments(text);
@@ -113,8 +124,9 @@ export function decidePhaseA(input: string, artifact: V11ModelArtifact): Decisio
     let unresolvedSegment=false;
     if(hasExplicitBoundary){
       for(const chunk of chunks){
-        const local=analyzeComplaintRelationAware(chunk.text);
-        const localEvidence=collect(local.issue_candidates,chunk.start,chunk.text.length,"independent");
+        const localProjection=projectComplaint(chunk.text);
+        const local=analyzeComplaintRelationAware(localProjection.text);
+        const localEvidence=collect(local.issue_candidates,chunk.start,localProjection.text.length,"independent",localProjection);
         evidence.push(...localEvidence);
         const localActive=uniq(localEvidence.filter(e=>e.status==="active"&&!e.fallback).map(e=>e.department));
         // A purely contextual or explicitly resolved segment is not a new repair.
@@ -123,7 +135,7 @@ export function decidePhaseA(input: string, artifact: V11ModelArtifact): Decisio
           continue;
         }
         for(const d of localActive)locallyObserved.add(d);
-        const assessment=assessComplaintDraft(chunk.text,artifact);
+        const assessment=assessComplaintDraft(localProjection.text,artifact);
         if(assessment.state!=="ready"||assessment.prediction.needsReview||!same(uniq(assessment.departments),localActive)){
           unresolvedSegment=true;continue;
         }
@@ -149,7 +161,7 @@ export function decidePhaseA(input: string, artifact: V11ModelArtifact): Decisio
         && !historical.some(other=>other.department!==e.department&&other.start===e.start&&other.end===e.end))
       && !ambiguousWaterPower(text,p)&&!ambiguousLandmarkAsset(p)&&!ambiguousIncompleteSecondary(text,p)
       && !unresolvedSegment;
-    const seedDepartments=resolvedProof?original:baselineDepartments;
+    const seedDepartments=resolvedProof?original:base.state==="ready"?uniq(base.departments):[];
     if(/\b(?:alag\s+se|is\s+ke\s+ilawa|separately|in\s+addition|another\s+(?:issue|problem)(?:\s+is)?|independently)\W*$/iu.test(text))return finish("review","DANGLING_INDEPENDENCE",proposed);
     if(proposed.length>2||p.departments.length>2)return finish("review","DEPARTMENT_CAP",proposed);
     if(base.state==="review")return finish("review",base.reason,proposed);
@@ -175,7 +187,7 @@ export function decidePhaseA(input: string, artifact: V11ModelArtifact): Decisio
       if(Number.isFinite(raw))scoreEvidence[d]=Math.max(scoreEvidence[d]??0,raw);
     }
     const corroborated=candidate.every(d=>Number.isFinite(scoreEvidence[d])&&Number.isFinite(artifact.thresholds[d])&&scoreEvidence[d]!>=artifact.thresholds[d]);
-    return finish("ready",resolvedProof?"EXPLICIT_RESOLVED_PROOF":same(candidate,baselineDepartments)?"GROUNDED_BASELINE":"RECOVERED_EXPLICIT_INDEPENDENT",candidate,corroborated?"corroborated":"rule_only");
+    return finish("ready",resolvedProof?"EXPLICIT_RESOLVED_PROOF":useProjection&&base.state==="ready"&&!same(candidate,baselineDepartments)?"LEXICAL_GROUNDING_PROOF":same(candidate,baselineDepartments)?"GROUNDED_BASELINE":"RECOVERED_EXPLICIT_INDEPENDENT",candidate,corroborated?"corroborated":"rule_only");
   } catch {
     return finish("review","INFERENCE_FAILURE");
   }
