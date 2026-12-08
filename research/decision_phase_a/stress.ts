@@ -40,7 +40,7 @@ export function build(split:Split):Example[]{
   const add=(bucket:string,text:string,expected:Expected)=>rows.push({id:split[0]+"-"+bucket+"-"+rows.length,split,bucket,text,expected:expected==="defer"?expected:sorted(expected)});
   const pre=split==="calibration"?"Assalam o alaikum, please meri complaint note karein. ":"Main kai din se parishan hun aur local office ko bhi bata chuka hun. ";
   const sep=split==="calibration"?". Aur alag se ":". In addition, ";
-  const contrast=split==="calibration?", lekin ":". However, ";
+  const contrast=split==="calibration"?", lekin ":". However, ";
   for(const d of depts){
     for(const phrase of statements[split][d]){
       add("single",phrase+".",[d]);
