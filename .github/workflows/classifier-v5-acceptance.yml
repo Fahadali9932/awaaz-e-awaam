@@ -1,0 +1,55 @@
+name: Classifier V5 frozen acceptance challenge
+on:
+  push:
+    branches: [classifier/v5-acceptance]
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: '2.2.12'
+      - name: Verify frozen candidate and untouched production
+        run: |
+          git diff --exit-code bdbb270816fd00126dff015ee8dbe308605327b9 HEAD -- research/decision_v5/concepts.ts research/decision_v5/graph_engine.ts research/decision_phase_a research/decision_phase_b src supabase package.json package-lock.json public academic
+          git diff --exit-code cf89118d3bb778408b6e9c9c4ec6f74f120cac03 HEAD -- src supabase package.json package-lock.json public academic
+      - name: Materialize hash-pinned challenge after freeze
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/v5final"
+          mkdir -p "$root"
+          git show 49c6766a141e73746d152b55264e85e135c9e38e:research/decision_v5/final_challenge.ts > research/decision_v5/final_challenge.ts
+          git show 0d553fffda9c627be89b75b5e3109a9a3c4e140f:tools/ai_factory/v44/catalog.json > "$root/catalog.json"
+          deno check --no-config research/decision_v5/final_eval.ts research/decision_v5/final_runtime.ts
+      - name: Frozen natural-language challenge
+        run: |
+          root="$RUNNER_TEMP/v5final"
+          deno run --no-config --allow-read="$root/catalog.json" --allow-write="$root/output" research/decision_v5/final_eval.ts "$root/catalog.json" "$root/output"
+      - name: Isolated graph runtime benchmark
+        run: |
+          root="$RUNNER_TEMP/v5final"
+          deno run --no-config --allow-write="$root/output" research/decision_v5/final_runtime.ts "$root/output"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v5-frozen-acceptance
+          path: ${{ runner.temp }}/v5final/output/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Enforce frozen synthetic quality and resource gates
+        run: |
+          python - "$RUNNER_TEMP/v5final/output" <<'PY'
+          import json,pathlib,sys
+          root=pathlib.Path(sys.argv[1])
+          r=json.loads((root/"final-report.json").read_text())
+          p=json.loads((root/"runtime.json").read_text())
+          gates=dict(r["gates"],runtimeP50=p["p50Ms"]<5,runtimeP95=p["p95Ms"]<15,runtimeMemory=p["observedPeakRssBytes"]<180*1024*1024,modelSize=p["additionalRuntimeModelBytes"]<5*1024*1024,hostedEdgeVerified=False)
+          print("V5_FINAL_GATES",gates)
+          if not all(gates.values()):raise SystemExit(1)
+          PY
