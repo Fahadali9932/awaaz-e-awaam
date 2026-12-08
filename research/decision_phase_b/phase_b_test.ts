@@ -1,7 +1,7 @@
 import {routeGraph,verifyPartitions,feedbackPayload,quarantineFeedback,type FeedbackRecord} from "./contracts.ts";
 import {buildTraining} from "./training_graph.ts";
 import {buildEvaluation} from "./behavioral_eval_graph.ts";
-import {train,version,validateVersion,selectResearchVersion,predict} from "./learner.ts";
+import {train,version,validateVersion,selectResearchVersion,predict,controlledRetrain} from "./learner.ts";
 function check(ok:unknown,msg:string){if(!ok)throw Error(msg);}
 Deno.test("graph root, negation and independent three-department cap",()=>{
  const root={id:"a",dept:"kelectric",role:"active",family:"a"} as const;
@@ -36,4 +36,22 @@ Deno.test("version integrity and rollback on failed evidence",async()=>{
  const result=await selectResearchVersion(null,v,evidence);
  check(result.selected===null&&!result.productionAuthorized,"rollback");
  let refused=false;try{await train(buildTraining("calibration",24,5),1);}catch{refused=true;}check(refused,"training partition gate");
+});
+ 
+import {compress,decompress} from "./compact.ts";
+Deno.test("compact model verifies integrity and preserves probabilities",async()=>{
+ const m=await train(buildTraining("train",96,36),2),c=await compress(m),d=await decompress(c);
+ const a=predict("bijli band hai. Gas low pressure hai.",m),b=predict("bijli band hai. Gas low pressure hai.",d);
+ for(const k of Object.keys(a.active) as (keyof typeof a.active)[])check(Math.abs(a.active[k]-b.active[k])<.001,"quantization drift");
+ let bad=false;try{await decompress({...c,sha:"0".repeat(64)});}catch{bad=true;}check(bad,"compact tamper");
+});
+Deno.test("offline controlled retraining accepts only authenticated, non-overlapping bounded weak feedback",async()=>{
+ const rows=buildTraining("train",48,31),prior=await version(await train(rows,1),null);
+ const key=await crypto.subtle.importKey("raw",new Uint8Array(32).fill(19),{name:"HMAC",hash:"SHA-256"},false,["sign","verify"]);
+ const r:FeedbackRecord={eventId:"operational001",source:"verified_resolution",text:"Synthetic contract test: the municipal drain requires repair.",departments:["kmc"],evidenceRef:"testonly001",redacted:true};
+ const signature=btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(feedbackPayload(r))))));
+ const signed={...r,approval:{signer:"operator01",signature}};
+ const result=await controlledRetrain(rows,[signed,{...signed,source:"model_prediction"}],new Map([["operator01",key]]),new Set(),prior,1);
+ check(result.summary.used===1&&result.summary.quarantined===1&&result.version.previous===prior.id&&!result.productionAuthorized,"controlled retraining");
+ check(result.version.trainingHash!==prior.trainingHash,"provenance hash");
 });
