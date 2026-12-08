@@ -1,0 +1,102 @@
+name: V50 evidence hybrid experiment
+on:
+  pull_request:
+    branches: [main]
+    paths: ['tools/ai_factory/v50/**', '.github/workflows/v50-experiment.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: v50-experiment-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  train:
+    if: github.event_name == 'pull_request' && github.head_ref == 'experiment/v50-evidence-hybrid' || github.event_name == 'workflow_dispatch' && github.ref_name == 'experiment/v50-evidence-hybrid'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: v44-isolated-experiment
+          path: ${{ runner.temp }}/v44
+          run-id: '47807646542'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: v45-sindh-stress-evidence
+          path: ${{ runner.temp }}/v45
+          run-id: '47809798010'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: v47-curriculum
+          path: ${{ runner.temp }}/v47-data
+          run-id: '47815954849'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: v48-balanced-corpus
+          path: ${{ runner.temp }}/v48-data
+          run-id: '47821195229'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: v48-balanced-evidence
+          path: ${{ runner.temp }}/v48-results
+          run-id: '47821195229'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: v49-contrastive-corpus
+          path: ${{ runner.temp }}/v49-data
+          run-id: '47828746250'
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: v49-contextual-evidence
+          path: ${{ runner.temp }}/v49-results
+          run-id: '47828746250'
+          github-token: ${{ github.token }}
+      - name: Install pinned CPU dependencies
+        run: |
+          python -m pip install numpy==1.26.4 scipy==1.13.1 scikit-learn==1.5.2 joblib==1.4.2 threadpoolctl==3.5.0
+          python -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+      - name: Verify hybrid safeguards
+        run: python tools/ai_factory/v50/test_hybrid.py
+      - name: Generate and freeze fresh 90000-case corpus
+        run: python tools/ai_factory/v50/generate.py --prior "$RUNNER_TEMP/v44" "$RUNNER_TEMP/v45" "$RUNNER_TEMP/v47-data" "$RUNNER_TEMP/v48-data" "$RUNNER_TEMP/v49-data" --authored tools/ai_factory/v46/authored_holdout.jsonl --out "$RUNNER_TEMP/v50-data"
+      - name: Fit fresh heads and hybrid review arbitration
+        run: python tools/ai_factory/v50/run.py --data "$RUNNER_TEMP/v50-data" --v48path "$RUNNER_TEMP/v48-results" --v49path "$RUNNER_TEMP/v49-results" --olddata "$RUNNER_TEMP/v48-data" --out "$RUNNER_TEMP/v50-results"
+      - name: Archive new corpus
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v50-evidence-corpus
+          path: ${{ runner.temp }}/v50-data/
+          retention-days: 30
+          if-no-files-found: warn
+      - name: Archive model components and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v50-hybrid-evidence
+          path: ${{ runner.temp }}/v50-results/
+          retention-days: 30
+          if-no-files-found: warn
+      - name: Assert production model artifacts unchanged
+        if: always()
+        run: |
+          test "$(git hash-object supabase/functions/submit-classified-complaint/v11_model.json)" = 4c850fd5c7339b38c6c7a6bd202557a3c0277c86
+          test "$(git hash-object src/models/v11_candidate_model.json)" = 4c850fd5c7339b38c6c7a6bd202557a3c0277c86

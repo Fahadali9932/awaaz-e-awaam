@@ -1,0 +1,865 @@
+{
+  "assets": {
+    "kelectric": [
+      [
+        "electric meter",
+        "meter",
+        "metar",
+        "electricity meter",
+        "bijli ka meter",
+        "KE meter"
+      ],
+      [
+        "distribution transformer",
+        "transformer",
+        "PMT",
+        "transfarmer",
+        "bijli ka transformer",
+        "distribution transformer"
+      ],
+      [
+        "feeder",
+        "feeder",
+        "electric feeder",
+        "bijli ka feeder",
+        "distribution feeder",
+        "main feeder"
+      ],
+      [
+        "electric service cable",
+        "bijli ki service taar",
+        "service cable",
+        "electric drop wire",
+        "ghar ki bijli wali taar",
+        "incoming cable"
+      ],
+      [
+        "electric pole",
+        "bijli ka khamba",
+        "electric pole",
+        "KE ka pole",
+        "current wali taar ka khamba",
+        "power pole"
+      ],
+      [
+        "electric junction box",
+        "electric junction box",
+        "bijli ka distribution box",
+        "KE ka box",
+        "electric terminal box",
+        "bijli ka joint box"
+      ],
+      [
+        "electric supply",
+        "bijli",
+        "electric supply",
+        "light ki supply",
+        "current ki supply",
+        "electricity"
+      ],
+      [
+        "electric billing",
+        "bijli ka bill",
+        "electricity bill",
+        "KE bill",
+        "electric meter ka bill",
+        "bijli ke units ka bill"
+      ]
+    ],
+    "kmc": [
+      [
+        "road surface",
+        "sarak",
+        "sadak",
+        "road surface",
+        "municipal road",
+        "main road"
+      ],
+      [
+        "pedestrian footpath",
+        "footpath",
+        "paidal rasta",
+        "sidewalk",
+        "public footpath",
+        "pedestrian walkway"
+      ],
+      [
+        "traffic signal",
+        "traffic signal",
+        "chowk ki signal batti",
+        "chowrangi ka signal",
+        "signal light",
+        "road signal"
+      ],
+      [
+        "street lamp",
+        "street lamp",
+        "street light",
+        "municipal batti",
+        "sarak ki light",
+        "public street lamp"
+      ],
+      [
+        "public park fixture",
+        "public park ka jhoola",
+        "park ki bench",
+        "municipal park ka gate",
+        "public park ki slide",
+        "park ki railing"
+      ],
+      [
+        "bridge",
+        "public bridge",
+        "pul",
+        "pedestrian bridge",
+        "flyover",
+        "underpass"
+      ],
+      [
+        "road divider",
+        "road divider",
+        "traffic island",
+        "median ki patti",
+        "road ka divider",
+        "concrete kerb"
+      ],
+      [
+        "public bus shelter",
+        "bus stop ki chhat",
+        "municipal bus shelter",
+        "public bus stop ka bench",
+        "bus shelter",
+        "public bus stop"
+      ]
+    ],
+    "kwsc": [
+      [
+        "water main",
+        "pani ki main pipe",
+        "water main",
+        "water board ki line",
+        "municipal pani ki pipeline",
+        "water supply pipe"
+      ],
+      [
+        "sewer line",
+        "gutter ki line",
+        "gatar",
+        "sewer line",
+        "sewage pipe",
+        "sewerage ki main"
+      ],
+      [
+        "water meter",
+        "water meter",
+        "pani ka meter",
+        "water board ka meter",
+        "pani ki reading wala meter",
+        "municipal water meter"
+      ],
+      [
+        "sewer chamber",
+        "manhole",
+        "gutter chamber",
+        "sewer inspection chamber",
+        "gatar ka chamber",
+        "sewer manhole"
+      ],
+      [
+        "water valve",
+        "pani ka valve",
+        "water supply valve",
+        "water board ka valve",
+        "water main ka valve",
+        "pani ki line ka valve"
+      ],
+      [
+        "water supply",
+        "nalke ka pani",
+        "municipal pani",
+        "water supply",
+        "water board ki supply",
+        "peene ka pani"
+      ],
+      [
+        "public pumping station",
+        "water pumping station",
+        "water board ka pump",
+        "municipal pani ka pumping station",
+        "pani ki public pumping line",
+        "water supply station"
+      ],
+      [
+        "water billing",
+        "water board ka bill",
+        "pani ka bill",
+        "water bill",
+        "municipal pani ke charges",
+        "water meter ka bill"
+      ]
+    ],
+    "ssgc": [
+      [
+        "gas meter",
+        "gas meter",
+        "sui gas ka meter",
+        "gas metar",
+        "SSGC meter",
+        "gas reading meter"
+      ],
+      [
+        "gas regulator",
+        "gas regulator",
+        "sui gas regulator",
+        "gas pressure regulator",
+        "gas ki pressure fitting",
+        "gas regulator valve"
+      ],
+      [
+        "gas pipeline",
+        "gas ki pipe",
+        "sui gas ki line",
+        "gas pipeline",
+        "gas main",
+        "gas wali service pipe"
+      ],
+      [
+        "gas valve",
+        "gas ka valve",
+        "gas shutoff valve",
+        "gas meter ka valve",
+        "sui gas ki line ka valve",
+        "gas supply valve"
+      ],
+      [
+        "gas supply",
+        "sui gas",
+        "gas supply",
+        "chulhay ki gas",
+        "gas ka connection",
+        "piped gas"
+      ],
+      [
+        "gas riser",
+        "gas riser",
+        "gas meter ki incoming pipe",
+        "gas ki riser fitting",
+        "gas service riser",
+        "gas ka riser joint"
+      ],
+      [
+        "gas billing",
+        "gas ka bill",
+        "SSGC bill",
+        "sui gas ke charges",
+        "gas meter ka bill",
+        "gas billing"
+      ],
+      [
+        "gas distribution",
+        "gas distribution line",
+        "gas main ki supply",
+        "SSGC ki service line",
+        "gas distribution valve",
+        "sui gas ki main line"
+      ]
+    ],
+    "sswmb": [
+      [
+        "waste pickup",
+        "kachra uthane wali gaari",
+        "garbage collector",
+        "waste pickup truck",
+        "kura gaari",
+        "safai ki gaari"
+      ],
+      [
+        "public waste bin",
+        "public dustbin",
+        "kachray ka container",
+        "garbage bin",
+        "solid waste ka bin",
+        "municipal kachra dabba"
+      ],
+      [
+        "market refuse",
+        "sabzi mandi ka kachra",
+        "market ka refuse",
+        "machli bazar ki gandagi",
+        "market ki raddi",
+        "bazaar ka geela kachra"
+      ],
+      [
+        "street sweeping",
+        "sweeper",
+        "jamadar",
+        "safai wala",
+        "public road ki safai",
+        "jharoo wala staff"
+      ],
+      [
+        "waste dumping",
+        "public plot ka kachra",
+        "garbage dumping point",
+        "solid waste ki borian",
+        "public waste pile",
+        "kachray ka dhair"
+      ],
+      [
+        "dead animal removal",
+        "mara hua janwar",
+        "dead animal",
+        "mara hua kutta",
+        "janwar ka carcass",
+        "mari hui billi"
+      ],
+      [
+        "waste collection point",
+        "kachra pickup point",
+        "waste collection point",
+        "municipal kachra point",
+        "garbage collection area",
+        "solid waste collection point"
+      ],
+      [
+        "waste transport",
+        "kachray ki truck",
+        "waste transport gaari",
+        "garbage truck",
+        "solid waste dumper",
+        "kachray ka dumper"
+      ]
+    ],
+    "sbca": [
+      [
+        "structural column",
+        "imarat ka pillar",
+        "building ka structural column",
+        "load bearing column",
+        "building ka pillar",
+        "imarat ka column"
+      ],
+      [
+        "structural beam",
+        "building ki beam",
+        "imarat ka structural beam",
+        "load bearing beam",
+        "building ki concrete beam",
+        "imarat ka girder"
+      ],
+      [
+        "foundation",
+        "building ki bunyad",
+        "imarat ki foundation",
+        "building ka foundation support",
+        "imarat ki bunyad",
+        "foundation ka concrete"
+      ],
+      [
+        "structural slab",
+        "building ka roof slab",
+        "imarat ki concrete chhat",
+        "structural slab",
+        "building ki balcony slab",
+        "imarat ka slab"
+      ],
+      [
+        "unauthorized floor",
+        "building ki extra manzil",
+        "unauthorized floor",
+        "approved plan se bahar floor",
+        "imarat ki mazeed manzil",
+        "building ka mezzanine"
+      ],
+      [
+        "unauthorized extension",
+        "building ka extension",
+        "imarat ki balcony",
+        "building ka cantilever",
+        "setback par kamra",
+        "building ki extra tameer"
+      ],
+      [
+        "unauthorized construction",
+        "bina approval tameer",
+        "unauthorized construction",
+        "sealed imarat ki tameer",
+        "approved naqshay ke baghair building",
+        "residential plot par commercial tameer"
+      ],
+      [
+        "load bearing wall",
+        "imarat ki load bearing deewar",
+        "structural wall",
+        "building ki load bearing wall",
+        "imarat ki support wall",
+        "building ki structural deewar"
+      ]
+    ]
+  },
+  "faults": {
+    "kelectric": [
+      [
+        "display/reading",
+        "ki reading atki hai",
+        "par display ka number freeze ho gaya",
+        "mein reading register nahi ho rahi",
+        "par units ka number ghalat dikhta hai",
+        "ki screen ka hissa jal gaya"
+      ],
+      [
+        "electric thermal fault",
+        "se jalne ki boo aa rahi",
+        "ka terminal pighal raha",
+        "ka joint garam ho ke kala ho gaya",
+        "se chingari nikalti hai",
+        "ki insulation jal gayi"
+      ],
+      [
+        "supply interruption",
+        "ki wajah se supply band hai",
+        "se current aana band ho gaya",
+        "ka connection disconnect hua",
+        "se voltage gir raha",
+        "ka breaker trip hota rehta hai"
+      ],
+      [
+        "physical defect",
+        "ki fitting dheeli ho gai",
+        "ka support toot gaya",
+        "ka connector nikal gaya",
+        "ki protection sleeve phat gai",
+        "ka joint khul gaya"
+      ],
+      [
+        "billing error",
+        "mein paid amount dobara charge hua",
+        "par units double likhe gaye",
+        "mein ghalat arrears add ho gaye",
+        "mein doosre account ka charge aa gaya",
+        "mein receipt ka credit missing hai"
+      ]
+    ],
+    "kmc": [
+      [
+        "surface damage",
+        "ki surface toot gai",
+        "ka concrete ukhar raha",
+        "ka patch dhans gaya",
+        "ke tukray bikhar gaye",
+        "ki layer phat gai"
+      ],
+      [
+        "fixture failure",
+        "ka support toot gaya",
+        "ki fitting nikal gai",
+        "ka frame jhuk gaya",
+        "ka joint khul gaya",
+        "ka hissa latak raha"
+      ],
+      [
+        "signal/lamp outage",
+        "ki batti band hai",
+        "ka bulb jal nahi raha",
+        "ki light kaam nahi karti",
+        "ka control unit kharab hai",
+        "ka electrical fixture bujh gaya"
+      ],
+      [
+        "public obstruction",
+        "ka toota hissa raste mein para hai",
+        "ke concrete tukray se rasta block hai",
+        "ka girta hissa rahgeeron ke liye khatra hai",
+        "ki railing paidal raste mein gir gai",
+        "ka frame public lane mein aa gaya"
+      ],
+      [
+        "marking deterioration",
+        "ka paint mit gaya",
+        "ki nishandahi nazar nahi aati",
+        "ki marking khatam ho gai",
+        "ka warning sign toot gaya",
+        "ka indicator gayab hai"
+      ]
+    ],
+    "kwsc": [
+      [
+        "water leak",
+        "ke joint se pani tapak raha",
+        "ki fitting se pani zaya ho raha",
+        "ka flange leak kar raha",
+        "ki pipe phat kar pani nikal rahi",
+        "ka connection se pani beh raha"
+      ],
+      [
+        "sewer overflow",
+        "se ganda pani wapis aa raha",
+        "ke block hone se sewage jama hai",
+        "se kala pani ubal raha",
+        "ki blockage se badbu aur gandagi aa rahi",
+        "se sewage raste mein phail raha"
+      ],
+      [
+        "water contamination",
+        "ka pani maila aa raha",
+        "mein sewage ki boo hai",
+        "mein ret aur mitti aa rahi",
+        "ka pani kala ho gaya",
+        "mein zang ke zarraat hain"
+      ],
+      [
+        "supply pressure",
+        "se pani nahi aa raha",
+        "ki supply ka pressure kam hai",
+        "se sirf hawa nikalti hai",
+        "ki supply raat bhar band hai",
+        "ka flow bilkul ruk gaya"
+      ],
+      [
+        "meter/billing",
+        "mein ghalat reading record hui",
+        "mein paid charge phir se aa gaya",
+        "mein reading double ho gai",
+        "mein amount adjust nahi hua",
+        "ka bill actual units se zyada hai"
+      ],
+      [
+        "broken cover",
+        "ka dhakkan andar gir gaya",
+        "ka frame toot gaya",
+        "ka cover gayab hai",
+        "ka lid crack ho gaya",
+        "ki ring toot kar khuli pari hai"
+      ]
+    ],
+    "ssgc": [
+      [
+        "gas leakage",
+        "se gas ki boo aa rahi",
+        "ka joint gas leak kar raha",
+        "se hiss ki awaz aur gas nikal rahi",
+        "ki fitting se gas ris rahi",
+        "ka connector dheela hai gas nikalti hai"
+      ],
+      [
+        "gas pressure",
+        "ka pressure zero ho gaya",
+        "ki supply bar bar band hoti hai",
+        "se gas kam aa rahi",
+        "ka pressure achanak zyada ho jata",
+        "ki supply rukne se chulha nahi jalta"
+      ],
+      [
+        "gas device damage",
+        "ka valve jam ho gaya",
+        "ka joint toot gaya",
+        "ki seal kharab hai",
+        "ka connector zang kha gaya",
+        "ka support dheela ho gaya"
+      ],
+      [
+        "gas billing",
+        "mein purani payment adjust nahi hui",
+        "mein doosre consumer ki reading hai",
+        "mein double charge aa gaya",
+        "mein paid arrears dobara add hue",
+        "mein ghalat units record hue"
+      ],
+      [
+        "gas meter reading",
+        "ki reading ruk gai",
+        "ka counter atak gaya",
+        "ka display freeze ho gaya",
+        "ki screen kharab hai",
+        "ka number change nahi ho raha"
+      ]
+    ],
+    "sswmb": [
+      [
+        "missed pickup",
+        "hamari gali se kachra nahi utha raha",
+        "aaj collection ki bari miss kar gaya",
+        "haftay se nahi aya",
+        "kachray ki borian chhor kar chala gaya",
+        "public kachra pickup nahi karta"
+      ],
+      [
+        "container failure",
+        "ka bottom toot gaya kachra bahar aa raha",
+        "ki side phat gai refuse bikhar raha",
+        "ka dhakkan toot gaya",
+        "ka support toot gaya bin ulta para hai",
+        "ki body se kachra bahar girta hai"
+      ],
+      [
+        "accumulation",
+        "uthaaya nahi gaya sarr raha hai",
+        "ka dhair din ba din barhta ja raha",
+        "public jagah pe jama hai koi saaf nahi karta",
+        "se badbu aur makhiyan phail rahi",
+        "roz jama hota hai pickup nahi hoti"
+      ],
+      [
+        "sweeping omission",
+        "public raste ki safai nahi karta",
+        "plastic wrappers chhor gaya",
+        "jharoo lagaye baghair chala gaya",
+        "ne public footpath ki safai miss ki",
+        "gali ka kachra hata nahi raha"
+      ],
+      [
+        "transport spill",
+        "se geela kachra raste mein gir raha",
+        "ki body se refuse bikhar raha",
+        "se plastic wrappers ur rahe",
+        "se waste public lane mein tapak raha",
+        "ka kachra raste mein phail gaya"
+      ]
+    ],
+    "sbca": [
+      [
+        "structural cracking",
+        "mein gehri daraar aa gai",
+        "ka concrete jhar raha sariya bahar hai",
+        "mein structural crack barh raha",
+        "ka support kamzor ho gaya",
+        "ka hissa toot kar gir raha"
+      ],
+      [
+        "structural deformation",
+        "neeche jhuk raha hai",
+        "ka concrete settle ho gaya",
+        "ki alignment tedhi ho gai",
+        "ka support khisak gaya",
+        "mein deformation nazar aa rahi"
+      ],
+      [
+        "unapproved building work",
+        "approved naqshay ke baghair ban raha",
+        "bina clearance dobara khara kiya ja raha",
+        "ijazat ke baghair add kiya gaya",
+        "approved height se bahar banaya ja raha",
+        "bina building permission construction chal rahi"
+      ],
+      [
+        "load bearing alteration",
+        "ka load bearing support hata rahe hain",
+        "ko bina engineering approval kaata ja raha",
+        "ke neeche support nikal diya gaya",
+        "ko tod ke naya opening banaya ja raha",
+        "ka structural hissa bina approval remove kiya"
+      ]
+    ]
+  },
+  "compat": {
+    "kelectric": [
+      [
+        0,
+        1,
+        3
+      ],
+      [
+        1,
+        2,
+        3
+      ],
+      [
+        1,
+        2,
+        3
+      ],
+      [
+        1,
+        2,
+        3
+      ],
+      [
+        1,
+        2,
+        3
+      ],
+      [
+        1,
+        2,
+        3
+      ],
+      [
+        2
+      ],
+      [
+        4
+      ]
+    ],
+    "kmc": [
+      [
+        0,
+        3,
+        4
+      ],
+      [
+        0,
+        1,
+        3
+      ],
+      [
+        1,
+        2,
+        4
+      ],
+      [
+        1,
+        2,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        0,
+        1,
+        3
+      ],
+      [
+        0,
+        1,
+        3
+      ],
+      [
+        1,
+        3
+      ]
+    ],
+    "kwsc": [
+      [
+        0,
+        2,
+        3
+      ],
+      [
+        1
+      ],
+      [
+        4
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3
+      ],
+      [
+        4
+      ]
+    ],
+    "ssgc": [
+      [
+        0,
+        2,
+        4
+      ],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        3
+      ],
+      [
+        0,
+        1,
+        2
+      ]
+    ],
+    "sswmb": [
+      [
+        0
+      ],
+      [
+        1
+      ],
+      [
+        2
+      ],
+      [
+        3
+      ],
+      [
+        2
+      ],
+      [
+        2
+      ],
+      [
+        2
+      ],
+      [
+        4
+      ]
+    ],
+    "sbca": [
+      [
+        0,
+        1,
+        3
+      ],
+      [
+        0,
+        1,
+        3
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        1,
+        3
+      ],
+      [
+        2
+      ],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        2
+      ],
+      [
+        0,
+        1,
+        3
+      ]
+    ]
+  }
+}

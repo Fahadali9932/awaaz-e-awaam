@@ -1,0 +1,52 @@
+name: V44 isolated classifier experiment
+on:
+  pull_request:
+    branches: [main]
+    paths: ['tools/ai_factory/v44/**', '.github/workflows/v44-experiment.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: v44-experiment-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  train:
+    if: github.event_name == 'pull_request' && github.head_ref == 'experiment/v44-robust-classifier' || github.event_name == 'workflow_dispatch' && github.ref_name == 'experiment/v44-robust-classifier'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    env:
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install isolated pinned ML dependencies
+        run: python -m pip install numpy==1.26.4 scipy==1.13.1 scikit-learn==1.5.2 joblib==1.4.2 threadpoolctl==3.5.0
+      - name: Generate and validate dataset partitions
+        run: python tools/ai_factory/v44/generate.py --out "$RUNNER_TEMP/v44"
+      - name: Train candidate and evaluate unseen families
+        run: python tools/ai_factory/v44/train.py --out "$RUNNER_TEMP/v44"
+      - name: Benchmark deployed classifier artifact
+        run: node tools/ai_factory/v44/baseline.mjs "$RUNNER_TEMP/v44"
+      - name: Upload private experiment evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v44-isolated-experiment
+          path: ${{ runner.temp }}/v44/
+          retention-days: 30
+          if-no-files-found: warn
+      - name: Assert production classifier files unchanged
+        if: always()
+        run: |
+          git diff --exit-code -- supabase/functions/submit-classified-complaint/v11_model.json src/models/v11_candidate_model.json
+          test "$(git hash-object supabase/functions/submit-classified-complaint/v11_model.json)" = 4c850fd5c7339b38c6c7a6bd202557a3c0277c86
