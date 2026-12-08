@@ -1,0 +1,63 @@
+name: Dec09 early archived classifier inference
+on:
+  push:
+    branches: [research/dec09-model-audit]
+    paths:
+      - 'research/dec09-model-audit/early_archived_inference.mjs'
+      - '.github/workflows/dec09-early-inference.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 8ec0eec3c87dac5ecf3132c79c81e22e9596f403
+          path: history
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          name: model-audit-results
+          run-id: '48157711684'
+          path: ${{ runner.temp }}/audit
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: run007-research-only
+          run-id: '47574234803'
+          path: ${{ runner.temp }}/run007
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: run008-research-only
+          run-id: '47623594791'
+          path: ${{ runner.temp }}/run008
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: run009-research-only
+          run-id: '47624131539'
+          path: ${{ runner.temp }}/run009
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: run010-research-only
+          run-id: '47624851233'
+          path: ${{ runner.temp }}/run010
+          github-token: ${{ github.token }}
+      - name: Run archived inference only
+        run: node --experimental-strip-types research/dec09-model-audit/early_archived_inference.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: early-archived-results
+          path: early-archived-results.json
