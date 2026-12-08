@@ -15,7 +15,7 @@ const domains:Domain[]=[
 const order=(v:Iterable<Dept>)=>[...new Set(v)].sort();
 const statusUncertain=/\b(?:uncertain|unconfirmed|not\s+seen\s+it\s+myself|only\s+heard\s+that|shayad|maybe|perhaps|pata\s+nahi\s+(?:ab|sach|waqai|kya|kis\s+ka|kis\s+cheez)|maloom\s+nahi|yaqeen\s+nahi|confirm\s+nahi|cannot\s+confirm|cannot\s+tell|cannot\s+describe|do\s+not\s+know\s+whether|not\s+sure\s+(?:whether|what)|only\s+(?:a\s+)?rumou?r|ya\s+sirf\s+afwah|ya\s+nahi|baad\s+mein\s+bata\w*|tafseel\s+maloom\s+nahi)\b/iu;
 const denialPrefix=/\b(?:it\s+is\s+(?:not\s+true|false)\s+that|main\s+yeh?\s+nahi\s+keh\s+raha\s+ke|yeh?\s+baat\s+incorrect\s+hai\s+ke|is\s+shikayat\s+ki\s+tasdeeq\s+nahi|there\s+is\s+no\s+current\s+(?:issue|fault)|i\s+am\s+not\s+reporting|not\s+the\s+complaint)\b/iu;
-const denialSuffix=/\b(?:claim\s+is\s+false|claim\s+was\s+false|claim\s+is\s+incorrect|yeh?\s+baat\s+(?:bilkul\s+)?incorrect\s+hai|yeh?\s+incorrect\s+khabar\s+hai|that\s+claim\s+is\s+false|that\s+is\s+not\s+the\s+complaint|there\s+is\s+no\s+such\s+fault|no\s+issue|no\s+(?:gas|water|electricity|road|building)\s+(?:(?:supply|service)\s+)?(?:fault|issue|problem)|(?:masla|shikayat|kharabi|fault|issue|problem)\s+nahi|(?:is|are|bilkul)\s+normal|normal\s+(?:hai|hain|chal\s+rahi|chal\s+raha)|no\s+fault|(?:not|nahi)\s+(?:leak|damaged|broken|unsafe|overflow)|(?:leak|damaged|broken|overflow|fault)\s+nahi)\b/iu;
+const denialSuffix=/\b(?:claim\s+is\s+false|claim\s+was\s+false|claim\s+is\s+incorrect|yeh?\s+baat\s+(?:bilkul\s+)?incorrect\s+hai|yeh?\s+incorrect\s+khabar\s+hai|that\s+claim\s+is\s+false|that\s+is\s+not\s+the\s+complaint|there\s+is\s+no\s+such\s+fault|no\s+issue|no\s+(?:gas|water|electricity|road|building)\s+(?:(?:supply|service)\s+)?(?:fault|issue|problem)|(?:masla|shikayat|kharabi|fault|issue|problem)\s+nahi|(?:is|are|bilkul)\s+normal|normal\s+(?:is|are|hai|hain|chal\s+rahi|chal\s+raha)|no\s+fault|(?:not|nahi)\s+(?:leak|damaged|broken|unsafe|overflow)|(?:leak|damaged|broken|overflow|fault)\s+nahi)\b/iu;
 const complete=/\b(?:repair\s+completed|now\s+normal|repair\s+is\s+complete|it\s+has\s+been\s+resolved|issue\s+is\s+no\s+longer\s+present|problem\s+is\s+gone|(?:all|everything)\s+is\s+normal|ab\s+(?:sab\s+)?normal|normal\s+ho\s+chuk\w*|(?:kaam|repair)\s+mukammal|(?:team|staff)\s+(?:sara\s+)?garbage\s+utha\s+kar\s+le\s+gay[ae])\b/iu;
 const past=/\b(?:previously|purana|purani|pehle|pehlay|kal\s+tak|old\s+report|earlier\s+complaint|used\s+to)\b/iu;
 const ongoing=/\b(?:still|abhi\s+bhi|again|dobara|phir\s+se|not\s+yet|nahi\s+hua|nahi\s+hui|not\s+completed|not\s+resolved)\b/iu;
@@ -155,6 +155,17 @@ export function parseScopes(input:string):{scopes:Scope[];reviewReason:string|nu
     const ro=ownership(root);
     if(ro.length===1&&!denialSuffix.test(root)&&!complete.test(root)&&denialSuffix.test(effect)){
      scopes.push({text:root,role:"active",owners:[ro[0].d]},{text:effect,role:"consequence",owners:order(hits(effect).map(x=>x.d))});groupAccounted=true;continue;
+    }
+   }
+   // Split a contrast when a separate owner is explicitly normal/denied,
+   // even if the first clause was an affirmative current fault.
+   const contrast=/\bbut\b/iu.exec(s);
+   if(contrast){
+    const left=s.slice(0,contrast.index),right=s.slice(contrast.index+contrast[0].length);
+    const lo=ownership(left),rh=hits(right);
+    if(lo.length===1&&rh.length&&rh.every(x=>x.d!==lo[0].d)&&
+      (denialSuffix.test(right)||denialPrefix.test(right)||complete.test(right))){
+      s=left;parts.splice(i+1,0,right);
     }
    }
    const h=hits(s),mentioned=order(h.map(x=>x.d));
