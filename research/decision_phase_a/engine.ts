@@ -3,7 +3,8 @@
  * This module is NOT imported by any production endpoint.
  */
 import {
-  assessComplaintDraft, analyzeComplaintRelationAware,
+  assessComplaintDraft, analyzeComplaintRelationAware, normalizeRomanUrduText,
+  ambiguousWaterPower, ambiguousLandmarkAsset, ambiguousIncompleteSecondary,
   type DepartmentId, type IssueCandidate, type UnderstandingResult, type V11ModelArtifact,
 } from "../../supabase/functions/_shared/v11-engine.ts";
 
@@ -71,6 +72,17 @@ function collect(candidates: IssueCandidate[], offset:number, length:number, sou
   return evidence;
 }
 
+// An explicit completed repair is not merely a historical mention. Require
+// an affirmative terminal completion in its own source span. Questions,
+// reported speech, uncertainty, conditional language and recurrence are vetoes.
+export function explicitCompletedRepair(span:string):boolean {
+  if(/[?"'“”‘’]/u.test(span))return false;
+  const t=normalizeRomanUrduText(span).trim().replace(/[.,;!]+$/u,"").trim();
+  if(/\b(?:shayad|agar|kaash|mumkin|kaha|kehta|kehte|bataya|sun[ai]|lagta|umeed|claim|claimed|allegedly|reported|reportedly|maybe|perhaps|if|whether|again|still|abhi\s+bhi|phir|dubara|dobara|lekin|magar|but|however|nahi\s+hua|nahi\s+hui|not\s+fixed|not\s+repaired)\b/i.test(t))return false;
+  return /\b(?:theek|hal|solve|repair|fix)\s+ho\s*(?:gay[ai]|gayee|chuk[ai])\s+(?:hai|hain)$/i.test(t)
+    || /\b(?:is|has\s+been|was)\s+(?:fully\s+)?(?:fixed|repaired|resolved|restored)\s*(?:now|already)?$/i.test(t);
+}
+
 export function decidePhaseA(input: string, artifact: V11ModelArtifact): Decision {
   const evidence: Evidence[]=[];
   const scoreEvidence: Decision["scoreEvidence"]={};
@@ -126,19 +138,28 @@ export function decidePhaseA(input: string, artifact: V11ModelArtifact): Decisio
       }
     }
     const proposed=uniq([...active,...original,...locallyObserved]);
-    // Mandatory review and clarification are monotonic: a new heuristic cannot
-    // override a baseline protection or invent a citizen's answer.
+    // Explicit completed-repair language can resolve only the historical
+    // question, without manufacturing a clarification answer. Other baseline
+    // safety gates and ambiguity questions remain mandatory.
+    const historicalTarget=base.state==="ask"&&base.question.id==="resolved_historical_relation"?base.question.targetDept:null;
+    const historical=evidence.filter(e=>e.source==="whole"&&e.status==="resolved");
+    const resolvedProof=historicalTarget!==null&&!p.needsReview&&original.length>0&&historical.length>0
+      && historical.some(e=>e.department===historicalTarget)
+      && historical.every(e=>!original.includes(e.department)&&explicitCompletedRepair(text.slice(e.start,e.end)))
+      && !ambiguousWaterPower(text,p)&&!ambiguousLandmarkAsset(p)&&!ambiguousIncompleteSecondary(text,p)
+      && !unresolvedSegment;
+    const seedDepartments=resolvedProof?original:baselineDepartments;
     if(proposed.length>2||p.departments.length>2)return finish("review","DEPARTMENT_CAP",proposed);
     if(base.state==="review")return finish("review",base.reason,proposed);
-    if(base.state==="ask")return finish("ask",base.question.id,proposed);
+    if(base.state==="ask"&&!resolvedProof)return finish("ask",base.question.id,proposed);
     if(p.needsReview)return finish("review",p.reviewReason??"BASELINE_REVIEW",proposed);
-    if(base.departments.some(d=>!validDept(d)))return finish("review","UNKNOWN_DEPARTMENT",proposed);
+    if((base.state==="ready"?base.departments:p.departments).some(d=>!validDept(d)))return finish("review","UNKNOWN_DEPARTMENT",proposed);
     if(unresolvedSegment)return finish("review","UNRESOLVED_INDEPENDENT_SEGMENT",proposed);
-    if(!baselineDepartments.length)return finish("review","NO_BASELINE_ROUTE",proposed);
+    if(!seedDepartments.length)return finish("review","NO_BASELINE_ROUTE",proposed);
     // Require active, scoped evidence for every final department. An independently
     // corroborated explicit clause can recover a diluted second complaint.
-    if(baselineDepartments.some(d=>!active.includes(d)&&!locallyConfirmed.has(d)))return finish("review","UNGROUNDED_ROUTE",proposed);
-    const candidate=uniq([...baselineDepartments,...locallyConfirmed]);
+    if(seedDepartments.some(d=>!active.includes(d)&&!locallyConfirmed.has(d)))return finish("review","UNGROUNDED_ROUTE",proposed);
+    const candidate=uniq([...seedDepartments,...locallyConfirmed]);
     if([...active,...locallyObserved].some(d=>!candidate.includes(d)))return finish("review","UNROUTED_ACTIVE_EVIDENCE",proposed);
     if(candidate.length>2)return finish("review","DEPARTMENT_CAP",proposed);
     // A contradicted contextual/causal/negative mention is not enough on its own;
@@ -152,7 +173,7 @@ export function decidePhaseA(input: string, artifact: V11ModelArtifact): Decisio
       if(Number.isFinite(raw))scoreEvidence[d]=Math.max(scoreEvidence[d]??0,raw);
     }
     const corroborated=candidate.every(d=>Number.isFinite(scoreEvidence[d])&&Number.isFinite(artifact.thresholds[d])&&scoreEvidence[d]!>=artifact.thresholds[d]);
-    return finish("ready",same(candidate,baselineDepartments)?"GROUNDED_BASELINE":"RECOVERED_EXPLICIT_INDEPENDENT",candidate,corroborated?"corroborated":"rule_only");
+    return finish("ready",resolvedProof?"EXPLICIT_RESOLVED_PROOF":same(candidate,baselineDepartments)?"GROUNDED_BASELINE":"RECOVERED_EXPLICIT_INDEPENDENT",candidate,corroborated?"corroborated":"rule_only");
   } catch {
     return finish("review","INFERENCE_FAILURE");
   }
