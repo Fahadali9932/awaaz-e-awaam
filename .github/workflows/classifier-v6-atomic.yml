@@ -1,0 +1,35 @@
+name: V6 offline learned atomic verifier
+on:
+  push:
+    branches: [classifier/v6-compositional-engine]
+    paths: ['.github/workflows/classifier-v6-atomic.yml']
+permissions:
+  contents: read
+jobs:
+  atomic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: '2.2.12'
+      - name: Verify graph revision and unchanged production
+        run: |
+          git diff --exit-code 42dfbed62d5c9e14c43e299df7f84cf54e20596b HEAD -- research/decision_v6/concepts.ts research/decision_v6/graph_engine.ts
+          git diff --exit-code cf89118d3bb778408b6e9c9c4ec6f74f120cac03 HEAD -- src supabase public academic package.json package-lock.json
+          deno check --no-config research/decision_v6/atomic_eval.ts
+      - name: Fit and compare atomic verifier on graph-supervised data
+        run: |
+          root="$RUNNER_TEMP/v6atomic"
+          mkdir -p "$root"
+          deno run --no-config --allow-write="$root" research/decision_v6/atomic_eval.ts "$root"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v6-atomic-learning
+          path: ${{ runner.temp }}/v6atomic
+          if-no-files-found: error
+          retention-days: 30
