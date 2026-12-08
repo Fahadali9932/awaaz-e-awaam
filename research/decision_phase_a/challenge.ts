@@ -9,7 +9,7 @@ import model from "../../supabase/functions/submit-classified-complaint/v11_mode
 const artifact=model as unknown as V11ModelArtifact;
 type Expected=DepartmentId[]|"defer";
 type Case={bucket:string;expected:Expected;text:string};
-const cases:Case[]=[];
+export const cases:Case[]=[];
 function add(bucket:string,expected:Expected,texts:string[]){for(const text of texts)cases.push({bucket,expected:expected==="defer"?expected:[...expected].sort(),text});}
 add("single",["kmc"],[
  "Janab block 7 ke kone wali sadak ka ek hissa dhans chuka hai, bikes gir rahi hain. Is jagah ko foran durust karwayen.",
