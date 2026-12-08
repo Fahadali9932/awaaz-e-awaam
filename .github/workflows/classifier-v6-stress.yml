@@ -2,7 +2,7 @@ name: V6 compositional stress regression
 on:
   push:
     branches: [classifier/v6-compositional-engine]
-    paths: ['research/decision_v6/**','.github/workflows/classifier-v6-stress.yml']
+    paths: ['research/decision_v6/concepts.ts','research/decision_v6/graph_engine.ts','research/decision_v6/stress_eval.ts','research/decision_v6/historical.ts','research/decision_v6/graph_test.ts','.github/workflows/classifier-v6-stress.yml']
 permissions:
   contents: read
 concurrency:
@@ -24,6 +24,20 @@ jobs:
         run: |
           git diff --exit-code 58d8ab96b19e2c7b7e2f4970e51b9098d46dbeb2 HEAD -- research/decision_v5 research/decision_phase_a research/decision_phase_b src supabase public academic package.json package-lock.json
           deno check --no-config research/decision_v6/stress_eval.ts
+      - name: Historical regression and invariants
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/v6"
+          mkdir -p "$root"
+          git show 0d553fffda9c627be89b75b5e3109a9a3c4e140f:tools/ai_factory/v44/generate.py > "$root/generate.py"
+          git show 0d553fffda9c627be89b75b5e3109a9a3c4e140f:tools/ai_factory/v44/catalog.json > "$root/catalog.json"
+          python research/decision_phase_a/sample_frozen_v44.py "$root/generate.py" "$root/legacy.jsonl"
+          git show 49c6766a141e73746d152b55264e85e135c9e38e:research/decision_v5/final_challenge.ts > research/decision_v6/final_challenge.ts
+          git show 513a2558913eb360d1afe05da7f8cd1637cff513:research/decision_v5/second_challenge.ts > research/decision_v6/second_challenge.ts
+          git show 00bf55d250c7ee37a274837c437d073a67a158b1:research/decision_v5/third_challenge.ts > research/decision_v6/third_challenge.ts
+          git show c24693b4b813f51567bc5ddd6872c759db6b7cc1:research/decision_v5/fourth_challenge.ts > research/decision_v6/fourth_challenge.ts
+          git show 8239e9ec3655b62c49d537c07e3e58fd426f8bef:research/decision_v5/fifth_challenge.ts > research/decision_v6/fifth_challenge.ts
+          deno run --no-config --allow-read="$root" research/decision_v6/historical.ts "$root/legacy.jsonl" | tee "$root/historical.log"
       - name: Run exact 60k stress regression
         run: |
           root="$RUNNER_TEMP/v6"
@@ -40,5 +54,10 @@ jobs:
           python - "$RUNNER_TEMP/v6/report.json" <<'PY'
           import json,sys
           d=json.load(open(sys.argv[1]));print("V6_GATES",d["gates"])
-          if not all(d["gates"].values()):raise SystemExit("development thresholds not met")
+          import pathlib
+          p=pathlib.Path(sys.argv[1]).parent/'historical.log'
+          hist=json.loads(next(l[8:] for l in p.read_text().splitlines() if l.startswith('V6_HIST ')))
+          nonregression=all(v['correct']>=v['base'] and v['wrong']==0 for v in hist.values())
+          print('V6_HISTORICAL_NONREGRESSION',nonregression)
+          if not all(d["gates"].values()) or not nonregression:raise SystemExit("development thresholds not met")
           PY
