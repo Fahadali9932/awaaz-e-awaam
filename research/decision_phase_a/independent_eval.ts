@@ -19,9 +19,9 @@ const same=(a:Label,b:Label)=>JSON.stringify(a==="defer"?a:[...a].sort())===JSON
 const validLabel=(v:unknown):v is Label=>v==="defer"||Array.isArray(v)&&v.length>=1&&v.length<=2&&new Set(v).size===v.length&&v.every(x=>typeof x==="string"&&departments.has(x));
 const opaque=(x:unknown)=>typeof x==="string"&&/^[A-Za-z0-9_-]{3,80}$/u.test(x);
 function require(x:unknown,reason:string):asserts x{if(!x)throw Error(reason);}
-const hash=async(bytes:Uint8Array)=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes as Uint8Array<ArrayBuffer>))).map(x=>x.toString(16).padStart(2,"0")).join("");
+const hash=async(bytes:Uint8Array)=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes.slice().buffer as ArrayBuffer))).map(x=>x.toString(16).padStart(2,"0")).join("");
 const normalize=(t:string)=>t.normalize("NFKC").toLowerCase().replace(/[\s\p{P}\p{S}]+/gu," ").trim();
-function parseRows(raw:string,partition:string):Row[]{
+export function parseRows(raw:string,partition:string):Row[]{
  const seen=new Set<string>(),texts=new Set<string>();
  return raw.trim().split("\n").map((line,i)=>{
   let r:Row;try{r=JSON.parse(line);}catch{throw Error(partition+" row "+i+" invalid JSON");}
@@ -53,7 +53,7 @@ if(import.meta.main){
  require(Deno.args.length===4,"usage: catalog.json calibration.jsonl holdout.jsonl manifest.json");
  const [catalogBytes,calBytes,testBytes,manifestBytes]=await Promise.all(Deno.args.map(x=>Deno.readFile(x)));
  const decode=(x:Uint8Array)=>new TextDecoder().decode(x);
- const manifest=JSON.parse(decode(manifestBytes)) as Manifest;
+ let manifest:Manifest;try{manifest=JSON.parse(decode(manifestBytes)) as Manifest;}catch{throw Error("invalid manifest JSON");}
  require(manifest.schema===1&&/^[0-9a-f]{40}$/u.test(manifest.candidateCommit),"invalid manifest candidate");
  require(manifest.independentAttested===true&&manifest.redactionAttested===true&&manifest.frozenBeforeScoring===true,"reviewer attestations required");
  require(typeof manifest.sourceDescription==="string"&&manifest.sourceDescription.trim().length>=20,"source description missing");
@@ -62,7 +62,8 @@ if(import.meta.main){
  const cal=parseRows(decode(calBytes),"calibration"),test=parseRows(decode(testBytes),"holdout");
  const families=new Set(cal.map(r=>r.family)),keys=new Set(cal.map(r=>normalize(r.text))),ids=new Set(cal.map(r=>r.id));
  require(test.every(r=>!families.has(r.family)&&!keys.has(normalize(r.text))&&!ids.has(r.id)),"partition leakage");
- const learned=train(JSON.parse(decode(catalogBytes)) as Catalog);
+ let catalog:Catalog;try{catalog=JSON.parse(decode(catalogBytes)) as Catalog;}catch{throw Error("invalid catalog JSON");}
+ const learned=train(catalog);
  const threshold={score:.12,margin:.02}; // frozen V4 threshold; no tuning on holdout
  const calibration=cal.map(r=>({label:expected(r),decision:decideV4(r.text,artifact,learned,threshold)}));
  const corroborated=calibration.filter(r=>r.decision.state==="ready"&&r.decision.confidence==="corroborated");
