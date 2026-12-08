@@ -37,3 +37,22 @@ Deno.test("multilingual normalization retains explicit fault and negation",()=>{
  const t=normalizeV4("گیس نہیں آ رہی۔ ٹرانسفارمر خراب ہے۔");
  check(t.includes("gas")&&t.includes("nahi")&&t.includes("transformer")&&t.includes("kharab"),"concept mapping");
 });
+
+Deno.test("joined civic tokens and informal spelling preserve independent ownership",()=>{
+ const parsed=sourceSpans("Underpasski deewar gir rahi aur alag masla ye hy feederbar bar trip kar raha.");
+ check(parsed.groups===2,"informal connector");
+ const a=run("Underpasski deewar gir rahi aur alag masla ye hy feederbar bar trip kar raha.");
+ check(a.state==="ready"&&JSON.stringify(a.departments)==='["kelectric","kmc"]',"joined route");
+ const b=run("municipalwater connection band hai. Alag se gasservice pipe phat gaya.");
+ check(b.state==="ready"&&JSON.stringify(b.departments)==='["kwsc","ssgc"]',"joined independent utilities");
+ const c=run("سروس تار سے چنگاری نکل رہی ہے۔ اس کے علاوہ گیس کا سروس پائپ پھٹ گیا ہے۔");
+ check(c.state==="ready"&&JSON.stringify(c.departments)==='["kelectric","ssgc"]',"Urdu asset scope");
+ const d=run("پلاسٹک اور گندگی جمع ہے۔");
+ check(d.state==="ready"&&JSON.stringify(d.departments)==='["sswmb"]',"Urdu substring not bridge");
+});
+Deno.test("completion scope excludes unrelated waiting but not subsequent recurrence",()=>{
+ const a=run("Still waiting. The earlier issue was that the water pipeline burst but that issue has now been fixed. Gas band hai.");
+ check(a.state==="ready"&&JSON.stringify(a.departments)==='["ssgc"]',"historical completion");
+ const b=run("The earlier issue was that the gas pipe burst but that issue has now been fixed. Maybe it is broken again. Water supply band hai.");
+ check(b.state!=="ready","uncertain recurrence");
+});
