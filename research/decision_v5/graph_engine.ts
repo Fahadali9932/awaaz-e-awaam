@@ -15,7 +15,7 @@ const domains:Domain[]=[
 const order=(v:Iterable<Dept>)=>[...new Set(v)].sort();
 const statusUncertain=/\b(?:uncertain|unconfirmed|shayad|maybe|perhaps|pata\s+nahi\s+(?:ab|sach|waqai|kya|kis\s+ka|kis\s+cheez)|maloom\s+nahi|yaqeen\s+nahi|confirm\s+nahi|cannot\s+confirm|cannot\s+tell|cannot\s+describe|do\s+not\s+know\s+whether|not\s+sure\s+(?:whether|what)|only\s+(?:a\s+)?rumou?r|ya\s+sirf\s+afwah|ya\s+nahi|baad\s+mein\s+bata\w*|tafseel\s+maloom\s+nahi)\b/iu;
 const denialPrefix=/\b(?:it\s+is\s+(?:not\s+true|false)\s+that|main\s+yeh?\s+nahi\s+keh\s+raha\s+ke|yeh?\s+baat\s+incorrect\s+hai\s+ke|is\s+shikayat\s+ki\s+tasdeeq\s+nahi|there\s+is\s+no\s+current\s+(?:issue|fault)|i\s+am\s+not\s+reporting|not\s+the\s+complaint)\b/iu;
-const denialSuffix=/\b(?:claim\s+is\s+false|claim\s+was\s+false|claim\s+is\s+incorrect|yeh?\s+baat\s+(?:bilkul\s+)?incorrect\s+hai|yeh?\s+incorrect\s+khabar\s+hai|that\s+claim\s+is\s+false|that\s+is\s+not\s+the\s+complaint|there\s+is\s+no\s+such\s+fault|no\s+issue|no\s+(?:gas|water|electricity|road|building)\s+(?:fault|issue|problem)|(?:masla|shikayat|kharabi|fault|issue|problem)\s+nahi|(?:is|are|bilkul)\s+normal|normal\s+(?:hai|hain|chal\s+rahi|chal\s+raha)|no\s+fault)\b/iu;
+const denialSuffix=/\b(?:claim\s+is\s+false|claim\s+was\s+false|claim\s+is\s+incorrect|yeh?\s+baat\s+(?:bilkul\s+)?incorrect\s+hai|yeh?\s+incorrect\s+khabar\s+hai|that\s+claim\s+is\s+false|that\s+is\s+not\s+the\s+complaint|there\s+is\s+no\s+such\s+fault|no\s+issue|no\s+(?:gas|water|electricity|road|building)\s+(?:fault|issue|problem)|(?:masla|shikayat|kharabi|fault|issue|problem)\s+nahi|(?:is|are|bilkul)\s+normal|normal\s+(?:hai|hain|chal\s+rahi|chal\s+raha)|no\s+fault|(?:not|nahi)\s+(?:leak|damaged|broken|unsafe)|(?:leak|damaged|broken)\s+nahi)\b/iu;
 const complete=/\b(?:repair\s+completed|now\s+normal|repair\s+is\s+complete|it\s+has\s+been\s+resolved|issue\s+is\s+no\s+longer\s+present|problem\s+is\s+gone|(?:all|everything)\s+is\s+normal|ab\s+(?:sab\s+)?normal|normal\s+ho\s+chuk\w*|(?:kaam|repair)\s+mukammal|(?:team|staff)\s+(?:sara\s+)?garbage\s+utha\s+kar\s+le\s+gay[ae])\b/iu;
 const past=/\b(?:previously|purana|purani|pehle|pehlay|kal\s+tak|old\s+report|earlier\s+complaint|used\s+to)\b/iu;
 const ongoing=/\b(?:still|abhi\s+bhi|again|dobara|phir\s+se|not\s+yet|nahi\s+hua|nahi\s+hui|not\s+completed|not\s+resolved)\b/iu;
@@ -58,6 +58,7 @@ export function ownership(text:string):Owned[]{
    const next=hs.find(x=>x.d!==h.d&&x.start>=h.end&&!contextOnly(t,x,hs));
    const start=Math.max(0,prev?.end??0,h.start-35),end=Math.min(t.length,next?.start??t.length,h.end+130);
    const span=t.slice(start,end);
+   if(d.d==="sbca"&&/\bresumed\b/iu.test(span)&&!/\b(?:sealed|unauthorized|illegal|stop\s+work)\b/iu.test(t))continue;
    const fs=[...span.matchAll(d.faults)];
    if(!fs.length)continue;
    const nearest=Math.min(...fs.map(m=>Math.min(Math.abs(start+m.index!-h.end),Math.abs(start+m.index!+m[0].length-h.start))));
@@ -88,9 +89,11 @@ export function parseScopes(input:string):{scopes:Scope[];reviewReason:string|nu
    const currentHits=hits(s);
    const next=parts[i+1]??"";
    const nextHits=hits(next);
+   const currentOwners=order(ownership(s).map(x=>x.d));
+   const nextOwners=order(nextHits.map(x=>x.d));
    // Keep an explicit correction or closure with its immediately preceding
    // subject only if the following sentence does not report a new asset.
-   if(currentHits.length&&next&&(!nextHits.length||order(nextHits.map(h=>h.d)).every(d=>currentHits.some(h=>h.d===d)))&&!explicitNew.test(next)&& (denialSuffix.test(next)||complete.test(next))){
+   if(currentHits.length&&next&&currentOwners.length===1&&(!nextHits.length||nextOwners.length===1&&nextOwners[0]===currentOwners[0])&&!explicitNew.test(next)&& (denialSuffix.test(next)||complete.test(next))){
     s+=" "+next;i++;
    }
    // When one sentence contains a contrast followed by a genuinely new
