@@ -3,6 +3,24 @@ import {DEPTS,type Dept,type Issue,type Role,type Unit,type Scenario,routeGraph,
 type Phrase=[string,string,string];
 type Family={id:string;dept:Dept;phrase:Phrase};
 const train:Family[]=[
+ {id:"t-electric-outage",dept:"kelectric",phrase:["poora ilaqa andhere mein hai bijli band hai","پورے علاقے میں بجلی بند ہے","electricity has been interrupted in the entire neighbourhood"]},
+ {id:"t-electric-pole",dept:"kelectric",phrase:["bijli ka khamba aik taraf jhuk gaya hai","بجلی کا کھمبا ایک طرف جھک گیا ہے","an electricity utility pole is leaning dangerously"]},
+ {id:"t-electric-meter-removal",dept:"kelectric",phrase:["bijli ka meter utar ke le gaye","بجلی کا میٹر اتار کر لے گئے ہیں","the electricity meter has been removed"]},
+ {id:"t-road-park",dept:"kmc",phrase:["public park ka gate toot gaya","عوامی پارک کا گیٹ ٹوٹ گیا ہے","the public park gate is broken"]},
+ {id:"t-road-asphalt",dept:"kmc",phrase:["sarak ki upar wali teh ukhar gayi hai","سڑک کی اوپری تہہ اکھڑ گئی ہے","the asphalt surface of the road is peeling away"]},
+ {id:"t-road-crossing",dept:"kmc",phrase:["pedestrian crossing ka signal kaam nahi karta","پیدل گزرگاہ کا اشارہ کام نہیں کرتا","the pedestrian crossing signal is not working"]},
+ {id:"t-water-pressure",dept:"kwsc",phrase:["pani ka pressure bilkul kam hai","پانی کا پریشر بہت کم ہے","water pressure has fallen very low"]},
+ {id:"t-water-valve",dept:"kwsc",phrase:["water valve jam ho gaya hai","پانی کا والو جام ہو گیا ہے","the municipal water distribution valve is jammed"]},
+ {id:"t-water-connection",dept:"kwsc",phrase:["municipal water connection band kar diya","پانی کا بلدیاتی کنکشن بند کر دیا گیا ہے","the municipal water connection was cut off"]},
+ {id:"t-gas-odor",dept:"ssgc",phrase:["gas ki tez boo meter ke paas aa rahi hai","گیس کے میٹر کے پاس گیس کی بو آ رہی ہے","a strong natural gas smell is coming from the meter"]},
+ {id:"t-gas-flame",dept:"ssgc",phrase:["gas chulhay ki lau bar bar bujh jati hai","گیس چولہے کی لو بار بار بجھ جاتی ہے","the gas burner flame keeps going out"]},
+ {id:"t-gas-service-pipe",dept:"ssgc",phrase:["gas service pipe zang se phat gaya","گیس کا سروس پائپ زنگ سے پھٹ گیا ہے","the corroded gas service pipe has ruptured"]},
+ {id:"t-waste-bulk",dept:"sswmb",phrase:["purana furniture aur raddi nahi uthayi gayi","پرانا فرنیچر اور ردی نہیں اٹھائی گئی","bulky refuse has not been collected"]},
+ {id:"t-waste-litter",dept:"sswmb",phrase:["plastic wrappers aur litter jama hai","پلاسٹک اور گندگی جمع ہے","plastic litter has accumulated"]},
+ {id:"t-waste-truck-spill",dept:"sswmb",phrase:["kachray ki gaari se kachra gir raha hai","کوڑا گاڑی سے کچرا گر رہا ہے","a refuse truck is spilling waste"]},
+ {id:"t-building-balcony",dept:"sbca",phrase:["imarat ka balcony slab toot raha hai","عمارت کی بالکونی کا سلیب ٹوٹ رہا ہے","the building balcony slab is failing"]},
+ {id:"t-building-excavation",dept:"sbca",phrase:["building ki khudai se bunyad unsafe hai","تعمیر کی کھدائی سے بنیاد غیر محفوظ ہے","building excavation is undermining the foundations"]},
+ {id:"t-building-roof",dept:"sbca",phrase:["imarat ki chhat ka hissa dhans gaya hai","عمارت کی چھت کا حصہ دھنس گیا ہے","part of the structural roof slab has subsided"]},
  {id:"t-power-feed",dept:"kelectric",phrase:["feeder trip kar raha hai","فیڈر بار بار ٹرپ ہو رہا ہے","the electricity feeder keeps tripping"]},
  {id:"t-power-wire",dept:"kelectric",phrase:["bijli ki taar toot kar latak rahi hai","بجلی کی تار ٹوٹ کر لٹک رہی ہے","an electrical cable is hanging loose"]},
  {id:"t-power-voltage",dept:"kelectric",phrase:["voltage bohat kam hai","وولٹیج بہت کم ہے","the voltage is abnormally low"]},
@@ -58,7 +76,7 @@ export function buildTraining(partition:"train"|"calibration",n:number,seed:numb
  const pick=<T,>(xs:readonly T[])=>xs[Math.floor(random()*xs.length)];
  const buckets=["single","dual","negated","resolved","context","causal","causal_independent","mandatory_review"];
  const languages=["roman_urdu","urdu","english"] as const;
- const sep=[". Alag se ","۔ اس کے علاوہ ",". Separately, "];
+ const sep=[[". Alag se ","; Doosri taraf ",". Is ke ilawa ",". Ek aur masla: "],["۔ اس کے علاوہ ","۔ الگ سے ","۔ دوسرا مسئلہ "],[". Separately, ","; Independently, ",". Another problem is ",". In addition, "]];
  const pre=[["Janab, ","Bhai, ","Please, ",""],["جناب، ","براہ کرم، ","",""],["Please, ","For attention: ","I am reporting this: ",""]];
  const duration=[["din se","haftay se"],["دن سے","ہفتے سے"],["days","weeks"]];
  let attempts=0;
@@ -83,7 +101,9 @@ export function buildTraining(partition:"train"|"calibration",n:number,seed:numb
   // Timing metadata and harmless style variations make exact text unique;
   // they do not claim to introduce independent semantic families.
   u[0].text=pick(pre[li])+Math.floor(random()*45+1)+" "+pick(duration[li])+" "+u[0].text;
-  for(let j=0;j<u.length-1;j++)u[j].text+=sep[li].trimEnd();
+  if(partition==="train"&&li===0&&random()<.45)for(const unit of u){unit.text=unit.text.replace(/\bnahi\b/gi,"nhi").replace(/\bhai\b/gi,"hy").replace(/\brahi\b/gi,"rhi").replace(/\braha\b/gi,"rha");}
+  if(partition==="train"&&random()<.35){const filler=[["Pehlay bhi office ko bataya tha. Koi jawab nahi mila. ","Bachay pareshan hain. Roz ka kaam mushkil hai. "],["پہلے بھی دفتر کو بتایا تھا۔ کوئی جواب نہیں ملا۔ ","بچے پریشان ہیں۔ روز کا کام مشکل ہے۔ "],["We reported this earlier and have received no response. ","Daily routines have become difficult and the household is frustrated. "]];u[0].text=pick(filler[li])+u[0].text;}
+  for(let j=0;j<u.length-1;j++)u[j].text+=pick(sep[li]).trimEnd();
   u[u.length-1].text+=".";
   const text=u.map(x=>x.text).join(" "),key=canonicalKey(text);
   if(seen.has(key))continue;seen.add(key);
