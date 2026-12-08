@@ -1,0 +1,802 @@
+[
+  {
+    "bucket": "single",
+    "expected": [
+      "kelectric"
+    ],
+    "text": "light ni arhi"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "kelectric"
+    ],
+    "text": "light nhi aarahi"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "kelectric"
+    ],
+    "text": "kal raat se bijli ghayab hai"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "kelectric"
+    ],
+    "text": "phase bar bar trip ho raha hai"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "kelectric"
+    ],
+    "text": "transformer se dhuan nikal raha hai"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "kelectric"
+    ],
+    "text": "voltage itna kam hai fan nahi ghoomta"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "kelectric"
+    ],
+    "text": "hamari side pe current nai ata"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "kelectric"
+    ],
+    "text": "ہمارے علاقے میں بجلی بند ہے"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "kelectric"
+    ],
+    "text": "The whole block has lost electrical power."
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "kmc"
+    ],
+    "text": "yar yahan hamari gali sari tuti howi ha pichle 2 saal se isko theek karen please"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "kmc"
+    ],
+    "text": "main road pe gehre khadde par gaye hain"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "kmc"
+    ],
+    "text": "footpath ki sari tiles ukhar gayi"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "kmc"
+    ],
+    "text": "street lamp teen din se off hai"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "kmc"
+    ],
+    "text": "pul ki railing toot gayi hai"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "kmc"
+    ],
+    "text": "barish wala nala band para hai"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "kmc"
+    ],
+    "text": "sarak dhans chuki he"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "kmc"
+    ],
+    "text": "گلی کی سڑک ٹوٹ گئی ہے"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "kmc"
+    ],
+    "text": "The pedestrian crossing is damaged."
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "kwsc"
+    ],
+    "text": "panni ni arha"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "kwsc"
+    ],
+    "text": "nalke mein sewer ka ganda pani aa raha"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "kwsc"
+    ],
+    "text": "gutter ubal raha he"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "kwsc"
+    ],
+    "text": "public water main phat gayi"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "kwsc"
+    ],
+    "text": "tanki tak supply ka pressure zero hai"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "kwsc"
+    ],
+    "text": "manhole ka cover gayab hai"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "kwsc"
+    ],
+    "text": "pni me mitti aa rhi hy"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "kwsc"
+    ],
+    "text": "پینے کا پانی نہیں آ رہا"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "kwsc"
+    ],
+    "text": "The public water pipe is leaking."
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "ssgc"
+    ],
+    "text": "chulha jalta hi nahi gas ka pressure zero hai"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "ssgc"
+    ],
+    "text": "meter se gas ki boo aa rahi"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "ssgc"
+    ],
+    "text": "gass ni ati subah se"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "ssgc"
+    ],
+    "text": "regulator se hiss awaz aa rahi gas leak hai"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "ssgc"
+    ],
+    "text": "sui gas ki supply band hai"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "ssgc"
+    ],
+    "text": "gas ka flame bohot halka ho gaya"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "ssgc"
+    ],
+    "text": "gas ki main pipe phat gayi"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "ssgc"
+    ],
+    "text": "گیس کی سپلائی بند ہے"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "ssgc"
+    ],
+    "text": "The gas service line is leaking."
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "sswmb"
+    ],
+    "text": "kachray ki gari haftay se ni ai"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "sswmb"
+    ],
+    "text": "public dustbin overflow kar raha hai"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "sswmb"
+    ],
+    "text": "safai wala kooda utha ke nahi gaya"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "sswmb"
+    ],
+    "text": "gali ke kone me murda janwar para hai"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "sswmb"
+    ],
+    "text": "roadside garbage ka dher laga hai"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "sswmb"
+    ],
+    "text": "kooda truck nahi aya"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "sswmb"
+    ],
+    "text": "market me waste bikhra hua hai"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "sswmb"
+    ],
+    "text": "کچرا اٹھانے والی گاڑی نہیں آئی"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "sswmb"
+    ],
+    "text": "The municipal garbage collection has stopped."
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "sbca"
+    ],
+    "text": "bina naqshay ke extra manzil bana rahe hain"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "sbca"
+    ],
+    "text": "building mein gehri darar par gayi hai"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "sbca"
+    ],
+    "text": "illegal construction raat ko chalti hai"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "sbca"
+    ],
+    "text": "approved plan se hat kar floor banaya"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "sbca"
+    ],
+    "text": "imarat ki deewar girne wali hai"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "sbca"
+    ],
+    "text": "bina permit basement khod rahe hain"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "sbca"
+    ],
+    "text": "makaan ka structure dangerous ho gaya"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "sbca"
+    ],
+    "text": "غیر قانونی تعمیر ہو رہی ہے"
+  },
+  {
+    "bucket": "single",
+    "expected": [
+      "sbca"
+    ],
+    "text": "An unauthorized extra floor is being constructed."
+  },
+  {
+    "bucket": "dual",
+    "expected": [
+      "kelectric",
+      "kmc"
+    ],
+    "text": "bijli kal se band hai aur hamari road pe gaddhe bhi hain"
+  },
+  {
+    "bucket": "dual",
+    "expected": [
+      "kelectric",
+      "kwsc"
+    ],
+    "text": "light nahi aa rahi. public pani ki supply bhi alag se band hai"
+  },
+  {
+    "bucket": "dual",
+    "expected": [
+      "kelectric",
+      "ssgc"
+    ],
+    "text": "transformer kharab hai aur gas ka regulator leak kar raha hai"
+  },
+  {
+    "bucket": "dual",
+    "expected": [
+      "kelectric",
+      "sswmb"
+    ],
+    "text": "feeder trip ho raha hai plus garbage truck nahi aya"
+  },
+  {
+    "bucket": "dual",
+    "expected": [
+      "kelectric",
+      "sbca"
+    ],
+    "text": "pole ki taar spark kar rahi; doosri building mein illegal floor ban raha"
+  },
+  {
+    "bucket": "dual",
+    "expected": [
+      "kmc",
+      "kwsc"
+    ],
+    "text": "footpath toot gaya aur gali ke dusre end par public pipe phati hai"
+  },
+  {
+    "bucket": "dual",
+    "expected": [
+      "kmc",
+      "ssgc"
+    ],
+    "text": "road pe potholes hain aur alag gas line leak kar rahi"
+  },
+  {
+    "bucket": "dual",
+    "expected": [
+      "kmc",
+      "sswmb"
+    ],
+    "text": "sarak dhansi hui hai, doosra masla kachra nahi uth raha"
+  },
+  {
+    "bucket": "dual",
+    "expected": [
+      "kmc",
+      "sbca"
+    ],
+    "text": "street lamp band hai aur market mein bina permit imarat bana rahe"
+  },
+  {
+    "bucket": "dual",
+    "expected": [
+      "kwsc",
+      "ssgc"
+    ],
+    "text": "gutter ubal raha hai aur chulhe tak gas nahi pohanchti"
+  },
+  {
+    "bucket": "dual",
+    "expected": [
+      "kwsc",
+      "sswmb"
+    ],
+    "text": "pani main leak hai aur dustbin bhi overflow hai"
+  },
+  {
+    "bucket": "dual",
+    "expected": [
+      "kwsc",
+      "sbca"
+    ],
+    "text": "sewer line block hai, alag se baghair approval basement ban rahi"
+  },
+  {
+    "bucket": "dual",
+    "expected": [
+      "ssgc",
+      "sswmb"
+    ],
+    "text": "gas supply khatam hai aur kooda truck nahi aa raha"
+  },
+  {
+    "bucket": "dual",
+    "expected": [
+      "sbca",
+      "ssgc"
+    ],
+    "text": "gas regulator se leakage hai aur saamne illegal extra manzil ban rahi"
+  },
+  {
+    "bucket": "dual",
+    "expected": [
+      "sbca",
+      "sswmb"
+    ],
+    "text": "market ka kachra nahi uth raha aur building bina permit ban rahi"
+  },
+  {
+    "bucket": "dual",
+    "expected": [
+      "kelectric",
+      "kmc"
+    ],
+    "text": "yar batti gyi hoi ha ghar ki, doosra hamari gali tuti pari ha"
+  },
+  {
+    "bucket": "dual",
+    "expected": [
+      "kwsc",
+      "ssgc"
+    ],
+    "text": "panni ni arha or gas b ni ati dono alag maslay hain"
+  },
+  {
+    "bucket": "dual",
+    "expected": [
+      "kmc",
+      "sswmb"
+    ],
+    "text": "Our pavement is crumbling; also the refuse has not been collected."
+  },
+  {
+    "bucket": "dual",
+    "expected": [
+      "kelectric",
+      "kwsc"
+    ],
+    "text": "بجلی بند ہے اور پانی کی سرکاری لائن بھی پھٹ گئی ہے"
+  },
+  {
+    "bucket": "dual",
+    "expected": [
+      "sbca",
+      "ssgc"
+    ],
+    "text": "The gas main leaks and an unapproved rooftop extension is being built."
+  },
+  {
+    "bucket": "causal",
+    "expected": [
+      "kelectric"
+    ],
+    "text": "bijli band hone ki wajah se meri ghar ki pani ki motor nahi chalti"
+  },
+  {
+    "bucket": "causal",
+    "expected": [
+      "kelectric"
+    ],
+    "text": "mera naam [NAME REDACTED] ha or me karachi me [PRIVATE ADDRESS REDACTED] rehta hu mere ghar me kal raat se panni ni arha kuky kal se light ni arhi sary kaam adhury hain ghar me kachra bohot hogya ha pani na hone ki wajah se"
+  },
+  {
+    "bucket": "causal",
+    "expected": [
+      "kwsc"
+    ],
+    "text": "public pipe phatne ki wajah se sarak pe pani khara hai road kharab nahi"
+  },
+  {
+    "bucket": "causal",
+    "expected": [
+      "ssgc"
+    ],
+    "text": "gas pressure zero hone se chai bhi nahi ban rahi"
+  },
+  {
+    "bucket": "causal",
+    "expected": [
+      "sswmb"
+    ],
+    "text": "kachra nahi uthne se badboo aur machar aa gaye"
+  },
+  {
+    "bucket": "causal",
+    "expected": [
+      "kmc"
+    ],
+    "text": "sarak ke gaddhe ki wajah se traffic jam hai"
+  },
+  {
+    "bucket": "causal",
+    "expected": [
+      "sbca"
+    ],
+    "text": "illegal construction se paidal rasta block hai, footpath theek hai"
+  },
+  {
+    "bucket": "causal",
+    "expected": [
+      "kelectric"
+    ],
+    "text": "Power failure means our private water pump has stopped."
+  },
+  {
+    "bucket": "causal_independent",
+    "expected": [
+      "kelectric",
+      "sswmb"
+    ],
+    "text": "bijli band hai is se ghar ki motor band hai. alag se public kachra bhi nahi uth raha"
+  },
+  {
+    "bucket": "causal_independent",
+    "expected": [
+      "kmc",
+      "kwsc"
+    ],
+    "text": "water main phatne se pani sadak par hai lekin alag footpath bhi toot gaya hai"
+  },
+  {
+    "bucket": "causal_independent",
+    "expected": [
+      "kelectric",
+      "ssgc"
+    ],
+    "text": "gas leak se badbu hai aur doosri taraf feeder trip karta hai"
+  },
+  {
+    "bucket": "causal_independent",
+    "expected": [
+      "kwsc",
+      "sswmb"
+    ],
+    "text": "garbage nahi uthne se badboo hai, independently sewer main overflow hai"
+  },
+  {
+    "bucket": "causal_independent",
+    "expected": [
+      "kmc",
+      "sbca"
+    ],
+    "text": "sarak ke gaddhe se traffic jam hai, doosre block mein illegal construction hai"
+  },
+  {
+    "bucket": "causal_independent",
+    "expected": [
+      "sbca",
+      "ssgc"
+    ],
+    "text": "illegal building se rasta tang hai aur alag gas ki main leak hai"
+  },
+  {
+    "bucket": "negated",
+    "expected": [
+      "kelectric"
+    ],
+    "text": "gas ka koi masla nahi sirf light nahi aa rahi"
+  },
+  {
+    "bucket": "negated",
+    "expected": [
+      "kmc"
+    ],
+    "text": "pani bilkul theek hai lekin gali toot gayi"
+  },
+  {
+    "bucket": "negated",
+    "expected": [
+      "kwsc"
+    ],
+    "text": "road kharab nahi asal mein gutter band hai"
+  },
+  {
+    "bucket": "negated",
+    "expected": [
+      "ssgc"
+    ],
+    "text": "bijli ka issue nahi gas ki supply band hai"
+  },
+  {
+    "bucket": "negated",
+    "expected": [
+      "sswmb"
+    ],
+    "text": "construction illegal nahi hai, kachra nahi uth raha"
+  },
+  {
+    "bucket": "negated",
+    "expected": [
+      "sbca"
+    ],
+    "text": "kachra ka koi masla nahi bina permit building ban rahi"
+  },
+  {
+    "bucket": "negated",
+    "expected": [
+      "kelectric"
+    ],
+    "text": "pani nahi balkay bijli ki supply ka masla hai"
+  },
+  {
+    "bucket": "negated",
+    "expected": [
+      "kwsc"
+    ],
+    "text": "gas leak nahi hai, water main leak kar rahi hai"
+  },
+  {
+    "bucket": "resolved",
+    "expected": [
+      "kelectric"
+    ],
+    "text": "gutter kal theek ho gaya ab feeder trip ho raha hai"
+  },
+  {
+    "bucket": "resolved",
+    "expected": [
+      "kmc"
+    ],
+    "text": "bijli aa gayi hai lekin road abhi tooti hai"
+  },
+  {
+    "bucket": "resolved",
+    "expected": [
+      "kwsc"
+    ],
+    "text": "kachra uth chuka hai magar water pipe abhi leak hai"
+  },
+  {
+    "bucket": "resolved",
+    "expected": [
+      "ssgc"
+    ],
+    "text": "road repair ho gayi gas regulator abhi leak hai"
+  },
+  {
+    "bucket": "resolved",
+    "expected": [
+      "sswmb"
+    ],
+    "text": "gas ka masla hal ho gaya abhi kachra para hai"
+  },
+  {
+    "bucket": "resolved",
+    "expected": [
+      "sbca"
+    ],
+    "text": "pani ki supply restore ho gayi lekin illegal construction jari hai"
+  },
+  {
+    "bucket": "mandatory_review",
+    "expected": [],
+    "text": "kal se band hai"
+  },
+  {
+    "bucket": "mandatory_review",
+    "expected": [],
+    "text": "please kuch karo"
+  },
+  {
+    "bucket": "mandatory_review",
+    "expected": [],
+    "text": "mera padosi mujhe galiyan deta hai"
+  },
+  {
+    "bucket": "mandatory_review",
+    "expected": [],
+    "text": "meri personal salary nahi mili"
+  },
+  {
+    "bucket": "mandatory_review",
+    "expected": [],
+    "text": "gas light pani teeno band hain"
+  },
+  {
+    "bucket": "mandatory_review",
+    "expected": [],
+    "text": "public road toot gayi, gas leak hai aur gutter ubal raha hai"
+  },
+  {
+    "bucket": "mandatory_review",
+    "expected": [],
+    "text": "pata nahi gas ka masla hai ya bijli ka"
+  },
+  {
+    "bucket": "mandatory_review",
+    "expected": [],
+    "text": "mera internet slow hai"
+  },
+  {
+    "bucket": "mandatory_review",
+    "expected": [],
+    "text": "bijli ka masla tha ab theek hai"
+  },
+  {
+    "bucket": "mandatory_review",
+    "expected": [],
+    "text": "road aur pani dono bilkul theek hain"
+  },
+  {
+    "bucket": "mandatory_review",
+    "expected": [],
+    "text": "the electricity and gas and water supply are all out"
+  },
+  {
+    "bucket": "mandatory_review",
+    "expected": [],
+    "text": "k electric office ke paas milna hai"
+  }
+]
