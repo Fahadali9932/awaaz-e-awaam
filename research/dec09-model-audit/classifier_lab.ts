@@ -23,7 +23,7 @@ export function classify(text:string,mode:Mode) {
  if(hold||labels.length===0||labels.length>2||labels.some(x=>!Object.hasOwn(names,x)))return {review:true,departments:[],display:"Under review"};
  return {review:false,departments:labels,display:labels.map(x=>names[x]).join(" + ")};
 }
-if(typeof document!=="undefined"){
+if(typeof document!=="undefined" && document.querySelector("#model-note")){
  const form=document.querySelector("form")!,input=document.querySelector("textarea")!,mode=document.querySelector("select")!,result=document.querySelector("#result")!,detail=document.querySelector("#model-note")!;
  mode.addEventListener("change",()=>{result.textContent="—";result.className="empty";detail.textContent=mode.value==="baseline"?"Archived combined routing logic; not a live submission.":"Experimental repaired V6; not approved for production.";});
  form.addEventListener("submit",event=>{event.preventDefault();try{const d=classify(input.value,mode.value as Mode);result.textContent=d.display;result.className=d.review?"review":"routed";}catch(e){result.textContent=e instanceof Error?e.message:"Classifier unavailable";result.className="error";}});
