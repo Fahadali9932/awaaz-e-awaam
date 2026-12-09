@@ -1,0 +1,53 @@
+name: Run009 frozen diagnostic
+on:
+  push:
+    branches: [research/scar-browser]
+    paths: ['.github/workflows/run009-diagnostic.yml']
+permissions:
+  contents: read
+jobs:
+  diagnostic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Inspect immutable archived Run009
+        run: |
+          cd research/scar
+          node --experimental-strip-types --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import crypto from 'node:crypto';
+          import {assessComplaintDraft, normalizeRomanUrduText, segmentSpansWithOffsets, domainEvidenceText} from './comparison/archive/supabase/functions/_shared/v11-engine.ts';
+          import {evaluatePolicy} from './comparison/archive/tools/ai_factory/run007/run010-policy.mjs';
+          import {applyV30_1RoutingGuard} from './comparison/archive/tools/ai_factory/run007/v30_1-routing-guard.ts';
+          const bytes=fs.readFileSync('lab/models/run009.json'), m=JSON.parse(bytes);
+          console.log('RUN009_METADATA '+JSON.stringify({version:m.version,architecture:m.architecture,checksum:m.sha256_checksum,fileSha256:crypto.createHash('sha256').update(bytes).digest('hex'),thresholds:m.thresholds,keys:Object.keys(m),departments:m.departments}));
+          const cases=[
+          ['road-short','humare ghar ke samne wali road toti hoi hi','kmc'],
+          ['road-rain','humare ghar ke samne wali road toti hoi hi brish ka pani sara jama howa va hai guzarne tak mein mushkil hoti hai','kmc'],
+          ['road-rain-normalized','humare ghar ke samne wali road toot hui hai barish ka pani jama hai','kmc'],
+          ['road-sewer-control','road toot gayi hai aur sewer line bhi choke hai','kmc+kwsc'],
+          ['gas-negative','light nhi aarahi na hi gas aarahi hai','kelectric+ssgc'],
+          ['gas-explicit','light nahi aa rahi aur gas nahi aa rahi hai','kelectric+ssgc'],
+          ['gas-positive-control','light nahi aa rahi magar gas aa rahi hai','kelectric'],
+          ['water-implicit','Meri walida ki tabiyat theek nahi rehti aur ghar mein chotay bachay bhi hain. Hum roz subah jaldi uth kar baltian aur bartan tayar rakhte hain lekin nal kholne par kuch dair hawa nikalti hai aur uske baad bilkul khamoshi ho jati hai. Hamare parosiyon ka bhi yahi haal hai. Ghar ki tanki aur motor dono check karwa chukay hain un mein koi kharabi nahi nikli. Ab roz bahar se pani khareedna hamare bas ki baat nahi rahi.','kwsc'],
+          ['water-explicit','nal se pani nahi aa raha hamare parosiyon ke ghar bhi pani nahi aa raha','kwsc'],
+          ['water-quality','Pehle hamare ghar ke nal se bilkul saaf pani nikalta tha lekin ab jab bhi supply ka waqt hota hai shuru mein peelay rang ka pani aata hai aur kuch dair baad us mein ajeeb si boo mehsoos hoti hai. Humne apni tanki bhi saaf karwai aur ghar ki andar wali pipe bhi check karwai magar koi farq nahi para. Samne walay teen gharon mein bhi yahi shikayat hai. Humein shak hai ke supply mein kahin gandagi mil rahi hai. Pani ka sample le kar asal masla maloom karen.','kwsc'],
+          ['water-quality-simple','nal se peelay rang ka badboo wala pani aa raha hai','kwsc'],
+          ['resolved','kal gas band thi ab aa rahi hai','review'],
+          ['causal','light nahi aa rahi jis ki wajah se ghar mein pani nahi aa raha','kelectric'],
+          ['three','light nhi aarahi na hi gas aarahi hai or road bhi tooti hoi hia','review'],
+          ['invalid','hi','review'],
+          ['meter','meter kharab hai','review']
+          ];
+          for(const [id,t,expected] of cases){
+            const u=assessComplaintDraft(t,m), p=u.prediction, r=evaluatePolicy(t,m,{}), g=applyV30_1RoutingGuard(t,r.predicted), n=normalizeRomanUrduText(t);
+            const route=r.review?'review':r.predicted.slice().sort().join('+');
+            console.log('RUN009_TRACE '+JSON.stringify({id,expected,route,normalized:n,spans:segmentSpansWithOffsets(t).map(x=>x[2]),state:u.state,question:u.question?.id,raw:p?.rawProbabilities,ml:p?.mlSelectedDepartments,clauses:p?.clauseSelectedDepartments,rules:p?.ruleSelectedDepartments,suppressed:p?.suppressedDepartments,reviewReason:p?.reviewReason,guard:g.reason,candidates:p?.issueCandidates?.map(c=>({department:c.department,span:c.span_text,type:c.mention_type,defect:c.defect_evidence,reasons:c.reason_codes})),notes:p?.notes}));
+          }
+          NODE
