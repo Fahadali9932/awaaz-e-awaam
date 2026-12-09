@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import {evaluatePolicy as oldPolicy} from './baseline/tools/ai_factory/run007/run010-policy.mjs';
 import {evaluatePolicy as newPolicy} from './archive/tools/ai_factory/run007/run010-policy.mjs';
+import {clausePolicy} from './run009_clause_policy.mjs';
 const dir=process.env.RUN009_ARCHIVE, out='run009-repair-output';
 const base=JSON.parse(fs.readFileSync(dir+'/regularized.json','utf8')),trained=JSON.parse(fs.readFileSync(out+'/retrained.json','utf8'));
 const read=p=>fs.readFileSync(p,'utf8').trim().split('\n').map(JSON.parse);
@@ -23,7 +24,7 @@ r('kachra gali mein jama hai','sswmb','control'),
 r('light nahi aa rahi jis ki wajah se ghar mein pani ki motor band hai','kelectric','causal')
 ];
 const suites={manual,stress:read(out+'/stress.jsonl'),historic:read(dir+'/historical.jsonl'),fresh:read(dir+'/fresh.jsonl'),safety:read(dir+'/safety.jsonl')};
-const variants=[['frozen',oldPolicy,base],['repair_only',newPolicy,base],['repair_retrained',newPolicy,trained]];
+const variants=[['frozen',oldPolicy,base],['repair_only',newPolicy,base],['repair_retrained',newPolicy,trained],['clause_retrained',clausePolicy,trained]];
 const key=ds=>[...new Set(ds)].sort().join('+');
 function run(rows,fn,m){
  const result={n:rows.length,correct:0,wrong:0,false_review:0,missed_review:0,single:{n:0,correct:0},dual:{n:0,correct:0},review:{n:0,correct:0},pairs:{},depts:{},categories:{}};
