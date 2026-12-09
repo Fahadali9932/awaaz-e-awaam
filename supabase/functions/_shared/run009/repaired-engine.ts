@@ -161,7 +161,7 @@ interface DomainLexicon {
 export const DOMAIN_EVIDENCE: Record<AgencyId, DomainLexicon> = {
   kmc: {
     assets: [
-      /\bsarak\b/i, /\bsadak\b/i, /\broad\b/i, /\bfootpath\b/i, /\bfoot\s*path\b/i,
+      /\bsarak\b/i, /\bsadak\b/i, /\broad\b/i, /\bgali\s+(?:(?:sari|saari|puri|poori|bhi|bilkul|bohot)\s+){0,4}(?:toot|kharab|dhans)\b/i, /\bfootpath\b/i, /\bfoot\s*path\b/i,
       /\bstreet\s*lights?\b/i, /\bbatti\b/i, /\bbattiyan\b/i, /\bchauraha\b/i,
       /\bchowk\b/i, /\bbridge\b/i, /\bpul\b/i, /\bunderpass\b/i, /\btiles\b/i,
       /\basphalt\b/i, /\bpavement\b/i, /\bnaali\b/i, /\bnaala\b/i, /\bnullah\b/i,
@@ -489,7 +489,7 @@ export function normalizeRomanUrduText(text: string): string {
   t = t.replace(/\b(pni|paney)\b/g, 'pani');
   t = t.replace(/\b(bjl|bijlee)\b/g, 'bijli');
   t = t.replace(/\b(srk|sark)\b/g, 'sarak');
-  t = t.replace(/\b(?:toti|tota)\b/g, 'toot').replace(/\b(?:brish|barsh)\b/g, 'barish');
+  t = t.replace(/\b(?:toti|tota|tuti|tuta|tute|tutay|toote)\b/g, 'toot').replace(/\b(?:brish|barsh)\b/g, 'barish');
   t = t.replace(/\b(?:howa|hua)\s+va\b/g, 'hua');
   // "na hi X aa raha" is a negative assertion, not normal supply.
   t = t.replace(/\bna\s+hi\s+(gas|bijli|light|pani)\s+(?:bhi\s+)?aa\s+(rah[ai])\b/g, 'aur $1 nahi aa $2');
@@ -809,7 +809,7 @@ export function analyzeComplaintRelationAware(
       const hasDeptAssetInClause = lex.assets.some((p) => p.test(sNorm));
 
       if (isDenialMatch || (isHistMatch && hasDeptAssetInClause)) {
-        const isHist = isHistMatch;
+        const isHist = isHistMatch || restored;
         candidates.push({
           span_id: `iss_${idx}_${dept}`,
           span_start: sStart,
@@ -993,7 +993,8 @@ export function analyzeComplaintRelationAware(
   // Full-text fallback
   if (actionableDepts.length === 0) {
     for (const [dept, lex] of Object.entries(DOMAIN_EVIDENCE) as Array<[AgencyId, DomainLexicon]>) {
-      if (negatedDepts.has(dept)) continue;
+      // A full-text fallback must not resurrect a fault already rejected by the span parser.
+      if (negatedDepts.has(dept) || candidates.some(c => c.department === dept && (c.negation_scope || c.is_historical_or_resolved))) continue;
       if (hasRecipientPreamble && recipientDept === dept) continue;
       if (isSpatialProximityOnly && dept === 'kelectric') continue;
       if (
@@ -2374,7 +2375,10 @@ export function ambiguousWaterPower(text: string, prediction: V11RelationAwareRe
   const independent = /\b(?:pani\s+ki\s+(?:pipe|pipeline|line)|water\s+(?:pipe|pipeline|main)|gutter|sewer|sewage|manhole)\b/i;
   const separate = /\b(?:alag\s+se|doosra\s+masla|doosri\s+gali\s+mein)\s+(?:pani|water)\b/i;
   const clearCause = /\b(?:bijli|light|power)\b[^.!?;]{0,90}\b(?:wajah\s+se|jis\s+se)\b[^.!?;]{0,60}\b(?:motor|pump)\b/i;
-  return !independent.test(normalized) && !separate.test(normalized) && !clearCause.test(normalized);
+  // A directed, affirmative causal edge already resolves the relation; retain the
+  // question for an independent network defect, mixed issue or unsupported causal claim.
+  const confirmedCause = prediction.edges.some(e => e.relation_type === 'CAUSES_CONTEXT_ONLY' && e.source_id === 'kelectric' && e.target_id === 'kwsc') && !prediction.departments.includes('kwsc');
+  return !independent.test(normalized) && !separate.test(normalized) && !clearCause.test(normalized) && !confirmedCause;
 }
 
 export function ambiguousLandmarkAsset(prediction: V11RelationAwareResult): DepartmentId | null {
