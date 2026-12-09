@@ -1,0 +1,4 @@
+# Run009 staged production candidate
+Source: research/scar-browser at e340f3711dfbaffbb8ec770efbad7bb9fa25a576. Original model, engine and policy blobs copied unchanged. Model file SHA-256: de0cd9ac21c80ed298a494848a9eb519a32d9a506338e33d6a4ef9dafac1ca0b.
+The server flag COMPLAINT_CLASSIFIER=run009 is a staging-only opt-in; unset preserves the incumbent classifier. Do not enable in production before known regressions, independent benchmark, client/server clarification parity, application tests and edge deployment smoke checks pass. No new external inference services, no changes to storage, privacy, auth or location validation. Rollback: remove flag and redeploy previous verified bundle if necessary. Current frontend still uses incumbent preview; not release-ready.
+Known research evidence: runs 48305272650 and 48313774665. Passing execution alone is not acceptance. Repaired/retrained variants are not the frozen Run009 model.
