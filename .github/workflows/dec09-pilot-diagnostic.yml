@@ -1,0 +1,53 @@
+name: Dec09 neural checkpoint diagnostics
+on:
+  push:
+    branches: [research/dec09-model-audit]
+    paths: ['.github/workflows/dec09-pilot-diagnostic.yml','research/dec09-model-audit/raw_pilot_diagnostic.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  diagnostic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: full-encoder-pilot-evidence
+          run-id: '48266452059'
+          path: ${{ runner.temp }}/pilot
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: independent-challenge3000-evidence
+          run-id: '47654353500'
+          path: ${{ runner.temp }}/challenge
+          github-token: ${{ github.token }}
+      - name: Dependencies
+        run: |
+          python -m pip install numpy==1.26.4 transformers==4.48.3 huggingface-hub==0.28.1 safetensors==0.5.0 sentencepiece==0.2.0 protobuf==5.29.3
+          python -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+      - name: Verify raw ranking and serving parity
+        run: python research/dec09-model-audit/raw_pilot_diagnostic.py
+      - name: Package local neural test lab
+        run: |
+          mkdir neural-lab
+          cp -r "$RUNNER_TEMP/pilot" neural-lab/checkpoint
+          cp research/dec09-model-audit/pilot_lab.py neural-lab/
+          cp raw-diagnostic.json neural-lab/
+          printf '%s\n' '@echo off' 'cd /d "%~dp0"' 'python pilot_lab.py checkpoint' 'pause' > neural-lab/START.bat
+          printf '%s\n' 'Install Python 3.11 and the pinned packages: python -m pip install numpy==1.26.4 transformers==4.48.3 huggingface-hub==0.28.1 safetensors==0.5.0 sentencepiece==0.2.0 protobuf==5.29.3' 'python -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu' 'Run START.bat, then open http://127.0.0.1:8766. Experimental neural model only; no production routing.' > neural-lab/README.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: neural-test-lab
+          path: neural-lab
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raw-prediction-diagnostic
+          path: raw-diagnostic.json
