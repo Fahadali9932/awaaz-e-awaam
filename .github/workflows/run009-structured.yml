@@ -1,0 +1,70 @@
+name: Run009 structured multi-task supervision
+on:
+  push:
+    branches: [research/run009-repair]
+    paths: ['.github/workflows/run009-structured.yml','research/scar/comparison/run009_structured_learning.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  learn:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          name: v56-pilot-data
+          run-id: '47877763377'
+          path: ${{ runner.temp }}/annotated
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: run010-research-only
+          run-id: '47624851233'
+          path: ${{ runner.temp }}/archived
+          github-token: ${{ github.token }}
+      - run: python -m pip install numpy==1.26.4 scipy==1.13.1 scikit-learn==1.5.2 joblib==1.4.2
+      - name: Audit and train shared structured learner
+        env:
+          ANNOTATED_DATA: ${{ runner.temp }}/annotated
+        run: python research/scar/comparison/run009_structured_learning.py
+      - name: Compare original Run009 on same development corpus
+        run: |
+          node --experimental-strip-types --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import {evaluatePolicy} from './research/scar/comparison/archive/tools/ai_factory/run007/run010-policy.mjs';
+          const root=process.env.RUNNER_TEMP;
+          // Recover frozen engine separately in next experiment if needed;
+          // this comparator uses original weights with the current repaired engine.
+          const model=JSON.parse(fs.readFileSync(root+'/archived/regularized.json','utf8'));
+          const rows=fs.readFileSync(root+'/annotated/fresh_synthetic.jsonl','utf8').trim().split('\n').map(JSON.parse);
+          const m={single:{n:0,correct:0,wrong:0,false_review:0},boundary:{n:0,correct:0,missed_review:0},departments:{}};
+          for(const r of rows){
+            const review=r.review||r.expected.length!==1;
+            const p=evaluatePolicy(r.text,model,{});
+            const route=p.review||p.predicted.length!==1?'review':p.predicted[0];
+            if(review){m.boundary.n++;m.boundary.correct+=+(route==='review');m.boundary.missed_review+=+(route!=='review');}
+            else{const d=r.expected[0],c=m.departments[d]??={n:0,correct:0};c.n++;m.single.n++;const ok=route===d;c.correct+=+ok;m.single.correct+=+ok;if(!ok)m.single[route==='review'?'false_review':'wrong']++;}
+          }
+          fs.writeFileSync('structured-results/run009-comparator.json',JSON.stringify(m,null,2));console.log('STRUCTURED_RUN009 '+JSON.stringify(m));
+          NODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: run009-structured-evidence
+          path: structured-results/
+          retention-days: 14
