@@ -1,0 +1,61 @@
+name: Run009 single-department verification
+on:
+  push:
+    branches: [research/run009-repair]
+    paths: ['.github/workflows/run009-single-focus.yml','research/scar/comparison/run009_single_focus.mjs']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          name: run009-repair-evidence
+          run-id: '48307652659'
+          path: ${{ runner.temp }}/repaired
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: run010-research-only
+          run-id: '47624851233'
+          path: ${{ runner.temp }}/historic
+          github-token: ${{ github.token }}
+      - name: Single and safety comparisons using existing trained weights
+        run: |
+          cd research/scar/comparison
+          node --experimental-strip-types --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import {clausePolicy} from './run009_clause_policy.mjs';
+          import {singleFocus} from './run009_single_focus.mjs';
+          const root=process.env.RUNNER_TEMP;
+          const model=JSON.parse(fs.readFileSync(root+'/repaired/retrained.json','utf8'));
+          const read=p=>fs.readFileSync(root+'/'+p,'utf8').trim().split('\n').map(JSON.parse);
+          const suites={stress:read('repaired/stress.jsonl'),historic:read('historic/historical.jsonl'),fresh:read('historic/fresh.jsonl'),safety:read('historic/safety.jsonl')};
+          const report={};
+          for(const [name,rows] of Object.entries(suites)){
+            const metrics={};let changed=0;
+            for(const row of rows){
+              const review=row.needs_review||!row.expected.length||row.expected.length>2;
+              const bucket=review?'review':row.expected.length===1?'single':'dual';
+              if(bucket==='dual')continue;
+              const a=clausePolicy(row.text,model),b=singleFocus(row.text,model);
+              const key=p=>p.review?'review':p.predicted.slice().sort().join('+');
+              const expected=review?'review':row.expected.slice().sort().join('+');
+              if(key(a)!==key(b))changed++;
+              for(const k of [bucket,bucket+':'+(row.category??'other'),...(bucket==='single'?[bucket+':'+expected]:[])]){
+                const x=metrics[k]??={n:0,baseline:0,focused:0,wrong:0,unnecessaryReview:0,missedReview:0};x.n++;x.baseline+=+(key(a)===expected);x.focused+=+(key(b)===expected);
+                if(key(b)!==expected){if(review)x.missedReview++;else if(b.review)x.unnecessaryReview++;else x.wrong++;}
+              }
+            }
+            report[name]={changed,metrics};console.log('SINGLE_FOCUS '+JSON.stringify({name,changed,metrics}));
+          }
+          NODE
