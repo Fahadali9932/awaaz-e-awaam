@@ -1,24 +1,19 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
-import model from "./v11_model.json" with { type: "json" };
 import {
-  assessComplaintDraft,
-  resolveComplaintClarification,
   checkHazard,
-  type V11ModelArtifact,
   type ClarificationAnswer,
   type DepartmentId,
   type V11RelationAwareResult,
   type UnderstandingResult,
-} from "../_shared/v11-engine.ts";
-import { assessRun009 } from "../_shared/run009/adapter.ts";
+} from "../_shared/run009/repaired-engine.ts";
 import { assessRun009Repaired } from "../_shared/run009/repaired-adapter.ts";
 import { processComplaintPrivacy } from "./privacy-engine.ts";
 import { validateDepartmentCoverageServer, validateSindhCoordinatesServer } from "../_shared/sindh-geo.ts";
 
-const classifier = model as unknown as V11ModelArtifact;
-// Repaired Run009 is the approved deployment target. Explicit rollback only.
-const classifierMode = Deno.env.get("COMPLAINT_CLASSIFIER") === "incumbent" ? "incumbent" : Deno.env.get("COMPLAINT_CLASSIFIER") === "run009-frozen" ? "run009-frozen" : "run009-repaired";
+// Ship one verified model per runtime bundle; the frozen and incumbent artifacts
+// remain in GitHub for reproducible rollback by redeployment.
+const classifierMode = "run009-repaired";
 // A 200-word complaint does not justify unbounded request bodies. This also
 // caps optional clarification answers and all other caller-controlled fields.
 const MAX_REQUEST_BYTES = 16 * 1024;
@@ -33,9 +28,7 @@ function json(body: unknown, status = 200) {
 }
 
 function assessSelectedClassifier(text: string, answer?: ClarificationAnswer): UnderstandingResult {
-  if (classifierMode === "run009-repaired") return assessRun009Repaired(text, answer);
-  if (classifierMode === "run009-frozen") return assessRun009(text, answer);
-  return answer ? resolveComplaintClarification(text, answer, classifier) : assessComplaintDraft(text, classifier);
+  return assessRun009Repaired(text, answer);
 }
 
 function generateClaimCode(): string {
