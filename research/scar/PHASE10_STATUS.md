@@ -26,3 +26,8 @@ Phase 10 acceptance is blocked. Do not begin Phase 11 or deploy. Next work: insp
 
 ## Clause experiment result (48294237440)
 39,426 annotated training spans (6,600 active department spans; 32,826 none). On 600 eligible fresh-development rows: raw 467/600, exploratory correct 197/600, wrong 16, false review 387; 144/900 boundary false accepts. Calibration gate failed (225/600 correct, 5 wrong single routes, 49/900 false accepts). Oracle diagnostic using gold active spans found 119/600 supported by the hand parser versus 109/600 full text, so perfect span isolation alone does not resolve the recognition gap. Gold spans are diagnosis only and never used as test-time prediction inputs. No model promotion or Phase 11 access.
+
+## Token contextual learner (48295011189)
+Completed at commit ae8f4b2c25d80ade3c46c77571b086f923d68fd0. From-scratch hashed token features and SGD logistic loss; 347,475 tokens (72,410 active departmental labels and 275,065 none). Token-only raw 504/600; document-only raw 490/600. Exploratory policy selected on calibration: 407/600 correct fresh-development, 40 wrong, 153 false reviews; 113/900 boundary false accepts. Calibration zero-error policy had 115/600 correct on calibration but on fresh development 123 correct, 1 wrong and 12 boundary false accepts. Strict gate false. Token learner is research-only and does not implement all hard semantic safety gates. No deployment, no independent benchmark access.
+
+Train-only annotation-derived dataset refinement run 48295332622 launched at 9a9c363bbfeaa07200aa45409e2e9b533d6058bc. No acceptance decision until actual result is recorded.
