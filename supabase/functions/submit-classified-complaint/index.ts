@@ -13,6 +13,7 @@ import {
   type UnderstandingResult,
 } from "../_shared/v11-engine.ts";
 import { assessRun009 } from "../_shared/run009/adapter.ts";
+import { assessRun009Repaired } from "../_shared/run009/repaired-adapter.ts";
 import { processComplaintPrivacy } from "./privacy-engine.ts";
 import { validateDepartmentCoverageServer, validateSindhCoordinatesServer } from "../_shared/sindh-geo.ts";
 
@@ -228,7 +229,9 @@ Deno.serve(async (req) => {
 
     // Server-Side Authoritative V11 Classification & Clarification
     let understanding: UnderstandingResult;
-    if (Deno.env.get("COMPLAINT_CLASSIFIER") === "run009") {
+    if (Deno.env.get("COMPLAINT_CLASSIFIER") === "run009-repaired") {
+      understanding = assessRun009Repaired(input.description, input.clarificationAnswer as ClarificationAnswer | undefined);
+    } else if (Deno.env.get("COMPLAINT_CLASSIFIER") === "run009") {
       understanding = assessRun009(input.description, input.clarificationAnswer as ClarificationAnswer | undefined);
     } else if (input.clarificationAnswer) {
       understanding = resolveComplaintClarification(

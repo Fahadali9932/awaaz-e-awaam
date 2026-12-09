@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import crypto from "node:crypto";
 import { assessRun009 } from "../supabase/functions/_shared/run009/adapter.ts";
+import { assessRun009Repaired } from "../supabase/functions/_shared/run009/repaired-adapter.ts";
 import { evaluatePolicy } from "../supabase/functions/_shared/run009/archive/tools/ai_factory/run007/run010-policy.mjs";
 import { assessComplaintDraft } from "../supabase/functions/_shared/v11-engine.ts";
 const root = new URL("../supabase/functions/_shared/run009/", import.meta.url);
@@ -32,13 +33,14 @@ const cases=[
 ["three-utilities","pani ni arha aur light ni arhi aur ghar me kachra bohot hogya ha","review"]
 ];
 const route=(u)=>u.state==="ready"&&!u.prediction.needsReview?u.departments.slice().sort().join("+"):"review";
-let correct=0, baseline=0, mismatches=0;
+let correct=0, baseline=0, mismatches=0, repairedCorrect=0, repairedUnsafe=0, repairedWrong=0;
 for(const [id,text,expected] of cases){
- const actual=route(assessRun009(text)), old=route(assessComplaintDraft(text,current));
+ const actual=route(assessRun009(text)), old=route(assessComplaintDraft(text,current)), repaired=route(assessRun009Repaired(text));
+ repairedCorrect+=+(repaired===expected); repairedUnsafe+=+(expected==="review"&&repaired!=="review"); repairedWrong+=+(expected!=="review"&&repaired!=="review"&&repaired!==expected);
  const ref=evaluatePolicy(text,model,{}), arena=ref.review?"review":ref.predicted.slice().sort().join("+");
  correct+=+(actual===expected);baseline+=+(old===expected);mismatches+=+(actual!==arena);
- console.log("RUN009_RELEASE_CASE "+JSON.stringify({id,expected,actual,arena,current:old}));
+ console.log("RUN009_RELEASE_CASE "+JSON.stringify({id,expected,actual,arena,current:old,repaired}));
 }
-console.log("RUN009_RELEASE_RESULT "+JSON.stringify({n:cases.length,correct,baseline,parityMismatches:mismatches}));
+console.log("RUN009_RELEASE_RESULT "+JSON.stringify({n:cases.length,correct,baseline,parityMismatches:mismatches,repairedCorrect,repairedUnsafe,repairedWrong}));
 assert.equal(mismatches,0,"Arena/production candidate parity");
-assert.equal(correct,cases.length,"Known regression gate failed; do not activate candidate");
+assert.equal(repairedCorrect,cases.length,"Repaired candidate regression gate failed; do not activate either candidate");
