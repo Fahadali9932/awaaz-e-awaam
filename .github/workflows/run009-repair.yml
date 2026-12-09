@@ -1,0 +1,61 @@
+name: Run009.1 targeted training and regression
+on:
+  push:
+    branches: [research/run009-repair]
+    paths: ['.github/workflows/run009-repair.yml','research/scar/comparison/**']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      PYTHONHASHSEED: '0'
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          name: run010-research-only
+          run-id: '47624851233'
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/run009
+      - name: Recover exact training support and frozen baseline
+        run: |
+          set -euo pipefail
+          old=a5b0bdd39d5add8ee13277e98df497ed39d6e3c4
+          mkdir -p tools/ai_factory/training
+          git show "$old:tools/ai_factory/training/__init__.py" > tools/ai_factory/training/__init__.py
+          cmp=research/scar/comparison
+          mkdir -p "$cmp/baseline/supabase/functions/_shared" "$cmp/baseline/tools/ai_factory/run007"
+          git show "$old:supabase/functions/_shared/v11-engine.ts" > "$cmp/baseline/supabase/functions/_shared/v11-engine.ts"
+          git show "$old:tools/ai_factory/run007/run010-policy.mjs" > "$cmp/baseline/tools/ai_factory/run007/run010-policy.mjs"
+          git show "$old:tools/ai_factory/run007/v30_1-routing-guard.ts" > "$cmp/baseline/tools/ai_factory/run007/v30_1-routing-guard.ts"
+          echo 'de0cd9ac21c80ed298a494848a9eb519a32d9a506338e33d6a4ef9dafac1ca0b  '\"$RUNNER_TEMP/run009/regularized.json\" | sha256sum -c -
+      - run: python -m pip install numpy==2.2.6 scipy==1.15.3 scikit-learn==1.6.1 joblib==1.5.1
+      - name: Supervised training on all six departments and fifteen pairs
+        env:
+          RUN009_ARCHIVE: ${{ runner.temp }}/run009
+        run: PYTHONPATH=. python research/scar/comparison/run009_retrain.py
+      - name: Compare frozen baseline and two repair candidates
+        env:
+          RUN009_ARCHIVE: ${{ runner.temp }}/run009
+        run: node --experimental-strip-types research/scar/comparison/evaluate_run009_repair.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: run009-repair-evidence
+          path: run009-repair-output/
+          retention-days: 14
