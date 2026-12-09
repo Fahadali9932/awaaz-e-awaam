@@ -1,6 +1,7 @@
 """Deterministic lexical candidates. Approximate candidates never silently replace text."""
 import re, unicodedata, math
 from collections import defaultdict
+from functools import lru_cache
 from .contracts import Span, Token, TokenState, LexicalResult
 from .ontology import CONCEPTS
 
@@ -67,6 +68,17 @@ def segment_candidates(word):
                 if len(p)<5: paths.append(p+(ALIASES.get(w,w),))
         if paths: dp[i]=tuple(sorted(set(paths),key=lambda p:(len(p),p))[:4])
     return tuple(" ".join(p) for p in dp.get(len(word),()) if len(p)>1)
+@lru_cache(maxsize=8192)
+def approximate_candidates(w):
+    # Context-free candidate retrieval only; source spans and protected tokens remain uncached.
+    seg=segment_candidates(w); candidates=[]
+    if 4<=len(w)<=32:
+        for k in KNOWN:
+            if abs(len(k)-len(w))<=2 and k not in PROTECTED:
+                s=similarity(w,k)
+                if s>=.48: candidates.append((s,k))
+    return tuple(dict.fromkeys((w,)+seg+tuple(k for _,k in sorted(candidates,key=lambda x:(-x[0],x[1]))[:3])))
+
 _WORD=re.compile(r"[A-Za-z]+(?:'[A-Za-z]+)?|[0-9]+(?:[./-][0-9]+)*|[^\s]",re.UNICODE)
 def normalize(source):
     if not isinstance(source,str): raise TypeError("text required")
@@ -96,13 +108,7 @@ def normalize(source):
             if reduced in KNOWN or reduced in ALIASES:
                 canon=ALIASES.get(reduced,reduced); state=TokenState.NORMALIZED; rule="N04"
             else:
-                seg=segment_candidates(w); candidates=[]
-                if 4<=len(w)<=32:
-                    for k in KNOWN:
-                        if abs(len(k)-len(w))<=2 and k not in PROTECTED:
-                            s=similarity(w,k)
-                            if s>=.48: candidates.append((s,k))
-                alt=tuple(dict.fromkeys((w,)+seg+tuple(k for _,k in sorted(candidates,key=lambda x:(-x[0],x[1]))[:3])))
+                alt=approximate_candidates(w)
                 if len(alt)>1: state=TokenState.AMBIGUOUS; rule="N15"
                 else: canon=raw; alt=(); state=TokenState.UNKNOWN; rule="N17"
         result.append(Token(Span(m.start(),end),source[m.start():end],canon,state,alt,rule))
