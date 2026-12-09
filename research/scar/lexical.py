@@ -22,7 +22,7 @@ ALIASES = {
 "jalgya":"jal gaya","phatgya":"phat gaya","girgya":"gir gaya","hogya":"ho gaya","hogayi":"ho gayi",
 "arhi":"aa rahi","aarhi":"aa rahi","aarahi":"aa rahi","aari":"aa rahi",
 "arha":"aa raha","aarha":"aa raha","aaraha":"aa raha","arhe":"aa rahe",
-"gharme":"ghar mein","abtheekha":"ab theek ha","bijliniarhi":"bijli nahi aa rahi",
+"gharme":"ghar mein","ghrme":"ghar mein","abtheekha":"ab theek ha","bijliniarhi":"bijli nahi aa rahi",
 "paniniarha":"pani nahi aa raha","nahiari":"nahi aa rahi","kharabho":"kharab ho",
 "ni":"nahi","nhi":"nahi","nahin":"nahi",
 }
