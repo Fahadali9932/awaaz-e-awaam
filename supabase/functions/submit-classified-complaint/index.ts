@@ -18,13 +18,15 @@ import { processComplaintPrivacy } from "./privacy-engine.ts";
 import { validateDepartmentCoverageServer, validateSindhCoordinatesServer } from "../_shared/sindh-geo.ts";
 
 const classifier = model as unknown as V11ModelArtifact;
+// Repaired Run009 is the approved deployment target. Explicit rollback only.
+const classifierMode = Deno.env.get("COMPLAINT_CLASSIFIER") === "incumbent" ? "incumbent" : Deno.env.get("COMPLAINT_CLASSIFIER") === "run009-frozen" ? "run009-frozen" : "run009-repaired";
 // A 200-word complaint does not justify unbounded request bodies. This also
 // caps optional clarification answers and all other caller-controlled fields.
 const MAX_REQUEST_BYTES = 16 * 1024;
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
 };
 
 function json(body: unknown, status = 200) {
@@ -107,6 +109,7 @@ async function parseBoundedJson(req: Request): Promise<{ input?: unknown; tooLar
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method === "GET" && new URL(req.url).searchParams.get("health") === "1") return json({ status: "ready", classifier: classifierMode, release: "run009-repaired-2e211744" });
   if (req.method !== "POST") return json({ error: "Method not allowed." }, 405);
   try {
     const url = Deno.env.get("SUPABASE_URL")!;
@@ -229,9 +232,9 @@ Deno.serve(async (req) => {
 
     // Server-Side Authoritative V11 Classification & Clarification
     let understanding: UnderstandingResult;
-    if (Deno.env.get("COMPLAINT_CLASSIFIER") === "run009-repaired") {
+    if (classifierMode === "run009-repaired") {
       understanding = assessRun009Repaired(input.description, input.clarificationAnswer as ClarificationAnswer | undefined);
-    } else if (Deno.env.get("COMPLAINT_CLASSIFIER") === "run009") {
+    } else if (classifierMode === "run009-frozen") {
       understanding = assessRun009(input.description, input.clarificationAnswer as ClarificationAnswer | undefined);
     } else if (input.clarificationAnswer) {
       understanding = resolveComplaintClarification(
@@ -341,7 +344,7 @@ Deno.serve(async (req) => {
       review_reason: reviewReason,
       model_version: prediction.modelVersion,
       decision_policy: prediction.decisionPolicy,
-      notes: prediction.notes,
+      // Model notes may contain literal raw complaint spans. Never persist them in staff-visible metadata.
       clarification_state: understanding.state,
       clarification_answered: Boolean(input.clarificationAnswer),
     };
