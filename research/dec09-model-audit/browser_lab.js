@@ -1,0 +1,11 @@
+import {AutoTokenizer,env} from '@huggingface/transformers';
+import * as ort from 'onnxruntime-web';
+env.allowRemoteModels=false;env.allowLocalModels=true;env.localModelPath='./';env.useBrowserCache=true;
+ort.env.wasm.wasmPaths='./wasm/';ort.env.wasm.numThreads=1;
+const model=Promise.all([AutoTokenizer.from_pretrained('model',{local_files_only:true}),fetch('./model/policy.json').then(r=>{if(!r.ok)throw Error('policy');return r.json()}),ort.InferenceSession.create('./model/model.onnx',{executionProviders:['wasm']})]);
+const names={kelectric:'K-Electric',kmc:'KMC',kwsc:'KWSC',ssgc:'SSGC',sswmb:'SSWMB',sbca:'SBCA'};
+const q=id=>document.getElementById(id);
+function show(id,text){const e=q(id);e.textContent=text;e.className=text==='Under review'?'review':text==='Classifier unavailable'?'error':''}
+async function neural(text){const [tok,policy,session]=await model;const x=await tok('query: '+text,{truncation:true,max_length:256,padding:false});const ids=Array.from(x.input_ids.data,BigInt);const mask=Array.from(x.attention_mask.data,BigInt);const y=await session.run({input_ids:new ort.Tensor('int64',BigInt64Array.from(ids),[1,ids.length]),attention_mask:new ort.Tensor('int64',BigInt64Array.from(mask),[1,mask.length])});const p=Array.from(y.probabilities.data);const d=policy.labels.filter((_,i)=>p[i]>=policy.department_threshold).sort();return p[6]>=policy.review_threshold||d.length===0||d.length>2?'Under review':d.map(x=>names[x]).join(' + ')}
+model.then(()=>{q('model-state').textContent='E5 checkpoint loaded · inference stays in your browser'}).catch(()=>{q('model-state').textContent='E5 checkpoint failed to load. The two archived engines remain available.'});
+document.querySelector('form').addEventListener('submit',async e=>{e.preventDefault();let t=q('complaint').value;if(!t.trim()||t.trim().split(/\s+/u).length>200){for(const id of ['baseline','candidate','e5'])show(id,'Enter 1–200 words');return}q('submit').disabled=true;for(const m of ['baseline','candidate']){try{show(m,AwaazLab.classify(t,m).display)}catch{show(m,'Classifier unavailable')}}show('e5','Loading / classifying…');try{show('e5',await neural(t))}catch{show('e5','Classifier unavailable')}finally{q('submit').disabled=false}});
