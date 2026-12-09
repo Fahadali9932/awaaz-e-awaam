@@ -1,0 +1,20 @@
+name: SCAR foundation verification
+on:
+  push:
+    branches: [research/scar-v1]
+    paths:
+      - 'research/scar/**'
+      - '.github/workflows/scar-foundation.yml'
+permissions:
+  contents: read
+jobs:
+  foundation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m unittest discover -s research/scar/tests -v
+      - run: python -m compileall -q research/scar
