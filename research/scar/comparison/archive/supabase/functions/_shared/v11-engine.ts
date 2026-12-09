@@ -2458,6 +2458,11 @@ export function assessComplaintDraft(text: string, artifact: V11ModelArtifact): 
   if (words(text) > MAX_WORDS) return { state: 'invalid', reason: 'WORD_LIMIT' };
 
   const prediction = classifyV11RelationAware(text, artifact);
+  // Unqualified shared infrastructure terms cannot establish ownership.
+  const brief = normalizeRomanUrduText(text).trim().replace(/[.!?]+$/,'');
+  if (/^(?:(?:mera|hamara|hamare ghar ka|ye)\s+)?(?:meter|pipe|line|motor|pressure)\s+(?:kharab|band|kam|theek nahi|leak|toot)(?:\s+(?:hai|hua hai|ho gaya hai))?$/i.test(brief)) {
+    return { state: 'ask', question: DESCRIBE_ISSUE, prediction };
+  }
   if (prediction.reviewReason === 'OUT_OF_SCOPE') {
     return { state: 'review', reason: 'OUT_OF_SCOPE', prediction };
   }
