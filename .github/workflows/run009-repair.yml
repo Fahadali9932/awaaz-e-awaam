@@ -43,7 +43,7 @@ jobs:
           git show "$old:supabase/functions/_shared/v11-engine.ts" > "$cmp/baseline/supabase/functions/_shared/v11-engine.ts"
           git show "$old:tools/ai_factory/run007/run010-policy.mjs" > "$cmp/baseline/tools/ai_factory/run007/run010-policy.mjs"
           git show "$old:tools/ai_factory/run007/v30_1-routing-guard.ts" > "$cmp/baseline/tools/ai_factory/run007/v30_1-routing-guard.ts"
-          echo 'de0cd9ac21c80ed298a494848a9eb519a32d9a506338e33d6a4ef9dafac1ca0b  '\"$RUNNER_TEMP/run009/regularized.json\" | sha256sum -c -
+          echo 'de0cd9ac21c80ed298a494848a9eb519a32d9a506338e33d6a4ef9dafac1ca0b  '"$RUNNER_TEMP/run009/regularized.json" | sha256sum -c -
       - run: python -m pip install numpy==2.2.6 scipy==1.15.3 scikit-learn==1.6.1 joblib==1.5.1
       - name: Supervised training on all six departments and fifteen pairs
         env:
