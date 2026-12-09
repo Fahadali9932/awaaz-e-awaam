@@ -17,6 +17,9 @@ const classifierMode = "run009-repaired";
 // A 200-word complaint does not justify unbounded request bodies. This also
 // caps optional clarification answers and all other caller-controlled fields.
 const MAX_REQUEST_BYTES = 16 * 1024;
+const MAX_PHOTO_BYTES = 1024 * 1024;
+const MAX_MULTIPART_BYTES = MAX_PHOTO_BYTES + MAX_REQUEST_BYTES + 8192;
+const EVIDENCE_BUCKET = "complaint-evidence-private";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -72,9 +75,12 @@ async function sha256Hex(text: string): Promise<string> {
     .join("");
 }
 
-async function parseBoundedJson(req: Request): Promise<{ input?: unknown; tooLarge?: boolean; invalid?: boolean }> {
+async function parseBoundedIntake(req: Request): Promise<{ input?: unknown; photo?: File; tooLarge?: boolean; invalid?: boolean }> {
+  const contentType = req.headers.get("content-type") || "";
+  const multipart = /^multipart\/form-data\s*;/i.test(contentType);
+  const limit = multipart ? MAX_MULTIPART_BYTES : MAX_REQUEST_BYTES;
   const declaredLength = req.headers.get("content-length");
-  if (declaredLength !== null && Number(declaredLength) > MAX_REQUEST_BYTES) return { tooLarge: true };
+  if (declaredLength !== null && Number(declaredLength) > limit) return { tooLarge: true };
   if (!req.body) return { invalid: true };
 
   const reader = req.body.getReader();
@@ -85,7 +91,7 @@ async function parseBoundedJson(req: Request): Promise<{ input?: unknown; tooLar
       const { value, done } = await reader.read();
       if (done) break;
       length += value.byteLength;
-      if (length > MAX_REQUEST_BYTES) {
+      if (length > limit) {
         await reader.cancel();
         return { tooLarge: true };
       }
@@ -97,12 +103,32 @@ async function parseBoundedJson(req: Request): Promise<{ input?: unknown; tooLar
       bytes.set(chunk, offset);
       offset += chunk.byteLength;
     }
+    if (multipart) {
+      const form = await new Request("https://intake.invalid", {
+        method: "POST", headers: { "content-type": contentType }, body: bytes,
+      }).formData();
+      const payload = form.get("payload");
+      const photo = form.get("photo");
+      if (form.getAll("payload").length !== 1 || form.getAll("photo").length !== 1 ||
+          typeof payload !== "string" || !(photo instanceof File) ||
+          new TextEncoder().encode(payload).length > MAX_REQUEST_BYTES) return { invalid: true };
+      return { input: JSON.parse(payload), photo };
+    }
+    if (!/^application\/json(?:\s*;|$)/i.test(contentType)) return { invalid: true };
     return { input: JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)) };
   } catch {
     return { invalid: true };
   } finally {
     reader.releaseLock();
   }
+}
+
+function validPhoto(bytes: Uint8Array, mime: string): boolean {
+  if (!bytes.length || bytes.length > MAX_PHOTO_BYTES) return false;
+  if (mime === "image/jpeg") return bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  if (mime === "image/png") return bytes.length > 8 && [137,80,78,71,13,10,26,10].every((b,i) => bytes[i] === b);
+  return mime === "image/webp" && bytes.length > 12 &&
+    String.fromCharCode(...bytes.slice(0,4)) === "RIFF" && String.fromCharCode(...bytes.slice(8,12)) === "WEBP";
 }
 
 Deno.serve(async (req) => {
@@ -161,7 +187,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    const parsed = await parseBoundedJson(req);
+    const parsed = await parseBoundedIntake(req);
     if (parsed.tooLarge) {
       return json({ error: "Complaint request is too large.", code: "PAYLOAD_TOO_LARGE" }, 413);
     }
@@ -186,6 +212,13 @@ Deno.serve(async (req) => {
       }
       const preview = assessSelectedClassifier(draft);
       return json(preview.state === "ask" ? {state: preview.state, question: preview.question, modelVersion: classifierMode} : {state: preview.state, modelVersion: classifierMode});
+    }
+    // Preview is the only JSON-only operation. Require genuine bounded evidence before any write.
+    const photo = parsed.photo;
+    if (!photo) return json({ error: "Attach an incident photograph.", code: "PHOTO_REQUIRED" }, 400);
+    const photoBytes = new Uint8Array(await photo.arrayBuffer());
+    if (!validPhoto(photoBytes, photo.type)) {
+      return json({ error: "Use a JPEG, PNG or WebP photo up to 1 MB.", code: "INVALID_PHOTO" }, 400);
     }
     const input = parsed.input as {
       description: string;
@@ -349,7 +382,7 @@ Deno.serve(async (req) => {
       multi_department_routing: multiDepartmentMetadata,
     };
 
-    const { data, error } = await admin.rpc("submit_citizen_complaint", {
+    const intake = {
       p_citizen_id: citizenId,
       p_title: safeHeading,
       p_description: input.description, // Raw description stored in private table only
@@ -373,25 +406,30 @@ Deno.serve(async (req) => {
       p_is_demonstration: false,
       p_claim_code_hash: claimCodeHash,
       p_guest_tracking_hash: guestTrackingHash,
+    };
+    const ext = photo.type === "image/png" ? "png" : photo.type === "image/webp" ? "webp" : "jpg";
+    const photoPath = `intake/${crypto.randomUUID()}.${ext}`;
+    const { error: uploadError } = await admin.storage.from(EVIDENCE_BUCKET)
+      .upload(photoPath, photoBytes, { contentType: photo.type, upsert: false, cacheControl: "3600" });
+    if (uploadError) return json({ error: "Photo service is temporarily unavailable.", code: "SUBMISSION_UNAVAILABLE" }, 503);
+    // The existing database procedure saves complaint, GPS and evidence ledger together.
+    const { data, error } = await admin.rpc("v23_submit_citizen_with_evidence", {
+      p_input: intake, p_lat: Number(input.incidentLatitude), p_lng: Number(input.incidentLongitude),
+      p_path: photoPath, p_mime: photo.type, p_bytes: photoBytes.length,
     });
     if (error) {
-      console.error("Complaint submission RPC failed", error);
+      // Check for an attached ledger before removing; preserve evidence on uncertain transport outcomes.
+      const { data: linked, error: ledgerError } = await admin.from("complaint_evidence")
+        .select("complaint_id").eq("storage_path", photoPath).maybeSingle();
+      if (!ledgerError && !linked && /^[0-9A-Z]{5}$/.test(error.code || "")) {
+        await admin.storage.from(EVIDENCE_BUCKET).remove([photoPath]);
+      }
+      console.error("Complaint submission RPC failed", error.code);
       return json({ error: "Submission service is temporarily unavailable.", code: "SUBMISSION_UNAVAILABLE" }, 500);
-    }
-    // Persist mandatory verified incident point
-    let incidentLocationSaved = false;
-    if (data?.complaint_id) {
-      const { error: locationError } = await admin.from("complaint_geo_points").insert({
-        complaint_id: data.complaint_id,
-        latitude: input.incidentLatitude,
-        longitude: input.incidentLongitude,
-      });
-      incidentLocationSaved = !locationError;
-      if (locationError) console.error("Verified incident pin could not be saved", locationError.code);
     }
     return json({
       ...data,
-      incident_location_saved: incidentLocationSaved,
+      incident_location_saved: data?.incident_location_saved === true,
       prediction: {
         departmentId: primaryDept,
         departments,
