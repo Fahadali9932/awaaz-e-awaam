@@ -1,0 +1,52 @@
+name: Dec09 bounded full encoder pilot
+on:
+  push:
+    branches: [research/dec09-model-audit]
+    paths:
+      - 'research/dec09-model-audit/full_encoder_pilot.py'
+      - '.github/workflows/dec09-full-encoder-pilot.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      OMP_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '4'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_XET: '1'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: v57-locked-data
+          run-id: '47893026736'
+          path: ${{ runner.temp }}/data
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: independent-challenge3000-evidence
+          run-id: '47654353500'
+          path: ${{ runner.temp }}/challenge
+          github-token: ${{ github.token }}
+      - name: Install pinned training dependencies
+        run: |
+          python -m pip install numpy==1.26.4 transformers==4.48.3 huggingface-hub==0.28.1 safetensors==0.5.0 sentencepiece==0.2.0 protobuf==5.29.3
+          python -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+      - name: Run bounded training and frozen evaluation
+        run: python research/dec09-model-audit/full_encoder_pilot.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: full-encoder-pilot-evidence
+          path: full-encoder-pilot/
+          retention-days: 14
