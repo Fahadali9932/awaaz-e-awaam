@@ -1,0 +1,36 @@
+name: Dec09 offline classifier lab
+on:
+  push:
+    branches: [research/dec09-model-audit]
+    paths:
+      - 'research/dec09-model-audit/classifier_lab*'
+      - '.github/workflows/dec09-classifier-lab.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify inference contract
+        run: deno test --no-check --unstable-sloppy-imports research/dec09-model-audit/classifier_lab_test.ts
+      - name: Bundle browser-only inference
+        run: |
+          mkdir -p classifier-lab
+          cp research/dec09-model-audit/classifier_lab.html classifier-lab/index.html
+          npx --yes esbuild@0.25.12 research/dec09-model-audit/classifier_lab.ts --bundle --platform=browser --format=iife --minify --outfile=classifier-lab/classifier.js
+          printf '%s\n' 'Unzip both files into one directory. Open index.html, or run python -m http.server 8765 --bind 127.0.0.1 in that directory and visit http://127.0.0.1:8765. Archived models only; no live routing. No network requests or storage.' > classifier-lab/README.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: awaaz-classifier-lab
+          path: classifier-lab/
+          retention-days: 14
