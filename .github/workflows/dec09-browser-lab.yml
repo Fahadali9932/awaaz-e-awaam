@@ -63,12 +63,12 @@ jobs:
           await page.route('**/*',route=>route.request().url().startsWith('http://127.0.0.1:8767/')?route.continue():route.abort());
           try{
             await page.goto('http://127.0.0.1:8767/',{timeout:120000});
-            await page.waitForFunction(()=>document.querySelector('#model-state').textContent.includes('checkpoint loaded'),{},{timeout:180000});
+            for(let n=0;n<180;n++){const state=await page.locator('#model-state').textContent();if(state.includes('checkpoint loaded'))break;if(state.includes('failed to load'))throw Error(state);if(n===179)throw Error('Checkpoint load timeout: '+state);await page.waitForTimeout(1000);}
             const rows=JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+'/browser-fixtures.json','utf8'));
             for(const r of rows){
               await page.locator('#complaint').fill(r.text);
               await page.locator('#submit').click();
-              await page.waitForFunction(()=>!document.querySelector('#submit').disabled,{},{timeout:60000});
+              for(let n=0;n<120;n++){if(await page.locator('#submit').isEnabled())break;if(n===119)throw Error('Inference timeout');await page.waitForTimeout(500);}
               const actual=await page.locator('#e5').textContent();
               if(actual!==r.display)throw Error('Neural parity mismatch: '+r.text+' expected '+r.display+' actual '+actual);
               if(r.text==='light ni arhi'){
