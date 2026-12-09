@@ -21,7 +21,6 @@ jobs:
     timeout-minutes: 30
     env:
       SCAR_KIND: ${{ matrix.kind }}
-      SCAR_DATA: ${{ runner.temp }}/scar-data
       OMP_NUM_THREADS: '2'
       OPENBLAS_NUM_THREADS: '2'
       MKL_NUM_THREADS: '2'
@@ -42,6 +41,8 @@ jobs:
       - name: Install pinned classical learning dependencies
         run: python -m pip install numpy==1.26.4 scipy==1.13.1 scikit-learn==1.5.2 joblib==1.4.2
       - name: Audit dataset and train candidate
+        env:
+          SCAR_DATA: ${{ runner.temp }}/scar-data
         run: python -m research.scar.phase10
       - uses: actions/upload-artifact@v4
         if: always()
