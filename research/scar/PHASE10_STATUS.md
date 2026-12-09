@@ -34,3 +34,14 @@ Train-only annotation-derived dataset refinement run 48295332622 launched at 9a9
 
 ## Data refinement result (48295332622)
 Extracted 3,836 unique train-only active spans after excluding 16,626 span occurrences overlapping historical development texts/spans. This exposes phrase-level overlap despite document/family audit; historical development is not independent. Eight weight/balance variants compared; selected span weight 1 and balanced class weighting using calibration raw 525/600. Fresh development raw 490/600 (81.67%), exploratory correct 365/600, wrong 30, false reviews 205, boundary false accepts 133/900. Strict calibration gate failed. Data refinement did not outperform contextual token learner. No candidate promoted. Phase 10 remains blocked by measured errors and lack of independent human-adjudicated data. All work research-only.
+
+## Phase 10.9 focused eligibility experiment (48296017705)
+Verified completed run at commit 6a5c0cc51c4443a153059563a54ab29bd6548c5a. Base token/document models fit on 6,000 historical synthetic complaints; meta models fit on 1,500 calibration rows; threshold sweep on separate 1,500 historical development rows (600 eligible, 900 boundary). No Phase 11 corpus accessed. Meta-models are research alternatives, not approved hard-gated production routing.
+
+| Policy (threshold-development exploration) | Raw correct / 600 | Correct route / 600 | Wrong single routes | False reviews | Boundary false accepts / 900 |
+|---|---:|---:|---:|---:|---:|
+| Matched baseline | 518 | 342 | 13 | 245 | 34 |
+| Joint department-or-review head | 522 | 413 | 22 | 165 | 54 |
+| Learned correctness head | 518 | 387 | 14 | 199 | 41 |
+
+Joint head raw 87%, exploratory routing 68.83%; no zero-error policy in searched grid. At fixed p=.5, margin=.1, eligibility=.99, joint head yields 332 correct, 12 wrong, 256 false reviews, 22 boundary false accepts. Correctness head zero-error policy accepts only 57/600 singles (9.5%) vs matched baseline 8/600 (1.33%) on same development set. These are threshold-fitting results, not independent safety evidence. All exact gates failed. Phase 10.9 experiments executed but acceptance failed. Phase 10.10 records joint head as best raw-scoring research candidate among completed experiments, NOT accepted or frozen for production or Phase 11. No verified real-world accuracy; no independently adjudicated dataset; phrase-level overlap in historical corpus. Stop repeating threshold searches as a substitute for better supervision. No deployment or merge authorized.
