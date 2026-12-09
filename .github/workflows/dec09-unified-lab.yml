@@ -1,0 +1,70 @@
+name: Dec09 unified three-model lab
+on:
+  push:
+    branches: [research/dec09-model-audit]
+    paths: ['.github/workflows/dec09-unified-lab.yml','research/dec09-model-audit/unified_lab.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: neural-test-lab
+          run-id: '48268773245'
+          path: unified-lab
+          github-token: ${{ github.token }}
+      - name: Build actual archived and V6 inference
+        run: |
+          cp research/dec09-model-audit/unified_lab.py unified-lab/
+          npx --yes esbuild@0.25.12 research/dec09-model-audit/classifier_lab.ts --bundle --platform=browser --format=iife --global-name=AwaazLab --minify --outfile=unified-lab/classifier.js
+          node -e 'const fs=require("fs"),vm=require("vm");const c=vm.createContext({});vm.runInContext(fs.readFileSync("unified-lab/classifier.js","utf8"),c);if(c.AwaazLab.classify("light ni arhi","candidate").display!=="K-Electric"||!c.AwaazLab.classify("light ni arhi","baseline").review)throw Error("Regression mismatch")'
+      - name: Install pinned neural inference dependencies
+        run: |
+          python -m pip install numpy==1.26.4 transformers==4.48.3 huggingface-hub==0.28.1 safetensors==0.5.0 sentencepiece==0.2.0 protobuf==5.29.3
+          python -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+      - name: Verify all three labels, endpoint and input validation
+        run: |
+          cd unified-lab
+          python unified_lab.py > /tmp/awaaz-lab.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true; cat /tmp/awaaz-lab.log' EXIT
+          python - <<'PY'
+          import urllib.request as u,urllib.error,json,time
+          base='http://127.0.0.1:8766'
+          for _ in range(90):
+           try:
+            html=u.urlopen(base,timeout=2).read().decode();break
+           except OSError:time.sleep(1)
+          else:raise RuntimeError('Lab unavailable')
+          assert all(x in html for x in ['Archived combined','Repaired V6','E5-small'])
+          for p in ['/classifier.js','/unified.js']:assert len(u.urlopen(base+p).read())>100
+          req=lambda text:u.Request(base+'/classify',data=json.dumps({'text':text}).encode(),headers={'Content-Type':'application/json'})
+          d=json.loads(u.urlopen(req('light ni arhi')).read());assert isinstance(d['review'],bool) and len(d['departments'])<=2;assert d['review']==(not d['departments']);print('Actual neural response',d)
+          try:u.urlopen(req(' '))
+          except urllib.error.HTTPError as e:assert e.code==400
+          else:raise AssertionError('blank accepted')
+          print('UNIFIED_LAB_HTTP_OK')
+          PY
+      - name: Create Windows launch instructions
+        run: |
+          cd unified-lab
+          printf '%s\n' '@echo off' 'cd /d "%~dp0"' 'where py >nul 2>nul' 'if errorlevel 1 (echo Install Python 3.11 from python.org first. & pause & exit /b 1)' 'if not exist ".venv\Scripts\python.exe" py -3.11 -m venv .venv' 'if errorlevel 1 (pause & exit /b 1)' '".venv\Scripts\python.exe" -c "import torch,transformers,safetensors,sentencepiece" >nul 2>nul' 'if errorlevel 1 (' '  ".venv\Scripts\python.exe" -m pip install numpy==1.26.4 transformers==4.48.3 huggingface-hub==0.28.1 safetensors==0.5.0 sentencepiece==0.2.0 protobuf==5.29.3' '  if errorlevel 1 (pause & exit /b 1)' '  ".venv\Scripts\python.exe" -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu' '  if errorlevel 1 (pause & exit /b 1)' ')' 'set AWAAZ_OPEN_BROWSER=1' '".venv\Scripts\python.exe" unified_lab.py' 'pause' > START.bat
+          printf '%s\n' 'Install Python 3.11 if missing, extract the entire ZIP, double-click START.bat. First launch downloads Python dependencies; subsequent launches use local weights. Browser opens on 127.0.0.1:8766. Keep the terminal open. No citizen data transmission or storage. All three models are research-only; E5 failed evaluation.' > README.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: awaaz-unified-three-model-lab
+          path: unified-lab/
+          retention-days: 14
