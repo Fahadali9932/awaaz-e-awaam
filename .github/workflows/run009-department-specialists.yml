@@ -1,0 +1,39 @@
+name: Run009 sequential department improvement
+on:
+  push:
+    branches: [research/run009-repair]
+    paths: ['.github/workflows/run009-department-specialists.yml','research/scar/comparison/run009_department_specialists.mjs','research/scar/comparison/evaluate_department_specialists.mjs']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  departments:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          name: run009-repair-evidence
+          run-id: '48307652659'
+          path: ${{ runner.temp }}/repaired
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: run010-research-only
+          run-id: '47624851233'
+          path: ${{ runner.temp }}/historic
+          github-token: ${{ github.token }}
+      - name: Sequential improvement and non-regression checks
+        run: node --experimental-strip-types research/scar/comparison/evaluate_department_specialists.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: run009-department-evidence
+          path: department-results/
+          retention-days: 14
