@@ -166,7 +166,7 @@ export const DOMAIN_EVIDENCE: Record<AgencyId, DomainLexicon> = {
       /\bchowk\b/i, /\bbridge\b/i, /\bpul\b/i, /\bunderpass\b/i, /\btiles\b/i,
       /\basphalt\b/i, /\bpavement\b/i, /\bnaali\b/i, /\bnaala\b/i, /\bnullah\b/i,
       /\bstormwater(?:\s*drain)?\b/i, /\bdrainage\s*nala\b/i, /\bdrainage\b/i,
-      /\bbarish\s*ka\s*paani\b/i, /\bflyover\b/i, /\bdivider\b/i,
+      /\bbarish\s*ka\s*pa?ani\b/i, /\bflyover\b/i, /\bdivider\b/i,
       /\bpedestrian\s*bridge\b/i, /\bfootbridge\b/i, /\bbarsati\s*nala\b/i, /\bbarasati\s*nala\b/i,
     ],
     defects: [
@@ -184,7 +184,7 @@ export const DOMAIN_EVIDENCE: Record<AgencyId, DomainLexicon> = {
       /\bexpansion\s*joint\b/i, /\bspeed\s*breaker\b/i, /\bdivider\b/i, /\bblock\s*para\b/i,
       /\bbarsati\s*nala\b/i, /\bnala\s*(?:choke|kachray)\b/i,
       /\bsariya\s*nikal\b/i,
-      /\bbarish\b[^.!?;]{0,100}\bpani\s*khara\b/i,
+      /\bbarish\b[^.!?;]{0,100}\bpani\s*(?:khara|jama)\b/i,
     ],
     denials: [
       /\bsarak\s+(?:bilkul\s+)?theek\b/i,
@@ -203,7 +203,7 @@ export const DOMAIN_EVIDENCE: Record<AgencyId, DomainLexicon> = {
       /\bgutter\b/i, /\bmanhole\b/i, /\bwater\s*main\b/i, /\bwater\s*(?:pipe|pipeline|supply)\b/i,
       /\bsarkari\s*pani\b/i, /\bpublic\s*(?:water|pani|pipe|pipeline)\b/i,
       /\bpipe\b/i, /\bpipeline\b/i, /\bwater\s*board\b/i, /\bkwsc\b/i, /\bkw&sc\b/i,
-      /\bdrinking\s*water\b/i, /\btap\b/i, /\bsewage\b/i, /\btanki\b/i, /\btankee\b/i,
+      /\bdrinking\s*water\b/i, /\bnal\b/i, /\btap\b/i, /\bsewage\b/i, /\btanki\b/i, /\btankee\b/i,
       /\bsewer\s*line\b/i, /\bwater\s*supply\s*line\b/i, /\bwater\s*pipeline\b/i,
       /\bdrinking\s*water\s*line\b/i, /\bseptic\s*tank\b/i,
     ],
@@ -215,7 +215,7 @@ export const DOMAIN_EVIDENCE: Record<AgencyId, DomainLexicon> = {
       /\bsupply\s*(?:mukammal|bilkul|poori)?\s*band\b/i, /\bshortage\b/i, /\bchori\b/i, /\bband\s*hai\b/i,
       /\breplace\s*lid\b/i, /\bcovers?\s*missing\b/i, /\bcontaminated\b/i, /\btoxic\s*smell\b/i,
       /\btanki\s*nahi\s*bhar\b/i, /\bsewer\s*line\s*choke\b/i, /\bchoke\b/i,
-      /\bsirf\s*hawa\s*aa\s*rahi\b/i, /\bganda\s*pani\b/i, /\bsewage\s*mix\b/i,
+      /\bsirf\s*hawa\s*aa\s*rahi\b/i, /\bnal\s+khol\w*[^.!?;]{0,55}\b(?:hawa\s+nikal\w*|boond\s+bhi\s+nahi)\b/i, /\b(?:peelay|peela|maila|kala)\s+(?:rang\s+ka\s+)?pani\b/i, /\bpani\s+[^.!?;]{0,35}\b(?:badboo|ajeeb\s+si\s+boo)\b/i, /\bganda\s*pani\b/i, /\bsewage\s*mix\b/i,
       /\bgutter\s+(?:ka\s+)?(?:ganda\s+)?pani\s+beh\s+raha\b/i,
       /\bdhakkan\s*(?:gayab|chori|missing)?\b/i, /\bmanhole\s*ka\s*dhakkan\b/i,
       /\bganda\s*(?:black\s*|kala\s*)?pa?ni\b/i,
@@ -489,6 +489,10 @@ export function normalizeRomanUrduText(text: string): string {
   t = t.replace(/\b(pni|paney)\b/g, 'pani');
   t = t.replace(/\b(bjl|bijlee)\b/g, 'bijli');
   t = t.replace(/\b(srk|sark)\b/g, 'sarak');
+  t = t.replace(/\b(?:toti|tota)\b/g, 'toot').replace(/\b(?:brish|barsh)\b/g, 'barish');
+  t = t.replace(/\b(?:howa|hua)\s+va\b/g, 'hua');
+  // "na hi X aa raha" is a negative assertion, not normal supply.
+  t = t.replace(/\bna\s+hi\s+(gas|bijli|light|pani)\s+(?:bhi\s+)?aa\s+(rah[ai])\b/g, 'aur $1 nahi aa $2');
   return t;
 }
 
@@ -530,7 +534,7 @@ export function domainEvidenceText(normalized: string, dept: DepartmentId): stri
       .replace(/\bgas\s+(?:(?:ka|ki|ke)\s+)?(?:distribution\s+)?(?:pipeline|pipe|line|mains?)\b/g, ' ');
     if (/\bbarish\b/i.test(evidence) && /\b(?:road|sarak|drainage|naali|naala|nala)\b/i.test(evidence)) {
       // Standing rainwater is not an independent water-supply or sewer fault.
-      evidence = evidence.replace(/\bpani\s+khara\b/g, ' ');
+      evidence = evidence.replace(/\bbarish\s+ka\s+pani(?:\s+\w+){0,2}\s+(?:jama|khara)\b/g, ' ').replace(/\bpani\s+khara\b/g, ' ');
     }
   } else if (dept === 'kmc') {
     evidence = evidence.replace(/\b(?:main\s+)?(?:road|sarak|bridge|pul|footpath)(?:\s+(?:number|no\.?|#)\s*\d+)?\s+(?:ke\s+(?:paas|qareeb)|par|mein|me)(?:\s+(?:par|mein|me))*\s+(?=(?:bijli|taar|wire|transformer|feeder|gas|(?:pani|water)\s+(?:ki\s+)?(?:pipe|pipeline|line|main|supply)|sewer|gutter|kachra|kachray|garbage|waste|building|imarat)\b)/g, ' ');
@@ -797,8 +801,11 @@ export function analyzeComplaintRelationAware(
     for (const [dept, lex] of Object.entries(DOMAIN_EVIDENCE) as Array<[AgencyId, DomainLexicon]>) {
       const evidenceText = domainEvidenceText(sNorm, dept);
       // A denial or historical/resolved mention applies to this clause, not a later independent fault.
-      const isHistMatch = HISTORICAL_RESOLVED_PATTERNS.some((hp) => hp.test(sNorm));
-      const isDenialMatch = lex.denials.some((den) => den.test(sNorm));
+      const oldNormal = /\bpehle\b[^.!?;]{0,100}\b(?:saaf\s+pani|pani\s+saaf|bilkul\s+theek|sahi\s+chal)\b/i.test(sNorm);
+      const isHistMatch = !oldNormal && HISTORICAL_RESOLVED_PATTERNS.some((hp) => hp.test(sNorm));
+      const service = dept === 'ssgc' ? 'gas' : dept === 'kelectric' ? '(?:bijli|light)' : dept === 'kwsc' ? 'pani' : null;
+      const restored = service !== null && new RegExp('\\b'+service+'\\s+(?:band|nahi\\s+aa\\s+rah[ai])\\s+(?:tha|thi)\\s+ab\\s+(?:'+service+'\\s+)?aa\\s+rah[ai]\\s+hai\\b','i').test(sNorm) && !/\b(?:lekin|magar|aur|phir|dobara)\b/i.test(sNorm);
+      const isDenialMatch = restored || lex.denials.some((den) => den.test(sNorm));
       const hasDeptAssetInClause = lex.assets.some((p) => p.test(sNorm));
 
       if (isDenialMatch || (isHistMatch && hasDeptAssetInClause)) {
