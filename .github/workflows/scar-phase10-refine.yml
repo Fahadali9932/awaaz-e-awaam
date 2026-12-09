@@ -1,0 +1,43 @@
+name: SCAR Phase 10 refinement
+on:
+  push:
+    branches: [research/scar-v1]
+    paths:
+      - 'research/scar/phase10_refine.py'
+      - '.github/workflows/scar-phase10-refine.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  refine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: v56-pilot-data
+          run-id: '47877763377'
+          path: ${{ runner.temp }}/scar-data
+          github-token: ${{ github.token }}
+      - run: python -m pip install numpy==1.26.4 scipy==1.13.1 scikit-learn==1.5.2
+      - name: Controlled refinement experiments
+        env:
+          SCAR_DATA: ${{ runner.temp }}/scar-data
+        run: python -m research.scar.phase10_refine
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scar-phase10-refinement-evidence
+          path: scar-phase10/
+          retention-days: 14
