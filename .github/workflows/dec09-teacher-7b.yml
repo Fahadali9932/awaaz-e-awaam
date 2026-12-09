@@ -1,0 +1,43 @@
+name: Dec09 constrained 7B teacher qualification
+on:
+  push:
+    branches: [research/dec09-model-audit]
+    paths: ['.github/workflows/dec09-teacher-7b.yml','research/dec09-model-audit/teacher_7b.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_XET: '1'
+      PYTHONUNBUFFERED: '1'
+      OMP_NUM_THREADS: '4'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: v56-pilot-data
+          run-id: '47877763377'
+          path: ${{ runner.temp }}/data
+          github-token: ${{ github.token }}
+      - name: Install CPU GGUF runtime
+        run: |
+          python -m py_compile research/dec09-model-audit/teacher_7b.py
+          python -m pip install numpy==1.26.4 huggingface-hub==0.30.2
+          python -m pip install llama-cpp-python==0.3.16 --prefer-binary --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+      - name: Run constrained teacher qualification
+        run: python research/dec09-model-audit/teacher_7b.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: teacher-7b-evidence
+          path: teacher-7b/
+          retention-days: 14
