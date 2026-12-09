@@ -102,8 +102,15 @@ def main():
             # Use state/role and ownership labels; entity/fault absent explicitly.
             l=(d,NONE,NONE,state,role,d if state=="active" else NONE)
             ts=tokens(t)
-            for i in sample_indices(ts):rows.append(features(ts,i));ys.append(l)
+            for i in sample_indices(ts):
+                # A contrastive sentence contains both healthy and faulty clauses;
+                # supervise the anchor in its own clause, not all tokens as active.
+                boundary=re.search(r"\b(?:magar|ab)\b",t) if state=="active" else None
+                anchor_label=(d,NONE,NONE,"context",NONE,NONE) if boundary and ts[i][1]<boundary.start() else l
+                rows.append(features(ts,i));ys.append(anchor_label)
     classes={t:sorted({y[j] for y in ys}|{NONE}) for j,t in enumerate(TASKS)}
+    assert set(D)<=set(classes["active_owner"]) and set(D)<=set(classes["department"])
+    assert "active" in classes["state"]
     offsets={};total=0
     for t in TASKS:offsets[t]=total;total+=len(classes[t])
     # All heads share one learned hidden representation, rather than six independent classifiers.
