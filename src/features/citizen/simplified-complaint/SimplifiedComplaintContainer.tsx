@@ -505,19 +505,6 @@ export const SimplifiedComplaintContainer: React.FC = () => {
       return;
     }
 
-    if (!overrideAnswer) {
-      const activeService = import.meta.env.DEV && isTestMode ? localV11ComplaintService : complaintService;
-      const preview = (activeService as any).previewComplaint
-        ? (activeService as any).previewComplaint(formData.complaint.description.trim())
-        : assessComplaintDraft(formData.complaint.description.trim());
-      if (preview.state === 'ask') {
-        setActiveClarification({ question: preview.question });
-        setClarificationChoice('');
-        setClarificationDetails('');
-        return;
-      }
-    }
-
     isSubmittingRef.current = true;
     setIsSubmitting(true);
     setErrors((current) => {
@@ -529,6 +516,37 @@ export const SimplifiedComplaintContainer: React.FC = () => {
 
     try {
       const activeService = (import.meta.env.DEV && isTestMode) ? localV11ComplaintService : complaintService;
+      if (!overrideAnswer) {
+        const draft = formData.complaint.description.trim();
+        let preview: { state: string; question?: ClarificationQuestion };
+        if (isSupabaseConfigured() && supabase && !(import.meta.env.DEV && isTestMode)) {
+          const { data, error } = await supabase.functions.invoke('submit-classified-complaint', {
+            body: { action: 'preview', description: draft },
+          });
+          if (error) {
+            const context = (error as { context?: Response }).context;
+            let code = '';
+            if (context && typeof context.json === 'function') {
+              try { code = String((await context.json()).code || ''); } catch { /* no structured error */ }
+            }
+            throw Object.assign(new Error('Complaint clarification service is temporarily unavailable.'), { code });
+          }
+          if (!data || !['ready', 'ask', 'review'].includes(data.state) || (data.state === 'ask' && !data.question)) {
+            throw new Error('Complaint clarification service returned an invalid response.');
+          }
+          preview = data;
+        } else {
+          preview = (activeService as any).previewComplaint
+            ? (activeService as any).previewComplaint(draft)
+            : assessComplaintDraft(draft);
+        }
+        if (preview.state === 'ask' && preview.question) {
+          setActiveClarification({ question: preview.question });
+          setClarificationChoice('');
+          setClarificationDetails('');
+          return;
+        }
+      }
       const result = await activeService.submitComplaint({
         citizenName: formData.applicant.citizenName,
         citizenPhone: formData.applicant.citizenPhone,
