@@ -69,7 +69,7 @@ def parse(lex):
         if text[pos:m.start()].strip(): clauses.append((pos,m.start(),marker))
         marker=m.group().strip(); pos=m.end()
     if text[pos:].strip(): clauses.append((pos,len(text),marker))
-    frames=[]; relations=[]; prev_ids=[]; prior_concepts=(); unresolved=False
+    frames=[]; relations=[]; prev_ids=[]; prior_concepts=(); unresolved=False; pending=None
     for a,b,marker in clauses:
         clause=text[a:b]; sp=span(a,b)
         if sp is None: continue
@@ -103,6 +103,16 @@ def parse(lex):
                 if e.group()=="gas" and "pressure" in clause: ids=("G04",)
                 if e.group()=="pani" and "pressure" in clause: ids=("W04",)
                 pairs.append((ids,local))
+            # Coordinated subjects with an omitted first predicate: "pani aur gas band".
+            if pending and marker in ("aur","or","ya") and raw_faults:
+                prior_ids, prior_span=pending
+                shared=tuple(sorted({f for f,_ in raw_faults if any(compatible(cid,f) for cid in prior_ids)}))
+                if shared:
+                    fid=f"i{len(frames)}"
+                    frames.append(FaultFrame(fid,prior_ids,shared,Assertion.AFFIRMED,TimeState.CURRENT,Certainty.REPORTED if len(prior_ids)==1 else Certainty.UNRESOLVED,CONCEPTS[prior_ids[0]].ownership if len(prior_ids)==1 else Ownership.UNKNOWN,(prior_span,sp),rules=("shared-predicate",)))
+                    prev_ids=[fid]
+                else: unresolved=True
+            pending=None
         if not pairs:
             if raw_faults or safety: unresolved=True
             if safety:
@@ -111,7 +121,13 @@ def parse(lex):
         ids_this=[]
         for ids,local in pairs:
             fs=tuple(sorted({f for f,_ in local if any(compatible(cid,f) for cid in ids)}))
-            if not fs and not denied and not normal and not safety: continue
+            if not fs and not denied and not normal and not safety:
+                # Elliptical "pani nahi" / "gas nahi" is an absence-of-supply expression.
+                if re.search(r"\bnahi\s*(?:ha|hai)?\s*$",clause) and any(cid in ("E01","W01","G01") for cid in ids):
+                    fs=("F01",)
+                else:
+                    pending=(ids,sp)
+                    continue
             if fs:
                 ids=tuple(cid for cid in ids if any(compatible(cid,f) for f in fs))
             if not ids: unresolved=True; continue
@@ -131,4 +147,4 @@ def parse(lex):
             kind=Relation.OR if marker=="ya" else Relation.CAUSE if marker in ("kyunke","kyunki","wajah se") else Relation.CONTRAST if marker in ("lekin","magar","balkay") else Relation.AND
             relations.append(IssueRelation(prev_ids[-1],ids_this[0],kind,(sp,)))
         if ids_this: prev_ids=ids_this
-    return SemanticResult(tuple(frames),tuple(relations),unresolved or not bool(frames))
+    return SemanticResult(tuple(frames),tuple(relations),unresolved or pending is not None or not bool(frames))
