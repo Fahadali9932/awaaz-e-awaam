@@ -1,0 +1,49 @@
+{
+  "research_only": true,
+  "approved": false,
+  "parity_cases": 100,
+  "max_probability_error": 1.9984014443252818e-14,
+  "historical_development": {
+    "singles": 600,
+    "raw_correct": 522,
+    "correct": 413,
+    "wrong_routes": 22,
+    "false_reviews": 165,
+    "boundary": 900,
+    "missed_reviews": 54,
+    "per_department": {
+      "kelectric": {
+        "n": 89,
+        "raw_correct": 70,
+        "correct": 54
+      },
+      "ssgc": {
+        "n": 109,
+        "raw_correct": 105,
+        "correct": 91
+      },
+      "sbca": {
+        "n": 109,
+        "raw_correct": 101,
+        "correct": 80
+      },
+      "sswmb": {
+        "n": 96,
+        "raw_correct": 85,
+        "correct": 63
+      },
+      "kmc": {
+        "n": 100,
+        "raw_correct": 75,
+        "correct": 58
+      },
+      "kwsc": {
+        "n": 97,
+        "raw_correct": 86,
+        "correct": 67
+      }
+    }
+  },
+  "training_tokens": 347475,
+  "source_commit": "51055834b45820bbe0a271cdf80de12b99656199"
+}
