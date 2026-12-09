@@ -77,7 +77,9 @@ def main():
     # Compare same immutable training rows; no locked Phase 11 corpus loaded.
     kind=os.environ.get("SCAR_KIND","logistic")
     started=time.monotonic()
+    print('SCAR_FIT_BEGIN',kind,len(data['train']),flush=True)
     model=ClassicalModels(kind).fit(data["train"])
+    print('SCAR_FIT_END',kind,flush=True)
     # Diagnose head accuracy separately from final routing; use historical development only.
     dev=data["fresh_synthetic"]; analyses=[analyze(r.text) for r in dev]
     scores=model.scores(analyses)
@@ -92,10 +94,11 @@ def main():
         elif ev.fallback: blocks["incomplete_fallback"]+=1
         elif r.department not in ev.supported: blocks["wrong_semantic_candidate"]+=1
     policy,metrics=calibrate(model,data["cal"],dev,allow_fallback=False)
-    report={"kind":kind,"train_n":len(data["train"]),"probability_n":len(data["cal"]),"threshold_dev_n":len(dev),"development_only":True,
+    actual=evaluate(dev,[decide(a,s,policy) for a,s in zip(analyses,model.scores(analyses,policy.department_temperature,policy.eligibility_temperature))])
+    report={"effective_fail_closed_metrics":actual.__dict__,"effective_single_accuracy":actual.accuracy,"kind":kind,"train_n":len(data["train"]),"probability_n":len(data["cal"]),"threshold_dev_n":len(dev),"development_only":True,
         "raw_department":{"correct":sum(raw.values()),"n":len(singles),"per_department":{k:{"correct":raw[k],"n":n[k]} for k in n}},
         "semantic_supported":{"correct":sum(sem.values()),"n":len(singles),"per_department":{k:{"correct":sem[k],"n":n[k]} for k in n},"blocks":dict(blocks)},
-        "calibration_gate":policy.calibrated,"threshold_dev_metrics":metrics.__dict__,"single_accuracy":metrics.accuracy,"review_recall":metrics.review_recall,
+        "calibration_gate":policy.calibrated,"hypothetical_threshold_dev_metrics":metrics.__dict__,"single_accuracy":metrics.accuracy,"review_recall":metrics.review_recall,
         "policy":{"thresholds":{k.value:v for k,v in policy.department_thresholds.items()},"margins":{k.value:v for k,v in policy.margins.items()},"eligibility":policy.eligibility_threshold,"dept_temperature":policy.department_temperature,"elig_temperature":policy.eligibility_temperature,"allow_fallback":policy.allow_fallback},
         "seconds":time.monotonic()-started}
     write("report",report); print("SCAR_TRAIN_RESULT "+json.dumps(report),flush=True)
