@@ -2,7 +2,6 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import model from "./v11_model.json" with { type: "json" };
 import {
-  classifyV11RelationAware,
   assessComplaintDraft,
   resolveComplaintClarification,
   checkHazard,
@@ -31,6 +30,12 @@ const corsHeaders = {
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+}
+
+function assessSelectedClassifier(text: string, answer?: ClarificationAnswer): UnderstandingResult {
+  if (classifierMode === "run009-repaired") return assessRun009Repaired(text, answer);
+  if (classifierMode === "run009-frozen") return assessRun009(text, answer);
+  return answer ? resolveComplaintClarification(text, answer, classifier) : assessComplaintDraft(text, classifier);
 }
 
 function generateClaimCode(): string {
@@ -179,6 +184,16 @@ Deno.serve(async (req) => {
     ) {
       return json({ error: "Automated submission rejected.", code: "BOT_DETECTED" }, 400);
     }
+    // Preflight uses the same bounded, authenticated/rate-limited intake path.
+    // It does not write a complaint, expose raw spans, or return contact data.
+    if (rawInput.action === "preview") {
+      const draft = rawInput.description;
+      if (typeof draft !== "string" || draft.length > 6000 || !draft.trim() || draft.trim().split(/\s+/).length > 200) {
+        return json({ error: "Invalid complaint description.", code: "INVALID_COMPLAINT_PAYLOAD" }, 400);
+      }
+      const preview = assessSelectedClassifier(draft);
+      return json(preview.state === "ask" ? {state: preview.state, question: preview.question, modelVersion: classifierMode} : {state: preview.state, modelVersion: classifierMode});
+    }
     const input = parsed.input as {
       description: string;
       incidentDistrict: string;
@@ -230,21 +245,8 @@ Deno.serve(async (req) => {
       guestTrackingHash = await sha256Hex(tracking.raw);
     }
 
-    // Server-Side Authoritative V11 Classification & Clarification
-    let understanding: UnderstandingResult;
-    if (classifierMode === "run009-repaired") {
-      understanding = assessRun009Repaired(input.description, input.clarificationAnswer as ClarificationAnswer | undefined);
-    } else if (classifierMode === "run009-frozen") {
-      understanding = assessRun009(input.description, input.clarificationAnswer as ClarificationAnswer | undefined);
-    } else if (input.clarificationAnswer) {
-      understanding = resolveComplaintClarification(
-        input.description,
-        input.clarificationAnswer as ClarificationAnswer,
-        classifier
-      );
-    } else {
-      understanding = assessComplaintDraft(input.description, classifier);
-    }
+    // Server-authoritative classification; shares the exact selector with preflight.
+    const understanding = assessSelectedClassifier(input.description, input.clarificationAnswer);
 
     if (understanding.state === "invalid") {
       return json({
