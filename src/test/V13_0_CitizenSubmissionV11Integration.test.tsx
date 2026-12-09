@@ -270,7 +270,28 @@ describe('PHASE V13.0 — REAL CITIZEN SUBMISSION & V11 INTEGRATION', () => {
   });
 
   describe('Objective 4: Clarification UI Integration in Real Submission Flow', () => {
+    const previewDraft = 'Hamare ilaqe mein bohot shadeed masla hai log bohot pareshan hain';
+    const previewQuestion = {
+      id: 'describe_issue',
+      kind: 'details',
+      prompt: {
+        en: 'Please describe the specific public-service fault.',
+        ur: 'براہ کرم اصل مسئلہ واضح کریں۔',
+        romanUrdu: 'Meharbani karke asal masla wazeh karein.',
+      },
+    };
+    const mockPreview = async (state: 'ask' | 'ready') => {
+      const { supabase } = await import('../lib/supabase');
+      const invoke = vi.mocked(supabase.functions.invoke);
+      invoke.mockResolvedValueOnce({
+        data: { state, modelVersion: 'run009-repaired', ...(state === 'ask' ? { question: previewQuestion } : {}) },
+        error: null,
+      });
+      return invoke;
+    };
+
     it('triggers inline clarification card when citizen enters ambiguous text on stage 3', async () => {
+      const mockInvoke = await mockPreview('ask');
       const { container } = render(
         <BrowserRouter>
           <LanguageProvider>
@@ -309,13 +330,14 @@ describe('PHASE V13.0 — REAL CITIZEN SUBMISSION & V11 INTEGRATION', () => {
         expect(screen.getByTestId('inline-clarification-card')).toBeInTheDocument();
       });
 
+      expect(mockInvoke).toHaveBeenCalledTimes(1);
+      expect(mockInvoke.mock.calls[0]).toEqual(['submit-classified-complaint', { body: { action: 'preview', description: previewDraft } }]);
       expect(descInput).toHaveValue('Hamare ilaqe mein bohot shadeed masla hai log bohot pareshan hain');
       expect(screen.getByTestId('clarification-details-input')).toBeInTheDocument();
     });
 
     it('submits with clarification answer when citizen answers the inline clarification question', async () => {
-      const { supabase } = await import('../lib/supabase');
-      const mockInvoke = vi.mocked(supabase.functions.invoke);
+      const mockInvoke = await mockPreview('ask');
       mockInvoke.mockResolvedValueOnce({
         data: {
           complaint_id: 'cmp-v13-clarified',
@@ -377,10 +399,11 @@ describe('PHASE V13.0 — REAL CITIZEN SUBMISSION & V11 INTEGRATION', () => {
       fireEvent.click(confirmBtn);
 
       await waitFor(() => {
-        expect(mockInvoke).toHaveBeenCalled();
+        expect(mockInvoke).toHaveBeenCalledTimes(2);
       });
 
-      const callArgs = mockInvoke.mock.calls[0];
+      expect(mockInvoke.mock.calls[0]).toEqual(['submit-classified-complaint', { body: { action: 'preview', description: previewDraft } }]);
+      const callArgs = mockInvoke.mock.calls[1];
       expect(multipartPayload(callArgs[1]?.body).clarificationAnswer).toEqual({
         draftText: 'Hamare ilaqe mein bohot shadeed masla hai log bohot pareshan hain',
         questionId: 'describe_issue',
@@ -393,8 +416,7 @@ describe('PHASE V13.0 — REAL CITIZEN SUBMISSION & V11 INTEGRATION', () => {
     });
 
     it('submits with skip flag when citizen chooses to skip clarification', async () => {
-      const { supabase } = await import('../lib/supabase');
-      const mockInvoke = vi.mocked(supabase.functions.invoke);
+      const mockInvoke = await mockPreview('ask');
       mockInvoke.mockResolvedValueOnce({
         data: {
           complaint_id: 'cmp-v13-skipped',
@@ -448,10 +470,11 @@ describe('PHASE V13.0 — REAL CITIZEN SUBMISSION & V11 INTEGRATION', () => {
       fireEvent.click(skipBtn);
 
       await waitFor(() => {
-        expect(mockInvoke).toHaveBeenCalled();
+        expect(mockInvoke).toHaveBeenCalledTimes(2);
       });
 
-      const callArgs = mockInvoke.mock.calls[0];
+      expect(mockInvoke.mock.calls[0]).toEqual(['submit-classified-complaint', { body: { action: 'preview', description: previewDraft } }]);
+      const callArgs = mockInvoke.mock.calls[1];
       expect(multipartPayload(callArgs[1]?.body).clarificationAnswer).toEqual({
         draftText: 'Hamare ilaqe mein bohot shadeed masla hai log bohot pareshan hain',
         questionId: 'describe_issue',
@@ -464,8 +487,7 @@ describe('PHASE V13.0 — REAL CITIZEN SUBMISSION & V11 INTEGRATION', () => {
     });
 
     it('submits immediately without clarification when complaint description is unambiguous', async () => {
-      const { supabase } = await import('../lib/supabase');
-      const mockInvoke = vi.mocked(supabase.functions.invoke);
+      const mockInvoke = await mockPreview('ready');
       mockInvoke.mockResolvedValueOnce({
         data: {
           complaint_id: 'cmp-v13-direct',
@@ -524,6 +546,9 @@ describe('PHASE V13.0 — REAL CITIZEN SUBMISSION & V11 INTEGRATION', () => {
       await waitFor(() => {
         expect(screen.getByText('KHI-2026-V1302')).toBeInTheDocument();
       });
+      expect(mockInvoke).toHaveBeenCalledTimes(2);
+      expect(mockInvoke.mock.calls[0][1]?.body).toMatchObject({ action: 'preview' });
+      expect(multipartPayload(mockInvoke.mock.calls[1][1]?.body).clarificationAnswer).toBeUndefined();
     });
   });
 });
