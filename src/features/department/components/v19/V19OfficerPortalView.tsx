@@ -61,7 +61,6 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
   const [officerProfile, setOfficerProfile] = useState<DepartmentOfficer | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [reloadKey, setReloadKey] = useState(0);
-  useEffect(() => { if (isLocalFieldDemo()) return; const timer = setInterval(() => setReloadKey(n => n + 1), 15000); return () => clearInterval(timer); }, []);
 
   // Notifications State
   const [notifications, setNotifications] = useState<OfficerNotificationItem[]>([]);
@@ -69,8 +68,13 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
   // Load operational data
   useEffect(() => {
     let active = true;
-
-    Promise.all([
+    let running = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const refresh = () => {
+      if (!active || running) return;
+      if (timer !== undefined) clearTimeout(timer);
+      running = true;
+      void Promise.all([
       fieldOperations.orders(departmentId).catch(() => [] as DepartmentWorkOrder[]),
       fieldOperations.officersDirectory(departmentId).catch(() => [] as DepartmentOfficer[]),
       fieldOperations.orderLinksMap(departmentId).catch(() => new Map()),
@@ -143,10 +147,24 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
       .catch((err) => {
         console.error('Failed to load Officer V19 data:', err);
         if (active) setIsLoading(false);
+      }).finally(() => {
+        running = false;
+        if (active && !isLocalFieldDemo()) timer = setTimeout(refresh, 10000);
       });
-
+    };
+    const onVisible = () => { if (document.visibilityState === 'visible') refresh(); };
+    refresh();
+    if (!isLocalFieldDemo()) {
+      window.addEventListener('focus', onVisible);
+      window.addEventListener('online', onVisible);
+      document.addEventListener('visibilitychange', onVisible);
+    }
     return () => {
       active = false;
+      if (timer !== undefined) clearTimeout(timer);
+      window.removeEventListener('focus', onVisible);
+      window.removeEventListener('online', onVisible);
+      document.removeEventListener('visibilitychange', onVisible);
     };
   }, [departmentId, username, reloadKey, sessionUserId]);
 

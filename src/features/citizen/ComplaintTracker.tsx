@@ -7,6 +7,7 @@ import { ArrowRight, CheckCircle2, Clock3, FolderOpen, RotateCcw, Search, Shield
 import { Button } from '../../components/common/Button';
 import { useLanguage } from '../../context/LanguageContext';
 import { complaintService } from '../../services';
+import { fetchGuestNarrative } from './guestNarrative';
 import {
   getConfirmedDepartments,
   getTrackingCopy,
@@ -33,6 +34,27 @@ export const ComplaintTracker: React.FC = () => {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [record, setRecord] = useState<GuestTrackingRecord | null>(null);
+  const [narrative, setNarrative] = useState<string | null>(null);
+  const [narrativeBusy, setNarrativeBusy] = useState(false);
+  const [narrativeError, setNarrativeError] = useState('');
+  const receiptRef = useRef('');
+  const narrativeRequest = useRef(0);
+  const resetNarrative = () => { narrativeRequest.current++; setNarrative(null); setNarrativeBusy(false); setNarrativeError(''); };
+  const resetResult = () => { receiptRef.current = ''; setRecord(null); resetNarrative(); };
+  const openNarrative = async () => {
+    if (!receiptRef.current || narrativeBusy) return;
+    const request = ++narrativeRequest.current;
+    const receipt = receiptRef.current;
+    setNarrativeBusy(true); setNarrativeError('');
+    try {
+      const result = await fetchGuestNarrative(receipt);
+      if (request !== narrativeRequest.current || receiptRef.current !== receipt) return;
+      if (result === null) throw new Error('Unavailable');
+      setNarrative(result);
+    } catch {
+      if (request === narrativeRequest.current) setNarrativeError(ur ? 'اصل شکایت ابھی دستیاب نہیں۔ دوبارہ کوشش کریں۔' : 'Complaint text is currently unavailable. Please try again.');
+    } finally { if (request === narrativeRequest.current) setNarrativeBusy(false); }
+  };
   const [now,setNow] = useState(Date.now());
   useEffect(() => {
     if (!record?.public_work?.length) return;
@@ -62,9 +84,11 @@ export const ComplaintTracker: React.FC = () => {
     inFlight.current = true;
     setLoading(true);
     setError('');
-    setRecord(null);
+    resetResult();
+    receiptRef.current = digits;
     try {
       const result = await complaintService.trackGuestComplaint(digits);
+      if (receiptRef.current !== digits) return;
       if (result?.found) setRecord(result);
       else setError(result?.error || (ur ? 'یہ ٹریکنگ نمبر نہیں ملا۔ دوبارہ چیک کریں۔' : 'We could not find this complaint. Check the number and try again.'));
     } catch (cause) {
@@ -92,6 +116,7 @@ export const ComplaintTracker: React.FC = () => {
   }, []);
 
   const onChange = (input: string) => {
+    resetResult();
     setNotice('');
     setError('');
     if (/^(KHI-|CLM-)/i.test(input.trim())) {
@@ -104,12 +129,12 @@ export const ComplaintTracker: React.FC = () => {
 
   useEffect(() => {
     const digits = trackingNumber.replace(/\D/g, '');
-    if (!record?.found || digits.length !== 24) return;
+    if (!record?.found || digits.length !== 24 || receiptRef.current !== digits) return;
     let active = true;
     const timer = setInterval(async () => {
       if (inFlight.current || document.visibilityState === 'hidden') return;
       inFlight.current = true;
-      try { const fresh = await complaintService.trackGuestComplaint(digits); if (active && fresh.found) setRecord(fresh); }
+      try { const fresh = await complaintService.trackGuestComplaint(digits); if (active && receiptRef.current === digits && fresh.found) setRecord(fresh); }
       catch { /* Preserve the last confirmed snapshot on transient failures. */ }
       finally { inFlight.current = false; }
     }, 30000);
@@ -217,10 +242,14 @@ export const ComplaintTracker: React.FC = () => {
             )}
             <div className="mt-5 rounded-xl border border-[#EAE4DF] p-5">
               <h3 className="text-sm font-extrabold text-[#681822]">{ur ? 'اپنی اصل شکایت دیکھیں' : 'View your original complaint'}</h3>
-              <p className="mt-2 text-sm leading-relaxed">{ur ? 'اپنی اصل شکایت اور نجی تفصیلات دیکھنے کے لیے اپنے اکاؤنٹ میں سائن ان کریں۔ مہمان کی شکایت پہلے اپنے اکاؤنٹ سے منسلک کریں۔' : 'To protect your personal information, sign in to your account to see the original statement. Claim your guest complaint first if it is not linked to your account.'}</p>
-              <Link to="/dashboard" className="mt-3 inline-flex min-h-11 items-center font-bold text-[#681822] hover:underline">{ur ? 'میری شکایات کھولیں' : 'Open My Complaints'}</Link>
+              <p className="mt-2 text-sm leading-relaxed">{ur ? 'اپنا نجی ٹریکنگ نمبر محفوظ رکھیں۔ اکاؤنٹ بنانے کی ضرورت نہیں۔' : 'Your private tracking number provides access to your submitted statement. No account is required.'}</p>
+              {narrative === null ? <button type="button" disabled={narrativeBusy} onClick={() => void openNarrative()} className="mt-4 min-h-11 rounded-xl bg-[#681822] px-4 text-sm font-bold text-white disabled:opacity-60">{narrativeBusy ? (ur ? 'لوڈ ہو رہا ہے' : 'Loading…') : (ur ? 'شکایت کھولیں' : 'Open complaint')}</button> : <>
+                <p className="mt-4 whitespace-pre-wrap break-words rounded-xl bg-[#FAF8F6] p-4 text-sm leading-relaxed text-[#282323]">{narrative}</p>
+                <button type="button" onClick={resetNarrative} className="mt-3 min-h-11 text-sm font-bold text-[#681822]">{ur ? 'شکایت چھپائیں' : 'Hide complaint'}</button>
+              </>}
+              {narrativeError && <p role="alert" className="mt-3 text-sm text-[#681822]">{narrativeError}</p>}
             </div>
-            <button type="button" onClick={() => { setRecord(null); setTrackingNumber(''); setError(''); }} className="mt-7 inline-flex min-h-11 items-center gap-2 text-sm font-extrabold text-[#681822] hover:underline">
+            <button type="button" onClick={() => { resetResult(); setTrackingNumber(''); setError(''); }} className="mt-7 inline-flex min-h-11 items-center gap-2 text-sm font-extrabold text-[#681822] hover:underline">
               <RotateCcw className="size-4" />{ur ? 'دوسری شکایت ٹریک کریں' : 'Track another complaint'}
             </button>
           </section>

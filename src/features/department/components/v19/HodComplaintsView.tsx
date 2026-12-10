@@ -1,3 +1,4 @@
+import './complaint-operations.css';
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -80,6 +81,7 @@ export interface HodComplaintsViewProps {
   onTransferComplaint?: (complaintId: string, target: string, reason: string) => Promise<void>;
   onFindCandidates?: (lat: number, lng: number, issueTypes: string[]) => Promise<CandidateWorkOrderMatch[]>;
   isLoading?: boolean;
+  routingReview?: React.ReactNode;
 }
 
 /**
@@ -107,6 +109,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
   onTransferComplaint,
   onFindCandidates,
   isLoading = false,
+  routingReview,
 }) => {
   const [selectedComplaintId, setSelectedComplaintId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -380,12 +383,13 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
         </div>
       )}
 
+      {!activeComplaint && routingReview}
       {/* Main Content Area: Dedicated Assign View vs Reading Detail View vs Parallax List */}
       {activeComplaint ? (
         isAssignOpen ? (
           /* Dedicated Full-Width Assignment Destination View */
           <div
-            className="v19-glass-card v20-assignment-view"
+            className="v19-glass-card v20-assignment-view complaint-assignment-panel"
             role="dialog"
             aria-label="Assign complaint to officer"
             style={{
@@ -420,7 +424,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
                   <span>Back to Complaint Details</span>
                 </button>
                 <span className="v20-ref-num" style={{ fontSize: '13.5px' }}>
-                  DISPATCH WORK ORDER · #{activeComplaint.referenceNumber}
+                  WORK ORDER · #{activeComplaint.referenceNumber}
                 </span>
               </div>
 
@@ -447,8 +451,9 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
               </div>
             </div>
 
+            <h2 className="complaint-assignment-heading">Assign field officer</h2>
             {/* Complaint Summary Strip */}
-            <div
+            <div className="complaint-assignment-summary"
               style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -567,15 +572,20 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
               <div
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
                   gap: '14px',
                 }}
               >
+                {eligibleOfficers.length === 0 && <p role="status" className="complaint-ops-muted">No officer available.</p>}
                 {eligibleOfficers
                   .map((off) => {
                     const isSelected = selectedOfficerId === off.user_id;
                     return (
-                      <div
+                      <button
+                        type="button"
+                        aria-pressed={isSelected}
+                        disabled={isSubmittingAssign}
+                        className={`complaint-officer-card ${isSelected ? 'is-selected' : ''}`}
                         key={off.user_id}
                         onClick={() => { if (!assignmentInFlight.current) { setSelectedOfficerId(off.user_id); setSelectedAttachOrderId(undefined); } }}
                         style={{
@@ -615,7 +625,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
                             <div style={{ width: '18px', height: '18px', borderRadius: '50%', border: '1.5px solid var(--v20-glass-border)' }} />
                           )}
                         </div>
-                      </div>
+                      </button>
                     );
                   })}
               </div>
@@ -637,7 +647,8 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
                   <button
                     key={h}
                     type="button"
-                    className={`v19-nav-tab ${durationHours === h ? 'is-active' : ''}`}
+                    aria-pressed={durationHours === h}
+                    className={`v19-nav-tab complaint-duration-option ${durationHours === h ? 'is-active' : ''}`}
                     style={{
                       flex: '1 1 80px',
                       padding: '10px 0',
@@ -659,6 +670,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
                 <span style={{ fontSize: '12px', color: 'var(--v20-text-muted)' }}>Custom Resolution Target:</span>
                 <input
                   type="number"
+                  aria-label="Custom resolution duration in hours"
                   min={1}
                   max={720}
                   value={durationHours}
@@ -693,6 +705,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
               </span>
               <textarea
                 rows={3}
+                aria-label="Supervisor instructions"
                 placeholder="Specific instructions for the field officer (e.g. verify broken manhole cover on northern sidewalk, secure cordon before repair)..."
                 value={instructions}
                 onChange={(e) => setInstructions(e.target.value)}
@@ -735,7 +748,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
 
               <button
                 type="button"
-                className="v19-nav-tab"
+                className="complaint-ops-primary complaint-assign-confirm"
                 disabled={!selectedOfficerId || isSubmittingAssign}
                 style={{
                   background: 'var(--button-primary, #F0ECE3)',
@@ -1024,8 +1037,8 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
       )}
 
       {transferOpen && <div className="v19-lightbox-backdrop" role="dialog" aria-modal="true" aria-label="Transfer complaint">
-        <div className="v19-glass-card" style={{ padding: 24, width: '100%', maxWidth: 480, display: 'grid', gap: 12 }}>
-          <h3>Transfer complaint</h3>
+        <div className="v19-glass-card complaint-transfer-panel">
+          <h3>Transfer complaint</h3><p className="complaint-ops-muted">Choose the responsible department and provide a reason for the transfer.</p>
           {activeComplaint?.workOrderId && <p>Transfer removes only this complaint from the current assignment. Other linked complaints continue. Submitted or approved evidence must be reviewed first.</p>}
           <label>Destination department<select value={transferTarget} disabled={transferBusy} onChange={e => setTransferTarget(e.target.value)} style={{ display: 'block', width: '100%' }}>
             <option value="">Select department</option>
@@ -1033,8 +1046,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
           </select></label>
           <label>Reason<textarea value={transferReason} maxLength={500} disabled={transferBusy} onChange={e => setTransferReason(e.target.value)} style={{ display: 'block', width: '100%' }} /></label>
           {transferError && <p role="alert">{transferError}</p>}
-          <button type="button" className="v19-nav-tab" disabled={transferBusy || !transferTarget || transferReason.trim().length < 5} onClick={() => void handleTransfer()}>Confirm transfer</button>
-          <button type="button" disabled={transferBusy} onClick={() => setTransferOpen(false)}>Cancel</button>
+          <div className="complaint-ops-actions"><button type="button" className="complaint-ops-secondary" disabled={transferBusy} onClick={() => setTransferOpen(false)}>Cancel</button><button type="button" className="complaint-ops-primary" disabled={transferBusy || !transferTarget || transferReason.trim().length < 5} onClick={() => void handleTransfer()}>{transferBusy ? 'Transferring…' : 'Confirm transfer'}</button></div>
         </div>
       </div>}
       {transferNotice && <div className="v19-lightbox-backdrop" role="dialog" aria-modal="true" aria-label="Transfer confirmed"><div className="v19-glass-card" style={{ padding: 24 }}><h3>Complaint transferred successfully.</h3><button type="button" onClick={() => setTransferNotice(false)}>Close</button></div></div>}
