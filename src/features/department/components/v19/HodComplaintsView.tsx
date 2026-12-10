@@ -7,7 +7,7 @@ import { ImageLightbox } from './ImageLightbox';
 import { KARACHI_DEPARTMENTS } from '../../../../mocks/complaints';
 import { type HeadIndependentComplaintRow } from '../../../../services/CaseOperationsService';
 import { officerRating, type DepartmentOfficer, type CandidateWorkOrderMatch } from '../../services/fieldOperations';
-import { MapPin, CheckCircle2, X, Search, AlertTriangle, ArrowLeft, Send, Clock } from 'lucide-react';
+import { MapPin, CheckCircle2, X, Search, ArrowLeft, Send, Clock } from 'lucide-react';
 
 /** Flat read-only GPS map inside an authenticated detail panel using OpenStreetMap free tiles. */
 const AuthorizedComplaintMap: React.FC<{ latitude: number; longitude: number; label: string }> = ({
@@ -722,7 +722,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
                 onClick={handleConfirmAssign}
               >
                 <Send size={15} />
-                <span>{isSubmittingAssign ? 'Assigning…' : 'Confirm Assignment'}</span>
+                <span>{isSubmittingAssign ? 'Assigning…' : selectedAttachOrderId ? 'Add to existing job' : 'Confirm Assignment'}</span>
               </button>
             </div>
           </div>
@@ -983,7 +983,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
             </h3>
 
             <p style={{ fontSize: '13.5px', color: 'var(--v20-text-secondary)', margin: 0, lineHeight: 1.55 }}>
-              Complaint <strong style={{ color: '#E2DBD0' }}>#{assignedDetails?.refNum}</strong> has been assigned to <strong style={{ color: 'var(--text-primary, #F3EEE4)' }}>{assignedDetails?.officerName}</strong> with a {assignedDetails?.deadlineHours}h resolution deadline.
+              Complaint <strong style={{ color: '#E2DBD0' }}>#{assignedDetails?.refNum}</strong> has been assigned to <strong style={{ color: 'var(--text-primary, #F3EEE4)' }}>{assignedDetails?.officerName}</strong> {assignedDetails?.deadlineHours ? `with a ${assignedDetails.deadlineHours}h resolution deadline.` : 'under the existing job and deadline.'}
             </p>
 
             <button
