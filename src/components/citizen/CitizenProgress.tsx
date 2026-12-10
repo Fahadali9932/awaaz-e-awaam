@@ -16,7 +16,7 @@ export function CitizenProgress({record,ur,refresh,onRefresh,stale=false}: {reco
  const [expanded,setExpanded]=useState(false);
  const copy=getLifecycleCopy(record,ur);
  const stage=getTrackingStage(record);
- const issues=['assigned','in_progress','partial','resolved'].includes(stage)?record.public_issues||[]:[];
+ const issues=['assigned','in_progress','partial','resolved'].includes(stage)?(record.public_issues||[]).filter(i=>i.department_name?.trim()&&['assigned','accepted','in_progress','partly_resolved','completed','resolved','rejected'].includes(i.status)).filter((i,n,all)=>all.findIndex(x=>x.department_id===i.department_id)===n).slice(0,2):[];
  const date=(s:string)=>{const d=new Date(s);return Number.isFinite(d.getTime())?d.toLocaleString(ur?'ur-PK':'en-PK',{timeZone:'Asia/Karachi',dateStyle:'medium',timeStyle:'short'}):''};
  const updates=[...(record.public_updates||[])].filter(e=>Number.isFinite(Date.parse(e.at))).sort((a,b)=>Date.parse(b.at)-Date.parse(a.at));
  const visible=expanded?updates:updates.slice(0,5);

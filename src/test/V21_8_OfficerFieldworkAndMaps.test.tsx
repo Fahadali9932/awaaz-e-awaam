@@ -216,7 +216,7 @@ describe('V21.8 Officer Work List Component', () => {
       />
     );
 
-    expect(screen.getByText('No Field Tasks Currently In Progress')).toBeInTheDocument();
+    expect(screen.getByRole('heading',{name:'No tasks in this view'})).toBeInTheDocument();
   });
 });
 

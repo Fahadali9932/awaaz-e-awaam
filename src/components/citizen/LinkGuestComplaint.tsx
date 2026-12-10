@@ -18,7 +18,7 @@ export function LinkGuestComplaint({ur,onLinked}:{ur:boolean;onLinked:()=>void})
   <h2 className="font-bold text-lg">{ur?'شکایت اکاؤنٹ سے منسلک کریں':'Link a complaint'}</h2>
   <p className="text-sm text-[#625D58]">{ur?'اپنی رسید کا نجی ٹریکنگ نمبر درج کریں۔':'Enter the private tracking number from your own complaint receipt. Linking is permanent and lets you manage that complaint from this account.'}</p>
   <form className="space-y-3" onSubmit={e=>{e.preventDefault();void submit();}}>
-   <label className="block text-sm font-semibold">{ur?'نجی ٹریکنگ نمبر':'24-digit private tracking number'}<input className="block w-full max-w-md rounded-lg border p-3 mt-1 font-mono" type="password" inputMode="numeric" autoComplete="off" value={code} disabled={busy} onChange={e=>setCode(e.target.value.replace(/\D/g,'').slice(0,24))}/></label>
+   <label className="block text-sm font-semibold">{ur?'نجی ٹریکنگ نمبر':'24-digit private tracking number'}<input className="block w-full max-w-md rounded-lg border p-3 mt-1 font-mono text-base" type="password" inputMode="numeric" autoComplete="off" value={code} disabled={busy} onChange={e=>setCode(e.target.value.replace(/\D/g,'').slice(0,24))}/></label>
    <label className="flex gap-2 items-center text-sm"><input type="checkbox" checked={confirm} onChange={e=>setConfirm(e.target.checked)} disabled={busy}/>{ur?'یہ میری اپنی شکایت ہے۔':'This is my own complaint.'}</label>
    <button type="submit" disabled={busy||code.length!==24||!confirm} className="rounded-lg bg-[#681822] text-white px-4 py-3 font-semibold text-sm disabled:opacity-50">{busy?(ur?'منسلک ہو رہی ہے…':'Linking…'):(ur?'شکایت منسلک کریں':'Link complaint')}</button>
    {message&&<p role="status" className="text-sm">{message}</p>}
