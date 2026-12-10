@@ -102,7 +102,7 @@ describe('AWAAZ-E-AWAM Phase V22.0 — Staff Security, GPS Verification & Office
 
       expect(res.verified).toBe(false);
       expect(res.status).toBe('inconclusive_accuracy');
-      expect(res.message).toMatch(/GPS uncertainty is too high/i);
+      expect(res.message).toMatch(/Location requires supervisory exception review/i);
     });
 
     it('flags outside radius if coordinates are further than 30m', async () => {
