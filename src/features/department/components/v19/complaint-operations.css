@@ -148,3 +148,5 @@
 .ops-request-row{display:grid;grid-template-columns:1.4fr 1fr auto;gap:18px;align-items:center;padding:14px 0;border-bottom:1px solid var(--v20-glass-border)}
 .ops-request-row:last-child{border:0}.ops-request-row p{margin:5px 0;font-size:13px;color:var(--v20-text-secondary);overflow-wrap:anywhere}.ops-request-row small{font-size:11px;color:var(--v20-text-muted)}.ops-request-actions{display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:800px){.ops-request-row{grid-template-columns:1fr;gap:10px}.officer-profile-tabs{flex-wrap:wrap}}
+
+.complaint-review-slot:empty{display:none}.complaint-review-slot{min-width:0;display:flow-root}.complaint-review-slot:has(> :not([hidden])){padding-bottom:4px}.complaint-review-panel{margin:0!important;border-radius:18px!important;box-sizing:border-box}.complaint-review-panel .complaint-review-header h2{font-size:18px}.complaint-review-panel .complaint-review-count{font-size:13px}.complaint-detail-shell{box-sizing:border-box;min-width:0}

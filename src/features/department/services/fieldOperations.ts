@@ -714,6 +714,7 @@ class FieldOperationsService {
       p_idempotency_key: input.idempotencyKey,
       p_expected_candidate_order_ids: input.expectedCandidateOrderIds || [],
     })) as { orderId: string; mode: 'created'; idempotentReplay: boolean };
+    if (!data || typeof data.orderId!=='string' || !data.orderId) throw new Error('Assignment was not confirmed by the server.');
     return data;
   }
 

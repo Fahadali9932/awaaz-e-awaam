@@ -203,6 +203,23 @@ describe('V19 Department Head Portal & Operational Primitives', () => {
       });
     });
 
+    it('checks server-side nearby work even without loaded GPS and blocks submission until ready',async()=>{
+      let resolve!: (value:[])=>void;
+      const find=vi.fn(()=>new Promise<[]>(r=>{resolve=r;}));
+      const assign=vi.fn().mockResolvedValue(undefined);
+      render(<HodComplaintsView departmentCode="KMC" complaints={MOCK_COMPLAINTS.map(c=>({...c,latitude:null,longitude:null}))} officers={MOCK_OFFICERS} onRejectComplaint={vi.fn()} onAssignComplaint={assign} onFindCandidates={find} routingReview={<div>Routing queue fixture</div>}/>);
+      fireEvent.click(screen.getByRole('button',{name:/Complaint KHI-2026-9001/i}));
+      expect(screen.queryByText('Routing queue fixture')).not.toBeInTheDocument();
+      fireEvent.click(await screen.findByRole('button',{name:/Accept & Assign/i}));
+      expect(find).toHaveBeenCalledWith(null,null,expect.any(Array),'c-1');
+      fireEvent.click(screen.getByText('Tariq Mehmood'));
+      expect(screen.getByRole('button',{name:/Confirm Assignment/i})).toBeDisabled();
+      resolve([]);
+      await waitFor(()=>expect(screen.getByRole('button',{name:/Confirm Assignment/i})).toBeEnabled());
+      fireEvent.click(screen.getByRole('button',{name:/Confirm Assignment/i}));
+      await waitFor(()=>expect(assign).toHaveBeenCalledWith('c-1','off-01',72,'Inspect the reported issue and take appropriate action.',undefined,[]));
+    });
+
     it('shows an explanation when no officers are available', async () => {
       const onAssign = vi.fn();
       render(<HodComplaintsView departmentCode="KMC" complaints={MOCK_COMPLAINTS} officers={[]} onRejectComplaint={vi.fn()} onAssignComplaint={onAssign} />);
