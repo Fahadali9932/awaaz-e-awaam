@@ -343,6 +343,7 @@ describe('V19 Department Head Portal & Operational Primitives', () => {
 
       expect(screen.getByText('Tariq Mehmood')).toBeInTheDocument();
       expect(screen.getByText('Zubair Farooq')).toBeInTheDocument();
+      expect(screen.getAllByRole('img',{name:/Rated .* out of 5 stars/i})).toHaveLength(2);
 
       // Click Add New Officer
       fireEvent.click(screen.getByRole('button', { name: /Add New Officer/i }));
@@ -366,7 +367,8 @@ describe('V19 Department Head Portal & Operational Primitives', () => {
       // Select active officer to view details
       fireEvent.click(screen.getByText('Tariq Mehmood'));
 
-      // Issue warning
+      // Issue warning from the management workspace
+      fireEvent.click(screen.getByRole('button', { name: 'Management' }));
       fireEvent.click(screen.getByRole('button', { name: /Issue Formal Warning/i }));
       const warnInput = screen.getByPlaceholderText(/Specify the operational reason/i);
       fireEvent.change(warnInput, { target: { value: 'Delayed response to urgent hazard dispatch.' } });
