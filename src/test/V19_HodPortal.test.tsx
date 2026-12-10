@@ -287,7 +287,7 @@ describe('V19 Department Head Portal & Operational Primitives', () => {
   });
 
   describe('3. HOD Verification View (HodVerificationView)', () => {
-    it('presents dual-evidence photo comparison, 30m GPS badge, and approve/return actions', async () => {
+    it('presents dual-evidence photo comparison, verified location badge, and approve/return actions', async () => {
       const onApprove = vi.fn().mockResolvedValue(undefined);
       const onReturn = vi.fn().mockResolvedValue(undefined);
 
@@ -303,7 +303,7 @@ describe('V19 Department Head Portal & Operational Primitives', () => {
 
       expect(screen.getByText('Work Resolution Verification')).toBeInTheDocument();
       expect(screen.getByText('Pothole restoration near NED University')).toBeInTheDocument();
-      expect(screen.getByText('GPS 30m Match ✓')).toBeInTheDocument();
+      expect(screen.getByText('Location verified ✓')).toBeInTheDocument();
 
       // Select order to inspect dual proof
       fireEvent.click(screen.getByText('Pothole restoration near NED University'));

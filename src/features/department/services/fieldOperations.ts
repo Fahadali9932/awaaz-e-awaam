@@ -1,3 +1,4 @@
+import {WORK_LOCATION_RADIUS_M,WORK_LOCATION_MAX_ACCURACY_M} from './workLocationPolicy';
 import { isSupabaseConfigured, supabase } from '../../../lib/supabase';
 import { officerProvisioningError } from './officerProvisioning';
 import { getLocalDemoStaffRole } from '../auth/departmentIdentities';
@@ -1224,21 +1225,21 @@ class FieldOperationsService {
       status = 'no_baseline';
       verified = false;
       message = 'Complaint baseline pin is not recorded. Supervisory exception review will be required.';
-    } else if (params.accuracy == null || params.accuracy > 30) {
+    } else if (params.accuracy == null || params.accuracy > WORK_LOCATION_MAX_ACCURACY_M) {
       distanceM = haversineDistanceMeters(params.latitude, params.longitude, baseline.latitude, baseline.longitude);
       status = 'inconclusive_accuracy';
       verified = false;
       message = `GPS uncertainty is too high (±${(params.accuracy || 0).toFixed(1)}m). Step under open sky and verify again.`;
     } else {
       distanceM = haversineDistanceMeters(params.latitude, params.longitude, baseline.latitude, baseline.longitude);
-      if (distanceM <= 30) {
+      if (distanceM <= WORK_LOCATION_RADIUS_M) {
         status = 'verified';
         verified = true;
-        message = `Location verified within 30m of complaint site (${distanceM.toFixed(1)}m from incident).`;
+        message = `Location verified within ${WORK_LOCATION_RADIUS_M}m of complaint site (${distanceM.toFixed(1)}m from incident).`;
       } else {
         status = 'outside_radius';
         verified = false;
-        message = `Outside 30m radius (${distanceM.toFixed(1)}m from incident). Supervisory exception review required.`;
+        message = `Outside ${WORK_LOCATION_RADIUS_M}m radius (${distanceM.toFixed(1)}m from incident). Supervisory exception review required.`;
       }
     }
 
@@ -1337,14 +1338,14 @@ class FieldOperationsService {
           isVerified = false;
           exceptionReview = true;
           locationResult = 'no_original_pin';
-        } else if (coords.accuracy == null || coords.accuracy > 30) {
+        } else if (coords.accuracy == null || coords.accuracy > WORK_LOCATION_MAX_ACCURACY_M) {
           distanceM = haversineDistanceMeters(coords.latitude, coords.longitude, baseline.latitude, baseline.longitude);
           isVerified = false;
           exceptionReview = true;
           locationResult = 'poor_accuracy';
         } else {
           distanceM = haversineDistanceMeters(coords.latitude, coords.longitude, baseline.latitude, baseline.longitude);
-          if (distanceM <= 30 && coords.accuracy <= 30) {
+          if (distanceM <= WORK_LOCATION_RADIUS_M && coords.accuracy <= WORK_LOCATION_MAX_ACCURACY_M) {
             isVerified = true;
             exceptionReview = false;
             locationResult = 'near';

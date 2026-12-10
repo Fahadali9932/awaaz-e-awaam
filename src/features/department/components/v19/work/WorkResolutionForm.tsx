@@ -40,9 +40,9 @@ export function WorkResolutionForm({order,complaint,onBack,onSubmit,onOpenLightb
    <section><div className="work-location-heading"><h3>{complaint?.photoUrl?'3.':'2.'} Verify location</h3><button type="button" className="v20-field-btn secondary" data-testid="verify-location-btn" disabled={busy||gps.status==='acquiring'} onClick={verify}><RotateCcw size={14}/>{gps.status==='idle'?'Verify my location':'Verify again'}</button></div>
    <div className="work-location-panel" role="status">
    {gps.status==='idle'&&<p><MapPin size={15}/> Verify your current location.</p>}
-   {gps.status==='acquiring'&&<p>Checking location…</p>}
+   {gps.status==='acquiring'&&<p>Getting your location…</p>}
    {gps.status==='error'&&<p>{gps.message}</p>}
-   {gps.status==='acquired'&&<><strong className={gps.record.verified&&fresh?'work-location-ok':'work-location-warn'}>{fresh?locationLabel(gps.record.status,gps.record.distanceMeters):'Location expired. Verify again.'}</strong><p>Accuracy: ±{gps.position.accuracy.toFixed(1)} m</p>{fresh&&!gps.record.verified&&<p>{gps.record.status==='inconclusive_accuracy'?'Try again outdoors or on a GPS-enabled phone. You may also submit for HOD review.':'The HOD will review your location.'}</p>}</>}
+   {gps.status==='acquired'&&<><strong className={gps.record.verified&&fresh?'work-location-ok':'work-location-warn'}>{fresh?locationLabel(gps.record.status,gps.record.distanceMeters):'Location expired. Verify again.'}</strong><p>Accuracy: ±{gps.position.accuracy.toFixed(1)} m</p>{fresh&&!gps.record.verified&&<p>{gps.record.status==='inconclusive_accuracy'?'You can submit now. The HOD will check your location. Retry only if you want a more accurate reading.':'The HOD will review your location.'}</p>}</>}
    </div></section>
    {error&&<p role="alert" className="work-location-warn">{error}</p>}
    <footer className="work-form-actions"><button type="button" disabled={busy} onClick={onBack} className="v20-field-btn secondary">Cancel</button><button type="submit" disabled={!photo||!fresh||busy} data-testid="submit-for-verification-btn" className="v20-field-btn success"><Send size={16}/>{busy?'Submitting…':'Submit for verification'}</button></footer>
