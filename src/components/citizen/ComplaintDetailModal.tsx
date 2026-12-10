@@ -4,10 +4,8 @@ import { formatDateOnly } from '../../utils/dateFormatter';
 import { useLanguage } from '../../context/LanguageContext';
 import {
   X,
-  Clock,
   MapPin,
   Building2,
-  CheckCircle2,
   Copy,
   Check,
   FileText,
@@ -16,6 +14,8 @@ import {
 import { KARACHI_DEPARTMENTS } from '../../mocks/complaints';
 import { CitizenProofPanel } from './CitizenProofPanel';
 import { CitizenWorkStatus } from './CitizenWorkStatus';
+import { CitizenProgress } from './CitizenProgress';
+import type { GuestTrackingRecord } from '../../features/citizen/guestTrackingPresentation';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 
 interface ComplaintDetailModalProps {
@@ -64,7 +64,30 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
     return () => { active = false; };
   }, [isOpen, complaint?.id, complaint?.citizenId, complaint?.isDemonstration]);
 
+  const [progress,setProgress] = React.useState<{id:string;record:GuestTrackingRecord}|null>(null);
+  const [progressStale,setProgressStale]=React.useState(false);
+  const [progressRefresh,setProgressRefresh]=React.useState(false);
+  const refreshProgress=React.useRef<()=>void>(()=>{});
+  React.useEffect(()=>{
+    setProgress(null);setProgressStale(false);setProgressRefresh(false);
+    if(!isOpen||!complaint||complaint.isDemonstration||!isSupabaseConfigured()||!supabase)return;
+    const client=supabase,id=complaint.id;
+    let active=true,running=false;
+    async function load(){
+      if(!active||running)return;running=true;setProgressRefresh(true);
+      try{const {data,error}=await client.rpc('v42_owner_complaint_progress',{p_complaint:id});if(error||!data?.found)throw new Error('Unavailable');if(active){setProgress({id,record:data});setProgressStale(false);}}
+      catch{if(active)setProgressStale(true);}finally{running=false;if(active)setProgressRefresh(false);}
+    }
+    refreshProgress.current=()=>void load();
+    void load();
+    const poll=setInterval(()=>{if(document.visibilityState!=='hidden')void load();},15000);
+    const focus=()=>void load();window.addEventListener('focus',focus);
+    return()=>{active=false;clearInterval(poll);window.removeEventListener('focus',focus);refreshProgress.current=()=>{};};
+  },[isOpen,complaint?.id,complaint?.isDemonstration]);
+
   if (!isOpen || !complaint) return null;
+  const currentProgress=progress?.id===complaint.id?progress.record:null;
+  const fallbackProgress:GuestTrackingRecord={found:true,public_status:complaint.status,submitted_at:complaint.submittedAt,updated_at:complaint.updatedAt,public_updates:[{status:'submitted',at:complaint.submittedAt,message:'Complaint received'},...(complaint.timeline||[]).filter(e=>e.status!=='submitted').map(e=>({status:e.status,at:e.timestamp,message:e.title}))]};
 
   const formattedDate = formatDateOnly(complaint.submittedAt, language);
 
@@ -143,45 +166,6 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
     }
   };
 
-  // Build honest progress steps
-  const progressSteps = [
-    {
-      key: 'submitted',
-      labelEn: 'Complaint submitted',
-      labelUr: 'شکایت موصول ہو گئی',
-      completed: true,
-      current: complaint.status === 'submitted',
-    },
-    {
-      key: 'under_review',
-      labelEn: 'Under review',
-      labelUr: 'ابتدائی جانچ و جائزہ',
-      completed: complaint.status !== 'submitted',
-      current: complaint.status === 'under_review',
-    },
-    {
-      key: 'assigned',
-      labelEn: 'Department assigned',
-      labelUr: 'متعلقہ محکمے کو تفویض',
-      completed: ['assigned', 'accepted', 'in_progress', 'resolved'].includes(complaint.status),
-      current: complaint.status === 'assigned',
-    },
-    {
-      key: 'in_progress',
-      labelEn: 'In progress',
-      labelUr: 'کام جاری ہے',
-      completed: ['accepted', 'in_progress', 'resolved'].includes(complaint.status),
-      current: ['accepted', 'in_progress'].includes(complaint.status),
-    },
-    {
-      key: 'resolved',
-      labelEn: 'Resolved',
-      labelUr: 'مسئلہ حل ہو گیا',
-      completed: complaint.status === 'resolved',
-      current: complaint.status === 'resolved',
-    },
-  ];
-
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 bg-[#141414]/60 backdrop-blur-xs animate-in fade-in duration-200 text-start"
@@ -192,9 +176,9 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-4xl bg-white border-2 border-[#E5E3E0] rounded-[22px] sm:rounded-[32px] shadow-2xl overflow-hidden flex flex-col max-h-[94dvh] sm:max-h-[90dvh]">
+      <div className="w-full max-w-4xl bg-white border-2 border-[#E5E3E0] rounded-[20px] sm:rounded-[24px] shadow-2xl overflow-hidden flex flex-col max-h-[94dvh] sm:max-h-[90dvh]">
         {/* Modal Header */}
-        <div className="flex items-start justify-between gap-4 px-5 sm:px-10 py-6 sm:py-8 border-b border-[#E5E3E0] bg-[#FAF9F7]">
+        <div className="flex items-start justify-between gap-4 px-5 sm:px-7 py-5 border-b border-[#E5E3E0] bg-[#FAF9F7]">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-mono text-xs font-bold text-[#681822]">
@@ -215,7 +199,7 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
 
             <h2
               id="complaint-details-title"
-              className="font-display font-black text-2xl sm:text-4xl text-[#141414] leading-tight tracking-tight pt-2"
+              className="font-display font-black text-2xl sm:text-3xl text-[#141414] leading-tight tracking-tight pt-2"
             >
               {complaint.title}
             </h2>
@@ -232,7 +216,8 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
         </div>
 
         {/* Modal Scrollable Body */}
-        <div className="p-5 sm:p-10 space-y-8 overflow-y-auto font-ui text-base">
+        <div className="p-5 sm:p-7 space-y-5 overflow-y-auto font-ui text-base">
+          <CitizenProgress record={currentProgress||fallbackProgress} ur={ur} stale={progressStale} refresh={progressRefresh} onRefresh={!complaint.isDemonstration&&isSupabaseConfigured()?()=>refreshProgress.current():undefined}/>
           {/* Section 1: Complaint Information */}
           <div className="space-y-3">
             <h3 className="text-sm sm:text-base font-black tracking-wide text-[#681822] flex items-center gap-2">
@@ -312,77 +297,6 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
           {!complaint.isDemonstration && <CitizenWorkStatus key={complaint.id} complaintId={complaint.id} />}
           <CitizenProofPanel complaintId={complaint.id} />
 
-          {/* Section 3: Complaint Progress */}
-          <div className="space-y-3 pt-2">
-            <h3 className="text-sm sm:text-base font-black tracking-wide text-[#681822] flex items-center gap-2">
-              <Clock className="w-3.5 h-3.5" />
-              <span>{ur ? 'پیش رفت کا ٹائم لائن' : 'Complaint Progress'}</span>
-            </h3>
-
-            {/* Custom Simple Steps Tracker */}
-            <div className="rounded-[24px] border-2 border-[#E5E3E0] bg-[#FAF9F7] p-5 sm:p-8">
-              <ol className="space-y-3 relative border-s border-[#D9D3CC] ms-3 sm:ms-4">
-                {progressSteps.map((step) => (
-                  <li key={step.key} className="ms-4">
-                    <span
-                      className={`absolute w-3 h-3 rounded-full -start-1.5 mt-1 border-2 border-white ${
-                        step.completed
-                          ? 'bg-emerald-600'
-                          : step.current
-                          ? 'bg-amber-600'
-                          : 'bg-[#D9D3CC]'
-                      }`}
-                    />
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={`text-xs font-bold ${
-                          step.completed
-                            ? 'text-[#141414]'
-                            : step.current
-                            ? 'text-amber-800'
-                            : 'text-[#88827A]'
-                        }`}
-                      >
-                        {ur ? step.labelUr : step.labelEn}
-                      </span>
-                      {step.completed && (
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                      )}
-                    </div>
-                  </li>
-                ))}
-              </ol>
-
-              {/* Recorded Updates from Department/Admin Timeline */}
-              {complaint.timeline && complaint.timeline.length > 0 && (
-                <div className="mt-4 pt-4 border-t border-[#EAE7E2] space-y-2">
-                  <span className="block text-[11px] font-mono font-bold uppercase tracking-wider text-[#625D58]">
-                    {ur ? 'سرکاری ریکارڈ شدہ پیش رفت' : 'Official Timeline Events'}
-                  </span>
-                  <div className="space-y-2">
-                    {complaint.timeline.map((event) => (
-                      <div
-                        key={event.id}
-                        className="rounded-xl bg-white border border-[#E5E3E0] p-3 text-xs space-y-1"
-                      >
-                        <div className="flex items-center justify-between text-[#88827A]">
-                          <span className="font-semibold text-[#141414]">
-                            {ur && event.titleUrdu ? event.titleUrdu : event.title}
-                          </span>
-                          <span className="text-[11px] font-mono">
-                            {formatDateOnly(event.timestamp, language)}
-                          </span>
-                        </div>
-                        <p className="text-[#625D58] leading-relaxed">
-                          {ur && event.descriptionUrdu ? event.descriptionUrdu : event.description}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
         </div>
 
         {/* Modal Footer */}

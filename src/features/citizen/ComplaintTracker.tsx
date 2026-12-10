@@ -3,15 +3,15 @@ import { reserveLocalAttempt, rateLimitMessage } from './security';
 import { classifyCitizenFailure } from './reliability';
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, Clock3, FolderOpen, RotateCcw, Search, ShieldCheck } from 'lucide-react';
+import { ArrowRight, FolderOpen, RotateCcw, Search, ShieldCheck } from 'lucide-react';
 import { Button } from '../../components/common/Button';
 import { useLanguage } from '../../context/LanguageContext';
 import { complaintService } from '../../services';
 import { fetchGuestNarrative } from './guestNarrative';
+import { CitizenProgress } from '../../components/citizen/CitizenProgress';
 import {
   getConfirmedDepartments,
-  getTrackingCopy,
-  getTrackingStage,
+  getPublicWorkLabel,
   type GuestTrackingRecord,
 } from './guestTrackingPresentation';
 
@@ -34,13 +34,15 @@ export const ComplaintTracker: React.FC = () => {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [record, setRecord] = useState<GuestTrackingRecord | null>(null);
+  const [refreshing,setRefreshing] = useState(false);
+  const [stale,setStale] = useState(false);
   const [narrative, setNarrative] = useState<string | null>(null);
   const [narrativeBusy, setNarrativeBusy] = useState(false);
   const [narrativeError, setNarrativeError] = useState('');
   const receiptRef = useRef('');
   const narrativeRequest = useRef(0);
   const resetNarrative = () => { narrativeRequest.current++; setNarrative(null); setNarrativeBusy(false); setNarrativeError(''); };
-  const resetResult = () => { receiptRef.current = ''; setRecord(null); resetNarrative(); };
+  const resetResult = () => { receiptRef.current = ''; setRecord(null); setStale(false); resetNarrative(); };
   const openNarrative = async () => {
     if (!receiptRef.current || narrativeBusy) return;
     const request = ++narrativeRequest.current;
@@ -127,29 +129,27 @@ export const ComplaintTracker: React.FC = () => {
     setTrackingNumber(formatTrackingNumber(input));
   };
 
+  const refreshRecord = async () => {
+    const digits=receiptRef.current;
+    if (digits.length!==24 || inFlight.current) return;
+    inFlight.current=true;setRefreshing(true);
+    try { const fresh=await complaintService.trackGuestComplaint(digits);if(receiptRef.current===digits){if(fresh.found){setRecord(fresh);setStale(false);}else setStale(true);}}
+    catch {if(receiptRef.current===digits)setStale(true);}
+    finally {inFlight.current=false;setRefreshing(false);}
+  };
   useEffect(() => {
-    const digits = trackingNumber.replace(/\D/g, '');
-    if (!record?.found || digits.length !== 24 || receiptRef.current !== digits) return;
-    let active = true;
-    const timer = setInterval(async () => {
-      if (inFlight.current || document.visibilityState === 'hidden') return;
-      inFlight.current = true;
-      try { const fresh = await complaintService.trackGuestComplaint(digits); if (active && receiptRef.current === digits && fresh.found) setRecord(fresh); }
-      catch { /* Preserve the last confirmed snapshot on transient failures. */ }
-      finally { inFlight.current = false; }
-    }, 30000);
-    return () => { active = false; clearInterval(timer); };
-  }, [record?.found, trackingNumber]);
-
-  const stage = record ? getTrackingStage(record) : 'received';
-  const copy = stage === 'in_progress' && record?.public_work?.length
-    ? { title: ur ? 'فیلڈ افسر کو تفویض' : 'Assigned to field officer', explanation: ur ? 'محکمے نے شکایت فیلڈ افسر کو تفویض کر دی ہے۔' : 'The department has assigned the complaint to a field officer.', next: ur ? 'تصدیق شدہ پیش رفت یہاں دکھائی جائے گی۔' : 'The department will confirm completion after reviewing the evidence.' }
-    : getTrackingCopy(stage, ur);
+    if (!record?.found) return;
+    const timer=setInterval(()=>{if(document.visibilityState!=='hidden')void refreshRecord();},30000);
+    const focus=()=>void refreshRecord();
+    window.addEventListener('focus',focus);
+    return ()=>{clearInterval(timer);window.removeEventListener('focus',focus);};
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[record?.found,trackingNumber]);
   const departments = record ? getConfirmedDepartments(record) : [];
 
   return (
     <main className="civic-kinetic-page w-full px-4 py-8 sm:py-12" dir={isRTL ? 'rtl' : 'ltr'}>
-      <div className="mx-auto w-full max-w-[800px] rounded-[28px] border border-[#E3DED9] bg-white p-5 shadow-[0_24px_70px_rgba(35,21,21,0.065)] sm:p-9">
+      <div className="mx-auto w-full max-w-[920px] rounded-[28px] border border-[#E3DED9] bg-white p-5 shadow-[0_24px_70px_rgba(35,21,21,0.065)] sm:p-9">
         <div className="flex items-center gap-3 border-b border-[#EBE7E3] pb-6">
           <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[#FAF1F2] text-[#681822]">
             <FolderOpen className="size-6" aria-hidden="true" />
@@ -203,15 +203,7 @@ export const ComplaintTracker: React.FC = () => {
           </form>
         ) : (
           <section aria-live="polite" className="animate-in fade-in duration-300">
-            <div className="rounded-[22px] border-2 border-[#E1D4D2] bg-[#FAF6F5] p-5 sm:p-7">
-              <p className="mb-3 flex items-center gap-2 text-sm font-extrabold text-[#681822]"><CheckCircle2 className="size-5" />{ur ? 'تصدیق شدہ تازہ صورتحال' : 'Current complaint status'}</p>
-              <h2 className="text-[clamp(1.65rem,5vw,2.4rem)] font-black leading-tight text-[#1B1717]">{copy.title}</h2>
-              <p className="mt-3 max-w-prose text-base font-medium leading-relaxed text-[#393230]">{copy.explanation}</p>
-              <div className="mt-6 rounded-xl border border-[#E4DEDA] bg-white p-4">
-                <p className="flex items-center gap-2 text-sm font-extrabold text-[#681822]"><Clock3 className="size-4" />{ur ? 'اگلا مرحلہ' : 'What happens next?'}</p>
-                <p className="mt-1 text-sm leading-relaxed text-[#4F4845]">{copy.next}</p>
-              </div>
-            </div>
+            <CitizenProgress record={record} ur={ur} refresh={refreshing} onRefresh={()=>void refreshRecord()} stale={stale}/>
             <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
               {record.submitted_at && <div className="rounded-xl border border-[#EAE4DF] p-4"><p className="text-xs font-bold text-[#605751]">{ur ? 'جمع کرانے کی تاریخ' : 'Submitted'}</p><p className="mt-1 text-base font-extrabold text-[#211C1C]">{formatDate(record.submitted_at)}</p></div>}
               {record.updated_at && <div className="rounded-xl border border-[#EAE4DF] p-4"><p className="text-xs font-bold text-[#605751]">{ur ? 'آخری اپ ڈیٹ' : 'Last updated'}</p><p className="mt-1 text-base font-extrabold text-[#211C1C]">{formatDate(record.updated_at)}</p></div>}
@@ -228,18 +220,12 @@ export const ComplaintTracker: React.FC = () => {
               const department = record.public_issues?.find(issue=>issue.department_id===work.department)?.department_name || work.department.toUpperCase();
               return <article key={work.department+'-'+index} className="mt-5 rounded-xl border border-[#EAE4DF] p-4 space-y-2">
                 <h3 className="font-bold">{department}</h3>
-                <p className="text-sm">{work.status==='pending_review'?(ur?'محکمانہ تصدیق کا انتظار':'Completion awaiting department verification'):work.status==='verified'?(ur?'کام کی تصدیق ہو گئی':'Work verified'):work.status==='rejected'?(ur?'محکمانہ کارروائی بند':'Department task closed'):(ur?'فیلڈ افسر کو تفویض':'Assigned to field officer')}</p>
+                <p className="text-sm">{getPublicWorkLabel(work.status,ur)}</p>
                 {Number.isFinite(Date.parse(work.deadline))&&<p className="text-sm">{ur?'آخری تاریخ':'Deadline'}: {new Date(work.deadline).toLocaleString(ur?'ur-PK':'en-PK',{timeZone:'Asia/Karachi',dateStyle:'medium',timeStyle:'short'})}</p>}
                 {active&&Number.isFinite(remaining)&&<p className="font-bold">{remaining<0?(ur?'تاخیر':'Overdue'):(ur?'باقی وقت':'Time remaining')}: {Math.floor(Math.abs(remaining)/3600000)}h {Math.floor(Math.abs(remaining)%3600000/60000)}m</p>}
                 {active&&remaining<=-48*3600000&&<Link to="/dashboard" className="text-sm font-bold text-[#681822]">{ur?'افسر کی رپورٹ کے لیے اکاؤنٹ کھولیں':'Sign in to report the overdue officer'}</Link>}
               </article>;
             })}
-            {record.public_updates && record.public_updates.length > 0 && (
-              <details className="group mt-5 rounded-xl border border-[#EAE4DF] p-5">
-                <summary className="cursor-pointer text-sm font-extrabold text-[#681822]">{ur ? 'محکمے کی اصل اپ ڈیٹس دیکھیں' : 'View official updates'} ({record.public_updates.length})</summary>
-                <ul className="mt-4 space-y-3">{record.public_updates.map((update, index) => <li key={`${update.at}-${index}`} className="rounded-lg bg-[#FAF8F6] p-3 text-sm text-[#282323]"><p className="font-semibold">{update.message}</p><time className="mt-1 block text-xs text-[#635B55]">{formatDate(update.at)}</time></li>)}</ul>
-              </details>
-            )}
             <div className="mt-5 rounded-xl border border-[#EAE4DF] p-5">
               <h3 className="text-sm font-extrabold text-[#681822]">{ur ? 'اپنی اصل شکایت دیکھیں' : 'View your original complaint'}</h3>
               <p className="mt-2 text-sm leading-relaxed">{ur ? 'اپنا نجی ٹریکنگ نمبر محفوظ رکھیں۔ اکاؤنٹ بنانے کی ضرورت نہیں۔' : 'Your private tracking number provides access to your submitted statement. No account is required.'}</p>
