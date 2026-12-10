@@ -126,7 +126,7 @@ describe('V14 Sindh Geographical Eligibility & Service Coverage', () => {
   });
 
   // 6. Expanded intake accepts external GPS and retains private address in English and Urdu.
-  it('accepts external GPS and requires actual external district and locality', async () => {
+  it('accepts external GPS and advances without district or locality', async () => {
     render(
       <BrowserRouter>
         <LanguageProvider>
@@ -150,12 +150,9 @@ describe('V14 Sindh Geographical Eligibility & Service Coverage', () => {
     fireEvent.click(screen.getByRole('button', { name: /continue/i }));
 
     openIncidentDialog();
-    const locality = await screen.findByLabelText(/area \/ locality/i);
-    fireEvent.change(locality, { target: { value: 'Clifton' } });
-    fireEvent.change(screen.getByLabelText(/street, block or nearby landmark/i), { target: { value: 'Street 9' } });
     fireEvent.change(screen.getByLabelText(/home address/i), { target: { value: 'House 20' } });
 
-    // Live Lahore GPS is accepted; prior Karachi site details must be reconfirmed.
+    // Live Lahore GPS is accepted; no site details are required.
     Object.defineProperty(navigator, 'geolocation', {
       writable: true,
       configurable: true,
@@ -180,21 +177,15 @@ describe('V14 Sindh Geographical Eligibility & Service Coverage', () => {
     expect(await screen.findByTestId('location-attached-badge')).toBeInTheDocument();
     expect(screen.queryByTestId('outside-sindh-alert')).not.toBeInTheDocument();
     const continueBtn = screen.getByRole('button', { name: /continue/i });
-    expect(continueBtn).toBeDisabled();
-    openIncidentDialog();
-    const area = screen.getByLabelText(/area \/ locality/i);
-    const district = screen.getByLabelText(/^district$/i);
-    expect(area).toHaveValue('');
-    expect(district).toHaveValue('');
-    fireEvent.change(area, { target: { value: 'Gulberg' } });
-    fireEvent.change(district, { target: { value: 'Lahore' } });
-    fireEvent.change(screen.getByLabelText(/street, block or nearby landmark/i), { target: { value: 'Street 9' } });
-    expect(screen.getByLabelText(/home address/i)).toHaveValue('House 20');
-    fireEvent.click(screen.getByRole('button', { name: /^(Confirm and add location|مقام کی تصدیق کریں)$/i }));
     expect(continueBtn).not.toBeDisabled();
+    expect(screen.getByLabelText(/home address/i)).toHaveValue('House 20');
+    expect(screen.queryByLabelText(/area \/ locality/i)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/^district$/i)).not.toBeInTheDocument();
+    fireEvent.click(continueBtn);
+    expect(await screen.findByRole('heading', { level: 2, name: /describe what happened/i })).toBeInTheDocument();
   });
 
-  it('accepts valid external GPS in Urdu and keeps location details mandatory', async () => {
+  it('accepts valid external GPS in Urdu and keeps private home address mandatory', async () => {
     render(
       <BrowserRouter>
         <LanguageProvider>
@@ -220,7 +211,6 @@ describe('V14 Sindh Geographical Eligibility & Service Coverage', () => {
     fireEvent.click(screen.getByRole('button', { name: /آگے بڑھیں/i }));
 
     openIncidentDialog();
-    await screen.findByLabelText(/علاقہ \/ محلہ/i);
     
     // Live location with Islamabad coordinates
     Object.defineProperty(navigator, 'geolocation', {
