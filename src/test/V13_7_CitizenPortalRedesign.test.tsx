@@ -323,7 +323,7 @@ describe('V13.7 Citizen Portal Redesign & Secure Tracking', () => {
         expect(screen.getByRole('heading', { name: /Complaint received/i })).toBeInTheDocument();
         expect(screen.queryByText('Water & Sewerage')).not.toBeInTheDocument();
         expect(screen.getByRole('heading', { name: /Progress history/i })).toBeInTheDocument();
-        expect(screen.getByText('Complaint received')).toBeInTheDocument();
+        expect(screen.getAllByRole('listitem').some(item=>item.textContent?.includes('Complaint received'))).toBe(true);
         // Verify ZERO PII exposed
         expect(screen.queryByText(/0300/)).not.toBeInTheDocument();
         expect(screen.queryByText(/cnic/i)).not.toBeInTheDocument();
