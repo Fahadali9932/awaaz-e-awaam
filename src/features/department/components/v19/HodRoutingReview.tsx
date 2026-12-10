@@ -1,3 +1,4 @@
+import './complaint-operations.css';
 import { useEffect, useState } from 'react';
 import { supabase } from '../../../../lib/supabase';
 
@@ -15,14 +16,25 @@ export function HodRoutingReview({ departmentId,onRouted }: { departmentId:strin
   const [success, setSuccess] = useState('');
   useEffect(() => {
     let active = true;
-    setQueue(null);
     if (!supabase) { setError('Routing service unavailable.'); return; }
-    void supabase.rpc('v43_hod_routing_queue', { p_department:departmentId,p_offset: offset }).then(({ data, error: failure }) => {
+    const client = supabase;
+    let running = false;
+    const refresh = async () => {
+      if (!active || running) return;
+      running = true;
+      try {
+        const { data, error: failure } = await client.rpc('v43_hod_routing_queue', { p_department:departmentId,p_offset: offset });
       if (!active) return;
       if (failure || !data || !Array.isArray(data.items) || !Array.isArray(data.departments)) { setError('Unable to load the routing review queue.'); return; }
       setError(''); setQueue(data as Queue);
-    });
-    return () => { active = false; };
+      } catch { if (active) setError('Unable to load the routing review queue.'); }
+      finally { running = false; }
+    };
+    void refresh();
+    const timer = window.setInterval(() => void refresh(), 10000);
+    const onVisible = () => { if (document.visibilityState === 'visible') void refresh(); };
+    window.addEventListener('focus', onVisible);
+    return () => { active = false; window.clearInterval(timer); window.removeEventListener('focus', onVisible); };
   }, [departmentId,offset, reload]);
   async function route() {
     if (!supabase || !selected || busy || labels.length < 1 || labels.length > 2) return;
@@ -34,25 +46,24 @@ export function HodRoutingReview({ departmentId,onRouted }: { departmentId:strin
     } catch { setError('Routing was not confirmed. Refresh and check the complaint before retrying.'); }
     finally { setBusy(false); }
   }
-  return <section className="v19-glass-card" aria-label="Complaints needing routing review" style={{ padding: 20, display: 'grid', gap: 12 }}>
-    <h2 style={{ fontSize: 22, fontWeight: 900, margin: 0 }}>NEEDS REVIEW {queue ? '(' + queue.total + ')' : ''}</h2>
-    <p style={{ margin: 0 }}>Select the responsible department or departments. Your queue contains relevant routing candidates; KMC handles unassigned cases. Privacy and safety holds remain with authorized administrators.</p>
+  return <section className="v19-glass-card complaint-review-panel" aria-label="Complaints needing routing review">
+    <header className="complaint-review-header"><h2>Needs review</h2><span className="complaint-review-count">{queue?.total ?? '—'}</span></header>
+    <p className="complaint-ops-muted">Select the responsible department or departments. Your queue contains relevant routing candidates; KMC handles unassigned cases. Privacy and safety holds remain with authorized administrators.</p>
     {error && <p role="alert">{error} <button type="button" onClick={() => setReload(v => v + 1)}>Refresh</button></p>}
     {success && <p role="status">{success}</p>}
     {!queue && !error && <p role="status">Loading routing queue…</p>}
     {queue?.items.length === 0 && <p>No complaints need routing review on this page.</p>}
-    {queue?.items.map(item => <article key={item.id} style={{ padding: 14, border: '1px solid var(--v20-glass-border)', borderRadius: 12 }}>
+    {queue?.items.map(item => <article key={item.id} className="complaint-review-item">
       <strong>{item.referenceNumber}</strong>
       <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{item.text}</p>
-      <button type="button" className="v19-nav-tab" disabled={busy} onClick={() => { setSelected(item.id); setLabels([]); }}>Review complaint</button>
+      <button type="button" className="complaint-ops-secondary" disabled={busy} onClick={() => { setSelected(item.id); setLabels([]); }}>Review complaint</button>
       {selected === item.id && <div style={{ display: 'grid', gap: 8, marginTop: 12 }}>
-        <fieldset disabled={busy}><legend>Choose up to two departments</legend>
-          {queue.departments.map(dept => <label key={dept.id} style={{ display: 'block', padding: 4 }}>
+        <fieldset className="complaint-department-grid" disabled={busy}><legend>Choose up to two departments</legend>
+          {queue.departments.map(dept => <label key={dept.id} className={`complaint-department-option ${labels.includes(dept.id) ? 'is-selected' : ''}`}>
             <input type="checkbox" checked={labels.includes(dept.id)} disabled={!labels.includes(dept.id) && labels.length >= 2} onChange={event => setLabels(current => event.target.checked ? [...current, dept.id] : current.filter(id => id !== dept.id))} /> {dept.name}
           </label>)}
         </fieldset>
-        <button type="button" className="v19-nav-tab" disabled={busy || labels.length === 0} onClick={() => void route()}>Confirm department assignment</button>
-        <button type="button" disabled={busy} onClick={() => { setSelected(null); setLabels([]); }}>Cancel</button>
+        <div className="complaint-ops-actions"><button type="button" className="complaint-ops-secondary" disabled={busy} onClick={() => { setSelected(null); setLabels([]); }}>Cancel</button><button type="button" className="complaint-ops-primary" disabled={busy || labels.length === 0} onClick={() => void route()}>{busy ? 'Assigning…' : 'Confirm department assignment'}</button></div>
       </div>}
     </article>)}
     {queue && queue.total > PAGE_SIZE && <div style={{ display: 'flex', gap: 8 }}>

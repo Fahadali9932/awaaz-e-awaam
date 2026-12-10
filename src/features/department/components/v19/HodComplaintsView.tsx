@@ -1,3 +1,4 @@
+import './complaint-operations.css';
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -80,6 +81,7 @@ export interface HodComplaintsViewProps {
   onTransferComplaint?: (complaintId: string, target: string, reason: string) => Promise<void>;
   onFindCandidates?: (lat: number, lng: number, issueTypes: string[]) => Promise<CandidateWorkOrderMatch[]>;
   isLoading?: boolean;
+  routingReview?: React.ReactNode;
 }
 
 /**
@@ -107,6 +109,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
   onTransferComplaint,
   onFindCandidates,
   isLoading = false,
+  routingReview,
 }) => {
   const [selectedComplaintId, setSelectedComplaintId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -380,12 +383,13 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
         </div>
       )}
 
+      {!activeComplaint && routingReview}
       {/* Main Content Area: Dedicated Assign View vs Reading Detail View vs Parallax List */}
       {activeComplaint ? (
         isAssignOpen ? (
           /* Dedicated Full-Width Assignment Destination View */
           <div
-            className="v19-glass-card v20-assignment-view"
+            className="v19-glass-card v20-assignment-view complaint-assignment-panel"
             role="dialog"
             aria-label="Assign complaint to officer"
             style={{
@@ -1024,8 +1028,8 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
       )}
 
       {transferOpen && <div className="v19-lightbox-backdrop" role="dialog" aria-modal="true" aria-label="Transfer complaint">
-        <div className="v19-glass-card" style={{ padding: 24, width: '100%', maxWidth: 480, display: 'grid', gap: 12 }}>
-          <h3>Transfer complaint</h3>
+        <div className="v19-glass-card complaint-transfer-panel">
+          <h3>Transfer complaint</h3><p className="complaint-ops-muted">Choose the responsible department and provide a reason for the transfer.</p>
           {activeComplaint?.workOrderId && <p>Transfer removes only this complaint from the current assignment. Other linked complaints continue. Submitted or approved evidence must be reviewed first.</p>}
           <label>Destination department<select value={transferTarget} disabled={transferBusy} onChange={e => setTransferTarget(e.target.value)} style={{ display: 'block', width: '100%' }}>
             <option value="">Select department</option>
@@ -1033,8 +1037,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
           </select></label>
           <label>Reason<textarea value={transferReason} maxLength={500} disabled={transferBusy} onChange={e => setTransferReason(e.target.value)} style={{ display: 'block', width: '100%' }} /></label>
           {transferError && <p role="alert">{transferError}</p>}
-          <button type="button" className="v19-nav-tab" disabled={transferBusy || !transferTarget || transferReason.trim().length < 5} onClick={() => void handleTransfer()}>Confirm transfer</button>
-          <button type="button" disabled={transferBusy} onClick={() => setTransferOpen(false)}>Cancel</button>
+          <div className="complaint-ops-actions"><button type="button" className="complaint-ops-secondary" disabled={transferBusy} onClick={() => setTransferOpen(false)}>Cancel</button><button type="button" className="complaint-ops-primary" disabled={transferBusy || !transferTarget || transferReason.trim().length < 5} onClick={() => void handleTransfer()}>{transferBusy ? 'Transferring…' : 'Confirm transfer'}</button></div>
         </div>
       </div>}
       {transferNotice && <div className="v19-lightbox-backdrop" role="dialog" aria-modal="true" aria-label="Transfer confirmed"><div className="v19-glass-card" style={{ padding: 24 }}><h3>Complaint transferred successfully.</h3><button type="button" onClick={() => setTransferNotice(false)}>Close</button></div></div>}
