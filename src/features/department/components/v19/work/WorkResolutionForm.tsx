@@ -1,6 +1,6 @@
 import {WorkEvidenceError} from '../../../services/workEvidenceError';
 import {useEffect,useRef,useState} from 'react';
-import {ArrowLeft,RotateCcw,Send,MapPin} from 'lucide-react';
+import {ArrowLeft,RotateCcw,Send} from 'lucide-react';
 import {type DepartmentWorkOrder,type LocationVerificationResult,fieldOperations} from '../../../services/fieldOperations';
 import type {HeadIndependentComplaintRow} from '../../../../../services/CaseOperationsService';
 import {LiveWorkCamera} from './LiveWorkCamera';
@@ -40,10 +40,10 @@ export function WorkResolutionForm({order,complaint,onBack,onSubmit,onOpenLightb
    <section><h3>{complaint?.photoUrl?'2.':'1.'} Completed work photo</h3><LiveWorkCamera disabled={busy} onPhoto={file=>{setPhoto(file);setError('');if(file)verify();}}/></section>
    <section><div className="work-location-heading"><h3>{complaint?.photoUrl?'3.':'2.'} Verify location</h3><button type="button" className="v20-field-btn secondary" data-testid="verify-location-btn" disabled={busy||gps.status==='acquiring'} onClick={verify}><RotateCcw size={14}/>{gps.status==='idle'?'Verify my location':'Verify again'}</button></div>
    <div className="work-location-panel" role="status">
-   {gps.status==='idle'&&<p><MapPin size={15}/> Verify your current location.</p>}
+   {gps.status==='idle'&&<strong>Not verified</strong>}
    {gps.status==='acquiring'&&<p>Getting your location…</p>}
    {gps.status==='error'&&<p>{gps.message}</p>}
-   {gps.status==='acquired'&&<><strong className={gps.record.verified&&fresh?'work-location-ok':'work-location-warn'}>{fresh?locationLabel(gps.record.status,gps.record.distanceMeters):'Location expired. Verify again.'}</strong><p>±{gps.position.accuracy.toFixed(1)} m accuracy</p>{fresh&&!gps.record.verified&&<p>HOD review required</p>}</>}
+   {gps.status==='acquired'&&<strong className={gps.record.verified&&fresh?'work-location-ok':'work-location-warn'}>{locationLabel(fresh&&gps.record.verified)}</strong>}
    </div></section>
    {error&&<p role="alert" className="work-location-warn">{error}</p>}
    <footer className="work-form-actions"><button type="button" disabled={busy} onClick={onBack} className="v20-field-btn secondary">Cancel</button><button type="submit" disabled={!photo||!fresh||busy} data-testid="submit-for-verification-btn" className="v20-field-btn success"><Send size={16}/>{busy?'Submitting…':'Submit for verification'}</button></footer>
