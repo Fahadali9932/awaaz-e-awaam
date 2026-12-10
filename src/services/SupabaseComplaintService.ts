@@ -11,7 +11,7 @@ import type {
 } from '../types';
 import type { IComplaintService } from './IComplaintService';
 import { complaintService as mockComplaintService } from './MockComplaintService';
-import { verifySindhLocation } from '../lib/geo/sindhEligibility';
+import { verifyIncidentLocation } from '../lib/geo/sindhEligibility';
 
 const fallback = mockComplaintService;
 
@@ -183,9 +183,9 @@ export class SupabaseComplaintService implements IComplaintService {
   async submitComplaint(input: ComplaintSubmissionInput): Promise<SubmissionResult> {
     if (!isSupabaseConfigured() || !supabase) return fallback.submitComplaint(input);
 
-    const geoCheck = verifySindhLocation(input.incidentLatitude, input.incidentLongitude);
+    const geoCheck = verifyIncidentLocation(input.incidentLatitude, input.incidentLongitude);
     if (!geoCheck.eligible) {
-      const geoCode = geoCheck.code === 'ELIGIBLE_SINDH' ? 'VALIDATION_FAILED' : geoCheck.code;
+      const geoCode = geoCheck.code === 'ELIGIBLE_SINDH' || geoCheck.code === 'ELIGIBLE_EXTERNAL' ? 'VALIDATION_FAILED' : geoCheck.code;
       throw new ComplaintSubmissionError(geoCheck.message, geoCode);
     }
 
