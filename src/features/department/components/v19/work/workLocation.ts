@@ -15,7 +15,9 @@ export function readBestLocation(onResult:(p:FreshLocation)=>void,onError:(messa
   if(!Number.isFinite(latitude)||!Number.isFinite(longitude)||!Number.isFinite(accuracy)||accuracy<=0||accuracy>500||!Number.isFinite(position.timestamp)||Math.abs(Date.now()-position.timestamp)>30000)return;
   const reading={latitude,longitude,accuracy,timestamp:position.timestamp};
   if(!best||accuracy<best.accuracy)best=reading;
-  if(!samples.some(s=>s.timestamp===reading.timestamp)&&samples.length<12)samples.push(reading);
+  const existing=samples.findIndex(s=>s.timestamp===reading.timestamp);
+  if(existing>=0){if(reading.accuracy<samples[existing].accuracy)samples[existing]=reading;}
+  else if(samples.length<12)samples.push(reading);
   if(best&&!samples.some(s=>s.timestamp===best?.timestamp))samples[samples.length-1]=best;
   if(accuracy<=WORK_LOCATION_TARGET_ACCURACY_M)finish();
  };
