@@ -1,3 +1,54 @@
+-- Append-only public-safe milestones for future work-order transitions. No staff IDs, notes or evidence.
+CREATE TABLE IF NOT EXISTS app_private.v42_work_milestones(
+ complaint_id uuid NOT NULL REFERENCES public.complaints(id) ON DELETE CASCADE,
+ order_id uuid NOT NULL,
+ department_id text NOT NULL,
+ status text NOT NULL,
+ happened_at timestamptz NOT NULL,
+ PRIMARY KEY(complaint_id,order_id,status,happened_at)
+);
+ALTER TABLE app_private.v42_work_milestones ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE app_private.v42_work_milestones FROM PUBLIC,anon,authenticated;
+CREATE OR REPLACE FUNCTION app_private.v42_record_work_milestones() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
+DECLARE event_status text; event_time timestamptz;
+BEGIN
+ IF NEW.status IS DISTINCT FROM OLD.status THEN
+   event_status:=CASE NEW.status WHEN 'assigned' THEN 'officer_assigned' WHEN 'in_progress' THEN 'work_started' WHEN 'pending_review' THEN 'evidence_submitted' WHEN 'returned' THEN 'work_returned' WHEN 'verified' THEN 'work_verified' WHEN 'rejected' THEN 'work_rejected' END;
+   event_time:=CASE NEW.status WHEN 'assigned' THEN NEW.assigned_at WHEN 'in_progress' THEN NEW.started_at WHEN 'pending_review' THEN NEW.submitted_at WHEN 'returned' THEN NEW.reviewed_at WHEN 'verified' THEN NEW.reviewed_at WHEN 'rejected' THEN NEW.rejected_at END;
+   IF event_status IS NOT NULL THEN
+     INSERT INTO app_private.v42_work_milestones(complaint_id,order_id,department_id,status,happened_at)
+     SELECT r.complaint_id,NEW.id,NEW.department_id,event_status,greatest(coalesce(event_time,now()),r.attached_at)
+     FROM public.department_work_order_reports r WHERE r.order_id=NEW.id ON CONFLICT DO NOTHING;
+   END IF;
+ END IF;
+ IF NEW.extension_requested_at IS DISTINCT FROM OLD.extension_requested_at AND NEW.extension_requested_at IS NOT NULL THEN
+   INSERT INTO app_private.v42_work_milestones(complaint_id,order_id,department_id,status,happened_at)
+   SELECT r.complaint_id,NEW.id,NEW.department_id,'extension_requested',greatest(NEW.extension_requested_at,r.attached_at)
+   FROM public.department_work_order_reports r WHERE r.order_id=NEW.id ON CONFLICT DO NOTHING;
+ END IF;
+ IF NEW.extension_decided_at IS DISTINCT FROM OLD.extension_decided_at AND NEW.extension_decided_at IS NOT NULL THEN
+   INSERT INTO app_private.v42_work_milestones(complaint_id,order_id,department_id,status,happened_at)
+   SELECT r.complaint_id,NEW.id,NEW.department_id,'extension_decided',greatest(NEW.extension_decided_at,r.attached_at)
+   FROM public.department_work_order_reports r WHERE r.order_id=NEW.id ON CONFLICT DO NOTHING;
+ END IF;
+ RETURN NEW;
+END $$;
+REVOKE ALL ON FUNCTION app_private.v42_record_work_milestones() FROM PUBLIC,anon,authenticated;
+DROP TRIGGER IF EXISTS v42_record_work_milestones ON public.department_work_orders;
+CREATE TRIGGER v42_record_work_milestones AFTER UPDATE ON public.department_work_orders FOR EACH ROW EXECUTE FUNCTION app_private.v42_record_work_milestones();
+CREATE OR REPLACE FUNCTION app_private.v42_record_work_link() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
+BEGIN
+ INSERT INTO app_private.v42_work_milestones(complaint_id,order_id,department_id,status,happened_at)
+ SELECT NEW.complaint_id,NEW.order_id,o.department_id,'officer_assigned',greatest(o.assigned_at,NEW.attached_at)
+ FROM public.department_work_orders o WHERE o.id=NEW.order_id ON CONFLICT DO NOTHING;
+ RETURN NEW;
+END $$;
+REVOKE ALL ON FUNCTION app_private.v42_record_work_link() FROM PUBLIC,anon,authenticated;
+DROP TRIGGER IF EXISTS v42_record_work_link ON public.department_work_order_reports;
+CREATE TRIGGER v42_record_work_link AFTER INSERT ON public.department_work_order_reports FOR EACH ROW EXECUTE FUNCTION app_private.v42_record_work_link();
+
 -- Public tracking uses the existing private 24-digit receipt hash.
 -- No raw text, citizen identifiers, work order IDs, staff identities, coordinates or notes.
 CREATE OR REPLACE FUNCTION app_private.v42_citizen_progress(p_complaint uuid) RETURNS jsonb
@@ -30,6 +81,9 @@ BEGIN
  ('work_returned',CASE WHEN o.status='returned' THEN o.reviewed_at END,'Work returned for further action'),
  ('work_rejected',o.rejected_at,'Department task closed after review')
  ) v(status,at,message) WHERE r.complaint_id=c.id AND o.department_id=ANY(labels) AND v.at IS NOT NULL AND v.at>=r.attached_at
+ UNION ALL
+ SELECT m.status,m.happened_at,CASE m.status WHEN 'officer_assigned' THEN 'Field officer assigned' WHEN 'work_started' THEN 'Field work started' WHEN 'evidence_submitted' THEN 'Work submitted for departmental verification' WHEN 'extension_requested' THEN 'Deadline extension requested' WHEN 'extension_decided' THEN 'Deadline extension decision recorded' WHEN 'work_verified' THEN 'Department verified work' WHEN 'work_returned' THEN 'Work returned for further action' WHEN 'work_rejected' THEN 'Department task closed after review' END,d.name
+ FROM app_private.v42_work_milestones m JOIN public.departments d ON d.id=m.department_id WHERE m.complaint_id=c.id AND m.department_id=ANY(labels)
  ) recorded WHERE at IS NOT NULL
  ) e;
  RETURN jsonb_build_object('found',true,'public_status',stage,'display_status',display,'public_category',coalesce(category,'Municipal Services'),'submitted_at',c.created_at,'updated_at',c.updated_at,'public_updates',updates,'is_multilabel',cardinality(labels)>1,'public_issues',issues,'public_work',work);
