@@ -203,7 +203,7 @@ describe('AWAAZ-E-AWAM — V22.4.1 Citizen Portal Corrections', () => {
       expect(screen.getByRole('button', { name: /continue/i })).toBeDisabled();
     });
 
-    it('handles out-of-service coordinates with exact service area error', async () => {
+    it('accepts valid outside-Sindh coordinates but requires site details', async () => {
       renderForm('en');
       await advanceToStep3();
 
@@ -212,7 +212,8 @@ describe('AWAAZ-E-AWAM — V22.4.1 Citizen Portal Corrections', () => {
       openIncidentDialog();
       fireEvent.click(screen.getByRole('button', { name: 'Confirm and add location' }));
 
-      expect(await screen.findByTestId('outside-sindh-alert')).toHaveTextContent(/this location is outside our service area\./i);
+      expect(await screen.findByTestId('location-attached-badge')).toBeInTheDocument();
+      expect(screen.queryByTestId('outside-sindh-alert')).not.toBeInTheDocument();
       expect(screen.getByRole('button', { name: /continue/i })).toBeDisabled();
     });
 
