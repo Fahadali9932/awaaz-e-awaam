@@ -99,7 +99,7 @@ describe('AWAAZ-E-AWAM — Gate C: One-Number 24-Digit Guest Tracking', () => {
 
     await waitFor(() => {
       expect(screen.getByRole('heading', { name: /Work in progress/i })).toBeInTheDocument();
-      expect(screen.getByRole('heading', { name: /Progress history/i })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: /Complaint timeline/i })).toBeInTheDocument();
         expect(screen.getByText('Complaint received')).toBeInTheDocument();
     });
 

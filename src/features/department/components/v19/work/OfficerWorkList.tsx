@@ -26,7 +26,7 @@ export const OfficerWorkList: React.FC<OfficerWorkListProps> = ({
   onStartWork,
   isLoading = false,
 }) => {
-  const [filterTab, setFilterTab] = useState<'all' | 'in_progress' | 'assigned' | 'pending_review' | 'completed'>('all');
+  const [filterTab, setFilterTab] = useState<'all' | 'in_progress' | 'assigned' | 'pending_review' | 'completed' | 'closed'>('all');
   const [nowMs,setNowMs] = useState(() => trustedTimeService.now().getTime());
   useEffect(() => { const timer = setInterval(() => setNowMs(trustedTimeService.now().getTime()), 1000); return () => clearInterval(timer); }, []);
 
@@ -89,11 +89,12 @@ export const OfficerWorkList: React.FC<OfficerWorkListProps> = ({
 
   const filteredOrders = useMemo(() => {
     if(filterTab==='pending_review')return enrichedOrders.filter(item=>item.order.status==='pending_review');
-    if(filterTab==='completed')return enrichedOrders.filter(item=>['verified','rejected'].includes(item.order.status));
+    if(filterTab==='completed')return enrichedOrders.filter(item=>item.order.status==='verified');
+    if(filterTab==='closed')return enrichedOrders.filter(item=>item.order.status==='rejected');
     if (filterTab === 'in_progress') {
       return enrichedOrders.filter(
         (item) => ['in_progress','returned'].includes(item.order.status)
-      );
+      ).sort((a,b)=>Number(b.order.status==='returned')-Number(a.order.status==='returned')||Date.parse(b.order.assigned_at||'')-Date.parse(a.order.assigned_at||''));
     }
     if (filterTab === 'assigned') {
       return enrichedOrders.filter(
@@ -299,7 +300,8 @@ export const OfficerWorkList: React.FC<OfficerWorkListProps> = ({
             Awaiting Start ({assignedCount})
           </button>
           <button type="button" onClick={()=>setFilterTab('pending_review')} className={'v20-field-btn '+(filterTab==='pending_review'?'primary':'secondary')}>Awaiting verification ({orders.filter(o=>o.status==='pending_review').length})</button>
-          <button type="button" onClick={()=>setFilterTab('completed')} className={'v20-field-btn '+(filterTab==='completed'?'primary':'secondary')}>Completed ({orders.filter(o=>['verified','rejected'].includes(o.status)).length})</button>
+          <button type="button" onClick={()=>setFilterTab('completed')} className={'v20-field-btn '+(filterTab==='completed'?'primary':'secondary')}>Completed ({orders.filter(o=>o.status==='verified').length})</button>
+          {orders.some(o=>o.status==='rejected')&&<button type="button" onClick={()=>setFilterTab('closed')} className={'v20-field-btn '+(filterTab==='closed'?'primary':'secondary')}>Closed ({orders.filter(o=>o.status==='rejected').length})</button>}
         </div>
       </div>
 
