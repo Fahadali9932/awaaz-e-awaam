@@ -165,10 +165,8 @@ describe('AWAAZ-E-AWAM — V22.4.1 Citizen Portal Corrections', () => {
       renderForm('en');
       await advanceToStep3();
 
-      // Fill area and landmark and home address
+      // Fill private home address
       openIncidentDialog();
-      fireEvent.change(screen.getByLabelText(/area \/ locality/i), { target: { value: 'Clifton' } });
-      fireEvent.change(screen.getByLabelText(/street, block or nearby landmark/i), { target: { value: 'Block 4' } });
       fireEvent.change(screen.getByLabelText(/home address/i), { target: { value: 'House 12-B' } });
 
       const continueBtn = screen.getByRole('button', { name: /continue/i });
@@ -203,7 +201,7 @@ describe('AWAAZ-E-AWAM — V22.4.1 Citizen Portal Corrections', () => {
       expect(screen.getByRole('button', { name: /continue/i })).toBeDisabled();
     });
 
-    it('accepts valid outside-Sindh coordinates but requires site details', async () => {
+    it('accepts valid outside-Sindh coordinates but requires private home address', async () => {
       renderForm('en');
       await advanceToStep3();
 
