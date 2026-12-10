@@ -493,9 +493,8 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
           onAssignComplaint={handleAssignComplaint}
           onTransferComplaint={handleTransferComplaint}
           onFindCandidates={(_lat, _lng, _types, complaintId) => complaintId ? fieldOperations.findCandidateOrders(departmentId, complaintId) : Promise.resolve([])}
-          initialReview={initialTab==='routing-review'}
           routingReviewCount={reviewCount}
-          routingReview={!isLocalFieldDemo() ? <HodRoutingReview key={departmentId} departmentId={departmentId} onCount={setReviewCount} onRouted={() => setReloadKey(k => k + 1)} /> : undefined}
+          routingReview={!isLocalFieldDemo() ? (searchQuery) => <HodRoutingReview key={departmentId} departmentId={departmentId} searchQuery={searchQuery} onCount={setReviewCount} onRouted={() => setReloadKey(k => k + 1)} /> : undefined}
           isLoading={isLoading}
         />
         </>

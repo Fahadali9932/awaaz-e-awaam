@@ -203,6 +203,16 @@ describe('V19 Department Head Portal & Operational Primitives', () => {
       });
     });
 
+    it('shows review cards directly in the New complaints list and not in Active or Closed',()=>{
+      render(<HodComplaintsView departmentCode="KMC" complaints={MOCK_COMPLAINTS} officers={MOCK_OFFICERS} onRejectComplaint={vi.fn()} onAssignComplaint={vi.fn()} routingReviewCount={2} routingReview={<button>Review fixture</button>}/>);
+      expect(screen.getByRole('button',{name:'Review fixture'})).toBeInTheDocument();
+      expect(screen.queryByRole('button',{name:/Routing review/})).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button',{name:/^Active/}));
+      expect(screen.queryByRole('button',{name:'Review fixture'})).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button',{name:/^New/}));
+      expect(screen.getByRole('button',{name:'Review fixture'})).toBeInTheDocument();
+    });
+
     it('checks server-side nearby work even without loaded GPS and blocks submission until ready',async()=>{
       let resolve!: (value:[])=>void;
       const find=vi.fn(()=>new Promise<[]>(r=>{resolve=r;}));
