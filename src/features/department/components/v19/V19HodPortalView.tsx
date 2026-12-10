@@ -63,6 +63,7 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
   const [orders, setOrders] = useState<DepartmentWorkOrder[]>([]);
   const [proofs, setProofs] = useState<Record<string, DepartmentProof>>({});
   const [isLoading, setIsLoading] = useState(true);
+  const [dataUnavailable,setDataUnavailable]=useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const [currentTime,setCurrentTime] = useState<number>(() => Date.now());
   useEffect(() => { const timer = setInterval(() => setCurrentTime(Date.now()), 30000); return () => clearInterval(timer); }, []);
@@ -80,10 +81,10 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
       if (timer !== undefined) clearTimeout(timer);
       running = true;
       void Promise.all([
-      fieldOperations.orders(departmentId).catch(() => [] as DepartmentWorkOrder[]),
-      fieldOperations.orderLinksMap(departmentId).catch(() => new Map()),
-      fieldOperations.officersDirectory(departmentId).catch(() => [] as DepartmentOfficer[]),
-      fieldOperations.fetchNotifications(departmentId).catch(() => []),
+      fieldOperations.orders(departmentId),
+      fieldOperations.orderLinksMap(departmentId),
+      fieldOperations.officersDirectory(departmentId),
+      fieldOperations.fetchNotifications(departmentId),
     ])
       .then(async ([orderRows, linksMap, officerRows, notifRows]) => {
         if (!active) return;
@@ -112,11 +113,12 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
         }));
         if (!active) return;
         setProofs(proofsMap);
+        setDataUnavailable(false);
         setIsLoading(false);
       })
       .catch((err) => {
         console.error('Failed to load V19 HOD data:', err);
-        if (active) setIsLoading(false);
+        if (active) {setDataUnavailable(true);setIsLoading(false);}
       }).finally(() => {
         running = false;
         if (active && !isLocalFieldDemo()) timer = setTimeout(refresh, 10000);
@@ -370,6 +372,7 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
       unreadNotifications={unreadCount}
       onOpenNotifications={() => setActiveTab('notifications')}
     >
+      {dataUnavailable&&<div role="alert" className="v19-glass-card" style={{padding:16,marginBottom:16}}>Could not refresh live records. The last loaded information may be outdated. <button type="button" onClick={()=>setReloadKey(k=>k+1)}>Retry</button></div>}
       {/* Centered Operational Feedback Modal Dialog (Zero Toasts) */}
       {toastMessage && (
         <div

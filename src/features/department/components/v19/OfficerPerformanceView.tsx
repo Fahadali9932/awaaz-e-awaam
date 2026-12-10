@@ -8,6 +8,7 @@ export interface OfficerPerformanceViewProps {
   officer: DepartmentOfficer | null;
   orders: DepartmentWorkOrder[];
   warnings?: Array<{ id: string; reason: string; issuedAt: string }>;
+  warningsUnavailable?:boolean;
 }
 
 export const OfficerPerformanceView: React.FC<OfficerPerformanceViewProps> = ({
@@ -16,6 +17,7 @@ export const OfficerPerformanceView: React.FC<OfficerPerformanceViewProps> = ({
   officer,
   orders,
   warnings = [],
+  warningsUnavailable=false,
 }) => {
   // Derive performance statistics
   const verifiedOrders = useMemo(() => orders.filter((o) => o.status === 'verified'), [orders]);
@@ -82,7 +84,7 @@ export const OfficerPerformanceView: React.FC<OfficerPerformanceViewProps> = ({
             <Trophy size={18} style={{ color: 'var(--v20-accent, #DFA51D)' }} />
           </div>
           <div style={{ fontSize: 'clamp(32px, 3.2vw, 40px)', fontWeight: 800, color: 'var(--v20-accent, #DFA51D)', fontFamily: 'var(--v20-font-number)' }}>
-            {officer?.membership_status === 'suspended' ? 'Suspended' : 'Active (Good standing)'}
+            {!officer?'Unavailable':officer.membership_status === 'suspended' ? 'Suspended' : 'Active'}
           </div>
           <div style={{ fontSize: '12.5px', color: 'var(--v20-text-secondary)' }}>
             Department: {departmentCode} · {departmentName}
@@ -105,7 +107,7 @@ export const OfficerPerformanceView: React.FC<OfficerPerformanceViewProps> = ({
 
         {warnings.length === 0 ? (
           <p style={{ fontSize: '13.5px', color: 'var(--v20-text-secondary)', margin: 0 }}>
-            Clean operational record. No formal supervisor warnings or performance infractions are recorded for your account.
+            {warningsUnavailable?'Warning records are temporarily unavailable.':'No formal warnings recorded.'}
           </p>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>

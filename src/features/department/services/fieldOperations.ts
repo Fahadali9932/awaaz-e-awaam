@@ -570,7 +570,7 @@ class FieldOperationsService {
         suspension_reason: row.suspension_reason ? String(row.suspension_reason) : null,
       }));
     }
-    return this.team(departmentId);
+    throw new Error('Officer directory unavailable');
   }
 
   async myOfficerScorecard(departmentId:string):Promise<DepartmentOfficer|null> {

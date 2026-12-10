@@ -270,6 +270,13 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
     }
   };
 
+  const areaMatch=(off:DepartmentOfficer)=>{
+    const clean=(s:string)=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+    const area=clean(off.service_area||'');
+    if(!area)return false;
+    return [activeComplaint?.locality,activeComplaint?.district].some(v=>!!v&&clean(v)!=='not identified'&&clean(v)===area);
+  };
+  const orderedOfficers=[...eligibleOfficers].sort((a,b)=>Number(areaMatch(b))-Number(areaMatch(a)));
   const handleConfirmAssign = async () => {
     if (!activeComplaint || assignmentInFlight.current) return;
     if (!eligibleOfficers.some((o) => o.user_id === selectedOfficerId)) {
@@ -530,7 +537,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
                 }}
               >
                 {eligibleOfficers.length === 0 && <p role="status" className="complaint-ops-muted">No officer available.</p>}
-                {eligibleOfficers
+                {orderedOfficers
                   .map((off) => {
                     const isSelected = selectedOfficerId === off.user_id;
                     return (
@@ -560,7 +567,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
                             {off.display_name}
                           </div>
                           {off.employee_id && <span style={{ fontSize: '12px', color: 'var(--v20-text-muted)' }}>{off.employee_id}</span>}
-                          <span style={{ fontSize: '12px', color: 'var(--v20-text-secondary)' }}>{off.service_area || 'Service area not configured'}</span>
+                          <span style={{ fontSize: '12px', color: 'var(--v20-text-secondary)' }}>{off.service_area || 'Service area not configured'}</span>{areaMatch(off)&&<small style={{color:'var(--ops-success)'}}>Matches complaint area</small>}
                           <span style={{fontSize:'12px',color:'var(--v20-text-secondary)'}}>{officerRating(off)===null?'Not rated yet':officerRating(off)?.toFixed(1)+' / 5 stars'}{off.ranking_points!==undefined?' · '+off.ranking_points+' points':''}</span>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '11.5px', color: 'var(--v20-text-muted)' }}>
                             <span style={{ padding: '2px 6px', borderRadius: '4px', background: 'rgba(255,255,255,0.06)' }}>

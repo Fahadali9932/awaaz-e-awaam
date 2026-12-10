@@ -58,8 +58,10 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
   });
   const [orders, setOrders] = useState<DepartmentWorkOrder[]>([]);
   const [complaints, setComplaints] = useState<HeadIndependentComplaintRow[]>([]);
+  const [warnings,setWarnings]=useState<Array<{id:string;reason:string;issuedAt:string}>|null>(null);
   const [officerProfile, setOfficerProfile] = useState<DepartmentOfficer | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [dataUnavailable,setDataUnavailable]=useState(false);
   const [reloadKey, setReloadKey] = useState(0);
 
   // Notifications State
@@ -75,10 +77,10 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
       if (timer !== undefined) clearTimeout(timer);
       running = true;
       void Promise.all([
-      fieldOperations.orders(departmentId).catch(() => [] as DepartmentWorkOrder[]),
-      (isLocalFieldDemo()?fieldOperations.officersDirectory(departmentId):fieldOperations.myOfficerScorecard(departmentId).then(row=>row?[row]:[])).catch(() => [] as DepartmentOfficer[]),
-      fieldOperations.orderLinksMap(departmentId).catch(() => new Map()),
-      fieldOperations.fetchNotifications(departmentId, isLocalFieldDemo() ? username : sessionUserId).catch(() => []),
+      fieldOperations.orders(departmentId),
+      (isLocalFieldDemo()?fieldOperations.officersDirectory(departmentId):fieldOperations.myOfficerScorecard(departmentId).then(row=>row?[row]:[])),
+      fieldOperations.orderLinksMap(departmentId),
+      fieldOperations.fetchNotifications(departmentId, isLocalFieldDemo() ? username : sessionUserId),
     ])
       .then(async ([orderRows, officerRows, linksMap, notifRows]) => {
         if (!active) return;
@@ -87,6 +89,10 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
         const currentOfficer = local
           ? officerRows.find(o => o.staff_username === username || o.user_id === username) || officerRows[0] || null
           : officerRows.find(o => o.user_id === sessionUserId) || null;
+        if(currentOfficer){
+          try {const rows=await fieldOperations.fetchOfficerWarnings(departmentId,currentOfficer.user_id);if(active)setWarnings(rows.map(w=>({id:w.id,reason:w.reason,issuedAt:w.issued_at})));} catch {if(active)setWarnings(null);}
+        }else setWarnings(null);
+        if(!active)return;
         setOfficerProfile(currentOfficer);
 
         // In live mode only the authenticated user ID is authoritative.
@@ -142,11 +148,12 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
         );
         if (!active) return;
         setComplaints(complaintItems);
+        setDataUnavailable(false);
         setIsLoading(false);
       })
       .catch((err) => {
         console.error('Failed to load Officer V19 data:', err);
-        if (active) setIsLoading(false);
+        if (active) {setDataUnavailable(true);setIsLoading(false);}
       }).finally(() => {
         running = false;
         if (active && !isLocalFieldDemo()) timer = setTimeout(refresh, 10000);
@@ -426,6 +433,7 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
       unreadNotifications={unreadNotifCount}
       onOpenNotifications={() => setActiveTab('notifications')}
     >
+      {dataUnavailable&&<div role="alert" className="v19-glass-card" style={{padding:16,marginBottom:16}}>Could not refresh live records. The last loaded information may be outdated. <button type="button" onClick={()=>setReloadKey(k=>k+1)}>Retry</button></div>}
       <OfficerMobileGate activeTab={activeTab} onNavigateToWork={() => setActiveTab('work')}>
         {activeTab === 'home' && (
           <V20LandingPage
@@ -491,6 +499,8 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
             departmentName={departmentName}
             officer={officerProfile}
             orders={orders}
+            warnings={warnings??undefined}
+            warningsUnavailable={warnings===null&&!isLocalFieldDemo()}
           />
         )}
 

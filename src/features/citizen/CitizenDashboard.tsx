@@ -1,3 +1,4 @@
+import { LinkGuestComplaint } from '../../components/citizen/LinkGuestComplaint';
 import { CitizenNotice, retryClass } from '../../components/citizen/CitizenNotice';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
@@ -216,6 +217,7 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({ isDevHarness
         </div>
       </div>
 
+      {!isDevHarness&&isSupabaseConfigured()&&<LinkGuestComplaint ur={ur} onLinked={()=>void loadComplaints()}/>}
       {loadError && <CitizenNotice action={<button type="button" className={retryClass} onClick={() => void loadComplaints()}>{ur ? 'دوبارہ کوشش کریں' : 'Try again'}</button>}>{ur ? 'شکایات کی تازہ معلومات دستیاب نہیں۔' : 'Could not retrieve the latest complaints. Please try again.'}</CitizenNotice>}
       {isLoading && complaints.length === 0 ? (
         <div role="status" className="py-12 text-center text-sm text-[#625D58]">{ur ? 'شکایات لوڈ ہو رہی ہیں…' : 'Loading complaints…'}</div>
