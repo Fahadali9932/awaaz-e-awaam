@@ -320,7 +320,8 @@ describe('V13.7 Citizen Portal Redesign & Secure Tracking', () => {
       fireEvent.submit(form);
 
       await waitFor(() => {
-        expect(screen.getByRole('heading', { name: /Complaint received/i })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: /Under routing review/i })).toBeInTheDocument();
+        expect(screen.getByText('Sent for routing review')).toBeInTheDocument();
         expect(screen.queryByText('Water & Sewerage')).not.toBeInTheDocument();
         expect(screen.getByRole('heading', { name: /Complaint timeline/i })).toBeInTheDocument();
         expect(screen.getAllByRole('listitem').some(item=>item.textContent?.includes('Complaint received'))).toBe(true);
