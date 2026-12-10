@@ -44,6 +44,7 @@ export const OfficerWorkView: React.FC<OfficerWorkViewProps> = ({
   const [extHours, setExtHours] = useState(24);
   const [extReason, setExtReason] = useState('');
   const [isSubmittingExt, setIsSubmittingExt] = useState(false);
+  const [extensionError,setExtensionError]=useState('');
 
   // Confirmation Modal State
   const [confirmationData, setConfirmationData] = useState<{
@@ -112,14 +113,15 @@ export const OfficerWorkView: React.FC<OfficerWorkViewProps> = ({
   // Submit Extension Request
   const handleSubmitExtension = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedOrder || !extReason.trim()) return;
+    if (!selectedOrder || isSubmittingExt || extReason.trim().length<12) return;
+    setExtensionError('');
 
     setIsSubmittingExt(true);
     try {
       await onRequestMoreTime(selectedOrder.id, extHours, extReason.trim());
       setIsExtModalOpen(false);
       setExtReason('');
-    } finally {
+    } catch {setExtensionError('The request could not be sent. Check the current deadline and reason, then try again.');} finally {
       setIsSubmittingExt(false);
     }
   };
@@ -171,7 +173,7 @@ export const OfficerWorkView: React.FC<OfficerWorkViewProps> = ({
           onBack={handleBackToList}
           onStartWork={onStartWork}
           onOpenResolution={handleOpenResolution}
-          onOpenExtension={() => setIsExtModalOpen(true)}
+          onOpenExtension={() => {setExtensionError('');setIsExtModalOpen(true);}}
           onOpenLightbox={(url) => setLightboxImg(url)}
           isLoading={isLoading}
         />
@@ -285,7 +287,7 @@ export const OfficerWorkView: React.FC<OfficerWorkViewProps> = ({
                     letterSpacing: '0.04em',
                   }}
                 >
-                  Operational Justification *
+                  Reason for needing more time (at least 12 characters)
                 </label>
                 <textarea
                   rows={3}
@@ -309,6 +311,7 @@ export const OfficerWorkView: React.FC<OfficerWorkViewProps> = ({
                 />
               </div>
 
+              {extensionError&&<p role="alert">{extensionError}</p>}
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '4px' }}>
                 <button
                   type="button"
@@ -320,7 +323,7 @@ export const OfficerWorkView: React.FC<OfficerWorkViewProps> = ({
                 </button>
                 <button
                   type="submit"
-                  disabled={isSubmittingExt || !extReason.trim()}
+                  disabled={isSubmittingExt || extReason.trim().length<12}
                   className="v20-field-btn warning"
                   style={{
                     minHeight: '38px',

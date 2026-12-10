@@ -118,6 +118,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
   const [extendingOrderId, setExtendingOrderId] = useState<string | null>(null);
   const [extendHours, setExtendHours] = useState(24);
   const [isSubmittingExtension, setIsSubmittingExtension] = useState(false);
+  const [actionError,setActionError]=useState('');
 
   // Parallax Scroll Motion Setup (Reusing Approved Complaint Scroll Effect)
   const gridContainerRef = useRef<HTMLDivElement>(null);
@@ -276,7 +277,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
       await onIssueWarning(activeOfficer.user_id, warningReason.trim());
       setIsWarningOpen(false);
       setWarningReason('');
-    } finally {
+    } catch {setActionError('Warning was not confirmed. Please try again.');} finally {
       setIsSubmittingWarning(false);
     }
   };
@@ -291,7 +292,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
         activeOfficer.membership_status === 'suspended' ? undefined : 'Supervisory administrative suspension'
       );
       setIsSuspendConfirmOpen(false);
-    } finally {
+    } catch {setActionError('Account status was not updated. Please try again.');} finally {
       setIsSubmittingSuspension(false);
     }
   };
@@ -302,7 +303,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
     try {
       await onExtendDeadline(extendingOrderId, extendHours);
       setExtendingOrderId(null);
-    } finally {
+    } catch {setActionError('Deadline was not extended. Check the new deadline and try again.');} finally {
       setIsSubmittingExtension(false);
     }
   };
@@ -500,8 +501,8 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                         <strong style={{ textTransform: 'capitalize', color: 'var(--v20-text-primary)' }}>
                           {o.status.replace('_', ' ')}
                         </strong>{' '}
-                        · Deadline: {new Date(o.due_at).toLocaleDateString()} at{' '}
-                        {new Date(o.due_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} PKT
+                        · Deadline: {new Date(o.effective_deadline_at||o.due_at).toLocaleDateString('en-PK',{timeZone:'Asia/Karachi'})} at{' '}
+                        {new Date(o.effective_deadline_at||o.due_at).toLocaleTimeString('en-PK',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Karachi'})} PKT
                       </div>
                       {(o.instructions || (o as any).supervisor_instructions) && (
                         <div style={{ fontSize: '12px', color: 'var(--v20-text-muted)', marginTop: '2px' }}>
@@ -1313,6 +1314,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
       {/* =========================================================================
           MODALS PRESERVED: PROVISIONING, WARNING, SUSPENSION & EXTEND DEADLINE
           ========================================================================= */}
+      {actionError&&<div role="alert" className="v19-lightbox-backdrop" style={{zIndex:10000}}><div className="v19-glass-card" style={{padding:24}}><p>{actionError}</p><button type="button" onClick={()=>setActionError('')}>Close</button></div></div>}
       {/* 1. Add New Officer Modal */}
       {isAddOpen && (
         <div

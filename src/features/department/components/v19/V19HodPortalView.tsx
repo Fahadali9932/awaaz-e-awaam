@@ -71,6 +71,7 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
   const [departmentNotifs, setDepartmentNotifs] = useState<any[]>([]);
   const [dismissedDerivedIds, setDismissedDerivedIds] = useState<Set<string>>(new Set());
 
+  useEffect(()=>{setComplaints([]);setOfficers([]);setOrders([]);setProofs({});setDepartmentNotifs([]);setDataUnavailable(false);setIsLoading(true);},[departmentId]);
   // Load operational data
   useEffect(() => {
     let active = true;

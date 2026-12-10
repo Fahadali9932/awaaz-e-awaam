@@ -54,7 +54,7 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
     if (typeof window !== 'undefined' && window.innerWidth < 1024 && initialTab === 'home') {
       return 'work';
     }
-    return initialTab;
+    return !isLocalFieldDemo()&&initialTab==='complaints'?'work':initialTab;
   });
   const [orders, setOrders] = useState<DepartmentWorkOrder[]>([]);
   const [complaints, setComplaints] = useState<HeadIndependentComplaintRow[]>([]);
@@ -67,6 +67,7 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
   // Notifications State
   const [notifications, setNotifications] = useState<OfficerNotificationItem[]>([]);
 
+  useEffect(()=>{setOrders([]);setComplaints([]);setOfficerProfile(null);setWarnings(null);setNotifications([]);setDataUnavailable(false);setIsLoading(true);},[departmentId,sessionUserId,username]);
   // Load operational data
   useEffect(() => {
     let active = true;
@@ -194,7 +195,7 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
   const officerTabs: NavTabOption[] = [
     { id: 'home', label: 'Home' },
     { id: 'dashboard', label: 'Dashboard' },
-    { id: 'complaints', label: 'Assigned', badge: assignedNotStartedCount },
+    ...(isLocalFieldDemo()?[{ id: 'complaints', label: 'Assigned', badge: assignedNotStartedCount }]:[]),
     { id: 'work', label: 'Work', badge: activeWorkCount },
     { id: 'performance', label: 'Scorecard' },
     { id: 'notifications', label: 'Notices', badge: unreadNotifCount },
@@ -311,7 +312,7 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
               alignItems: 'center',
               justifyContent: 'space-between',
               padding: '12px 16px',
-              backgroundColor: 'rgba(13, 10, 8, 0.88)',
+              backgroundColor: 'var(--v20-glass-surface)',
               backdropFilter: 'blur(16px)',
               WebkitBackdropFilter: 'blur(16px)',
               borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
@@ -389,9 +390,10 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
 
           {/* Focused mobile single-column fieldwork content */}
           <main style={{ position: 'relative', zIndex: 1, flex: 1, padding: '16px 12px' }}>
+            {dataUnavailable&&<p role="alert">Live work records could not be refreshed. <button type="button" onClick={()=>setReloadKey(k=>k+1)}>Retry</button></p>}
             <OfficerWorkView
               departmentCode={departmentCode}
-              orders={orders.filter(o => !['verified','rejected','pending_review'].includes(o.status))}
+              orders={orders.filter(o => !['verified','rejected'].includes(o.status))}
               complaints={complaints}
               onSubmitCompletion={handleSubmitCompletion}
               onRequestMoreTime={handleRequestMoreTime}
@@ -478,12 +480,12 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
             onStartWork={handleStartWork}
             isLoading={isLoading}
           />
-        ) : <OfficerWorkView departmentCode={departmentCode} orders={orders.filter(o => ['assigned','in_progress','returned'].includes(o.status))} complaints={complaints} onSubmitCompletion={handleSubmitCompletion} onRequestMoreTime={handleRequestMoreTime} onFlagSubmitted={() => setReloadKey(k => k + 1)} isLoading={isLoading} />)}
+        ) : <OfficerWorkView departmentCode={departmentCode} orders={orders.filter(o => !['verified','rejected'].includes(o.status))} complaints={complaints} onSubmitCompletion={handleSubmitCompletion} onRequestMoreTime={handleRequestMoreTime} onFlagSubmitted={() => setReloadKey(k => k + 1)} isLoading={isLoading} />)}
 
         {activeTab === 'work' && (
           <OfficerWorkView
             departmentCode={departmentCode}
-            orders={orders.filter(o => !['verified','rejected','pending_review'].includes(o.status))}
+            orders={orders.filter(o => !['verified','rejected'].includes(o.status))}
             complaints={complaints}
             onSubmitCompletion={handleSubmitCompletion}
             onRequestMoreTime={handleRequestMoreTime}
@@ -508,17 +510,11 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
           <OfficerNotificationsView
             notifications={notifications}
             onMarkAsRead={async (id) => {
-              setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
-              await fieldOperations.markNotificationRead(id).catch(() => null);
+              try{await fieldOperations.markNotificationRead(id);setNotifications(prev=>prev.map(n=>n.id===id?{...n,read:true}:n));}catch{setDataUnavailable(true);}
             }}
             onMarkAllAsRead={async () => {
-              setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
-              const unreadNotifs = notifications.filter((n) => !n.read);
-              if (unreadNotifs.length > 0) {
-                await Promise.all(
-                  unreadNotifs.map((n) => fieldOperations.markNotificationRead(n.id).catch(() => null))
-                );
-              }
+              const unreadNotifs=notifications.filter(n=>!n.read);
+              try{await Promise.all(unreadNotifs.map(n=>fieldOperations.markNotificationRead(n.id)));setNotifications(prev=>prev.map(n=>({...n,read:true})));}catch{setDataUnavailable(true);setReloadKey(k=>k+1);}
             }}
             onNavigateToOrder={(_orderId) => {
               setActiveTab('work');

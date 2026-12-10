@@ -26,7 +26,7 @@ export const OfficerWorkList: React.FC<OfficerWorkListProps> = ({
   onStartWork,
   isLoading = false,
 }) => {
-  const [filterTab, setFilterTab] = useState<'all' | 'in_progress' | 'assigned'>('all');
+  const [filterTab, setFilterTab] = useState<'all' | 'in_progress' | 'assigned' | 'pending_review'>('all');
   const [nowMs,setNowMs] = useState(() => trustedTimeService.now().getTime());
   useEffect(() => { const timer = setInterval(() => setNowMs(trustedTimeService.now().getTime()), 1000); return () => clearInterval(timer); }, []);
 
@@ -48,12 +48,9 @@ export const OfficerWorkList: React.FC<OfficerWorkListProps> = ({
       let isOverdue = false;
       let urgencyColor = 'var(--v20-text-secondary, #A6AEB8)';
 
-      if (order.started_at) {
-        const startMs = new Date(order.started_at).getTime();
-        const durationHours = order.assigned_duration_hours || 72;
-        const deadlineMs = order.effective_deadline_at
-          ? new Date(order.effective_deadline_at).getTime()
-          : startMs + durationHours * 3600000;
+      if (order.status==='pending_review'){remainingDisplay='Submitted · awaiting verification';}
+      else if (order.started_at || order.effective_deadline_at) {
+        const deadlineMs=Date.parse(order.effective_deadline_at||order.due_at);
 
         const remMs = deadlineMs - nowMs;
         const remHours = Math.floor(remMs / 3600000);
@@ -61,7 +58,7 @@ export const OfficerWorkList: React.FC<OfficerWorkListProps> = ({
         isOverdue = remMs < 0;
 
         if (isOverdue) {
-          remainingDisplay = `Overdue by ${Math.abs(remHours)}h ${Math.abs(remMins)}m`;
+          remainingDisplay = `Overdue by ${Math.floor(Math.abs(remMs)/3600000)}h ${Math.floor(Math.abs(remMs)%3600000/60000)}m`;
           urgencyColor = 'var(--danger, #E05656)';
         } else if (remHours < 4) {
           remainingDisplay = `${remHours}h ${remMins}m remaining`;
@@ -89,6 +86,7 @@ export const OfficerWorkList: React.FC<OfficerWorkListProps> = ({
   }, [orders, complaints, nowMs]);
 
   const filteredOrders = useMemo(() => {
+    if(filterTab==='pending_review')return enrichedOrders.filter(item=>item.order.status==='pending_review');
     if (filterTab === 'in_progress') {
       return enrichedOrders.filter(
         (item) => ['in_progress','returned'].includes(item.order.status)
@@ -267,7 +265,7 @@ export const OfficerWorkList: React.FC<OfficerWorkListProps> = ({
               margin: '6px 0 0',
             }}
           >
-            Assigned complaints requiring on-site fieldwork, GPS verification, and photographic resolution.
+            View assignments, deadlines and work awaiting review.
           </p>
         </div>
 
@@ -297,6 +295,7 @@ export const OfficerWorkList: React.FC<OfficerWorkListProps> = ({
           >
             Awaiting Start ({assignedCount})
           </button>
+          <button type="button" onClick={()=>setFilterTab('pending_review')} className={'v20-field-btn '+(filterTab==='pending_review'?'primary':'secondary')}>Awaiting verification ({orders.filter(o=>o.status==='pending_review').length})</button>
         </div>
       </div>
 
@@ -305,7 +304,7 @@ export const OfficerWorkList: React.FC<OfficerWorkListProps> = ({
         <div
           className="v19-glass-card v20-empty-work"
           style={{
-            padding: '64px 32px',
+            padding: '24px 20px',
             textAlign: 'center',
             display: 'flex',
             flexDirection: 'column',
@@ -325,7 +324,7 @@ export const OfficerWorkList: React.FC<OfficerWorkListProps> = ({
               margin: 0,
             }}
           >
-            No Field Tasks Currently In Progress
+            No tasks in this view
           </h3>
           <p
             style={{
@@ -337,7 +336,7 @@ export const OfficerWorkList: React.FC<OfficerWorkListProps> = ({
           >
             {isLoading
               ? 'Loading active fieldwork tasks…'
-              : 'You have completed all assigned work orders. New departmental assignments will appear here automatically.'}
+              : 'New assignments and updates will appear here.'}
           </p>
         </div>
       ) : (
@@ -358,7 +357,7 @@ export const OfficerWorkList: React.FC<OfficerWorkListProps> = ({
                 : 'Incident address detailed in complaint';
 
             const isStarted = Boolean(order.started_at);
-            const statusLabel = isStarted ? 'In Progress' : 'Assigned (Pending Start)';
+            const statusLabel = order.status==='pending_review'?'Awaiting verification':order.status==='returned'?'Returned for correction':isStarted?'In Progress':'Assigned';
 
             return (
               <div
@@ -376,6 +375,7 @@ export const OfficerWorkList: React.FC<OfficerWorkListProps> = ({
                   }}
                   data-testid={`officer-work-card-${order.id}`}
                   className="v19-glass-card v19-parallax-card v20-work-card"
+                  role="button" tabIndex={0} aria-label={'Open work '+refNumber} onKeyDown={e=>{if(e.target===e.currentTarget&&(e.key==='Enter'||e.key===' ')){e.preventDefault();onSelectOrder(order.id);}}}
                   onClick={() => onSelectOrder(order.id)}
                   style={{
                     padding: '24px 28px',
