@@ -141,3 +141,10 @@
 .nearby-option strong{font-size:13px;font-weight:650}
 .nearby-option small{font-size:12px;color:var(--v20-text-secondary)}
 .nearby-option:focus-within{outline:2px solid var(--v20-text-secondary);outline-offset:2px}
+
+.ops-workspace{display:grid;gap:16px;max-width:1080px;margin-inline:auto;color:var(--v20-text-primary)}
+.ops-workspace header h2{margin:0;font-size:24px;letter-spacing:-.025em}.ops-workspace header p{margin:6px 0 0;color:var(--v20-text-secondary);font-size:13px}
+.ops-flat-section{display:grid;gap:12px;padding:20px;border:1px solid var(--v20-glass-border);border-radius:16px}
+.ops-request-row{display:grid;grid-template-columns:1.4fr 1fr auto;gap:18px;align-items:center;padding:14px 0;border-bottom:1px solid var(--v20-glass-border)}
+.ops-request-row:last-child{border:0}.ops-request-row p{margin:5px 0;font-size:13px;color:var(--v20-text-secondary);overflow-wrap:anywhere}.ops-request-row small{font-size:11px;color:var(--v20-text-muted)}.ops-request-actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:800px){.ops-request-row{grid-template-columns:1fr;gap:10px}.officer-profile-tabs{flex-wrap:wrap}}

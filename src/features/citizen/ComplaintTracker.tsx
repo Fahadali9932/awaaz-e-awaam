@@ -10,7 +10,7 @@ import { complaintService } from '../../services';
 import { fetchGuestNarrative } from './guestNarrative';
 import { CitizenProgress } from '../../components/citizen/CitizenProgress';
 import {
-  getConfirmedDepartments,
+
   getPublicWorkLabel,
   type GuestTrackingRecord,
 } from './guestTrackingPresentation';
@@ -145,7 +145,7 @@ export const ComplaintTracker: React.FC = () => {
     return ()=>{clearInterval(timer);window.removeEventListener('focus',focus);};
     // eslint-disable-next-line react-hooks/exhaustive-deps
   },[record?.found,trackingNumber]);
-  const departments = record ? getConfirmedDepartments(record) : [];
+
 
   return (
     <main className="civic-kinetic-page w-full px-4 py-8 sm:py-12" dir={isRTL ? 'rtl' : 'ltr'}>
@@ -208,12 +208,6 @@ export const ComplaintTracker: React.FC = () => {
               {record.submitted_at && <div className="rounded-xl border border-[#EAE4DF] p-4"><p className="text-xs font-bold text-[#605751]">{ur ? 'جمع کرانے کی تاریخ' : 'Submitted'}</p><p className="mt-1 text-base font-extrabold text-[#211C1C]">{formatDate(record.submitted_at)}</p></div>}
               {record.updated_at && <div className="rounded-xl border border-[#EAE4DF] p-4"><p className="text-xs font-bold text-[#605751]">{ur ? 'آخری اپ ڈیٹ' : 'Last updated'}</p><p className="mt-1 text-base font-extrabold text-[#211C1C]">{formatDate(record.updated_at)}</p></div>}
             </div>
-            {departments.length > 0 && (
-              <div className="mt-5 rounded-xl border border-[#EAE4DF] p-5">
-                <h3 className="text-sm font-extrabold text-[#681822]">{ur ? 'تصدیق شدہ متعلقہ محکمے' : 'Assigned department' + (departments.length > 1 ? 's' : '')}</h3>
-                <ul className="mt-2 space-y-2">{departments.map((name) => <li key={name} className="text-base font-bold text-[#262020]">{name}</li>)}</ul>
-              </div>
-            )}
             {record.public_work?.map((work,index) => {
               const remaining = Date.parse(work.deadline)-now;
               const active = ['assigned','in_progress','returned'].includes(work.status);
@@ -222,20 +216,22 @@ export const ComplaintTracker: React.FC = () => {
                 <h3 className="font-bold">{department}</h3>
                 <p className="text-sm">{getPublicWorkLabel(work.status,ur)}</p>
                 {Number.isFinite(Date.parse(work.deadline))&&<p className="text-sm">{ur?'آخری تاریخ':'Deadline'}: {new Date(work.deadline).toLocaleString(ur?'ur-PK':'en-PK',{timeZone:'Asia/Karachi',dateStyle:'medium',timeStyle:'short'})}</p>}
+                {!!work.deadlineHistory?.length&&<details className="text-sm"><summary className="cursor-pointer font-semibold">{ur?'آخری تاریخ کی تاریخ':'Deadline history'} ({work.deadlineHistory.length})</summary>{work.originalDeadline&&<p>{ur?'اصل آخری تاریخ':'Original deadline'}: {formatDate(work.originalDeadline)}</p>}{work.deadlineHistory.map((h,i)=><p key={i}>{formatDate(h.at)} · {formatDate(h.previous)} → {formatDate(h.revised)}</p>)}</details>}
                 {active&&Number.isFinite(remaining)&&<p className="font-bold">{remaining<0?(ur?'تاخیر':'Overdue'):(ur?'باقی وقت':'Time remaining')}: {Math.floor(Math.abs(remaining)/3600000)}h {Math.floor(Math.abs(remaining)%3600000/60000)}m</p>}
                 {active&&Number.isFinite(remaining)&&remaining>-48*3600000&&<p className="text-xs text-[#625D58]">{ur?'رپورٹ کرنے کا وقت':'Report available from'}: {new Date(Date.parse(work.deadline)+48*3600000).toLocaleString(ur?'ur-PK':'en-PK',{timeZone:'Asia/Karachi',dateStyle:'medium',timeStyle:'short'})}</p>}
-                {active&&remaining<=-48*3600000&&<Link to="/dashboard" className="text-sm font-bold text-[#681822]">{ur?'افسر کی رپورٹ کے لیے اکاؤنٹ کھولیں':'Sign in and link this complaint to report the officer'}</Link>}
+                {active&&remaining<=-48*3600000&&<Link to="/dashboard" className="text-sm font-bold text-[#681822]">{ur?'افسر کی رپورٹ کے لیے اکاؤنٹ کھولیں':'Sign in, then link your complaint to report the officer'}</Link>}
               </article>;
             })}
             <div className="mt-5 rounded-xl border border-[#EAE4DF] p-5">
               <h3 className="text-sm font-extrabold text-[#681822]">{ur ? 'اپنی اصل شکایت دیکھیں' : 'View your original complaint'}</h3>
-              <p className="mt-2 text-sm leading-relaxed">{ur ? 'اپنا نجی ٹریکنگ نمبر محفوظ رکھیں۔ اکاؤنٹ بنانے کی ضرورت نہیں۔' : 'Your private tracking number provides access to your submitted statement. No account is required.'}</p>
+              <p className="mt-2 text-sm leading-relaxed">{ur ? 'اپنا نجی ٹریکنگ نمبر محفوظ رکھیں۔ اکاؤنٹ بنانے کی ضرورت نہیں۔' : 'Keep your private number safe. It allows access to your complaint and can link it to an account.'}</p>
               {narrative === null ? <button type="button" disabled={narrativeBusy} onClick={() => void openNarrative()} className="mt-4 min-h-11 rounded-xl bg-[#681822] px-4 text-sm font-bold text-white disabled:opacity-60">{narrativeBusy ? (ur ? 'لوڈ ہو رہا ہے' : 'Loading…') : (ur ? 'شکایت کھولیں' : 'Open complaint')}</button> : <>
                 <p className="mt-4 whitespace-pre-wrap break-words rounded-xl bg-[#FAF8F6] p-4 text-sm leading-relaxed text-[#282323]">{narrative}</p>
                 <button type="button" onClick={resetNarrative} className="mt-3 min-h-11 text-sm font-bold text-[#681822]">{ur ? 'شکایت چھپائیں' : 'Hide complaint'}</button>
               </>}
               {narrativeError && <p role="alert" className="mt-3 text-sm text-[#681822]">{narrativeError}</p>}
             </div>
+            <p className="mt-4 text-sm"><Link to="/dashboard" className="font-bold text-[#681822] underline">{ur?'اپنے اکاؤنٹ سے منسلک کریں':'Link this complaint to your account'}</Link></p>
             <button type="button" onClick={() => { resetResult(); setTrackingNumber(''); setError(''); }} className="mt-7 inline-flex min-h-11 items-center gap-2 text-sm font-extrabold text-[#681822] hover:underline">
               <RotateCcw className="size-4" />{ur ? 'دوسری شکایت ٹریک کریں' : 'Track another complaint'}
             </button>

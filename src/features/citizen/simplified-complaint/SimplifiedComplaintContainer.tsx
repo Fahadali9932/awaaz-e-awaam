@@ -1381,6 +1381,11 @@ const SubmissionModal: React.FC<{
     }
   };
 
+  const downloadReceipt=()=>{
+    const lines=['Awaaz-e-Awam — Complaint receipt','Reference: '+submission.referenceNumber,'Submitted: '+new Date(submission.timestamp).toLocaleString('en-PK',{timeZone:'Asia/Karachi'}),...(submission.guestTrackingNumber?['PRIVATE tracking number: '+submission.guestTrackingNumber,'Keep private. Anyone with this number may view and link your complaint.']:[]),'Track at '+window.location.origin+'/track'];
+    const url=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}));
+    const link=document.createElement('a');link.href=url;link.download='awaaz-complaint-receipt.txt';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
   const deptMeta = submission.departmentId ? KARACHI_DEPARTMENTS[submission.departmentId] : null;
   // A classifier candidate is not proof that the department accepted an assignment.
   // Never display a predicted name when the case is held for human routing.
@@ -1474,7 +1479,7 @@ const SubmissionModal: React.FC<{
             <p className="mt-4 text-sm font-medium leading-relaxed text-[#4C4541]">
               {ur
                 ? 'اس 24 ہندسی نمبر کو محفوظ رکھیں۔ آپ کسی بھی ڈیوائس پر بغیر لاگ ان کیے اس کوڈ کے ذریعے اپنی شکایت کی پیش رفت دیکھ سکتے ہیں۔'
-                : 'Keep this 24-digit code private. You can track your complaint progress on any device at /track without signing in or creating an account.'}
+                : 'Keep this 24-digit code private. Use it to track your complaint without signing in, or link it to your own account. Anyone with this code may access and link the complaint.'}
             </p>
           </div>
         ) : (
@@ -1505,6 +1510,7 @@ const SubmissionModal: React.FC<{
           </div>
         )}
 
+        <button type="button" onClick={downloadReceipt} className="mt-3 min-h-11 rounded-lg border border-[#D9D3CC] px-4 font-bold text-sm text-[#681822]">{ur?'رسید محفوظ کریں':'Save private receipt'}</button>
         {/* 2. Department Routing & Progress Card */}
         <div className="mt-5 rounded-[22px] border border-[#DDD4D0] bg-[#FAF9F7] p-5 sm:p-6 space-y-3">
           {isUnderReview ? (

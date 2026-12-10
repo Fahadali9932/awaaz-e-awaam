@@ -15,17 +15,25 @@ export const CitizenProofPanel: React.FC<{ complaintId: string }> = ({ complaint
   useEffect(()=>{
     let active=true;
     if (!isSupabaseConfigured() || !supabase) return;
-    void (async()=>{
-      const auth=await supabase.auth.getUser();
-      if (!active) return;
-      setSignedIn(Boolean(auth.data.user));
-      if (!auth.data.user) return;
-      setLoading(true);
-      try {const rows=await fieldOperations.citizenProofs(complaintId); if(active)setProofs(rows);}
-      catch (err) {if(active)setError(err instanceof Error?err.message:'Work evidence is unavailable.');}
-      finally{if(active)setLoading(false);}
-    })();
-    return ()=>{active=false};
+    let running=false;
+    setProofs([]);setSignedIn(false);setError('');
+    const client=supabase;
+    async function load(){
+      if(!active||running||document.visibilityState==='hidden')return;
+      running=true;
+      try{
+        const auth=await client.auth.getUser();if(!active)return;
+        if(auth.error||!auth.data.user){setSignedIn(false);setProofs([]);return;}
+        setSignedIn(true);
+        const rows=await fieldOperations.citizenProofs(complaintId);
+        if(active){setProofs(rows);setError('');}
+      }catch{if(active)setError('Work evidence could not be refreshed. Showing the last available records.');}
+      finally{running=false;if(active)setLoading(false);}
+    }
+    setLoading(true);void load();
+    const timer=setInterval(()=>void load(),15000);
+    const focus=()=>void load();window.addEventListener('focus',focus);
+    return ()=>{active=false;clearInterval(timer);window.removeEventListener('focus',focus);};
   },[complaintId]);
 
   const submit=async (orderId:string,decision:'confirmed'|'disputed')=>{

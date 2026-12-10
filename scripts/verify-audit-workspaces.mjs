@@ -1,0 +1,78 @@
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { mkdir, writeFile, unlink } from 'node:fs/promises';
+import { spawn } from 'node:child_process';
+import { join } from 'node:path';
+
+const require = createRequire(join(process.env.BROWSER_TEST_TOOLS,'package.json'));
+const { chromium }=require('playwright');
+const origin='http://127.0.0.1:4174';
+const html='audit-browser-fixture.html', entry='audit-browser-fixture.tsx';
+const output='browser-verification';
+await mkdir(output,{recursive:true});
+let browser,server;
+try {
+ await writeFile(html,'<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><div id="root"></div><script type="module" src="/audit-browser-fixture.tsx"></script></body></html>',{flag:'wx'});
+ await writeFile(entry,`import React,{useState} from 'react';
+import {createRoot} from 'react-dom/client';
+import './src/index.css';
+import './src/features/department/v20-atmospheric.css';
+import {CitizenProgress} from './src/components/citizen/CitizenProgress';
+import {HodRequests} from './src/features/department/components/v19/HodRequests';
+import {OfficerWorkList} from './src/features/department/components/v19/work/OfficerWorkList';
+import {OfficerPerformanceView} from './src/features/department/components/v19/OfficerPerformanceView';
+const now=new Date().toISOString(), due=new Date(Date.now()+24*3600000).toISOString(), proposed=new Date(Date.now()+48*3600000).toISOString();
+const orders=[{id:'fixture-active',department_id:'kmc',anchor_complaint_id:'ref-001',case_label:'Road repair',officer_id:'fixture-officer',assigned_by:'fixture-head',assigned_at:now,started_at:now,due_at:due,effective_deadline_at:due,original_due_at:due,status:'in_progress',assigned_duration_hours:24,extension_requested_due_at:proposed,extension_reason:'Additional repair material required',instructions:'Inspect road'},{id:'fixture-review',department_id:'kmc',anchor_complaint_id:'ref-002',case_label:'Drain repair',officer_id:'fixture-officer',assigned_by:'fixture-head',assigned_at:now,started_at:now,due_at:due,status:'pending_review',assigned_duration_hours:24}];
+const citizen={found:true,public_status:'partly_resolved',public_issues:[{department_id:'kmc',department_name:'Roads',status:'completed',display_status:'Completed'},{department_id:'kwsc',department_name:'Water',status:'in_progress',display_status:'In progress'}],public_work:[{department:'kmc',assignedAt:now,deadline:due,serverNow:now,status:'verified'},{department:'kwsc',assignedAt:now,deadline:due,serverNow:now,status:'in_progress'}],public_updates:Array.from({length:7},(_,i)=>({status:'submitted',at:new Date(Date.now()-i*3600000).toISOString(),message:'Received'}))};
+function Fixture(){
+ const [rows,setRows]=useState(orders),[selected,setSelected]=useState(''),[failed,setFailed]=useState(false);
+ const params=new URLSearchParams(location.search), view=params.get('view'), ur=params.get('lang')==='ur';
+ return <main dir={ur?'rtl':'ltr'} className={view==='citizen'?'':'v20-dept-root'} data-theme={params.get('theme')||'dark'} style={{width:'100%',maxWidth:1200,boxSizing:'border-box',padding:12,margin:'auto',minHeight:'100vh',background:view==='citizen'?'white':params.get('theme')==='light'?'#fff':'#181818',color:view==='citizen'||params.get('theme')==='light'?'#161616':'#eee'}}>
+ {view==='citizen'?<CitizenProgress record={citizen} ur={ur}/>:view==='hod'?<><label><input type="checkbox" checked={failed} onChange={e=>setFailed(e.target.checked)}/>Simulate database failure</label><HodRequests departmentId="kmc" orders={rows as any} officers={[] as any} onChanged={()=>{}} onDecide={async(id,approve)=>{if(failed)throw new Error('Fixture failure');setRows(prev=>prev.map(o=>o.id===id?{...o,extension_requested_due_at:null,...(approve?{effective_deadline_at:proposed}:{})}:o));}}/></>:view==='scorecard'?<OfficerPerformanceView departmentCode="KMC" departmentName="Roads" officer={null} orders={[]} warningsUnavailable/>:<><OfficerWorkList orders={orders as any} complaints={[]} onSelectOrder={setSelected}/><output aria-label="Selected work">{selected}</output></>}
+ </main>;
+}
+createRoot(document.getElementById('root')!).render(<Fixture/>);`,{flag:'wx'});
+ server=spawn(process.execPath,['node_modules/vite/bin/vite.js','--host','127.0.0.1','--port','4174','--strictPort'],{stdio:'inherit',env:{...process.env,VITE_SUPABASE_URL:'',VITE_SUPABASE_ANON_KEY:''}});
+ for(let i=0;i<60;i++){try{if((await fetch(origin+'/'+html)).ok)break;}catch{}if(i===59)throw Error('Isolated browser fixture server unavailable');await new Promise(r=>setTimeout(r,500));}
+ browser=await chromium.launch({headless:true});
+ for(const width of [320,390,768,1440]){
+  const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce',serviceWorkers:'block'});
+  await context.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort());
+  const page=await context.newPage();const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  const visit=async(view,extra='')=>page.goto(origin+'/'+html+'?view='+view+extra,{waitUntil:'domcontentloaded'});
+  const fits=async(name)=>{assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false,name+' horizontal overflow '+width);await page.screenshot({path:join(output,'audit-'+name+'-'+width+'.png')});};
+  await visit('citizen');
+  await page.getByRole('heading',{name:'Partially resolved'}).waitFor();
+  assert.equal(await page.getByText('Work verified',{exact:true}).count(),1);
+  assert.equal(await page.getByText('Field work in progress',{exact:true}).count(),1);
+  await page.getByRole('button',{name:'Show all 7 updates'}).click();
+  assert.equal(await page.getByRole('listitem').count(),7);await fits('citizen');
+  await visit('citizen','&lang=ur');await page.getByRole('region',{name:'شکایت کی پیش رفت'}).waitFor();await fits('citizen-urdu');
+  await visit('officer');
+  await page.getByRole('button',{name:'Awaiting verification (1)'}).click();
+  await page.getByTestId('officer-work-card-fixture-review').waitFor();
+  assert.equal(await page.getByTestId('officer-work-card-fixture-active').count(),0);
+  await page.getByTestId('open-complaint-btn-fixture-review').focus();await page.keyboard.press('Enter');
+  assert.equal(await page.locator('output').textContent(),'fixture-review');await fits('officer');
+  await visit('scorecard');await page.getByTestId('v19-officer-performance').waitFor();await page.getByText('Warning records are temporarily unavailable.',{exact:true}).waitFor();await fits('scorecard');
+  // The production HOD gate is desktop-only; exercise both supported desktop themes.
+  if(width===1440){for(const theme of ['light','dark']){
+   await visit('hod','&theme='+theme);
+   await page.getByRole('heading',{name:'Requests'}).waitFor();
+   await page.getByRole('checkbox',{name:'Simulate database failure'}).check();
+   await page.getByRole('button',{name:'Approve',exact:true}).click();
+   await page.getByText('Decision could not be confirmed. Refresh and try again.').waitFor();
+   await page.getByRole('checkbox',{name:'Simulate database failure'}).uncheck();
+   await page.getByRole('button',{name:'Approve',exact:true}).click();
+   await page.getByText('New deadline approved.').waitFor();
+   await page.getByText('No pending deadline requests.').waitFor();await fits('hod-'+theme);
+  }}
+  assert.deepEqual(errors,[],'Unhandled fixture browser errors at '+width);
+  await context.close();
+  console.log('PASS integrated workspace components at '+width+'px');
+ }
+} finally {
+ await browser?.close();server?.kill('SIGTERM');
+ await unlink(html).catch(()=>{});await unlink(entry).catch(()=>{});
+}

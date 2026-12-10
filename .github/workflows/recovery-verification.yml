@@ -70,6 +70,10 @@ jobs:
         env:
           BROWSER_TEST_TOOLS: ${{ runner.temp }}/awaaz-browser
         run: node scripts/verify-citizen-browser.mjs
+      - name: Integrated workspace browser fixture verification
+        env:
+          BROWSER_TEST_TOOLS: ${{ runner.temp }}/awaaz-browser
+        run: node scripts/verify-audit-workspaces.mjs
       - name: Upload browser verification screenshots
         if: always()
         uses: actions/upload-artifact@v4

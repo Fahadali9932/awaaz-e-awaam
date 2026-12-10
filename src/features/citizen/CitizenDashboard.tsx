@@ -1,3 +1,4 @@
+import { LinkGuestComplaint } from '../../components/citizen/LinkGuestComplaint';
 import { CitizenNotice, retryClass } from '../../components/citizen/CitizenNotice';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
@@ -40,7 +41,7 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({ isDevHarness
 
   // Search, Filter, Sort state
   const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'under_review' | 'in_progress' | 'resolved' | 'rejected'>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'under_review' | 'in_progress' | 'partly_resolved' | 'resolved' | 'rejected'>('all');
   const [sortOrder, setSortOrder] = useState<'newest' | 'oldest'>('newest');
 
 
@@ -111,6 +112,8 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({ isDevHarness
       ).length,
       inProgress: complaints.filter((c) => c.status === 'accepted' || c.status === 'in_progress').length,
       resolved: complaints.filter((c) => c.status === 'resolved').length,
+      partial: complaints.filter((c)=>c.status==='partly_resolved').length,
+      rejected: complaints.filter((c)=>c.status==='rejected').length,
     };
   }, [complaints]);
 
@@ -124,6 +127,7 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({ isDevHarness
         if (statusFilter === 'in_progress') {
           return c.status === 'accepted' || c.status === 'in_progress';
         }
+        if (statusFilter === 'partly_resolved') return c.status==='partly_resolved';
         if (statusFilter === 'resolved') {
           return c.status === 'resolved';
         }
@@ -148,7 +152,7 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({ isDevHarness
   }, [complaints, statusFilter, searchQuery, sortOrder]);
 
   return (
-    <div className="w-full text-start space-y-8 sm:space-y-10 font-ui civic-kinetic-page">
+    <div className="w-full text-start space-y-5 sm:space-y-6 font-ui civic-kinetic-page">
       {/* Isolated Development & Academic Demonstration Notice */}
       {isDevHarness && (
         <div
@@ -171,11 +175,11 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({ isDevHarness
       )}
 
       {/* Page Header */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b-2 border-[#D9D3CC]">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-[#D9D3CC]">
         <div className="space-y-1.5">
           <h1
             aria-label={ur ? 'آپ کی شکایات' : 'My Complaints - Your Complaints'}
-            className="font-display font-black text-[clamp(1.9rem,3.2vw,3.4rem)] leading-[1.08] text-[#141414] tracking-tight break-words"
+            className="font-display font-black text-[clamp(1.8rem,3vw,2.6rem)] leading-[1.08] text-[#141414] tracking-tight break-words"
           >
             {ur ? 'میری شکایات' : 'My Complaints'}
             {complaints.length > 0 && (
@@ -216,49 +220,50 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({ isDevHarness
         </div>
       </div>
 
+      {!isDevHarness&&isSupabaseConfigured()&&<details open={complaints.length===0} className="rounded-xl border border-[#E5E3E0] bg-white p-3"><summary className="cursor-pointer px-2 py-2 font-bold text-sm">{ur?'پہلے سے درج شکایت منسلک کریں':'Link a previously submitted complaint'}</summary><LinkGuestComplaint ur={ur} onLinked={()=>void loadComplaints()}/></details>}
       {loadError && <CitizenNotice action={<button type="button" className={retryClass} onClick={() => void loadComplaints()}>{ur ? 'دوبارہ کوشش کریں' : 'Try again'}</button>}>{ur ? 'شکایات کی تازہ معلومات دستیاب نہیں۔' : 'Could not retrieve the latest complaints. Please try again.'}</CitizenNotice>}
       {isLoading && complaints.length === 0 ? (
         <div role="status" className="py-12 text-center text-sm text-[#625D58]">{ur ? 'شکایات لوڈ ہو رہی ہیں…' : 'Loading complaints…'}</div>
       ) : complaints.length > 0 ? (
         <div className="space-y-6">
           {/* Compact Overview Metrics Bar */}
-          <div data-scroll-depth className="rounded-[24px] bg-white border-2 border-[#E5E3E0] p-4 sm:p-6 shadow-sm">
+          <div data-scroll-depth className="rounded-xl bg-white border border-[#E5E3E0] p-3 sm:p-4 shadow-sm">
             <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#E5E3E0] rtl:divide-x-reverse">
-              <div className="p-3 sm:p-5 text-start">
+              <div className="p-3 text-start">
                 <span className="text-xs sm:text-sm font-bold tracking-wide text-[#645C55] block">
                   {ur ? 'کل شکایات' : 'Total Complaints'}
                 </span>
-                <span className="text-3xl sm:text-4xl font-black text-[#141414] mt-2 block">
+                <span className="text-2xl sm:text-3xl font-black text-[#141414] mt-2 block">
                   {stats.total}
                 </span>
               </div>
 
-              <div className="p-3 sm:p-5 text-start">
+              <div className="p-3 text-start">
                 <span className="text-xs sm:text-sm font-bold tracking-wide text-amber-800 block flex items-center gap-1.5">
                   <Clock className="w-3.5 h-3.5 text-amber-600" />
                   {ur ? 'زیرِ جائزہ' : 'Pending Review'}
                 </span>
-                <span className="text-3xl sm:text-4xl font-black text-amber-900 mt-2 block">
+                <span className="text-2xl sm:text-3xl font-black text-amber-900 mt-2 block">
                   {stats.pending}
                 </span>
               </div>
 
-              <div className="p-3 sm:p-5 text-start">
+              <div className="p-3 text-start">
                 <span className="text-xs sm:text-sm font-bold tracking-wide text-blue-800 block flex items-center gap-1.5">
                   <RefreshCw className="w-3.5 h-3.5 text-blue-600" />
                   {ur ? 'زیرِ کارروائی' : 'In Progress'}
                 </span>
-                <span className="text-3xl sm:text-4xl font-black text-blue-900 mt-2 block">
+                <span className="text-2xl sm:text-3xl font-black text-blue-900 mt-2 block">
                   {stats.inProgress}
                 </span>
               </div>
 
-              <div className="p-3 sm:p-5 text-start">
+              <div className="p-3 text-start">
                 <span className="text-xs sm:text-sm font-bold tracking-wide text-emerald-800 block flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                   {ur ? 'حل شدہ' : 'Resolved'}
                 </span>
-                <span className="text-3xl sm:text-4xl font-black text-emerald-900 mt-2 block">
+                <span className="text-2xl sm:text-3xl font-black text-emerald-900 mt-2 block">
                   {stats.resolved}
                 </span>
               </div>
@@ -281,10 +286,11 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({ isDevHarness
               />
             </div>
 
+            <p className="text-sm text-[#625D58]">{ur?'جزوی حل':'Partially resolved'}: {stats.partial} · {ur?'مسترد':'Rejected'}: {stats.rejected}</p>
             {/* Filter Pills & Sort Selector */}
             <div className="flex min-w-0 flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 w-full sm:w-auto">
               <div className="grid w-full min-w-0 grid-cols-2 gap-1 rounded-xl bg-white border border-[#D9D3CC] p-1 shadow-xs sm:inline-flex sm:w-auto">
-                {(['all', 'under_review', 'in_progress', 'resolved'] as const).map((status) => (
+                {(['all', 'under_review', 'in_progress', 'partly_resolved', 'resolved', 'rejected'] as const).map((status) => (
                   <button
                     key={status}
                     type="button"
@@ -301,7 +307,7 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({ isDevHarness
                       ? ur ? 'زیرِ جائزہ' : 'Under Review'
                       : status === 'in_progress'
                       ? ur ? 'زیرِ کارروائی' : 'In Progress'
-                      : ur ? 'حل شدہ' : 'Resolved'}
+                      : status === 'partly_resolved' ? (ur ? 'جزوی حل' : 'Partially resolved') : status === 'rejected' ? (ur ? 'مسترد' : 'Rejected') : ur ? 'حل شدہ' : 'Resolved'}
                   </button>
                 ))}
               </div>

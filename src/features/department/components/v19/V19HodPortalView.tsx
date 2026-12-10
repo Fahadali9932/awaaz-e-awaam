@@ -6,7 +6,7 @@ import { V20DashboardPage } from '../v20/V20DashboardPage';
 import '../../v20-atmospheric.css';
 import { HodComplaintsView } from './HodComplaintsView';
 import { HodRoutingReview } from './HodRoutingReview';
-import { HodOverdueReports } from './HodOverdueReports';
+import { HodRequests } from './HodRequests';
 import { HodFalseComplaintReview } from './FalseComplaintReview';
 import { supabase } from '../../../../lib/supabase';
 import { HodVerificationView } from './HodVerificationView';
@@ -63,6 +63,7 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
   const [orders, setOrders] = useState<DepartmentWorkOrder[]>([]);
   const [proofs, setProofs] = useState<Record<string, DepartmentProof>>({});
   const [isLoading, setIsLoading] = useState(true);
+  const [dataUnavailable,setDataUnavailable]=useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const [currentTime,setCurrentTime] = useState<number>(() => Date.now());
   useEffect(() => { const timer = setInterval(() => setCurrentTime(Date.now()), 30000); return () => clearInterval(timer); }, []);
@@ -70,6 +71,7 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
   const [departmentNotifs, setDepartmentNotifs] = useState<any[]>([]);
   const [dismissedDerivedIds, setDismissedDerivedIds] = useState<Set<string>>(new Set());
 
+  useEffect(()=>{setComplaints([]);setOfficers([]);setOrders([]);setProofs({});setDepartmentNotifs([]);setDataUnavailable(false);setIsLoading(true);},[departmentId]);
   // Load operational data
   useEffect(() => {
     let active = true;
@@ -80,10 +82,10 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
       if (timer !== undefined) clearTimeout(timer);
       running = true;
       void Promise.all([
-      fieldOperations.orders(departmentId).catch(() => [] as DepartmentWorkOrder[]),
-      fieldOperations.orderLinksMap(departmentId).catch(() => new Map()),
-      fieldOperations.officersDirectory(departmentId).catch(() => [] as DepartmentOfficer[]),
-      fieldOperations.fetchNotifications(departmentId).catch(() => []),
+      fieldOperations.orders(departmentId),
+      fieldOperations.orderLinksMap(departmentId),
+      fieldOperations.officersDirectory(departmentId),
+      fieldOperations.fetchNotifications(departmentId),
     ])
       .then(async ([orderRows, linksMap, officerRows, notifRows]) => {
         if (!active) return;
@@ -112,11 +114,12 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
         }));
         if (!active) return;
         setProofs(proofsMap);
+        setDataUnavailable(false);
         setIsLoading(false);
       })
       .catch((err) => {
         console.error('Failed to load V19 HOD data:', err);
-        if (active) setIsLoading(false);
+        if (active) {setDataUnavailable(true);setIsLoading(false);}
       }).finally(() => {
         running = false;
         if (active && !isLocalFieldDemo()) timer = setTimeout(refresh, 10000);
@@ -140,7 +143,7 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
 
   // Derived counts for morphing tabs badges
   const unassignedCount = complaints.filter(
-    (c) => (c.status === 'submitted' || c.status === 'under_review' || c.status === 'assigned') && (!c.workOrderStatus || c.workOrderStatus === 'assigned')
+    (c) => !c.workOrderId && ['submitted','under_review','assigned','accepted','in_progress','partly_resolved'].includes(c.status)
   ).length;
 
   const verificationPendingCount = orders.filter(
@@ -161,7 +164,7 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
     { id: 'dashboard', label: 'Dashboard' },
     { id: 'complaints', label: 'Complaints', badge: unassignedCount },
     { id: 'verification', label: 'Verification', badge: verificationPendingCount },
-    { id: 'service-reports', label: 'Officer reports' },
+    { id: 'service-reports', label: 'Requests', badge:extensionRequests.length },
     { id: 'officers', label: 'Officers' },
     { id: 'profile', label: 'Profile' },
   ];
@@ -310,16 +313,16 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
     ...overdueOrders.map((o) => ({
       id: `overdue-${o.id}`,
       title: 'Overdue Assignment Alert',
-      message: `Work Order #${o.id.slice(0, 8)} (${o.case_label}) assigned to officer ${o.officer_id} is overdue.`,
+      message: `Work Order #${o.id.slice(0, 8)} (${o.case_label}) assigned to officer ${officers.find(x=>x.user_id===o.officer_id)?.display_name||'Assigned officer'} is overdue.`,
       type: 'overdue' as const,
-      createdAt: o.due_at,
+      createdAt: o.effective_deadline_at || o.due_at,
       read: dismissedDerivedIds.has(`overdue-${o.id}`),
       orderId: o.id,
     })),
     ...extensionRequests.map((o) => ({
       id: `ext-${o.id}`,
       title: 'Time Extension Requested',
-      message: `Officer ${o.officer_id} requested deadline extension for #${o.id.slice(0, 8)} (${o.case_label}): ${o.extension_reason || 'Fieldwork delay'}.`,
+      message: `Officer ${officers.find(x=>x.user_id===o.officer_id)?.display_name||'Assigned officer'} requested deadline extension for #${o.id.slice(0, 8)} (${o.case_label}): ${o.extension_reason || 'Fieldwork delay'}.`,
       type: 'extension' as const,
       createdAt: o.extension_requested_due_at || new Date().toISOString(),
       read: dismissedDerivedIds.has(`ext-${o.id}`),
@@ -370,6 +373,7 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
       unreadNotifications={unreadCount}
       onOpenNotifications={() => setActiveTab('notifications')}
     >
+      {dataUnavailable&&<div role="alert" className="v19-glass-card" style={{padding:16,marginBottom:16}}>Could not refresh live records. The last loaded information may be outdated. <button type="button" onClick={()=>setReloadKey(k=>k+1)}>Retry</button></div>}
       {/* Centered Operational Feedback Modal Dialog (Zero Toasts) */}
       {toastMessage && (
         <div
@@ -493,7 +497,7 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
         </>
       )}
 
-      {activeTab === 'service-reports' && <HodOverdueReports departmentId={departmentId} />}
+      {activeTab === 'service-reports' && <HodRequests departmentId={departmentId} orders={orders} officers={officers} onDecide={handleDecideExtension} onChanged={()=>setReloadKey(k=>k+1)}/>}
       {activeTab === 'verification' && (
         <>
         {!isLocalFieldDemo() && <HodFalseComplaintReview departmentId={departmentId} onDecision={() => setReloadKey(k => k + 1)} />}

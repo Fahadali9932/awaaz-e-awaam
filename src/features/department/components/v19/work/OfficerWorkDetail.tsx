@@ -142,7 +142,7 @@ export const OfficerWorkDetail: React.FC<OfficerWorkDetailProps> = ({
         month: 'short',
         year: 'numeric',
         hour: '2-digit',
-        minute: '2-digit',
+        minute: '2-digit',timeZone:'Asia/Karachi',
       })
     : 'Recently';
 
@@ -152,7 +152,7 @@ export const OfficerWorkDetail: React.FC<OfficerWorkDetailProps> = ({
         month: 'short',
         year: 'numeric',
         hour: '2-digit',
-        minute: '2-digit',
+        minute: '2-digit',timeZone:'Asia/Karachi',
       })
     : null;
 
@@ -161,19 +161,16 @@ export const OfficerWorkDetail: React.FC<OfficerWorkDetailProps> = ({
   let urgencyColor = 'var(--v20-text-secondary, #A6AEB8)';
   let deadlineFormatted = '';
 
-  if (isStarted && order.started_at) {
-    const startMs = new Date(order.started_at).getTime();
-    const durationHours = order.assigned_duration_hours || 72;
-    const deadlineMs = order.effective_deadline_at
-      ? new Date(order.effective_deadline_at).getTime()
-      : startMs + durationHours * 3600000;
+  if(order.status==='pending_review'){remainingDisplay='Awaiting department verification';deadlineFormatted=new Date(order.effective_deadline_at||order.due_at).toLocaleString('en-PK',{timeZone:'Asia/Karachi'});}
+  else if (isStarted || order.effective_deadline_at) {
+    const deadlineMs=Date.parse(order.effective_deadline_at||order.due_at);
 
     deadlineFormatted = new Date(deadlineMs).toLocaleDateString('en-GB', {
       day: 'numeric',
       month: 'short',
       year: 'numeric',
       hour: '2-digit',
-      minute: '2-digit',
+      minute: '2-digit',timeZone:'Asia/Karachi',
     });
 
     const remMs = deadlineMs - nowMs;
@@ -182,7 +179,7 @@ export const OfficerWorkDetail: React.FC<OfficerWorkDetailProps> = ({
     isOverdue = remMs < 0;
 
     if (isOverdue) {
-      remainingDisplay = `Overdue by ${Math.abs(remHours)}h ${Math.abs(remMins)}m`;
+      remainingDisplay = `Overdue by ${Math.floor(Math.abs(remMs)/3600000)}h ${Math.floor(Math.abs(remMs)%3600000/60000)}m`;
       urgencyColor = 'var(--danger, #E05656)';
     } else if (remHours < 4) {
       remainingDisplay = `${remHours}h ${remMins}m remaining`;
@@ -749,8 +746,8 @@ export const OfficerWorkDetail: React.FC<OfficerWorkDetailProps> = ({
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <UserCheck size={16} style={{ color: 'var(--v20-text-muted, #7E858E)' }} />
             <span style={{ fontSize: '13px', color: 'var(--v20-text-secondary, #A6AEB8)' }}>
-              {isStarted
-                ? 'Work is currently in progress. Submit photographic resolution upon physical completion.'
+              {order.status==='pending_review'?'Your work was submitted and is awaiting department verification.':isStarted
+                ? 'Submit a photo when the work is complete.'
                 : onStartWork ? 'Work order assigned. Start working to begin field timer countdown.' : 'Assignment recorded; refresh to see the authorized deadline.'}
             </span>
           </div>
@@ -772,10 +769,11 @@ export const OfficerWorkDetail: React.FC<OfficerWorkDetailProps> = ({
                   type="button"
                   className="v20-field-btn warning"
                   data-testid="request-more-time-btn"
+                  disabled={!!order.extension_requested_due_at}
                   onClick={onOpenExtension}
                 >
                   <RotateCcw size={15} />
-                  <span>Request more time</span>
+                  <span>{order.extension_requested_due_at?'Extension awaiting review':'Request more time'}</span>
                 </button>
 
                 <button

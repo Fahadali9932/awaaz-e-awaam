@@ -3,7 +3,8 @@ import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import { useLanguage } from '../../context/LanguageContext';
 import { getPublicWorkLabel } from '../../features/citizen/guestTrackingPresentation';
 
-type Work = { orderId: string; department: string; assignedAt: string; deadline: string; status: string; serverNow: string; canReport: boolean; reported: boolean };
+type DeadlineChange={previous:string;revised:string;at:string};
+type Work = { originalDeadline?:string; deadlineHistory?:DeadlineChange[]; reportStatus?:'pending'|'approved'|'dismissed'|'legacy'; decisionNote?:string; orderId: string; department: string; assignedAt: string; deadline: string; status: string; serverNow: string; canReport: boolean; reported: boolean };
 export function CitizenWorkStatus({ complaintId }: { complaintId: string }) {
   const { language } = useLanguage();
   const ur = language === 'ur';
@@ -44,7 +45,7 @@ export function CitizenWorkStatus({ complaintId }: { complaintId: string }) {
     try {
       const {data,error:failure}=await supabase.rpc('v39_report_overdue_officer',{p_complaint:complaintId,p_order:selected,p_rating:rating,p_note:note.trim()});
       if(failure || data?.success!==true) throw new Error('Unavailable');
-      setRows(prev=>prev.map(row=>row.orderId===selected?{...row,reported:true,canReport:false}:row));
+      setRows(prev=>prev.map(row=>row.orderId===selected?{...row,reported:true,canReport:false,reportStatus:'pending'}:row));
       setSelected(null); setNote(''); setRating(0); setResult(ur?'رپورٹ درج ہو گئی۔':'Your report has been recorded.');
     } catch {setResult(ur?'رپورٹ کی تصدیق نہیں ہوئی۔ دوبارہ کوشش کریں۔':'Report not confirmed. Refresh and try again.');}
     finally {submitting.current=false; setBusy(false);}
@@ -62,11 +63,12 @@ export function CitizenWorkStatus({ complaintId }: { complaintId: string }) {
       return <article key={row.orderId} className="rounded-xl border border-[#E5E3E0] p-4 space-y-2">
         <strong>{row.department.toUpperCase()}</strong>
         <p className="text-sm">{getPublicWorkLabel(row.status,ur)}</p>
-        <p className="text-sm">{ur?'آخری تاریخ':'Deadline'}: {date(row.deadline)}</p>
+        <p className="text-sm">{ur?'موجودہ آخری تاریخ':'Current deadline'}: {date(row.deadline)}</p>
+        {!!row.deadlineHistory?.length&&<details className="text-sm"><summary className="cursor-pointer font-semibold">{ur?'آخری تاریخ کی تاریخ':'Deadline history'} ({row.deadlineHistory.length})</summary>{row.originalDeadline&&<p>{ur?'اصل آخری تاریخ':'Original deadline'}: {date(row.originalDeadline)}</p>}{row.deadlineHistory.map((h,i)=><p key={i}>{date(h.at)} · {date(h.previous)} → {date(h.revised)}</p>)}</details>}
         {active&&Number.isFinite(delta)&&<p className="font-bold text-sm">{delta<0?(ur?'تاخیر':'Overdue'):(ur?'باقی وقت':'Time remaining')}: {hours}h {minutes}m</p>}
         {active&&!row.reported&&<p className="text-xs">{ur?'آخری تاریخ کے 48 گھنٹے بعد غیر حل شدہ شکایت کی رپورٹ کریں۔':'If the issue remains unresolved 48 hours after the current deadline, you can report the officer to the department head.'}</p>}
         {active&&!row.reported&&!row.canReport&&Number.isFinite(eligibleAt)&&<p className="text-xs text-[#625D58]">{ur?'رپورٹ کرنے کا وقت':'Report available from'}: {date(new Date(eligibleAt).toISOString())}</p>}
-        {row.reported&&<p className="text-sm">{ur?'رپورٹ درج ہے۔':'Officer report recorded.'}</p>}
+        {row.reported&&<p className="text-sm">{ur?(row.reportStatus==='approved'?'رپورٹ منظور ہوئی':row.reportStatus==='dismissed'?'رپورٹ مسترد ہوئی':'رپورٹ درج ہے۔'):(row.reportStatus==='approved'?'Report confirmed by department':row.reportStatus==='dismissed'?'Report dismissed by department':row.reportStatus==='pending'?'Report submitted · awaiting department review':'Officer report recorded.')}{row.decisionNote&&<span className="block">{row.decisionNote}</span>}</p>}
         {row.canReport&&!row.reported&&<button type="button" className="font-bold text-[#681822]" onClick={()=>{setSelected(row.orderId);setRating(0);setNote('');setResult('');}}>{ur?'افسر کی رپورٹ کریں':'Report officer'}</button>}
         {selected===row.orderId&&row.canReport&&<div className="space-y-2">
           <fieldset disabled={busy}><legend className="font-semibold">{ur?'درجہ بندی':'Rating'}</legend><div className="flex flex-wrap gap-2">{[1,2,3,4,5].map(n=><button type="button" key={n} aria-label={n+' stars'} aria-pressed={rating===n} className={'rounded border px-3 py-2 '+(rating===n?'bg-[#681822] text-white':'')} onClick={()=>setRating(n)}>{'★'.repeat(n)}</button>)}</div></fieldset>
