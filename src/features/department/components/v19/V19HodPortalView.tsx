@@ -59,6 +59,7 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
 
   const [activeTab, setActiveTab] = useState(initialTab === 'routing-review' ? 'complaints' : initialTab);
   const [reviewCount,setReviewCount]=useState<number>();
+  const [flagCount,setFlagCount]=useState(0);
   const [complaints, setComplaints] = useState<HeadIndependentComplaintRow[]>([]);
   const [officers, setOfficers] = useState<DepartmentOfficer[]>([]);
   const [orders, setOrders] = useState<DepartmentWorkOrder[]>([]);
@@ -74,6 +75,7 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
 
   useEffect(()=>{setComplaints([]);setOfficers([]);setOrders([]);setProofs({});setDepartmentNotifs([]);setDataUnavailable(false);setIsLoading(true);},[departmentId]);
   useEffect(()=>{setReviewCount(undefined);if(isLocalFieldDemo()||!supabase)return;let active=true,running=false;const client=supabase;const load=async()=>{if(!active||running||document.visibilityState==='hidden')return;running=true;try{const {data,error}=await client.rpc('v52_hod_review_count',{p_department:departmentId});if(active&&!error&&typeof data==='number')setReviewCount(data);}catch{/* Keep last confirmed count */}finally{running=false;}};void load();const timer=setInterval(()=>void load(),3000);const focus=()=>void load();window.addEventListener('focus',focus);window.addEventListener('online',focus);document.addEventListener('visibilitychange',focus);return()=>{active=false;clearInterval(timer);window.removeEventListener('focus',focus);window.removeEventListener('online',focus);document.removeEventListener('visibilitychange',focus);};},[departmentId,reloadKey,session?.userId]);
+  useEffect(()=>{setFlagCount(0);if(isLocalFieldDemo()||!supabase)return;const client=supabase;let active=true,running=false;const load=async()=>{if(!active||running||document.visibilityState==='hidden')return;running=true;try{const {data,error}=await client.rpc('v40_hod_false_flags',{p_department:departmentId});if(active&&!error&&Array.isArray(data))setFlagCount(data.filter(row=>row.status==='pending').length);}catch{/* Keep confirmed count */}finally{running=false;}};void load();const timer=setInterval(()=>void load(),3000);const focus=()=>void load();window.addEventListener('focus',focus);window.addEventListener('online',focus);document.addEventListener('visibilitychange',focus);return()=>{active=false;clearInterval(timer);window.removeEventListener('focus',focus);window.removeEventListener('online',focus);document.removeEventListener('visibilitychange',focus);};},[departmentId,reloadKey,session?.userId]);
   // Load operational data
   useEffect(() => {
     let active = true;
@@ -165,7 +167,7 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
     { id: 'home', label: 'Home' },
     { id: 'dashboard', label: 'Dashboard' },
     { id: 'complaints', label: 'Complaints', badge: unassignedCount+(reviewCount||0) },
-    { id: 'verification', label: 'Verification', badge: verificationPendingCount },
+    { id: 'verification', label: 'Verification', badge: verificationPendingCount+flagCount },
     { id: 'service-reports', label: 'Requests', badge:extensionRequests.length },
     { id: 'officers', label: 'Officers' },
     { id: 'profile', label: 'Profile' },
@@ -467,7 +469,7 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
           totalSolvedCases={complaints.filter((c) => c.status === 'resolved').length}
           inProgressCount={complaints.filter((c) => c.status === 'in_progress').length}
           pendingCount={complaints.filter((c) => c.status === 'submitted' || c.status === 'under_review').length}
-          verificationCount={verificationPendingCount}
+          verificationCount={verificationPendingCount+flagCount}
           records={complaints.map((c) => ({
             timestamp: c.submittedAt || new Date().toISOString(),
             status: c.status === 'resolved'
@@ -510,7 +512,7 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
           proofs={proofs}
           complaints={complaints}
           officerNames={Object.fromEntries(officers.map(o=>[o.user_id,o.display_name]))}
-          flags={!isLocalFieldDemo() ? <HodFalseComplaintReview departmentId={departmentId} onDecision={() => setReloadKey(k => k + 1)} /> : undefined}
+          flags={!isLocalFieldDemo() ? <HodFalseComplaintReview key={departmentId} departmentId={departmentId} onDecision={() => setReloadKey(k => k + 1)} /> : undefined}
           requireSignedEvidence={!isLocalFieldDemo()}
           onApproveResolution={handleApproveResolution}
           onReturnCorrection={handleReturnCorrection}
