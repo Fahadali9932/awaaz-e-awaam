@@ -27,13 +27,20 @@ import {
   Clock,
   AlertTriangle,
   Star,
-  Calendar,
-  Building,
   FileText,
   RotateCcw,
   ShieldCheck,
 } from 'lucide-react';
 
+/** Preserve the existing performance score; render five accurately filled stars. */
+function OfficerStars({ rating }: { rating: string }) {
+  const value = Number(rating);
+  const rated = Number.isFinite(value);
+  return <span className="officer-stars" aria-label={rated ? `Rating ${rating} out of 5` : 'Not rated yet'}>
+    <span className="officer-star-icons" aria-hidden="true">{Array.from({length:5},(_,index)=><span className="officer-star" key={index}><Star size={17}/><span className="officer-star-fill" style={{width:`${rated ? Math.max(0,Math.min(1,value-index))*100 : 0}%`}}><Star size={17} fill="currentColor"/></span></span>)}</span>
+    <strong>{rated ? rating : 'Not rated yet'}</strong>
+  </span>;
+}
 export interface HodOfficersViewProps {
   departmentId?: string;
   departmentCode: string;
@@ -80,6 +87,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
   }
   const [selectedOfficerId, setSelectedOfficerId] = useState<string | null>(null);
   const [openedComplaintId, setOpenedComplaintId] = useState<string | null>(null);
+  const [profileTab, setProfileTab] = useState<'assignments' | 'management'>('assignments');
   const [searchQuery, setSearchQuery] = useState('');
 
   // V22.1 Profile Approvals Sub-Tab State
@@ -125,6 +133,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
   const rafIdRef = useRef<number>(0);
   const isTickingRef = useRef(false);
 
+  useEffect(() => { setProfileTab('assignments'); }, [selectedOfficerId]);
   const activeOfficer = officers.find((o) => o.user_id === selectedOfficerId) || null;
   const officerOrders = orders.filter((o) => o.officer_id === selectedOfficerId);
 
@@ -312,7 +321,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
   };
 
   const calculateOnTimeRate = (off: DepartmentOfficer) => {
-    if (!off.verified_cases || off.verified_cases === 0) return '100%';
+    if (!off.verified_cases || off.verified_cases === 0) return '—';
     const rate = Math.round(((off.on_time_cases ?? off.verified_cases) / off.verified_cases) * 100);
     return `${Math.min(100, Math.max(0, rate))}%`;
   };
@@ -421,349 +430,33 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
             width: '100%',
           }}
         >
-          {/* Navigation Action Bar */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <button
-              type="button"
-              className="v20-landing-btn v20-landing-btn-secondary"
-              onClick={() => setSelectedOfficerId(null)}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                padding: '10px 22px',
-                fontSize: '13.5px',
-                fontWeight: 600,
-                borderRadius: '9999px',
-                cursor: 'pointer',
-              }}
-              data-testid="v20-officer-back-btn"
-            >
-              <ArrowLeft size={16} />
-              <span>Back to officers</span>
-            </button>
-
-            <span
-              style={{
-                fontSize: '12px',
-                color: 'var(--v20-text-muted)',
-                fontFamily: 'var(--v20-font-display, sans-serif)',
-                letterSpacing: '0.04em',
-              }}
-            >
-              Officer Personnel File · {departmentCode} Division
-            </span>
-          </div>
-
-          {/* Section 1: Officer Identity Composition */}
-          <div
-            className="v19-glass-card"
-            style={{
-              padding: '36px',
-              borderRadius: '28px',
-              background: 'var(--v20-glass-surface)',
-              border: '1px solid var(--v20-glass-border)',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '26px',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '24px' }}>
-              <div className="hod-officer-profile-identity" style={{ display: 'flex', alignItems: 'center', gap: '26px' }}>
-                {/* Large 92px Avatar with Photo or Initials */}
-                <div
-                  style={{
-                    width: '92px',
-                    height: '92px',
-                    borderRadius: '50%',
-                    background: 'var(--ops-inner)',
-                    border: '1px solid var(--v20-glass-border)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontSize: '36px',
-                    fontWeight: 700,
-                    color: 'var(--v20-text-primary, #F0ECE3)',
-                    boxShadow: '0 10px 30px rgba(0, 0, 0, 0.45)',
-                    flexShrink: 0,
-                    overflow: 'hidden',
-                  }}
-                >
-                  {(activeProfile?.profile_photo_signed_url || (isLocalFieldDemo() && activeProfile?.profile_photo_storage_path)) ? (
-                    <img
-                      src={activeProfile?.profile_photo_signed_url || (isLocalFieldDemo() ? activeProfile?.profile_photo_storage_path || undefined : undefined)}
-                      alt={activeOfficer.display_name}
-                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                      data-testid="officer-detail-photo"
-                    />
-                  ) : (
-                    activeOfficer.display_name[0]?.toUpperCase() || 'O'
-                  )}
-                </div>
-
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
-                    <h2
-                      style={{
-                        fontSize: '28px',
-                        fontWeight: 700,
-                        color: 'var(--v20-text-primary, #F0ECE3)',
-                        margin: 0,
-                        letterSpacing: '-0.025em',
-                      }}
-                    >
-                      {activeOfficer.display_name}
-                    </h2>
-
-                    {/* Photo Approval Status Badge */}
-                    {activeProfile?.approval_status && (
-                      <span
-                        data-testid="officer-approval-status-badge"
-                        style={{
-                          fontSize: '11px',
-                          fontWeight: 700,
-                          padding: '4px 10px',
-                          borderRadius: '9999px',
-                          background:
-                            activeProfile.approval_status === 'approved'
-                              ? 'rgba(67, 160, 71, 0.18)'
-                              : activeProfile.approval_status === 'awaiting_approval'
-                              ? 'rgba(229, 155, 47, 0.18)'
-                              : activeProfile.approval_status === 'retake_required'
-                              ? 'rgba(229, 57, 53, 0.18)'
-                              : 'rgba(255, 255, 255, 0.08)',
-                          color:
-                            activeProfile.approval_status === 'approved'
-                              ? '#66BB6A'
-                              : activeProfile.approval_status === 'awaiting_approval'
-                              ? '#E59B2F'
-                              : activeProfile.approval_status === 'retake_required'
-                              ? '#EF5350'
-                              : 'var(--v20-text-muted)',
-                          border:
-                            activeProfile.approval_status === 'approved'
-                              ? '1px solid rgba(67,160,71,0.35)'
-                              : activeProfile.approval_status === 'awaiting_approval'
-                              ? '1px solid rgba(229,155,47,0.35)'
-                              : '1px solid rgba(255,255,255,0.12)',
-                          textTransform: 'uppercase',
-                          letterSpacing: '0.04em',
-                        }}
-                      >
-                        {activeProfile.approval_status === 'approved'
-                          ? 'Profile Approved'
-                          : activeProfile.approval_status === 'awaiting_approval'
-                          ? 'Photo Awaiting Approval'
-                          : activeProfile.approval_status === 'retake_required'
-                          ? 'Retake Required'
-                          : 'Photo Required'}
-                      </span>
-                    )}
-
-                    {/* Account Status Badge */}
-                    <span
-                      style={{
-                        fontSize: '11px',
-                        fontWeight: 700,
-                        padding: '4px 12px',
-                        borderRadius: '9999px',
-                        background:
-                          activeOfficer.membership_status === 'suspended'
-                            ? 'rgba(229, 57, 53, 0.18)'
-                            : 'rgba(67, 160, 71, 0.18)',
-                        color: activeOfficer.membership_status === 'suspended' ? '#EF5350' : '#66BB6A',
-                        border:
-                          activeOfficer.membership_status === 'suspended'
-                            ? '1px solid rgba(229,57,53,0.35)'
-                            : '1px solid rgba(67,160,71,0.35)',
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.04em',
-                      }}
-                    >
-                      {activeOfficer.membership_status === 'suspended' ? 'Suspended' : 'Active Account'}
-                    </span>
-
-                    {/* Online Presence Indicator */}
-                    <span
-                      style={{
-                        fontSize: '11px',
-                        fontWeight: 600,
-                        padding: '4px 12px',
-                        borderRadius: '9999px',
-                        background:
-                          activeOfficer.membership_status === 'suspended'
-                            ? 'rgba(255,255,255,0.04)'
-                            : 'rgba(59, 201, 119, 0.12)',
-                        color: activeOfficer.membership_status === 'suspended' ? 'var(--v20-text-muted)' : '#3BC977',
-                        border: '1px solid var(--v20-glass-border)',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                      }}
-                    >
-                      <span
-                        style={{
-                          width: '7px',
-                          height: '7px',
-                          borderRadius: '50%',
-                          background: activeOfficer.membership_status === 'suspended' ? '#888' : '#3BC977',
-                        }}
-                      />
-                      <span>{activeOfficer.membership_status === 'suspended' ? 'Offline · Inactive' : 'Online · Operational'}</span>
-                    </span>
-                  </div>
-
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '16px',
-                      flexWrap: 'wrap',
-                      overflowWrap: 'anywhere',
-                      marginTop: '8px',
-                      color: 'var(--v20-text-secondary)',
-                      fontSize: '13.5px',
-                    }}
-                  >
-                    <span>
-                      Officer ID: <strong style={{ color: 'var(--v20-text-primary)' }}>{activeOfficer.employee_id || activeOfficer.staff_username || 'OFFICER'}</strong>
-                    </span>
-                    <span>·</span>
-                    <span>
-                      Division: <strong style={{ color: 'var(--v20-text-primary)' }}>{departmentCode} Field Operations</strong>
-                    </span>
-                    <span>·</span>
-                    <span>Joined: November 2026</span>
-                  </div>
-                </div>
+          <button type="button" className="officer-profile-back" onClick={() => setSelectedOfficerId(null)} data-testid="v20-officer-back-btn"><ArrowLeft size={17}/> Back to officers</button>
+          <header className="officer-profile-hero">
+            <div className="officer-profile-top">
+              <div className="officer-profile-avatar">{(activeProfile?.profile_photo_signed_url || (isLocalFieldDemo() && activeProfile?.profile_photo_storage_path)) ? <img src={activeProfile?.profile_photo_signed_url || (isLocalFieldDemo() ? activeProfile?.profile_photo_storage_path || undefined : undefined)} alt={activeOfficer.display_name} data-testid="officer-detail-photo"/> : activeOfficer.display_name[0]?.toUpperCase() || 'O'}</div>
+              <div className="officer-profile-name">
+                <div className="officer-profile-name-row"><h2>{activeOfficer.display_name}</h2><span className="officer-account-state" data-state={activeOfficer.membership_status || 'active'}>{activeOfficer.membership_status === 'suspended' ? 'Suspended' : activeOfficer.membership_status === 'revoked' ? 'Revoked' : 'Active Account'}</span></div>
+                <p>{departmentCode} Field Operations · Officer ID: <span className="hod-officer-full-id">{activeOfficer.employee_id || activeOfficer.staff_username || 'Officer'}</span></p>
+                {activeProfile?.approval_status && <span data-testid="officer-approval-status-badge" className="officer-photo-state">{activeProfile.approval_status === 'approved' ? 'Profile Approved' : activeProfile.approval_status === 'awaiting_approval' ? 'Photo Awaiting Approval' : activeProfile.approval_status === 'retake_required' ? 'Retake Required' : 'Photo Required'}</span>}
+                <p>Service area: {activeOfficer.service_area || 'Not configured'}</p>
               </div>
+              <div className="officer-profile-rating"><span>Performance rating</span><OfficerStars rating={calculateRating(activeOfficer)}/><small>{activeOfficer.verified_cases ? 'Based on verified work and ranking points' : 'Available after verified work'}</small></div>
             </div>
-
-            {/* Section 2: Personnel Information Cards */}
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-                gap: '14px',
-                borderTop: '1px solid rgba(255, 255, 255, 0.06)',
-                paddingTop: '20px',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', color: 'var(--v20-text-secondary)', fontSize: '13px' }}>
-                <Building size={16} style={{ color: 'var(--v20-text-muted)' }} />
-                <div>
-                  <div style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--v20-text-muted)' }}>Department</div>
-                  <div style={{ color: 'var(--v20-text-primary)', fontWeight: 600 }}>{departmentCode} Metropolitan</div>
-                </div>
-              </div>
-
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', color: 'var(--v20-text-secondary)', fontSize: '13px' }}>
-                <FileText size={16} style={{ color: 'var(--v20-text-muted)' }} />
-                <div>
-                  <div style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--v20-text-muted)' }}>Employee ID</div>
-                  <div className="hod-officer-full-id" style={{ color: 'var(--v20-text-primary)', fontWeight: 600 }}>{activeOfficer.employee_id || activeOfficer.staff_username}</div>
-                </div>
-              </div>
-
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', color: 'var(--v20-text-secondary)', fontSize: '13px' }}>
-                <Calendar size={16} style={{ color: 'var(--v20-text-muted)' }} />
-                <div>
-                  <div style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--v20-text-muted)' }}>Status</div>
-                  <div style={{ color: 'var(--v20-text-primary)', fontWeight: 600 }}>
-                    {activeOfficer.membership_status === 'suspended' ? 'Suspended' : 'Operational'}
-                  </div>
-                </div>
-              </div>
-
+            <div className="officer-profile-metrics" aria-label="Performance Overview">
+              <div><span>On-time completion</span><strong>{calculateOnTimeRate(activeOfficer)}</strong></div>
+              <div><span>Active assignments</span><strong>{activeOfficer.active_cases}</strong></div>
+              <div><span>Resolved &amp; verified</span><strong>{activeOfficer.verified_cases}</strong></div>
+              <div><span>Overdue</span><strong>{activeOfficer.overdue_cases}</strong></div>
             </div>
-          </div>
-
-          {/* Section 3: Performance Overview (Standalone Prominent Numerical Values) */}
-          <div
-            className="v19-glass-card"
-            style={{
-              padding: '30px',
-              borderRadius: '26px',
-              background: 'var(--v20-glass-surface)',
-              border: '1px solid var(--v20-glass-border)',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '18px',
-            }}
-          >
-            <h3 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--v20-text-primary, #F0ECE3)', margin: 0 }}>
-              Performance Overview
-            </h3>
-
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))',
-                gap: '16px',
-                background: 'var(--ops-inner)',
-                borderRadius: '20px',
-                padding: '24px 28px',
-                border: '1px solid var(--v20-glass-border)',
-              }}
-            >
-              <div>
-                <div style={{ fontSize: '11.5px', textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--v20-text-muted)' }}>
-                  Performance Rating
-                </div>
-                <div style={{ fontSize: '26px', fontWeight: 700, color: 'var(--v20-text-primary, #F0ECE3)', marginTop: '4px' }}>
-                  {calculateRating(activeOfficer)}
-                  <span style={{ fontSize: '13px', color: 'var(--v20-text-muted)', fontWeight: 400 }}> / 5.0</span>
-                </div>
-              </div>
-
-              <div>
-                <div style={{ fontSize: '11.5px', textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--v20-text-muted)' }}>
-                  On-Time Completion
-                </div>
-                <div style={{ fontSize: '26px', fontWeight: 700, color: 'var(--ops-success)', marginTop: '4px' }}>
-                  {calculateOnTimeRate(activeOfficer)}
-                </div>
-              </div>
-
-              <div>
-                <div style={{ fontSize: '11.5px', textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--v20-text-muted)' }}>
-                  Assigned Tasks
-                </div>
-                <div style={{ fontSize: '26px', fontWeight: 700, color: 'var(--v20-text-primary, #F0ECE3)', marginTop: '4px' }}>
-                  {activeOfficer.active_cases}
-                </div>
-              </div>
-
-              <div>
-                <div style={{ fontSize: '11.5px', textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--v20-text-muted)' }}>
-                  Resolved &amp; Verified
-                </div>
-                <div style={{ fontSize: '26px', fontWeight: 700, color: 'var(--ops-success)', marginTop: '4px' }}>
-                  {activeOfficer.verified_cases}
-                </div>
-              </div>
-
-              <div>
-                <div style={{ fontSize: '11.5px', textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--v20-text-muted)' }}>
-                  Overdue Cases
-                </div>
-                <div
-                  style={{
-                    fontSize: '26px',
-                    fontWeight: 700,
-                    color: activeOfficer.overdue_cases > 0 ? '#F59E0B' : 'var(--v20-text-muted)',
-                    marginTop: '4px',
-                  }}
-                >
-                  {activeOfficer.overdue_cases}
-                </div>
-              </div>
-            </div>
-          </div>
-
+          </header>
+          <nav className="officer-profile-tabs" aria-label="Officer profile sections">
+            <button type="button" aria-pressed={profileTab === 'assignments'} onClick={() => setProfileTab('assignments')}>Assignments <span>{activeOrders.length}</span></button>
+            <button type="button" aria-pressed={profileTab === 'management'} onClick={() => setProfileTab('management')}>Management{extensionRequests.length > 0 && <span>{extensionRequests.length}</span>}</button>
+          </nav>
+          {profileTab === 'assignments' && <section className="officer-profile-work">
           {/* Section 4: Current Assignments */}
           <div
-            className="v19-glass-card"
+            className="officer-work-section"
             style={{
               padding: '30px',
               borderRadius: '26px',
@@ -785,8 +478,8 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               {activeOrders.length === 0 ? (
-                <div style={{ padding: '36px', textAlign: 'center', color: 'var(--v20-text-muted)' }}>
-                  <CheckCircle2 size={32} style={{ color: 'var(--ops-success)', margin: '0 auto 10px' }} />
+                <div style={{ padding: '12px 0', textAlign: 'left', color: 'var(--v20-text-muted)' }}>
+                  
                   <p style={{ margin: 0, fontSize: '14px' }}>No active field tasks currently assigned to this officer.</p>
                 </div>
               ) : (
@@ -808,7 +501,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                   >
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', minWidth: 0 }}>
                       <div style={{ fontSize: '16px', fontWeight: 650, color: 'var(--v20-text-primary, #F0ECE3)' }}>
-                        {o.case_label}
+                        {o.case_label.replace(/\s+in\s+Not identified$/i, '')}
                       </div>
                       <div style={{ fontSize: '12.5px', color: 'var(--v20-text-secondary)' }}>
                         Order #{o.id.slice(0, 8)} · Status:{' '}
@@ -854,7 +547,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
 
           {/* Section 5: Work History */}
           <div
-            className="v19-glass-card"
+            className="officer-work-section"
             style={{
               padding: '30px',
               borderRadius: '26px',
@@ -876,8 +569,8 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               {completedOrders.length === 0 ? (
-                <div style={{ padding: '36px', textAlign: 'center', color: 'var(--v20-text-muted)' }}>
-                  <Clock size={32} style={{ color: 'var(--v20-text-muted)', margin: '0 auto 10px' }} />
+                <div style={{ padding: '12px 0', textAlign: 'left', color: 'var(--v20-text-muted)' }}>
+                  
                   <p style={{ margin: 0, fontSize: '14px' }}>No completed field orders recorded yet for this officer.</p>
                 </div>
               ) : (
@@ -899,7 +592,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                   >
                     <div>
                       <div style={{ fontSize: '15.5px', fontWeight: 650, color: 'var(--v20-text-primary, #F0ECE3)' }}>
-                        {o.case_label}
+                        {o.case_label.replace(/\s+in\s+Not identified$/i, '')}
                       </div>
                       <div style={{ fontSize: '12.5px', color: 'var(--v20-text-secondary)', marginTop: '4px' }}>
                         Order #{o.id.slice(0, 8)} · Completed and supervisor-verified with on-site GPS evidence
@@ -928,6 +621,8 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
             </div>
           </div>
 
+          </section>}
+          {profileTab === 'management' && <section className="officer-profile-management">
           {onRosterChanged && departmentId && activeOfficer.staff_role==='officer' && activeOfficer.membership_status!=='revoked' && <OfficerServiceArea key={activeOfficer.user_id} departmentId={departmentId} officerId={activeOfficer.user_id} initialArea={activeOfficer.service_area} onSaved={onRosterChanged} />}
           {onResetCredentials && activeOfficer.staff_role==='officer' && activeOfficer.membership_status!=='revoked' && (
             <OfficerPersonnelControls key={activeOfficer.user_id} departmentId={departmentId||departmentCode.toLowerCase()} officer={activeOfficer} onReset={onResetCredentials}
@@ -1087,6 +782,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
               </button>
             </div>
           </div>
+          </section>}
         </div>
       ) : (
         /* =========================================================================
@@ -1444,7 +1140,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                         borderRadius: '28px',
                         background: 'var(--v20-glass-surface)',
                         border: '1px solid var(--v20-glass-border)',
-                        minHeight: '330px',
+                        minHeight: '250px',
                         display: 'flex',
                         flexDirection: 'column',
                         justifyContent: 'space-between',
@@ -1596,10 +1292,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                             gap: '5px',
                           }}
                         >
-                          <Star size={14} style={{ color: rating !== 'Unrated' ? '#DFA51D' : 'var(--v20-text-muted)' }} />
-                          <span>
-                            Rating: <strong style={{ color: 'var(--v20-text-primary)' }}>{rating}</strong>
-                          </span>
+                          <OfficerStars rating={rating}/>
                         </div>
 
                         <button

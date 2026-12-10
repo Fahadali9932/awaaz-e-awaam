@@ -141,7 +141,7 @@ describe('AWAAZ-E-AWAM V21.2 — Personnel, Notifications & Profile Refinement',
       expect(screen.getAllByText('Overdue').length).toBeGreaterThan(0);
 
       // Performance ratings
-      expect(screen.getAllByText(/Rating:/i).length).toBe(2);
+      expect(screen.getAllByLabelText(/^(Rating .* out of 5|Not rated yet)$/i)).toHaveLength(2);
     });
 
     it('filters officers by name and employee ID in search input', () => {
@@ -245,22 +245,22 @@ describe('AWAAZ-E-AWAM V21.2 — Personnel, Notifications & Profile Refinement',
       // Dedicated detail header is visible
       expect(screen.getByTestId('v20-officer-back-btn')).toBeInTheDocument();
       expect(screen.getByText('Back to officers')).toBeInTheDocument();
-      expect(screen.getByText(/Officer Personnel File · KMC/i)).toBeInTheDocument();
+      expect(screen.getByRole('heading',{name:'Tariq Mehmood'})).toBeInTheDocument();
 
       // Directory cards are hidden (full width, no split-pane!)
       expect(screen.queryByText('Zubair Farooq')).not.toBeInTheDocument();
 
       // Standalone identity & metrics
       expect(screen.getByText('Active Account')).toBeInTheDocument();
-      expect(screen.getByText('Online · Operational')).toBeInTheDocument();
+      expect(screen.queryByText('Online · Operational')).not.toBeInTheDocument();
 
       // Operational Sections
       expect(screen.getByText(/Current Assignments/i)).toBeInTheDocument();
       expect(screen.getByText(/Work History/i)).toBeInTheDocument();
-      expect(screen.getByText(/Warnings & Extension Requests/i)).toBeInTheDocument();
-
       // Active task content
       expect(screen.getByText('Pothole restoration near NED University')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button',{name:/Management/i}));
+      expect(screen.getByText(/Warnings & Extension Requests/i)).toBeInTheDocument();
 
       // Clicking "Back to officers" restores directory view
       fireEvent.click(screen.getByTestId('v20-officer-back-btn'));
@@ -288,6 +288,7 @@ describe('AWAAZ-E-AWAM V21.2 — Personnel, Notifications & Profile Refinement',
       // Open Tariq Mehmood
       fireEvent.click(screen.getByText('Tariq Mehmood'));
 
+      fireEvent.click(screen.getByRole('button',{name:/Management/i}));
       // 1. Issue Warning
       fireEvent.click(screen.getByRole('button', { name: /Issue Formal Warning/i }));
       expect(screen.getByRole('dialog', { name: /Issue Formal Warning/i })).toBeInTheDocument();
@@ -299,6 +300,7 @@ describe('AWAAZ-E-AWAM V21.2 — Personnel, Notifications & Profile Refinement',
         expect(onWarning).toHaveBeenCalledWith('off-01', 'Delay on NED University hazard site.');
       });
 
+      fireEvent.click(screen.getByRole('button',{name:/^Assignments/i}));
       // 2. Extend Deadline
       fireEvent.click(screen.getByRole('button', { name: /Extend ↗/i }));
       expect(screen.getByRole('dialog', { name: /Extend Task Deadline/i })).toBeInTheDocument();
@@ -308,6 +310,7 @@ describe('AWAAZ-E-AWAM V21.2 — Personnel, Notifications & Profile Refinement',
         expect(onExtend).toHaveBeenCalledWith('ord-101', 48);
       });
 
+      fireEvent.click(screen.getByRole('button',{name:/Management/i}));
       // 3. Suspend Officer
       fireEvent.click(screen.getByRole('button', { name: /Suspend Officer/i }));
       expect(screen.getByRole('dialog', { name: /Confirm Suspension Status/i })).toBeInTheDocument();

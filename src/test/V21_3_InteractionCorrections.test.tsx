@@ -163,8 +163,8 @@ describe('AWAAZ-E-AWAM V21.3 Final Personnel & Interaction Corrections', () => {
       expect(screen.getAllByText('kmc-off-101').length).toBeGreaterThanOrEqual(1);
 
       // Check Performance metrics overview
-      expect(screen.getByText('Performance Rating')).toBeInTheDocument();
-      expect(screen.getByText('On-Time Completion')).toBeInTheDocument();
+      expect(screen.getByText('Performance rating')).toBeInTheDocument();
+      expect(screen.getByText('On-time completion')).toBeInTheDocument();
 
       // Check Current Assignments section
       expect(screen.getByText(/Current Assignments/i)).toBeInTheDocument();
@@ -175,6 +175,7 @@ describe('AWAAZ-E-AWAM V21.3 Final Personnel & Interaction Corrections', () => {
       expect(screen.getByText(/Work History/i)).toBeInTheDocument();
       expect(screen.getByText('Sewage Overflow near Primary School')).toBeInTheDocument();
 
+      fireEvent.click(screen.getByRole('button',{name:/Management/i}));
       // Check Administrative Controls
       expect(screen.getByText('Administrative Controls')).toBeInTheDocument();
       expect(screen.getByTestId('officer-action-warning-btn')).toBeInTheDocument();
@@ -204,6 +205,7 @@ describe('AWAAZ-E-AWAM V21.3 Final Personnel & Interaction Corrections', () => {
 
       fireEvent.click(screen.getByText('Farhan Zaidi'));
 
+      fireEvent.click(screen.getByRole('button',{name:/Management/i}));
       // Click Issue Notice
       fireEvent.click(screen.getByTestId('officer-action-warning-btn'));
 
