@@ -484,8 +484,8 @@ export function workDeadline(order: Pick<DepartmentWorkOrder,'due_at'|'status'>,
 export function officerRating(officer: Pick<DepartmentOfficer,'verified_cases'|'on_time_cases'|'disputed_cases'>) {
   if (officer.verified_cases < 5) return null;
   const verified = Math.max(1, officer.verified_cases);
-  const onTime = Math.min(1, officer.on_time_cases / verified);
-  const lowDisputes = 1 - Math.min(1, officer.disputed_cases / verified);
+  const onTime = Math.min(1, Math.max(0, officer.on_time_cases / verified));
+  const lowDisputes = 1 - Math.min(1, Math.max(0, officer.disputed_cases / verified));
   return Math.round((1 + 4 * (0.7 * onTime + 0.3 * lowDisputes)) * 10) / 10;
 }
 
@@ -571,6 +571,11 @@ class FieldOperationsService {
       }));
     }
     return this.team(departmentId);
+  }
+
+  async myOfficerScorecard(departmentId:string):Promise<DepartmentOfficer|null> {
+    if(isLocalFieldDemo())return null;
+    return requireSuccess(await requireSupabase().rpc('v43_my_officer_scorecard',{p_department:departmentId})) as DepartmentOfficer|null;
   }
 
   async orderLinksMap(departmentId: string): Promise<Map<string, WorkOrderLinkedReport[]>> {

@@ -6,7 +6,7 @@ const labels: Record<string,[string,string]> = {
  assigned:['Sent to responsible department','متعلقہ محکمے کو بھیج دی گئی'], accepted:['Department accepted complaint','محکمے نے شکایت قبول کر لی'],
  in_progress:['Department action recorded','محکمانہ کارروائی درج ہو گئی'], officer_assigned:['Field officer assigned','فیلڈ افسر کو تفویض'],
  work_started:['Field work started','فیلڈ میں کام شروع ہو گیا'], evidence_submitted:['Work submitted for verification','کام تصدیق کے لیے پیش کر دیا گیا'],
- extension_requested:['Deadline extension requested','مدت میں توسیع کی درخواست'], extension_decided:['Deadline extension decision recorded','توسیع کا فیصلہ درج ہو گیا'],
+ extension_requested:['Deadline extension requested','مدت میں توسیع کی درخواست'], extension_decided:['Deadline extension decision recorded','توسیع کا فیصلہ درج ہو گیا'], deadline_extended:['Deadline extended','آخری تاریخ میں توسیع'],
  work_verified:['Department verified work','محکمے نے کام کی تصدیق کر دی'], work_returned:['Work returned for further action','مزید کارروائی کے لیے واپس'],
  work_rejected:['Department task closed after review','محکمانہ کارروائی بند'], partly_resolved:['Partially resolved','جزوی طور پر حل شدہ'],
  resolved:['Complaint resolved','شکایت حل ہو گئی'], rejected:['Complaint rejected','شکایت مسترد ہو گئی'],

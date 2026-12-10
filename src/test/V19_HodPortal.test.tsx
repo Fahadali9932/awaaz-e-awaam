@@ -310,10 +310,10 @@ describe('V19 Department Head Portal & Operational Primitives', () => {
     it('shows an accurate five-star rating on the directory and selected profile', () => {
       const officers = MOCK_OFFICERS.map(o => o.user_id === 'off-02' ? {...o, verified_cases:0} : o);
       render(<HodOfficersView departmentCode="KMC" officers={officers} orders={MOCK_ORDERS} onProvisionOfficer={vi.fn()} onToggleSuspension={vi.fn()} onIssueWarning={vi.fn()}/>);
-      expect(screen.getByLabelText('Rating 5.0 out of 5')).toBeInTheDocument();
+      expect(screen.getByLabelText('Rating 4.7 out of 5')).toBeInTheDocument();
       expect(screen.getByLabelText('Not rated yet')).toBeInTheDocument();
       fireEvent.click(screen.getByText('Tariq Mehmood'));
-      expect(screen.getByLabelText('Rating 5.0 out of 5')).toBeInTheDocument();
+      expect(screen.getByLabelText('Rating 4.7 out of 5')).toBeInTheDocument();
       expect(screen.queryByText('Online · Operational')).not.toBeInTheDocument();
     });
 

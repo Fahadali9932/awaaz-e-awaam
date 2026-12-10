@@ -270,7 +270,7 @@ describe('AWAAZ-E-AWAM Phase V22.1 — Department Identity, Theme Architecture, 
       // Work history section header
       expect(screen.getByText(/Work history \(1\)/i)).toBeInTheDocument();
       // Real verified count with 30m GPS validation
-      expect(screen.getByText(/1 verified with 30m GPS validation/i)).toBeInTheDocument();
+      expect(screen.getByText(/1 verified by the department/i)).toBeInTheDocument();
     });
   });
 

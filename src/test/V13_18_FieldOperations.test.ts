@@ -12,6 +12,8 @@ describe('V13.18 field operations calculations and isolation', () => {
     const strong = officerRating({verified_cases:10,on_time_cases:10,disputed_cases:0});
     const weak = officerRating({verified_cases:10,on_time_cases:5,disputed_cases:4});
     expect(strong).toBe(5);
+    expect(officerRating({verified_cases:18,on_time_cases:16,disputed_cases:0})).toBe(4.7);
+    expect(officerRating({verified_cases:5,on_time_cases:-5,disputed_cases:99})).toBe(1);
     expect(weak).toBeLessThan(strong!);
     expect(weak).toBeGreaterThanOrEqual(1);
   });
