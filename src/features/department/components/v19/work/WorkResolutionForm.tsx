@@ -19,7 +19,7 @@ export function WorkResolutionForm({order,complaint,onBack,onSubmit,onOpenLightb
  const verify=useCallback(()=>{
   const id=++generation.current;stop.current();setGps({status:'acquiring'});setError('');
   stop.current=readBestLocation(async position=>{
-   try{const record=await fieldOperations.verifyLocation({orderId:order.id,latitude:position.latitude,longitude:position.longitude,accuracy:position.accuracy,deviceTimestamp:position.timestamp});
+   try{const record=await fieldOperations.verifyLocation({orderId:order.id,latitude:position.latitude,longitude:position.longitude,accuracy:position.accuracy,deviceTimestamp:position.timestamp,samples:position.samples});
    if(id===generation.current){setGps({status:'acquired',position,record});setNow(Date.now());}}
    catch{if(id===generation.current)setGps({status:'error',message:'Location could not be verified. Try again.'});}
   },message=>{if(id===generation.current)setGps({status:'error',message});});

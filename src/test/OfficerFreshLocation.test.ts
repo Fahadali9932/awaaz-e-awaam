@@ -16,8 +16,16 @@ describe('Officer GPS accuracy',()=>{
   const result=vi.fn();readBestLocation(result,vi.fn());
   for(const accuracy of [126,62,85])sample({coords:{latitude:24.86,longitude:67.01,accuracy},timestamp:Date.now()} as GeolocationPosition);
   vi.advanceTimersByTime(14999);expect(result).not.toHaveBeenCalled();vi.advanceTimersByTime(1);expect(result).toHaveBeenCalledWith(expect.objectContaining({accuracy:62}));expect(clearWatch).toHaveBeenCalledWith(9);
+  expect(result.mock.calls[0][0].samples).toHaveLength(1); // duplicate timestamps do not count as multiple fixes
   expect(locationLabel(false)).toBe('Not verified');
   expect(locationLabel(true)).toBe('Verified');
+ });
+ it('collects distinct fresh timestamps without averaging reported uncertainty',()=>{
+  vi.useFakeTimers();let sample!:PositionCallback;
+  Object.defineProperty(navigator,'geolocation',{configurable:true,value:{watchPosition:(s:PositionCallback)=>{sample=s;return 7;},clearWatch:vi.fn()}});
+  const result=vi.fn();readBestLocation(result,vi.fn());
+  for(const accuracy of [124,116,141]){sample({coords:{latitude:24.86,longitude:67.01,accuracy},timestamp:Date.now()} as GeolocationPosition);vi.advanceTimersByTime(2000);}
+  vi.advanceTimersByTime(9000);expect(result).toHaveBeenCalledWith(expect.objectContaining({accuracy:116,samples:expect.arrayContaining([expect.objectContaining({accuracy:124}),expect.objectContaining({accuracy:116}),expect.objectContaining({accuracy:141})])}));
  });
  it('ends the location acquisition after fifteen seconds if no valid reading arrives',()=>{
   vi.useFakeTimers();const clearWatch=vi.fn();
