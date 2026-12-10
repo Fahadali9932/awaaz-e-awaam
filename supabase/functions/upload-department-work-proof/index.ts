@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
-import { validateSindhCoordinatesServer } from "../_shared/sindh-geo.ts";
+import { validateIncidentCoordinatesServer } from "../_shared/sindh-geo.ts";
 
 const LIMIT = 1024 * 1024;
 // Allow up to 2 photos (before + after, 1 MiB each) plus multipart headers
@@ -75,8 +75,10 @@ Deno.serve(async (request) => {
     const verificationId = form.get("verificationId");
     const afterEntry = form.get("photo") ?? form.get("afterPhoto");
     const beforeEntry = form.get("beforePhoto");
-    const latitude = Number(form.get("latitude"));
-    const longitude = Number(form.get("longitude"));
+    const latitudeEntry = form.get("latitude");
+    const longitudeEntry = form.get("longitude");
+    const latitude = Number(latitudeEntry);
+    const longitude = Number(longitudeEntry);
     const accuracy = Number(form.get("accuracy"));
 
     if (
@@ -84,6 +86,8 @@ Deno.serve(async (request) => {
       !/^[0-9a-f-]{36}$/i.test(orderId) ||
       !(afterEntry instanceof File) ||
       typeof verificationId !== "string" || !/^[0-9a-f-]{36}$/i.test(verificationId) ||
+      typeof latitudeEntry !== "string" || !latitudeEntry.trim() ||
+      typeof longitudeEntry !== "string" || !longitudeEntry.trim() ||
       !Number.isFinite(accuracy) ||
       accuracy <= 0 ||
       accuracy > 500
@@ -91,11 +95,11 @@ Deno.serve(async (request) => {
       return response("A work order, valid GPS accuracy and repaired-work photograph are required.", 400);
     }
 
-    const geoCheck = validateSindhCoordinatesServer(latitude, longitude);
+    const geoCheck = validateIncidentCoordinatesServer(latitude, longitude);
     if (!geoCheck.eligible) {
       return response(
-        geoCheck.error || "On-site GPS coordinates must fall within Sindh.",
-        400,
+        geoCheck.error || "Invalid location.",
+        geoCheck.status,
         geoCheck.code,
       );
     }
@@ -146,7 +150,7 @@ Deno.serve(async (request) => {
       .eq("id",verificationId).eq("order_id",orderId).eq("officer_id",officerId).maybeSingle();
     if (verificationError || !verification || verification.consumed_at || Date.parse(verification.expires_at)<=Date.now() ||
         Number(verification.latitude)!==latitude || Number(verification.longitude)!==longitude || Number(verification.accuracy)!==accuracy) {
-      return response("Fresh matching location verification required. Verify location again.", 409);
+      return response("Fresh matching location verification required.", 409, "LOCATION_TOKEN_INVALID");
     }
     const afterSha256 = await computeSha256Hex(afterBytes);
     const afterPath = `work/${order.department_id}/${orderId}/after-${crypto.randomUUID()}.${extensionForMime(afterEntry.type)}`;
@@ -157,7 +161,7 @@ Deno.serve(async (request) => {
       upsert: false,
     });
     if (uploadError) {
-      return response("Could not securely upload the repaired-work photograph.", 503);
+      return response("Could not upload the photograph.", 503, "PHOTO_UPLOAD_FAILED");
     }
 
     let beforePath: string | null = null;
@@ -193,7 +197,7 @@ Deno.serve(async (request) => {
     if (saveError) {
       const cleanupPaths = beforePath ? [afterPath, beforePath] : [afterPath];
       await admin.storage.from(BUCKET).remove(cleanupPaths);
-      return response("Evidence was not recorded. All uploaded files were rolled back; please try again.", 409);
+      return response("Evidence was not recorded.", 409, "PROOF_SAVE_FAILED");
     }
 
     return new Response(

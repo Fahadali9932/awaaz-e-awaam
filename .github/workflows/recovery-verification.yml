@@ -44,6 +44,8 @@ jobs:
         run: npm audit --audit-level=high
       - name: Isolated staff-management SQL security and lifecycle tests
         run: bash scripts/verify-staff-management-sql.sh
+      - name: Officer evidence HTTP contract verification
+        run: node --test tests/edge/work_proof_current_policy.mjs
       - name: TypeScript
         run: npx tsc -b
       - name: Tests

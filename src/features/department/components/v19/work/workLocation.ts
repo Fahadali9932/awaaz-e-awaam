@@ -24,7 +24,7 @@ export function readBestLocation(onResult:(p:FreshLocation)=>void,onError:(messa
 export function locationLabel(status:string,distance?:number):string{
  const measured=typeof distance==='number'&&Number.isFinite(distance)?' · '+distance.toFixed(1)+' m from site':'';
  if(status==='verified')return 'Location verified'+measured;
- if(status==='inconclusive_accuracy')return 'Location recorded · limited accuracy'+measured;
+ if(status==='inconclusive_accuracy')return 'Location recorded'+measured;
  if(status==='outside_radius')return 'Outside '+WORK_LOCATION_RADIUS_M+' m radius'+measured;
  if(status==='no_baseline')return 'Complaint location unavailable';
  return 'Location not verified';

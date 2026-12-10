@@ -1,3 +1,4 @@
+import {workEvidenceFailure} from './workEvidenceError';
 import {WORK_LOCATION_RADIUS_M,WORK_LOCATION_MAX_ACCURACY_M} from './workLocationPolicy';
 import { isSupabaseConfigured, supabase } from '../../../lib/supabase';
 import { officerProvisioningError } from './officerProvisioning';
@@ -1417,7 +1418,7 @@ class FieldOperationsService {
     body.append('photo', file, 'completion.' + extension);
     const { data, error } = await requireSupabase().functions.invoke('upload-department-work-proof', { body });
     if (error || data?.error || data?.success !== true || data?.submitted !== true || typeof data.gpsVerified !== 'boolean') {
-      throw new Error(data?.error || error?.message || 'The server did not confirm that work evidence was recorded.');
+      throw await workEvidenceFailure(error,data);
     }
     activeLocationVerifications.delete(coords.verificationId);
     return {

@@ -412,7 +412,7 @@ describe('V21.8 Dedicated Work Resolution Form', () => {
     expect(document.querySelector('input[type="file"]')).toBeNull();
     expect(screen.getByTestId('submit-for-verification-btn')).toBeDisabled();
     await captureLiveWorkPhoto(126,'inconclusive_accuracy');
-    expect(screen.getByText('Location recorded · limited accuracy · 0.4 m from site')).toBeInTheDocument();
+    expect(screen.getByText('Location recorded · 0.4 m from site')).toBeInTheDocument();
     expect(screen.queryByText(/Outside 50 m radius/)).not.toBeInTheDocument();
 
     // Submit button should now be enabled
