@@ -176,8 +176,8 @@ export const OfficerWorkView: React.FC<OfficerWorkViewProps> = ({
           onOpenExtension={() => {setExtensionError('');setIsExtModalOpen(true);}}
           onOpenLightbox={(url) => setLightboxImg(url)}
           isLoading={isLoading}
+          flagAction={!isLocalFieldDemo() && ['assigned','in_progress','returned'].includes(selectedOrder.status) ? <OfficerFalseComplaintFlag key={selectedOrder.id} orderId={selectedOrder.id} onSubmitted={() => onFlagSubmitted?.()} /> : undefined}
         />
-        {!isLocalFieldDemo() && ['assigned','in_progress','returned'].includes(selectedOrder.status) && <OfficerFalseComplaintFlag key={selectedOrder.id} orderId={selectedOrder.id} onSubmitted={() => onFlagSubmitted?.()} />}
         </>
       ) : (
         <WorkResolutionForm
@@ -253,7 +253,7 @@ export const OfficerWorkView: React.FC<OfficerWorkViewProps> = ({
                     letterSpacing: '0.04em',
                   }}
                 >
-                  Additional Hours Requested
+                  Extra time needed
                 </label>
                 <select
                   value={extHours}
@@ -270,10 +270,10 @@ export const OfficerWorkView: React.FC<OfficerWorkViewProps> = ({
                     outline: 'none',
                   }}
                 >
-                  <option value={12}>+12 hours (Minor site delay)</option>
-                  <option value={24}>+24 hours (Full day extra)</option>
-                  <option value={48}>+48 hours (Complex equipment required)</option>
-                  <option value={72}>+72 hours (Inter-agency utility approval)</option>
+                  <option value={12}>+12 hours</option>
+                  <option value={24}>+24 hours</option>
+                  <option value={48}>+48 hours</option>
+                  <option value={72}>+72 hours</option>
                 </select>
               </div>
 

@@ -1,3 +1,4 @@
+import {captureLiveWorkPhoto} from './workCameraTestHelper';
 import React from 'react';
 import { describe, expect, it, vi, beforeAll } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -220,15 +221,8 @@ describe('V19 Field Officer Portal & Mobile Work Hub', () => {
       fireEvent.click(screen.getByTestId('submit-completed-work-btn'));
       expect(screen.getByTestId('work-resolution-form')).toBeInTheDocument();
 
-      // Simulate capturing photo file
-      const file = new File(['fake-evidence'], 'evidence.jpg', { type: 'image/jpeg' });
-      const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
-      expect(fileInput).toBeInTheDocument();
-      Object.defineProperty(fileInput, 'files', {
-        value: [file],
-        writable: true,
-      });
-      fireEvent.change(fileInput);
+      expect(document.querySelector('input[type="file"]')).toBeNull();
+      await captureLiveWorkPhoto();
 
       // Wait for photo preview and submit button to be enabled
       const submitBtn = screen.getByTestId('submit-for-verification-btn');

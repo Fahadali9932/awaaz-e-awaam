@@ -1,3 +1,4 @@
+import {captureLiveWorkPhoto} from './workCameraTestHelper';
 import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
@@ -291,7 +292,7 @@ describe('V21.8 Full Officer Complaint Document (OfficerWorkDetail)', () => {
     expect(screen.getByText('Remaining Time')).toBeInTheDocument();
 
     // Section C: Narrative
-    expect(screen.getByText('Citizen Complaint Narrative')).toBeInTheDocument();
+    expect(screen.getByText('Complaint description')).toBeInTheDocument();
     expect(screen.getByText('Major sewage overflow flooding the pedestrian walkway.')).toBeInTheDocument();
 
     // Section D: Location & Google Maps
@@ -301,7 +302,7 @@ describe('V21.8 Full Officer Complaint Document (OfficerWorkDetail)', () => {
     expect(getDirectionsBtn).toHaveAttribute('href', expect.stringContaining('google.com/maps/dir/?api=1&destination=24.8765%2C67.0234'));
 
     // Section E: Citizen Evidence
-    expect(screen.getByText('Citizen Photographic Evidence')).toBeInTheDocument();
+    expect(screen.getByText('Citizen photo')).toBeInTheDocument();
     expect(screen.getByAltText('Citizen submitted evidence')).toBeInTheDocument();
 
     // Section F: Supervisor Instructions
@@ -406,26 +407,13 @@ describe('V21.8 Dedicated Work Resolution Form', () => {
     );
 
     expect(screen.getByText('Submit completed work')).toBeInTheDocument();
-    expect(screen.getByText(/1\. Original Citizen Evidence/i)).toBeInTheDocument();
-    expect(screen.getByText(/2\. Completed Work Evidence/i)).toBeInTheDocument();
-    expect(screen.getByText(/3\. On-Site GPS Location Verification/i)).toBeInTheDocument();
-    expect(screen.getByText(/4\. Work Completion Notes/i)).toBeInTheDocument();
-
-    // Verify rear-camera capture attribute
-    const fileInput = screen.getByTestId('evidence-file-input');
-    expect(fileInput).toHaveAttribute('accept', 'image/*');
-    expect(fileInput).toHaveAttribute('capture', 'environment');
-
-    // Add completion notes
-    const notesInput = screen.getByTestId('completion-notes-input');
-    fireEvent.change(notesInput, {
-      target: { value: 'Replaced main collar and sealed sewer line pipe with high-density bitumen.' },
-    });
-    expect(notesInput).toHaveValue('Replaced main collar and sealed sewer line pipe with high-density bitumen.');
-
-    // Attach mock photo file
-    const file = new File(['dummy-evidence-content'], 'repaired-pipe.jpg', { type: 'image/jpeg' });
-    fireEvent.change(fileInput, { target: { files: [file] } });
+    expect(screen.getByText('1. Citizen photo')).toBeInTheDocument();
+    expect(screen.getByText('2. Completed work photo')).toBeInTheDocument();
+    expect(document.querySelector('input[type="file"]')).toBeNull();
+    expect(screen.getByTestId('submit-for-verification-btn')).toBeDisabled();
+    await captureLiveWorkPhoto(126,'inconclusive_accuracy');
+    expect(screen.getByText('GPS accuracy too low · 0.4 m from site')).toBeInTheDocument();
+    expect(screen.queryByText(/Outside 30 m radius/)).not.toBeInTheDocument();
 
     // Submit button should now be enabled
     const submitBtn = screen.getByTestId('submit-for-verification-btn');
@@ -436,7 +424,7 @@ describe('V21.8 Dedicated Work Resolution Form', () => {
     await waitFor(() => {
       expect(handleSubmit).toHaveBeenCalledWith(
         'order-kmc-101',
-        file,
+        expect.any(File),
         expect.objectContaining({
           latitude: expect.any(Number),
           longitude: expect.any(Number),
@@ -543,7 +531,7 @@ describe('V21.8 OfficerWorkView Complete Orchestration', () => {
 
     // Now in detail view
     expect(screen.getByTestId('officer-work-detail')).toBeInTheDocument();
-    expect(screen.getByText('Citizen Complaint Narrative')).toBeInTheDocument();
+    expect(screen.getByText('Complaint description')).toBeInTheDocument();
 
     // 3. Click "Submit completed work" to open resolution form
     const submitCompletedBtn = screen.getByTestId('submit-completed-work-btn');
@@ -552,10 +540,7 @@ describe('V21.8 OfficerWorkView Complete Orchestration', () => {
     // Now in resolution form
     expect(screen.getByTestId('work-resolution-form')).toBeInTheDocument();
 
-    // 4. Attach photo and submit
-    const fileInput = screen.getByTestId('evidence-file-input');
-    const file = new File(['evidence'], 'repaired.jpg', { type: 'image/jpeg' });
-    fireEvent.change(fileInput, { target: { files: [file] } });
+    await captureLiveWorkPhoto();
 
     const submitBtn = screen.getByTestId('submit-for-verification-btn');
     fireEvent.click(submitBtn);

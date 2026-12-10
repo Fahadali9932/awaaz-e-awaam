@@ -233,8 +233,8 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
     setNotifications((prev) => [
       {
         id: `notif-${Date.now()}`,
-        title: res.gpsVerified ? 'Resolution Submitted (GPS Verified)' : 'Resolution Submitted (Exception Review)',
-        message: `Order #${orderId.slice(0, 8)} submitted. ${res.gpsVerified ? `Site proximity verified (${res.distanceMeters ?? 0}m).` : 'Proximity requires supervisor exception review.'}`,
+        title: 'Work submitted',
+        message: res.gpsVerified ? 'Location verified. Awaiting HOD review.' : 'Awaiting HOD review of work and location.',
         type: 'verification',
         createdAt: new Date().toISOString(),
         read: false,
