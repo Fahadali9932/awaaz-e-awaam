@@ -25,7 +25,7 @@ export interface OfficerWorkDetailProps {
   complaint?: HeadIndependentComplaintRow | null;
   onBack: () => void;
   onStartWork?: (orderId: string) => void | Promise<void>;
-  onOpenResolution: () => void;
+  onOpenResolution?: () => void;
   onOpenExtension: () => void;
   onOpenLightbox: (imageUrl: string) => void;
   isLoading?: boolean;
@@ -739,7 +739,7 @@ export const OfficerWorkDetail: React.FC<OfficerWorkDetailProps> = ({
             <UserCheck size={16} style={{ color: 'var(--v20-text-muted, #7E858E)' }} />
             <span style={{ fontSize: '13px', color: 'var(--v20-text-secondary, #A6AEB8)' }}>
               {order.status==='pending_review'?'Your work was submitted and is awaiting department verification.':isStarted
-                ? 'Submit a photo when the work is complete.'
+                ? onOpenResolution ? 'Submit a photo when the work is complete.' : 'Submit completed work from your phone.'
                 : onStartWork ? 'Start work when ready.' : 'Assignment recorded.'}
             </span>
           </div>
@@ -768,15 +768,17 @@ export const OfficerWorkDetail: React.FC<OfficerWorkDetailProps> = ({
                   <span>{order.extension_requested_due_at?'Extension awaiting review':'Request more time'}</span>
                 </button>
 
-                <button
-                  type="button"
-                  className="v20-field-btn success"
-                  data-testid="submit-completed-work-btn"
-                  onClick={onOpenResolution}
-                >
-                  <CheckCircle2 size={17} />
-                  <span>Complaint Done</span>
-                </button>
+                {onOpenResolution && (
+                  <button
+                    type="button"
+                    className="v20-field-btn success"
+                    data-testid="submit-completed-work-btn"
+                    onClick={onOpenResolution}
+                  >
+                    <CheckCircle2 size={17} />
+                    <span>Complaint Done</span>
+                  </button>
+                )}
               </>
             ) : null}
           </div>

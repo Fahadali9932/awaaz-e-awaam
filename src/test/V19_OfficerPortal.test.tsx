@@ -5,6 +5,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { OfficerHomePage } from '../features/department/components/v19/OfficerHomePage';
 import { OfficerComplaintsView } from '../features/department/components/v19/OfficerComplaintsView';
 import { OfficerWorkView } from '../features/department/components/v19/OfficerWorkView';
+import { isPhoneBrowser } from '../features/department/device/useDeviceSupport';
 import { OfficerPerformanceView } from '../features/department/components/v19/OfficerPerformanceView';
 import { OfficerMobileGate } from '../features/department/components/v19/OfficerMobileGate';
 import { V19OfficerPortalView } from '../features/department/components/v19/V19OfficerPortalView';
@@ -179,6 +180,25 @@ describe('V19 Field Officer Portal & Mobile Work Hub', () => {
   });
 
   describe('3. Active Work Console & 30m GPS Submission (OfficerWorkView)', () => {
+    it('keeps completed work submission off desktop and retains other task actions', () => {
+      const onSubmit = vi.fn();
+      render(<OfficerWorkView departmentCode="KMC" orders={MOCK_ORDERS} complaints={MOCK_COMPLAINTS}
+        allowCompletion={false} onSubmitCompletion={onSubmit} onRequestMoreTime={vi.fn()}/>);
+      fireEvent.click(screen.getByTestId('open-complaint-btn-ord-active-2'));
+      expect(screen.queryByTestId('submit-completed-work-btn')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('work-resolution-form')).not.toBeInTheDocument();
+      expect(screen.getByTestId('request-more-time-btn')).toBeInTheDocument();
+      expect(screen.getByTestId('get-directions-btn')).toBeInTheDocument();
+      expect(onSubmit).not.toHaveBeenCalled();
+    });
+
+    it('recognizes Android and iPhone phones but not desktop or Android tablets', () => {
+      expect(isPhoneBrowser('Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit Mobile Safari')).toBe(true);
+      expect(isPhoneBrowser('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) AppleWebKit Mobile')).toBe(true);
+      expect(isPhoneBrowser('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome')).toBe(false);
+      expect(isPhoneBrowser('Mozilla/5.0 (Linux; Android 15; Tablet) Chrome Safari')).toBe(false);
+    });
+
     it('displays live countdown timer, directions link, extension request modal, and completion submission', async () => {
       const onSubmit = vi.fn().mockResolvedValue(undefined);
       const onExt = vi.fn().mockResolvedValue(undefined);
@@ -188,6 +208,7 @@ describe('V19 Field Officer Portal & Mobile Work Hub', () => {
           departmentCode="KMC"
           orders={MOCK_ORDERS}
           complaints={MOCK_COMPLAINTS}
+          allowCompletion
           onSubmitCompletion={onSubmit}
           onRequestMoreTime={onExt}
         />

@@ -295,6 +295,8 @@ describe('V19 Department Head Portal & Operational Primitives', () => {
         proofs={{'ord-101':{...MOCK_PROOFS['ord-101'],before_storage_path:null,before_signed_url:undefined,signed_url:completed}}}
         requireSignedEvidence onApproveResolution={vi.fn()} onReturnCorrection={vi.fn()}/>);
       fireEvent.click(screen.getByText('Pothole restoration near NED University'));
+      expect(screen.getByRole('heading',{name:'Original complaint'})).toBeInTheDocument();
+      expect(screen.getByText(MOCK_COMPLAINTS[2].sanitizedText)).toBeInTheDocument();
       expect(screen.getByAltText('Before work evidence')).toHaveAttribute('src',original);
       expect(screen.getByAltText('Officer completed field evidence')).toHaveAttribute('src',completed);
       expect(screen.queryByText(/GPS Haversine|Cryptographic|Capture Origin|Token:/i)).not.toBeInTheDocument();
@@ -325,6 +327,8 @@ describe('V19 Department Head Portal & Operational Primitives', () => {
         expect(screen.getByText(/Citizen photo/i)).toBeInTheDocument();
         expect(screen.getByText(/Completed work photo/i)).toBeInTheDocument();
       });
+
+      expect(screen.getByText('Complaint text unavailable.')).toBeInTheDocument();
 
       // Approve resolution
       const approveBtn = screen.getByRole('button', { name: /Approve Resolution/i });

@@ -2,7 +2,7 @@
 // Security Boundary: Caches ONLY static application shell assets.
 // STRICT PRIVACY RULE: Never caches Supabase REST endpoints, Auth APIs, JWT tokens, complaints data, or citizen PII.
 
-const SHELL_CACHE_NAME = 'awaaz-dept-shell-v3';
+const SHELL_CACHE_NAME = 'awaaz-dept-shell-v4';
 
 const PRECACHE_ASSETS = [
   '/department',
