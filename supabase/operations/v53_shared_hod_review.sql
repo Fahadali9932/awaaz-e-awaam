@@ -88,7 +88,7 @@ REVOKE ALL ON FUNCTION public.v53_hod_can_prepare_review(text,uuid) FROM PUBLIC,
 GRANT EXECUTE ON FUNCTION public.v53_hod_can_prepare_review(text,uuid) TO authenticated;
 -- Only the server-side redactor can commit the recovered narrative. Compare the version and lock the row.
 CREATE OR REPLACE FUNCTION public.v53_store_review_narrative(p_complaint uuid,p_updated_at timestamptz,p_text text,p_flags jsonb) RETURNS boolean
-LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $
+LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
 DECLARE c public.complaints%ROWTYPE;
 BEGIN
  IF coalesce(length(trim(p_text)),0)=0 OR length(p_text)>12000 OR p_text='Complaint pending privacy review.' OR p_flags->>'uncertainRedaction' IS DISTINCT FROM 'false' OR p_flags->>'safetyHazard' IS DISTINCT FROM 'false' THEN RETURN false; END IF;
