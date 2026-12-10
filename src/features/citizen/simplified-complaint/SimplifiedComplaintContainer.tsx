@@ -1194,7 +1194,7 @@ export const SimplifiedComplaintContainer: React.FC = () => {
                       <ArrowLeft className={`h-4 w-4 ${isRTL ? 'rotate-180' : ''}`} />
                       {copy.back}
                     </button>
-                    <ActionButton label={copy.continue} disabled={!incidentPin || isLocatingLocation || areaLookupState === 'loading'} />
+                    <ActionButton label={copy.continue} disabled={!incidentPin || isLocatingLocation || areaLookupState === 'loading' || (externalIncident && !complete[2])} />
                   </div>
                 </form>
               )}
