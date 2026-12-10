@@ -287,7 +287,7 @@ describe('V21.8 Full Officer Complaint Document (OfficerWorkDetail)', () => {
 
     // Section B: Timeline & Deadline
     expect(screen.getByText('Assigned On')).toBeInTheDocument();
-    expect(screen.getByText('Work Commenced')).toBeInTheDocument();
+    expect(screen.getByText('Work started')).toBeInTheDocument();
     expect(screen.getByText('Completion Deadline')).toBeInTheDocument();
     expect(screen.getByText('Remaining Time')).toBeInTheDocument();
 
@@ -306,7 +306,7 @@ describe('V21.8 Full Officer Complaint Document (OfficerWorkDetail)', () => {
     expect(screen.getByAltText('Citizen submitted evidence')).toBeInTheDocument();
 
     // Section F: Supervisor Instructions
-    expect(screen.getByText(/Supervisor Directives/i)).toBeInTheDocument();
+    expect(screen.getByText(/Supervisor instructions/i)).toBeInTheDocument();
     expect(screen.getByText('Ensure safety cordon before repairing main collar.')).toBeInTheDocument();
 
     // Section G: Work Actions

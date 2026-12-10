@@ -12,8 +12,7 @@ export async function captureLiveWorkPhoto(accuracy=10,status:'verified'|'inconc
  const verify=vi.spyOn(fieldOperations,'verifyLocation').mockImplementation(async p=>({verificationId:'fixture-token',orderId:p.orderId,verified:status==='verified',status,distanceMeters:.4,accuracyMeters:accuracy,verifiedAt:new Date().toISOString(),expiresAt:new Date(Date.now()+300000).toISOString(),consumed:false,message:''}));
  try{
   fireEvent.click(screen.getByRole('button',{name:'Open camera'}));
-  const video=await screen.findByLabelText('Live camera preview');Object.defineProperty(video,'videoWidth',{configurable:true,value:640});Object.defineProperty(video,'videoHeight',{configurable:true,value:480});fireEvent.loadedData(video);
-  await waitFor(()=>expectReady());
+  const video=await screen.findByLabelText('Live camera preview');Object.defineProperty(video,'videoWidth',{configurable:true,value:640});Object.defineProperty(video,'videoHeight',{configurable:true,value:480});await waitFor(()=>{fireEvent.loadedData(video);expectReady();});
   fireEvent.click(screen.getByRole('button',{name:'Take photo'}));
   await screen.findByAltText('Completed work evidence preview');
   await waitFor(()=>{if((screen.getByTestId('submit-for-verification-btn') as HTMLButtonElement).disabled)throw Error('not ready');});
