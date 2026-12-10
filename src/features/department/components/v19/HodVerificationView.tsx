@@ -256,23 +256,13 @@ export const HodVerificationView: React.FC<HodVerificationViewProps> = ({
                     <ShieldCheck size={18} />
                     <span>Within 30 metres ({activeProof.original_distance_m.toFixed(1)}m · ±{activeProof.accuracy_m}m)</span>
                   </div>
-                  {activeOrder?.location_verification_id && (
-                    <div style={{ fontSize: '11px', color: 'var(--v20-text-muted)', fontFamily: 'monospace' }}>
-                      Token: #{activeOrder.location_verification_id.slice(0, 18)}…
-                    </div>
-                  )}
                 </div>
               ) : activeProof?.location_result === 'needs_review' || (activeProof?.original_distance_m !== null && (activeProof?.original_distance_m ?? 0) > 30) ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', marginTop: '4px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: 600, color: '#F59E0B' }}>
                     <AlertTriangle size={18} />
-                    <span>Outside 30 metres ({activeProof?.original_distance_m !== null ? `${activeProof?.original_distance_m}m` : 'Flagged'} · Manual Review Required)</span>
+                    <span>{typeof activeProof?.accuracy_m==='number'&&activeProof.accuracy_m>30?'GPS accuracy too low':typeof activeProof?.original_distance_m==='number'&&activeProof.original_distance_m>30?'Outside 30 metres':'Location needs review'}{typeof activeProof?.original_distance_m==='number'?` · ${activeProof.original_distance_m.toFixed(1)}m from site`:''}{typeof activeProof?.accuracy_m==='number'?` · ±${activeProof.accuracy_m}m accuracy`:''}</span>
                   </div>
-                  {activeOrder?.location_verification_id && (
-                    <div style={{ fontSize: '11px', color: 'var(--v20-text-muted)', fontFamily: 'monospace' }}>
-                      Token: #{activeOrder.location_verification_id.slice(0, 18)}…
-                    </div>
-                  )}
                 </div>
               ) : (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px', fontSize: '13px', fontWeight: 600, color: 'var(--v20-text-muted)' }}>

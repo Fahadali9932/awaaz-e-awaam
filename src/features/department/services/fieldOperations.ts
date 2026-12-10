@@ -1224,7 +1224,7 @@ class FieldOperationsService {
       status = 'no_baseline';
       verified = false;
       message = 'Complaint baseline pin is not recorded. Supervisory exception review will be required.';
-    } else if (params.accuracy == null || params.accuracy > 50) {
+    } else if (params.accuracy == null || params.accuracy > 30) {
       distanceM = haversineDistanceMeters(params.latitude, params.longitude, baseline.latitude, baseline.longitude);
       status = 'inconclusive_accuracy';
       verified = false;
@@ -1337,7 +1337,7 @@ class FieldOperationsService {
           isVerified = false;
           exceptionReview = true;
           locationResult = 'no_original_pin';
-        } else if (coords.accuracy == null || coords.accuracy > 50) {
+        } else if (coords.accuracy == null || coords.accuracy > 30) {
           distanceM = haversineDistanceMeters(coords.latitude, coords.longitude, baseline.latitude, baseline.longitude);
           isVerified = false;
           exceptionReview = true;

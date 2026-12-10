@@ -13,8 +13,8 @@ export function OfficerFalseComplaintFlag({orderId,onSubmitted}:{orderId:string;
   catch{setMessage('The flag could not be submitted. Refresh the assignment and check the selected complaint.');}
   finally{inFlight.current=false;setBusy(false);}
  }
- return <div style={{marginTop:12}}>
-  {!open&&<button type="button" className="v20-field-btn warning" onClick={()=>{setOpen(true);setMessage('');}}>⚑ Flag possible false complaint</button>}
+ return <div className="officer-flag-control">
+  {!open&&<button type="button" className="v20-field-btn secondary" onClick={()=>{setOpen(true);setMessage('');}}>⚑ Flag possible false complaint</button>}
   {open&&<section aria-label="Flag possible false complaint" className="v19-glass-card" style={{padding:16,display:'grid',gap:10}}>
    <h3 style={{margin:0}}>Flag possible false complaint</h3><p>Only the department head can approve a flag. Do not stop work until the decision is confirmed.</p>
    <label>Complaint<select value={target} disabled={loading||busy} onChange={e=>setTarget(e.target.value)} style={{display:'block',width:'100%'}}><option value="">{loading?'Loading complaints…':'Select complaint'}</option>{targets.map(row=><option key={row.id} value={row.id} disabled={row.pending}>{row.referenceNumber}{row.pending?' — awaiting review':''}</option>)}</select></label>

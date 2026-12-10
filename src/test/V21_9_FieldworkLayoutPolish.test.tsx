@@ -1,3 +1,4 @@
+import {captureLiveWorkPhoto} from './workCameraTestHelper';
 import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
@@ -226,10 +227,8 @@ describe('V21.9 Officer Fieldwork Layout & Alignment Refinement', () => {
       const submitBtn = screen.getByTestId('submit-for-verification-btn');
       expect(submitBtn).toHaveClass('v20-field-btn', 'success');
 
-      // Test submission
-      const fileInput = screen.getByTestId('evidence-file-input');
-      const file = new File(['evidence'], 'repaired.jpg', { type: 'image/jpeg' });
-      fireEvent.change(fileInput, { target: { files: [file] } });
+      expect(document.querySelector('input[type="file"]')).toBeNull();
+      await captureLiveWorkPhoto();
 
       fireEvent.click(submitBtn);
       await waitFor(() => {

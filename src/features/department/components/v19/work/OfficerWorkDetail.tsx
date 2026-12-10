@@ -29,6 +29,7 @@ export interface OfficerWorkDetailProps {
   onOpenExtension: () => void;
   onOpenLightbox: (imageUrl: string) => void;
   isLoading?: boolean;
+  flagAction?:React.ReactNode;
 }
 
 /** Free OpenStreetMap Leaflet mini preview map */
@@ -105,6 +106,7 @@ export const OfficerWorkDetail: React.FC<OfficerWorkDetailProps> = ({
   onOpenExtension,
   onOpenLightbox,
   isLoading: _isLoading = false,
+  flagAction,
 }) => {
   const [nowMs,setNowMs] = useState(() => trustedTimeService.now().getTime());
   useEffect(() => { const timer = setInterval(() => setNowMs(trustedTimeService.now().getTime()), 1000); return () => clearInterval(timer); }, []);
@@ -116,22 +118,11 @@ export const OfficerWorkDetail: React.FC<OfficerWorkDetailProps> = ({
   const lat = complaint?.latitude ?? null;
   const lng = complaint?.longitude ?? null;
   const addressParts = [complaint?.publicPlace, complaint?.locality, complaint?.district].filter(
-    (p): p is string => Boolean(p && p.trim())
+    (p): p is string => Boolean(p && p.trim()&&!/^(not identified|unknown|gps location attached)$/i.test(p.trim()))
   );
   const combinedAddress = addressParts.length > 0 ? addressParts.join(', ') : null;
 
-  // If complaint address is missing, extract location from case_label (e.g. before the dash "Main University Road — ...")
-  let fallbackAddress: string | null = null;
-  if (!combinedAddress && order.case_label) {
-    const parts = order.case_label.split('—');
-    if (parts.length > 0 && parts[0].trim()) {
-      fallbackAddress = `${parts[0].trim()}, Karachi`;
-    } else {
-      fallbackAddress = `${order.case_label}, Karachi`;
-    }
-  }
-
-  const effectiveAddress = combinedAddress || fallbackAddress;
+  const effectiveAddress = combinedAddress;
   const searchUrl = buildGoogleMapsSearchUrl(lat, lng, effectiveAddress);
   const directionsUrl = buildGoogleMapsDirectionsUrl(lat, lng, effectiveAddress);
 
@@ -344,7 +335,7 @@ export const OfficerWorkDetail: React.FC<OfficerWorkDetailProps> = ({
                 lineHeight: 1.25,
               }}
             >
-              {order.case_label || complaint?.heading || 'Municipal Fieldwork Complaint'}
+              {(complaint?.heading || order.case_label || 'Complaint').replace(/\s+in\s+Not identified$/i,'')}
             </h2>
             <div
               style={{
@@ -356,7 +347,7 @@ export const OfficerWorkDetail: React.FC<OfficerWorkDetailProps> = ({
               }}
             >
               <MapPin size={15} style={{ color: 'var(--info, #4E9CFF)' }} />
-              <span>{effectiveAddress || 'Karachi, Sindh'}</span>
+              <span>{effectiveAddress || (lat!==null&&lng!==null?'GPS location':'Location unavailable')}</span>
             </div>
           </div>
         </div>
@@ -407,7 +398,7 @@ export const OfficerWorkDetail: React.FC<OfficerWorkDetailProps> = ({
                 letterSpacing: '0.06em',
               }}
             >
-              Work Commenced
+              Work started
             </span>
             <div
               style={{
@@ -486,7 +477,7 @@ export const OfficerWorkDetail: React.FC<OfficerWorkDetailProps> = ({
               letterSpacing: '0.06em',
             }}
           >
-            Citizen Complaint Narrative
+            Complaint description
           </span>
           <div
             style={{
@@ -531,7 +522,7 @@ export const OfficerWorkDetail: React.FC<OfficerWorkDetailProps> = ({
               <MapPin size={22} style={{ color: 'var(--info, #4E9CFF)', marginTop: '2px', flexShrink: 0 }} />
               <div>
                 <div style={{ fontSize: '16px', fontWeight: 600, color: 'var(--v20-text-primary, #F3EEE4)' }}>
-                  {effectiveAddress || 'Incident location details pending verification'}
+                  {effectiveAddress || (lat!==null&&lng!==null?'GPS location':'Location unavailable')}
                 </div>
                 {lat !== null && lng !== null ? (
                   <div
@@ -546,7 +537,7 @@ export const OfficerWorkDetail: React.FC<OfficerWorkDetailProps> = ({
                   </div>
                 ) : (
                   <div style={{ fontSize: '12.5px', color: 'var(--v20-text-muted, #7E858E)', marginTop: '4px' }}>
-                    Coordinates not recorded · Navigation uses descriptive street address
+                    No GPS coordinates recorded
                   </div>
                 )}
               </div>
@@ -606,7 +597,7 @@ export const OfficerWorkDetail: React.FC<OfficerWorkDetailProps> = ({
           )}
         </div>
 
-        {/* SECTION F: Citizen Photographic Evidence */}
+        {/* SECTION F: Citizen photo */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
           <span
             style={{
@@ -617,7 +608,7 @@ export const OfficerWorkDetail: React.FC<OfficerWorkDetailProps> = ({
               letterSpacing: '0.06em',
             }}
           >
-            Citizen Photographic Evidence
+            Citizen photo
           </span>
 
           {complaint?.photoUrl ? (
@@ -673,12 +664,12 @@ export const OfficerWorkDetail: React.FC<OfficerWorkDetailProps> = ({
                       fontWeight: 600,
                     }}
                   >
-                    Click to inspect in lightbox
+                    View photo
                   </span>
                 </div>
               </div>
               <span style={{ fontSize: '12px', color: 'var(--v20-text-muted, #7E858E)' }}>
-                Photograph provided by reporting citizen at intake. Click to enlarge.
+                Click to enlarge.
               </span>
             </div>
           ) : (
@@ -696,7 +687,7 @@ export const OfficerWorkDetail: React.FC<OfficerWorkDetailProps> = ({
               }}
             >
               <Camera size={16} />
-              <span>No photographs attached by reporting citizen.</span>
+              <span>No citizen photo.</span>
             </div>
           )}
         </div>
@@ -713,7 +704,7 @@ export const OfficerWorkDetail: React.FC<OfficerWorkDetailProps> = ({
                 letterSpacing: '0.06em',
               }}
             >
-              Supervisor Directives &amp; Operational Directives
+              Supervisor instructions
             </span>
             <div
               style={{
@@ -731,6 +722,7 @@ export const OfficerWorkDetail: React.FC<OfficerWorkDetailProps> = ({
           </div>
         )}
 
+        {flagAction&&<div className="officer-flag-slot">{flagAction}</div>}
         {/* SECTION H: Work Actions */}
         <div
           style={{
@@ -748,7 +740,7 @@ export const OfficerWorkDetail: React.FC<OfficerWorkDetailProps> = ({
             <span style={{ fontSize: '13px', color: 'var(--v20-text-secondary, #A6AEB8)' }}>
               {order.status==='pending_review'?'Your work was submitted and is awaiting department verification.':isStarted
                 ? 'Submit a photo when the work is complete.'
-                : onStartWork ? 'Work order assigned. Start working to begin field timer countdown.' : 'Assignment recorded; refresh to see the authorized deadline.'}
+                : onStartWork ? 'Start work when ready.' : 'Assignment recorded.'}
             </span>
           </div>
 
