@@ -28,11 +28,6 @@ import { IssuePhotoCaptureSection } from '../components/IssuePhotoCaptureSection
 import { verifyIncidentLocation } from '../../../lib/geo/sindhEligibility';
 import { KARACHI_DEPARTMENTS } from '../../../mocks/complaints';
 import { complaintService, localV11ComplaintService } from '../../../services';
-import {
-  assessComplaintDraft,
-  type ClarificationQuestion,
-  type ClarificationAnswer,
-} from '../../../services/complaintUnderstanding';
 import { V11AnalysisResultView } from './V11AnalysisResultView';
 import { supabase, isSupabaseConfigured } from '../../../lib/supabase';
 import {
@@ -222,12 +217,6 @@ export const SimplifiedComplaintContainer: React.FC = () => {
   const [selectedEngine, setSelectedEngine] = useState<
     'run004_v11' | 'v13_2_candidate' | 'v13_4_candidate' | 'v13_5_candidate' | 'v13_6_candidate'
   >('run004_v11');
-  const [activeClarification, setActiveClarification] = useState<{
-    question: ClarificationQuestion;
-  } | null>(null);
-  const [clarificationChoice, setClarificationChoice] = useState<string>('');
-  const [clarificationDetails, setClarificationDetails] = useState<string>('');
-
   const applyPreset = (preset: TestPreset) => {
     setFormData({
       applicant: {
@@ -442,7 +431,7 @@ export const SimplifiedComplaintContainer: React.FC = () => {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
-  const submit = async (overrideAnswer?: ClarificationAnswer) => {
+  const submit = async () => {
     if (isSubmittingRef.current || isSubmitting) return;
     if (Date.now() < submitBlockedUntil.current) {
       setErrors(current => ({ ...current, submit: rateLimitMessage(ur, Math.ceil((submitBlockedUntil.current - Date.now()) / 1000)), submitCode: 'RATE_LIMITED' }));
@@ -485,37 +474,6 @@ export const SimplifiedComplaintContainer: React.FC = () => {
 
     try {
       const activeService = (import.meta.env.DEV && isTestMode) ? localV11ComplaintService : complaintService;
-      if (!overrideAnswer) {
-        const draft = formData.complaint.description.trim();
-        let preview: { state: string; question?: ClarificationQuestion };
-        if (isSupabaseConfigured() && supabase && !(import.meta.env.DEV && isTestMode)) {
-          const { data, error } = await supabase.functions.invoke('submit-classified-complaint', {
-            body: { action: 'preview', description: draft },
-          });
-          if (error) {
-            const context = (error as { context?: Response }).context;
-            let code = '';
-            if (context && typeof context.json === 'function') {
-              try { code = String((await context.json()).code || ''); } catch { /* no structured error */ }
-            }
-            throw Object.assign(new Error('Complaint clarification service is temporarily unavailable.'), { code });
-          }
-          if (!data || !['ready', 'ask', 'review'].includes(data.state) || (data.state === 'ask' && !data.question)) {
-            throw new Error('Complaint clarification service returned an invalid response.');
-          }
-          preview = data;
-        } else {
-          preview = (activeService as any).previewComplaint
-            ? (activeService as any).previewComplaint(draft)
-            : assessComplaintDraft(draft);
-        }
-        if (preview.state === 'ask' && preview.question) {
-          setActiveClarification({ question: preview.question });
-          setClarificationChoice('');
-          setClarificationDetails('');
-          return;
-        }
-      }
       const result = await activeService.submitComplaint({
         citizenName: formData.applicant.citizenName,
         citizenPhone: formData.applicant.citizenPhone,
@@ -529,7 +487,6 @@ export const SimplifiedComplaintContainer: React.FC = () => {
         title: formData.complaint.description.trim().slice(0, 50) || 'Public complaint',
         description: formData.complaint.description.trim(),
         isDemonstration: Boolean(import.meta.env.DEV && isTestMode),
-        clarificationAnswer: overrideAnswer,
         photo: photo ?? undefined,
       });
       const evidenceMessages: string[] = [];
@@ -544,7 +501,6 @@ export const SimplifiedComplaintContainer: React.FC = () => {
         sessionStorage.removeItem(getDraftKey(currentUserId));
         sessionStorage.removeItem(LEGACY_DRAFT_KEY);
       }
-      setActiveClarification(null);
       setSubmission(result);
     } catch (error) {
       const failure = classifyCitizenFailure(error);
@@ -556,49 +512,6 @@ export const SimplifiedComplaintContainer: React.FC = () => {
       isSubmittingRef.current = false;
       setIsSubmitting(false);
     }
-  };
-
-  const handleClarificationConfirm = () => {
-    if (!activeClarification) return;
-    const q = activeClarification.question;
-    let answer: ClarificationAnswer;
-    if (q.kind === 'choice') {
-      if (!clarificationChoice) return;
-      answer = {
-        draftText: formData.complaint.description.trim(),
-        questionId: q.id as any,
-        choice: clarificationChoice as any,
-      };
-    } else {
-      if (!clarificationDetails.trim()) return;
-      const draftWords = formData.complaint.description.trim().split(/\s+/).filter(Boolean).length;
-      const detailsWords = clarificationDetails.trim().split(/\s+/).filter(Boolean).length;
-      if (draftWords + detailsWords > MAX_COMPLAINT_WORDS) {
-        setErrors((current) => ({
-          ...current,
-          submit: ur
-            ? 'شکایت اور اضافی تفصیلات ۲۰۰ الفاظ سے زیادہ ہیں۔'
-            : 'Complaint description with additional details cannot exceed 200 words.',
-        }));
-        return;
-      }
-      answer = {
-        draftText: formData.complaint.description.trim(),
-        questionId: q.id as any,
-        details: clarificationDetails.trim(),
-      };
-    }
-    submit(answer);
-  };
-
-  const handleClarificationSkip = () => {
-    if (!activeClarification) return;
-    const answer: ClarificationAnswer = {
-      draftText: formData.complaint.description.trim(),
-      questionId: activeClarification.question.id as any,
-      skip: true,
-    };
-    submit(answer);
   };
 
   const fieldClass = (hasError: boolean) =>
@@ -1066,7 +979,6 @@ export const SimplifiedComplaintContainer: React.FC = () => {
                   noValidate
                   onSubmit={(event) => {
                     event.preventDefault();
-                    if (activeClarification) return;
                     submit();
                   }}
                   className="mx-auto max-w-2xl space-y-5 text-start"
@@ -1115,9 +1027,6 @@ export const SimplifiedComplaintContainer: React.FC = () => {
                       value={formData.complaint.description}
                       onChange={(e) => {
                         const description = e.target.value;
-                        if (activeClarification) {
-                          setActiveClarification(null);
-                        }
                         setFormData((current) => {
                           const next = {
                             ...current,
@@ -1147,102 +1056,7 @@ export const SimplifiedComplaintContainer: React.FC = () => {
                     )}
                   </div>
 
-                  {activeClarification && (
-                    <div
-                      data-testid="inline-clarification-card"
-                      className="rounded-2xl border-2 border-amber-300 bg-amber-50/95 p-4 sm:p-5 shadow-sm space-y-4 text-start animate-in fade-in duration-200"
-                    >
-                      <div className="flex items-start gap-3">
-                        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-600 text-white text-sm font-bold shrink-0">
-                          💡
-                        </span>
-                        <div className="space-y-1">
-                          <h4 className="text-sm font-bold text-amber-950">
-                            {ur ? 'وضاحت درکار ہے (مقامی اے آئی جائزہ)' : 'Clarification Needed (Local AI Preflight)'}
-                          </h4>
-                          <p className="text-xs sm:text-[13px] text-amber-900 leading-relaxed font-medium">
-                            {ur
-                              ? activeClarification.question.prompt.ur
-                              : activeClarification.question.prompt.en}
-                          </p>
-                        </div>
-                      </div>
 
-                      {'options' in activeClarification.question && activeClarification.question.options && (
-                        <div className="space-y-2 pt-1">
-                          {activeClarification.question.options.map((opt) => (
-                            <label
-                              key={opt.value}
-                              data-testid={`clarification-option-${opt.value}`}
-                              className={`flex items-start gap-3 p-3 rounded-xl border text-xs sm:text-sm cursor-pointer transition ${
-                                clarificationChoice === opt.value
-                                  ? 'border-amber-500 bg-white shadow-2xs font-semibold text-amber-950 ring-1 ring-amber-400'
-                                  : 'border-amber-200 bg-white/70 hover:bg-white text-slate-800'
-                              }`}
-                            >
-                              <input
-                                type="radio"
-                                name="clarificationChoice"
-                                value={opt.value}
-                                checked={clarificationChoice === opt.value}
-                                onChange={() => setClarificationChoice(opt.value)}
-                                className="mt-0.5 text-amber-600 focus:ring-amber-500"
-                              />
-                              <span>{ur ? opt.label.ur : opt.label.en}</span>
-                            </label>
-                          ))}
-                        </div>
-                      )}
-
-                      {activeClarification.question.kind === 'details' && (
-                        <div className="space-y-2 pt-1">
-                          <textarea
-                            data-testid="clarification-details-input"
-                            rows={3}
-                            value={clarificationDetails}
-                            onChange={(e) => setClarificationDetails(e.target.value)}
-                            placeholder={
-                              ur
-                                ? 'براہ کرم مزید تفصیلات یہاں درج کریں…'
-                                : 'Please enter additional details here…'
-                            }
-                            className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-amber-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 text-slate-900"
-                          />
-                        </div>
-                      )}
-
-                      <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-amber-200">
-                        <button
-                          type="button"
-                          onClick={() => setActiveClarification(null)}
-                          className="px-3 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 rounded-lg transition cursor-pointer"
-                        >
-                          {ur ? 'منسوخ' : 'Cancel'}
-                        </button>
-                        <button
-                          type="button"
-                          data-testid="clarification-skip-btn"
-                          onClick={handleClarificationSkip}
-                          className="px-3 py-2 text-xs font-semibold text-amber-800 hover:bg-amber-100 rounded-lg transition cursor-pointer"
-                        >
-                          {ur ? 'چھوڑیں / جائزے کے لیے جمع کریں' : 'Skip / Proceed to Review'}
-                        </button>
-                        <button
-                          type="button"
-                          data-testid="clarification-submit-btn"
-                          onClick={handleClarificationConfirm}
-                          disabled={
-                            'options' in activeClarification.question
-                              ? !clarificationChoice
-                              : !clarificationDetails.trim()
-                          }
-                          className="px-4 py-2 text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 disabled:opacity-50 rounded-lg transition shadow-2xs cursor-pointer"
-                        >
-                          {ur ? 'وضاحت کے ساتھ جمع کریں' : 'Confirm & Submit'}
-                        </button>
-                      </div>
-                    </div>
-                  )}
 
                   <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-between">
                     <button
@@ -1256,7 +1070,7 @@ export const SimplifiedComplaintContainer: React.FC = () => {
                     </button>
                     <button
                       type="submit"
-                      disabled={isSubmitting || words > MAX_COMPLAINT_WORDS || Boolean(activeClarification)}
+                      disabled={isSubmitting || words > MAX_COMPLAINT_WORDS}
                       className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-xl bg-[#681822] px-6 text-sm sm:text-[15px] font-bold text-white shadow-[0_4px_16px_rgba(104,24,34,0.20)] transition hover:bg-[#53131B] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
                     >
                       {isSubmitting ? (
@@ -1520,16 +1334,16 @@ const SubmissionModal: React.FC<{
                   {ur ? 'بلدیاتی تفویض' : 'Department Assignment'}
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-xs font-bold text-amber-900">
-                  {ur ? 'محکمے کی تصدیق باقی ہے' : 'Assignment pending'}
+                  {ur ? 'محکمے کی تصدیق باقی ہے' : 'Received'}
                 </span>
               </div>
               <h3 className="mt-3 text-xl sm:text-2xl font-black text-[#191515]">
-                {ur ? 'متعلقہ محکمے کو بھیجی جا رہی ہے' : 'Being directed to the relevant department'}
+                {ur ? 'متعلقہ محکمے کو بھیجی جا رہی ہے' : 'Complaint registered'}
               </h3>
               <p className="mt-2 text-base leading-relaxed text-[#4C4541]">
                 {ur
                   ? 'آپ کی شکایت درج کر لی گئی ہے۔ متعلقہ محکمے کی تصدیق ہوتے ہی یہاں نام ظاہر ہوگا۔'
-                  : 'Your complaint has been received. The department name will appear once the assignment is confirmed.'}
+                  : 'You can follow your complaint using your tracking number or account. Department details will appear once confirmed.'}
               </p>
             </div>
           ) : (

@@ -3,7 +3,7 @@ import { CheckCircle2, Clock3, RefreshCw } from 'lucide-react';
 import { getLifecycleCopy, getPublicWorkLabel, getTrackingStage, type GuestTrackingRecord } from '../../features/citizen/guestTrackingPresentation';
 
 const labels: Record<string,[string,string]> = {
- submitted:['Complaint received','شکایت موصول ہو گئی'], under_review:['Complaint under review','شکایت زیر جائزہ'],
+ submitted:['Complaint received','شکایت موصول ہو گئی'], under_review:['Complaint received','شکایت موصول ہو گئی'],
  assigned:['Sent to responsible department','متعلقہ محکمے کو بھیج دی گئی'], accepted:['Department accepted complaint','محکمے نے شکایت قبول کر لی'],
  in_progress:['Department action recorded','محکمانہ کارروائی درج ہو گئی'], officer_assigned:['Field officer assigned','فیلڈ افسر کو تفویض'],
  work_started:['Field work started','فیلڈ میں کام شروع ہو گیا'], evidence_submitted:['Work submitted for verification','کام تصدیق کے لیے پیش کر دیا گیا'],
