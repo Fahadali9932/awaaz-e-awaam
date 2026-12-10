@@ -13,6 +13,8 @@ export function HodRoutingReview({ departmentId,onRouted,onCount,searchQuery='' 
   const [selected, setSelected] = useState<string | null>(null);
   const [labels, setLabels] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
+  const [preparing,setPreparing]=useState(false);
+  const [prepareNotice,setPrepareNotice]=useState('');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   useEffect(() => {
@@ -37,6 +39,19 @@ export function HodRoutingReview({ departmentId,onRouted,onCount,searchQuery='' 
     window.addEventListener('focus', onVisible);window.addEventListener('online',onVisible);document.addEventListener('visibilitychange',onVisible);
     return () => { active = false; window.clearInterval(timer); window.removeEventListener('focus', onVisible);window.removeEventListener('online',onVisible);document.removeEventListener('visibilitychange',onVisible); };
   }, [departmentId,offset, reload]);
+  async function openReview(item:Queue['items'][number]) {
+    if(selected===item.id){setSelected(null);setLabels([]);setPrepareNotice('');return;}
+    setSelected(item.id);setLabels([]);setPrepareNotice('');
+    if(item.hold!=='privacy'||!supabase)return;
+    setPreparing(true);
+    try{
+      const {data,error}=await supabase.functions.invoke('prepare-hod-review',{body:{departmentId,complaintId:item.id}});
+      if(error)throw Error('Unavailable');
+      if(data?.prepared){setReload(v=>v+1);setPrepareNotice('Description recovered. Updating complaint…');}
+      else setPrepareNotice('The complaint requires further privacy review before referral.');
+    }catch{setPrepareNotice('Could not recover the description. Close and reopen Review to retry.');}
+    finally{setPreparing(false);}
+  }
   async function route() {
     if (!supabase || !selected || busy || labels.length < 1 || labels.length > 2) return;
     setBusy(true); setError(''); setSuccess('');
@@ -55,12 +70,13 @@ export function HodRoutingReview({ departmentId,onRouted,onCount,searchQuery='' 
     {error && <p role="alert">{error} <button type="button" onClick={() => setReload(v => v + 1)}>Refresh</button></p>}
     {success && <p role="status">{success}</p>}
     {!queue && !error && <p role="status">Loading routing queue…</p>}
-    {visibleItems.map(item => <article key={item.id} className="v19-glass-card v20-horizontal-complaint-card" style={{display:'grid',gap:14,cursor:'default'}}>
+    {visibleItems.map(item => <article key={item.id} className="v19-glass-card v20-horizontal-complaint-card" style={{display:'flex',flexDirection:'column',alignItems:'stretch',gap:14,cursor:'default'}}>
       <div className="v20-card-top-row"><div className="v20-card-meta"><span className="v20-ref-num">#{item.referenceNumber}</span><span className="v20-card-date"> · {new Date(item.createdAt).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</span></div><span className="complaint-review-count" style={{whiteSpace:'nowrap'}}>Under review</span></div>
-      <h4 className="v20-card-title" style={{margin:0}}>{item.hold==='privacy'?'Privacy review required':item.hold==='classification'?'Classification review pending':'Department referral required'}</h4>
-      <div style={{display:'flex',justifyContent:'flex-end'}}><button type="button" className="complaint-ops-primary" aria-expanded={selected===item.id} aria-label={'Review complaint '+item.referenceNumber} disabled={busy} onClick={()=>{setSelected(current=>current===item.id?null:item.id);setLabels([]);}}>{selected===item.id?'Close review':'Review'}</button></div>
+      <h4 className="v20-card-title" style={{margin:0}}>{item.hold==='privacy'?'Complaint awaiting review':item.hold==='classification'?'Classification review pending':'Department referral required'}</h4>
+      <div style={{display:'flex',justifyContent:'flex-end'}}><button type="button" className="complaint-ops-primary" aria-expanded={selected===item.id} aria-label={'Review complaint '+item.referenceNumber} disabled={busy||preparing} onClick={()=>void openReview(item)}>{selected===item.id?'Close review':'Review'}</button></div>
       {selected===item.id&&<div style={{display:'grid',gap:12,borderTop:'1px solid var(--v20-glass-border)',paddingTop:16}}>
-      <p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',margin:0}}>{item.text}</p>
+      <p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',margin:0}}>{preparing&&item.hold==='privacy'?'Recovering safe complaint description…':item.text}</p>
+      {item.hold&&prepareNotice&&<p role="status" className="complaint-ops-muted">{prepareNotice}</p>}
       {item.hold?<p className="complaint-ops-muted">{item.hold==='privacy'?'Referral is blocked until a safe complaint description is available.':'Referral is blocked until the existing classification review is completed.'}</p>:<>
         <fieldset className="complaint-department-grid" disabled={busy}><legend>Choose up to two departments</legend>
           {(queue?.departments || []).map(dept => <label key={dept.id} className={`complaint-department-option ${labels.includes(dept.id) ? 'is-selected' : ''}`}>
