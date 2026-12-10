@@ -79,7 +79,7 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
       if (timer !== undefined) clearTimeout(timer);
       running = true;
       void Promise.all([
-      fieldOperations.orders(departmentId),
+      fieldOperations.orders(departmentId).then(rows=>{if(active&&!isLocalFieldDemo())setOrders(rows.filter(o=>!!sessionUserId&&o.officer_id===sessionUserId));return rows;}),
       (isLocalFieldDemo()?fieldOperations.officersDirectory(departmentId):fieldOperations.myOfficerScorecard(departmentId).then(row=>row?[row]:[])),
       fieldOperations.orderLinksMap(departmentId),
       fieldOperations.fetchNotifications(departmentId, isLocalFieldDemo() ? username : sessionUserId),
@@ -158,7 +158,7 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
         if (active) {setDataUnavailable(true);setIsLoading(false);}
       }).finally(() => {
         running = false;
-        if (active && !isLocalFieldDemo()) timer = setTimeout(refresh, 4000);
+        if (active && !isLocalFieldDemo()) timer = setTimeout(refresh, 3000);
       });
     };
     const onVisible = () => { if (document.visibilityState === 'visible') refresh(); };

@@ -3,7 +3,7 @@ import { CheckCircle2, Clock3, RefreshCw } from 'lucide-react';
 import { getLifecycleCopy, getPublicWorkLabel, getTrackingStage, type GuestTrackingRecord } from '../../features/citizen/guestTrackingPresentation';
 
 const labels: Record<string,[string,string]> = {
- submitted:['Complaint received','شکایت موصول ہو گئی'], under_review:['Complaint received','شکایت موصول ہو گئی'],
+ submitted:['Complaint received','شکایت موصول ہو گئی'], under_review:['Sent for routing review','متعلقہ محکمے کے تعین کے لیے بھیج دی گئی'],
  assigned:['Sent to responsible department','متعلقہ محکمے کو بھیج دی گئی'], accepted:['Department accepted complaint','محکمے نے شکایت قبول کر لی'],
  in_progress:['Department action recorded','محکمانہ کارروائی درج ہو گئی'], officer_assigned:['Field officer assigned','فیلڈ افسر کو تفویض'],
  work_started:['Field work started','فیلڈ میں کام شروع ہو گیا'], evidence_submitted:['Work submitted for verification','کام تصدیق کے لیے پیش کر دیا گیا'],
@@ -18,7 +18,9 @@ export function CitizenProgress({record,ur,refresh,onRefresh,stale=false,evidenc
  const stage=getTrackingStage(record);
  const issues=['assigned','in_progress','partial','resolved'].includes(stage)?(record.public_issues||[]).filter(i=>i.department_name?.trim()&&['assigned','accepted','in_progress','partly_resolved','completed','resolved','rejected'].includes(i.status)).filter((i,n,all)=>all.findIndex(x=>x.department_id===i.department_id)===n).slice(0,2):[];
  const date=(s:string)=>{const d=new Date(s);return Number.isFinite(d.getTime())?d.toLocaleString(ur?'ur-PK':'en-PK',{timeZone:'Asia/Karachi',dateStyle:'medium',timeStyle:'short'}):''};
- const sorted=[...(record.public_updates||[])].filter(e=>Number.isFinite(Date.parse(e.at))).sort((a,b)=>Date.parse(b.at)-Date.parse(a.at));
+ const events=[...(record.public_updates||[])];
+ if(stage==='review'&&!events.some(e=>e.status==='under_review')&&record.updated_at)events.push({status:'under_review',at:record.updated_at,message:'Sent for routing review'});
+ const sorted=events.filter(e=>Number.isFinite(Date.parse(e.at))).sort((a,b)=>Date.parse(b.at)-Date.parse(a.at)||(a.status==='under_review'?-1:b.status==='under_review'?1:0));
  const updates=sorted.filter((e,i)=>{
    if(e.status==='in_progress'&&sorted.some(x=>['work_started','work_verified','evidence_submitted','work_returned'].includes(x.status)&&Math.abs(Date.parse(x.at)-Date.parse(e.at))<120000))return false;
    return !sorted.slice(0,i).some(x=>x.status===e.status&&(x.department||'')===(e.department||'')&&Math.abs(Date.parse(x.at)-Date.parse(e.at))<120000);
@@ -26,7 +28,8 @@ export function CitizenProgress({record,ur,refresh,onRefresh,stale=false,evidenc
  const visible=expanded?updates:updates.slice(0,5);
  return <section className="space-y-4" aria-label={ur?'شکایت کی پیش رفت':'Complaint progress'}>
    <div className="rounded-2xl border border-[#E4D8D6] bg-[#FAF6F5] p-5 sm:p-6">
-     <div className="flex flex-wrap items-center justify-between gap-2"><p className="flex items-center gap-2 text-xs font-bold text-[#681822]"><CheckCircle2 className="size-4"/>{ur?'تصدیق شدہ تازہ صورتحال':'Current complaint status'}</p>{onRefresh&&<button type="button" disabled={refresh} onClick={onRefresh} className="inline-flex items-center gap-2 rounded-lg border border-[#D8CAC8] px-3 py-2 text-xs font-bold text-[#681822]"><RefreshCw className="size-4"/>{ur?'تازہ کریں':'Refresh'}</button>}</div>
+     <div className="flex flex-wrap items-center justify-between gap-2"><p className="flex items-center gap-2 text-xs font-bold text-[#681822]"><CheckCircle2 className="size-4"/>{ur?'تصدیق شدہ تازہ صورتحال':'Current complaint status'}</p>{onRefresh&&<button type="button" disabled={refresh} onClick={onRefresh} className="inline-flex items-center gap-2 rounded-lg border border-[#D8CAC8] px-3 py-2 text-xs font-bold text-[#681822]"><RefreshCw className={'size-4 '+(refresh?'animate-spin':'')}/>{ur?'تازہ کریں':'Refresh'}</button>}</div>
+     <p className="mt-2 text-[11px] text-[#625D58]">{ur?'خودکار اپ ڈیٹس فعال ہیں':'Updates automatically while this page is open'}</p>
      <h2 className="mt-3 text-2xl sm:text-3xl font-black tracking-tight text-[#211C1C]">{copy.title}</h2>
      <p className="mt-2 text-sm leading-relaxed text-[#514A45]">{copy.explanation}</p>
      <p className="mt-4 flex items-start gap-2 text-sm text-[#393230]"><Clock3 className="mt-0.5 size-4 shrink-0 text-[#681822]"/><span><strong>{ur?'اگلا مرحلہ:':'Next:'}</strong> {copy.next}</span></p>

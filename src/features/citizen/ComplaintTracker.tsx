@@ -140,8 +140,8 @@ export const ComplaintTracker: React.FC = () => {
   };
   useEffect(() => {
     if (!record?.found) return;
-    const timer=setInterval(()=>{if(document.visibilityState!=='hidden')void refreshRecord();},5000);
-    const focus=()=>void refreshRecord();
+    const timer=setInterval(()=>{if(document.visibilityState!=='hidden')void refreshRecord();},3000);
+    const focus=()=>{if(document.visibilityState!=='hidden')void refreshRecord();};
     window.addEventListener('focus',focus);window.addEventListener('online',focus);
     const visible=()=>{if(document.visibilityState==='visible')focus();};document.addEventListener('visibilitychange',visible);
     return ()=>{clearInterval(timer);window.removeEventListener('focus',focus);window.removeEventListener('online',focus);document.removeEventListener('visibilitychange',visible);};
