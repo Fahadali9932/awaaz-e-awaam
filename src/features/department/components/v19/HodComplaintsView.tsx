@@ -497,14 +497,14 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
 
             {candidateMatches.length > 0 && (
               <section className="nearby-complaints" aria-label="Nearby complaints">
-                <div className="nearby-complaints-heading"><MapPin size={19}/><div><h3>Nearby work found</h3><p>There is an open job within 30 metres. If it is the same issue, add this complaint to that job. Otherwise, create a separate job.</p></div></div>
+                <div className="nearby-complaints-heading"><MapPin size={19}/><div><h3>Nearby work found</h3><p>There is an open job within 30 metres. If it is the same issue, add this complaint to that job. Otherwise, assign an officer separately.</p></div></div>
                 <fieldset disabled={isSubmittingAssign} className="nearby-options">
                   <legend className="sr-only">Choose how to assign this complaint</legend>
                   {candidateMatches.map(cand=><label key={cand.order_id} className="nearby-option" data-selected={selectedAttachOrderId===cand.order_id}>
                     <input type="radio" name="attachOrder" checked={selectedAttachOrderId===cand.order_id} onChange={()=>{setSelectedAttachOrderId(cand.order_id);setSelectedOfficerId(cand.officer_id);}}/>
                     <span><strong>Add to existing job</strong><small>#{cand.anchor_reference} · {cand.officer_name} · {cand.distance_m.toFixed(0)} m away</small></span>
                   </label>)}
-                  <label className="nearby-option" data-selected={!selectedAttachOrderId}><input type="radio" name="attachOrder" checked={!selectedAttachOrderId} onChange={()=>setSelectedAttachOrderId(undefined)}/><span><strong>Create a separate job</strong><small>Choose an officer and a new deadline below.</small></span></label>
+                  <label className="nearby-option" data-selected={!selectedAttachOrderId}><input type="radio" name="attachOrder" checked={!selectedAttachOrderId} onChange={()=>setSelectedAttachOrderId(undefined)}/><span><strong>Assign an officer separately</strong><small>Choose an available officer and set a new deadline.</small></span></label>
                 </fieldset>
                 {selectedAttachOrderId&&<p className="nearby-help">The existing officer, instructions and deadline will be used. This does not restart the timer.</p>}
               </section>
