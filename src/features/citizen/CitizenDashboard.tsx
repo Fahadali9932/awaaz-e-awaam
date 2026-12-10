@@ -400,7 +400,7 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({ isDevHarness
       {selectedComplaint && (
         <ComplaintDetailModal
           isOpen={isDetailOpen}
-          complaint={selectedComplaint}
+          complaint={complaints.find(c=>c.id===selectedComplaint.id)||selectedComplaint}
           onClose={() => {
             setIsDetailOpen(false);
             setSelectedComplaint(null);

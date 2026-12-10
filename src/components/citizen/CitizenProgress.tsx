@@ -1,0 +1,36 @@
+import React from 'react';
+import { CheckCircle2, Clock3, RefreshCw } from 'lucide-react';
+import { getLifecycleCopy, type GuestTrackingRecord } from '../../features/citizen/guestTrackingPresentation';
+
+const labels: Record<string,[string,string]> = {
+ submitted:['Complaint received','شکایت موصول ہو گئی'], under_review:['Complaint under review','شکایت زیر جائزہ'],
+ assigned:['Sent to responsible department','متعلقہ محکمے کو بھیج دی گئی'], accepted:['Department accepted complaint','محکمے نے شکایت قبول کر لی'],
+ in_progress:['Department action recorded','محکمانہ کارروائی درج ہو گئی'], officer_assigned:['Field officer assigned','فیلڈ افسر کو تفویض'],
+ work_started:['Field work started','فیلڈ میں کام شروع ہو گیا'], evidence_submitted:['Work submitted for verification','کام تصدیق کے لیے پیش کر دیا گیا'],
+ extension_requested:['Deadline extension requested','مدت میں توسیع کی درخواست'], extension_decided:['Deadline extension decision recorded','توسیع کا فیصلہ درج ہو گیا'],
+ work_verified:['Department verified work','محکمے نے کام کی تصدیق کر دی'], work_returned:['Work returned for further action','مزید کارروائی کے لیے واپس'],
+ work_rejected:['Department task closed after review','محکمانہ کارروائی بند'], partly_resolved:['Partially resolved','جزوی طور پر حل شدہ'],
+ resolved:['Complaint resolved','شکایت حل ہو گئی'], rejected:['Complaint rejected','شکایت مسترد ہو گئی'],
+};
+export function CitizenProgress({record,ur,refresh,onRefresh,stale=false}: {record:GuestTrackingRecord;ur:boolean;refresh?:boolean;onRefresh?:()=>void;stale?:boolean}) {
+ const copy=getLifecycleCopy(record,ur);
+ const date=(s:string)=>{const d=new Date(s);return Number.isFinite(d.getTime())?d.toLocaleString(ur?'ur-PK':'en-PK',{timeZone:'Asia/Karachi',dateStyle:'medium',timeStyle:'short'}):''};
+ const updates=[...(record.public_updates||[])].filter(e=>Number.isFinite(Date.parse(e.at))).sort((a,b)=>Date.parse(b.at)-Date.parse(a.at));
+ return <section className="space-y-5" aria-label={ur?'شکایت کی پیش رفت':'Complaint progress'}>
+   <div className="rounded-2xl border border-[#E4D8D6] bg-[#FAF6F5] p-5 sm:p-6">
+     <div className="flex flex-wrap items-center justify-between gap-2"><p className="flex items-center gap-2 text-xs font-bold text-[#681822]"><CheckCircle2 className="size-4"/>{ur?'تصدیق شدہ تازہ صورتحال':'Current complaint status'}</p>{onRefresh&&<button type="button" disabled={refresh} onClick={onRefresh} className="inline-flex items-center gap-2 rounded-lg border border-[#D8CAC8] px-3 py-2 text-xs font-bold text-[#681822]"><RefreshCw className="size-4"/>{ur?'تازہ کریں':'Refresh'}</button>}</div>
+     <h2 className="mt-3 text-2xl sm:text-3xl font-black tracking-tight text-[#211C1C]">{copy.title}</h2>
+     <p className="mt-2 text-sm leading-relaxed text-[#514A45]">{copy.explanation}</p>
+     <p className="mt-4 flex items-start gap-2 text-sm text-[#393230]"><Clock3 className="mt-0.5 size-4 shrink-0 text-[#681822]"/><span><strong>{ur?'اگلا مرحلہ:':'Next:'}</strong> {copy.next}</span></p>
+     {stale&&<p role="status" className="mt-3 text-xs font-semibold text-[#815317]">{ur?'تازہ معلومات دستیاب نہیں۔ آخری تصدیق شدہ صورتحال دکھائی گئی ہے۔':'Refresh unavailable. Showing the last confirmed status.'}</p>}
+   </div>
+   <div className="rounded-2xl border border-[#E5E3E0] p-5 sm:p-6">
+     <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-base font-black text-[#211C1C]">{ur?'پیش رفت کی تاریخ':'Progress history'}</h3><span className="text-xs text-[#625D58]">{ur?'تازہ ترین پہلے':'Latest first · PKT'}</span></div>
+     {updates.length ? <ol className="mt-5 space-y-0">{updates.map((e,i)=><li key={e.status+'-'+e.at+'-'+(e.department||'')+'-'+i} className="relative flex gap-3 pb-5 last:pb-0">
+       {i<updates.length-1&&<span aria-hidden="true" className="absolute start-[11px] top-6 bottom-0 w-px bg-[#E5E3E0]"/>}
+       <span aria-hidden="true" className={'relative flex size-6 shrink-0 items-center justify-center rounded-full '+(i===0?'bg-[#681822] text-white':'bg-[#F3EBE8] text-[#681822]')}><CheckCircle2 className="size-3.5"/></span>
+       <div className="min-w-0 flex-1"><p className="text-sm font-bold text-[#211C1C]">{labels[e.status]?.[ur?1:0] || e.message}</p>{e.department&&<p className="text-xs text-[#625D58] mt-1">{e.department}</p>}<time dateTime={e.at} className="block text-xs text-[#625D58] mt-1">{date(e.at)}</time></div>
+     </li>)}</ol>:<p className="mt-3 text-sm text-[#625D58]">{ur?'ابھی کوئی مزید تصدیق شدہ پیش رفت نہیں۔':'No additional recorded updates yet.'}</p>}
+   </div>
+ </section>;
+}

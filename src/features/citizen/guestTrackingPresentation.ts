@@ -6,7 +6,7 @@ export interface GuestTrackingRecord {
   public_category?: string;
   submitted_at?: string;
   updated_at?: string;
-  public_updates?: Array<{ status: string; at: string; message: string }>;
+  public_updates?: Array<{ status: string; at: string; message: string; department?: string | null }>;
   is_multilabel?: boolean;
   public_work?: Array<{ department: string; assignedAt: string; deadline: string; status: string; serverNow: string }>;
     public_issues?: Array<{
@@ -89,4 +89,29 @@ export function getConfirmedDepartments(record: GuestTrackingRecord): string[] {
     .filter((issue) => issue.department_name?.trim() && ['assigned', 'accepted', 'in_progress', 'partly_resolved', 'completed', 'resolved'].includes(normalizeStatus(issue.status)))
     .map((issue) => issue.department_name.trim());
   return [...new Set(names)].slice(0, 2);
+}
+
+/** Distinguish actual field activity from dispatch; never imply completion based on elapsed time. */
+export function getPublicWorkLabel(status: string, ur: boolean): string {
+  const labels: Record<string,[string,string]> = {
+    assigned:['Field officer assigned','فیلڈ افسر کو تفویض'],
+    in_progress:['Field work in progress','فیلڈ میں کام جاری ہے'],
+    pending_review:['Awaiting department verification','محکمانہ تصدیق کا انتظار'],
+    returned:['Returned for further action','مزید کارروائی کے لیے واپس'],
+    verified:['Work verified','کام کی تصدیق ہو گئی'],
+    rejected:['Department task closed','محکمانہ کارروائی بند'],
+  };
+  return (labels[status] || ['Status update','صورتحال کی تازہ معلومات'])[ur?1:0];
+}
+export function getLifecycleCopy(record: GuestTrackingRecord, ur: boolean) {
+  const stage = getTrackingStage(record);
+  const base = getTrackingCopy(stage,ur);
+  if (stage === 'review') return {title:ur?'زیر جائزہ':'Under review',explanation:base.explanation,next:base.next};
+  if (['resolved','partial','rejected','closed'].includes(stage)) return base;
+  const work = record.public_work || [];
+  if (work.length && work.every(w=>w.status==='pending_review')) return {title:getPublicWorkLabel('pending_review',ur),explanation:ur?'کام کی تکمیل کی رپورٹ موصول ہوئی ہے۔':'Completion evidence has been submitted for review.',next:ur?'محکمہ تصدیق کرے گا۔':'The department will verify the submitted evidence.'};
+  if (work.some(w=>w.status==='returned')) return {title:getPublicWorkLabel('returned',ur),explanation:ur?'مزید کارروائی درکار ہے۔':'The department has requested further action.',next:ur?'اگلی تصدیق شدہ پیش رفت یہاں ظاہر ہوگی۔':'Further progress will appear here once recorded.'};
+  if (work.some(w=>w.status==='in_progress')) return {title:getPublicWorkLabel('in_progress',ur),explanation:base.explanation,next:base.next};
+  if (work.some(w=>w.status==='assigned')) return {title:ur?'فیلڈ افسر کو تفویض':'Assigned to field officer',explanation:ur?'محکمے نے شکایت فیلڈ افسر کو تفویض کر دی ہے۔':'The department has assigned your complaint to a field officer.',next:ur?'کام شروع ہونے کی تصدیق یہاں ظاہر ہوگی۔':'Work commencement will appear here when confirmed.'};
+  return base;
 }

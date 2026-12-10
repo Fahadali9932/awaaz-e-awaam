@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getConfirmedDepartments, getTrackingCopy, getTrackingStage, type GuestTrackingRecord } from '../features/citizen/guestTrackingPresentation';
+import { getConfirmedDepartments, getTrackingCopy, getTrackingStage, getLifecycleCopy, getPublicWorkLabel, type GuestTrackingRecord } from '../features/citizen/guestTrackingPresentation';
 
 const base = (status: string): GuestTrackingRecord => ({
   found: true,
@@ -42,4 +42,18 @@ describe('V13.15.2: concise public status without invented progress or unverifie
     ];
     expect(getConfirmedDepartments(record)).toEqual(['K-Electric', 'KMC']);
   });
+});
+
+describe('Confirmed work-order stages',()=>{
+ it('distinguishes assignment, actual work, correction, and verification',()=>{
+  const record=base('in_progress');
+  const work={department:'kelectric',assignedAt:'2026-12-01T00:00:00Z',deadline:'2026-12-03T00:00:00Z',serverNow:'2026-12-01T00:00:00Z',status:'assigned'};
+  record.public_work=[work];
+  expect(getLifecycleCopy(record,false).title).toBe('Assigned to field officer');
+  work.status='in_progress';expect(getLifecycleCopy(record,false).title).toBe('Field work in progress');
+  work.status='pending_review';expect(getLifecycleCopy(record,false).title).toBe('Awaiting department verification');
+  work.status='returned';expect(getLifecycleCopy(record,false).title).toBe('Returned for further action');
+  expect(getPublicWorkLabel('verified',false)).toBe('Work verified');
+  record.public_status='resolved';expect(getLifecycleCopy(record,false).title).toBe('Marked resolved');
+ });
 });
