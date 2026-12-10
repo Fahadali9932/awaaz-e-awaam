@@ -239,7 +239,7 @@ describe('V19 Department Head Portal & Operational Primitives', () => {
       fireEvent.click(screen.getByText('Tariq Mehmood'));
 
       // Enter instructions and submit
-      const instructionsInput = screen.getByPlaceholderText(/Specific instructions for the field officer/i);
+      const instructionsInput = screen.getByRole('textbox', { name: 'Supervisor instructions' });
       fireEvent.change(instructionsInput, { target: { value: 'Repair asphalt patch and level surface.' } });
 
       fireEvent.click(screen.getByRole('button', { name: /Confirm Assignment/i }));
@@ -250,9 +250,22 @@ describe('V19 Department Head Portal & Operational Primitives', () => {
           'off-01',
           72,
           'Repair asphalt patch and level surface.',
-          undefined
+          undefined,
+          []
         );
       });
+    });
+  });
+
+  describe('Assignment with optional instructions', () => {
+    it('uses the standard directive when the supervisor leaves instructions blank', async () => {
+      const onAssign = vi.fn().mockResolvedValue(undefined);
+      render(<HodComplaintsView departmentCode="KMC" complaints={MOCK_COMPLAINTS} officers={MOCK_OFFICERS} onRejectComplaint={vi.fn()} onAssignComplaint={onAssign} />);
+      fireEvent.click(screen.getByRole('button', { name: /Complaint KHI-2026-9001/i }));
+      fireEvent.click(await screen.findByRole('button', { name: /Accept & Assign/i }));
+      fireEvent.click(screen.getByText('Tariq Mehmood'));
+      fireEvent.click(screen.getByRole('button', { name: /Confirm Assignment/i }));
+      await waitFor(() => expect(onAssign).toHaveBeenCalledWith('c-1', 'off-01', 72, 'Inspect the reported issue and take appropriate action.', undefined, []));
     });
   });
 
