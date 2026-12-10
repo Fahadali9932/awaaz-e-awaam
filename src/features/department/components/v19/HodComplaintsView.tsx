@@ -83,6 +83,8 @@ export interface HodComplaintsViewProps {
   onFindCandidates?: (lat: number | null, lng: number | null, issueTypes: string[], complaintId?: string) => Promise<CandidateWorkOrderMatch[]>;
   isLoading?: boolean;
   routingReview?: React.ReactNode;
+  routingReviewCount?: number;
+  initialReview?: boolean;
   initialComplaintId?: string;
   onBackToOfficer?: () => void;
 }
@@ -113,13 +115,15 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
   onFindCandidates,
   isLoading = false,
   routingReview,
+  routingReviewCount,
+  initialReview=false,
   initialComplaintId,
   onBackToOfficer,
 }) => {
   const [selectedComplaintId, setSelectedComplaintId] = useState<string | null>(initialComplaintId ?? null);
   const [searchQuery, setSearchQuery] = useState('');
   const [areaFilter, setAreaFilter] = useState('all');
-  const [complaintTab,setComplaintTab]=useState<'new'|'active'|'closed'>('new');
+  const [complaintTab,setComplaintTab]=useState<'new'|'active'|'closed'|'review'>(initialReview?'review':'new');
   const [lightboxImg, setLightboxImg] = useState<string | null>(null);
 
   // Rejection Modal State
@@ -160,7 +164,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
     const remaining=complaints.filter(c=>!closed.some(x=>x.id===c.id));
     return {new:remaining.filter(c=>!c.workOrderId),active:remaining.filter(c=>!!c.workOrderId),closed};
   },[complaints]);
-  const unassignedComplaints=groups[complaintTab];
+  const unassignedComplaints=complaintTab==='review'?[]:groups[complaintTab];
 
   // Distinct areas
   const areas = useMemo(() => {
@@ -404,8 +408,8 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
         </div>
       )}
 
-      {!activeComplaint&&<nav className="officer-profile-tabs" aria-label="Complaint groups">{(['new','active','closed'] as const).map(tab=><button type="button" key={tab} aria-pressed={complaintTab===tab} onClick={()=>{setComplaintTab(tab);setAreaFilter('all');}}>{tab==='new'?'New':tab==='active'?'Active':'Closed'} <span>{groups[tab].length}</span></button>)}</nav>}
-      {!activeComplaint && complaintTab==='new' && routingReview && <div className="complaint-review-slot">{routingReview}</div>}
+      {!activeComplaint&&<nav className="officer-profile-tabs" aria-label="Complaint groups">{(['new','active','closed'] as const).map(tab=><button type="button" key={tab} aria-pressed={complaintTab===tab} onClick={()=>{setComplaintTab(tab);setAreaFilter('all');}}>{tab==='new'?'New':tab==='active'?'Active':'Closed'} <span>{groups[tab].length}</span></button>)}{routingReview&&<button type="button" aria-pressed={complaintTab==='review'} onClick={()=>setComplaintTab('review')}>Routing review <span>{routingReviewCount??'—'}</span></button>}</nav>}
+      {!activeComplaint && routingReview && <div className="complaint-review-slot" hidden={complaintTab!=='review'}>{routingReview}</div>}
       {/* Main Content Area: Dedicated Assign View vs Reading Detail View vs Parallax List */}
       {activeComplaint ? (
         isAssignOpen ? (
@@ -866,7 +870,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
             </div>}
           </div>
         )
-      ) : (
+      ) : complaintTab==='review' ? null : (
         /* Full-Width Scroll-Linked Parallax Complaint List */
         <ParallaxComplaintList
           items={parallaxItems}

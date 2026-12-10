@@ -58,6 +58,7 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
   useDepartmentAtmosphereEffect(departmentCode);
 
   const [activeTab, setActiveTab] = useState(initialTab === 'routing-review' ? 'complaints' : initialTab);
+  const [reviewCount,setReviewCount]=useState<number>();
   const [complaints, setComplaints] = useState<HeadIndependentComplaintRow[]>([]);
   const [officers, setOfficers] = useState<DepartmentOfficer[]>([]);
   const [orders, setOrders] = useState<DepartmentWorkOrder[]>([]);
@@ -72,6 +73,7 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
   const [dismissedDerivedIds, setDismissedDerivedIds] = useState<Set<string>>(new Set());
 
   useEffect(()=>{setComplaints([]);setOfficers([]);setOrders([]);setProofs({});setDepartmentNotifs([]);setDataUnavailable(false);setIsLoading(true);},[departmentId]);
+  useEffect(()=>{setReviewCount(undefined);if(isLocalFieldDemo()||!supabase)return;let active=true,running=false;const client=supabase;const load=async()=>{if(!active||running||document.visibilityState==='hidden')return;running=true;try{const {data,error}=await client.rpc('v52_hod_review_count',{p_department:departmentId});if(active&&!error&&typeof data==='number')setReviewCount(data);}catch{/* Keep last confirmed count */}finally{running=false;}};void load();const timer=setInterval(()=>void load(),3000);const focus=()=>void load();window.addEventListener('focus',focus);window.addEventListener('online',focus);document.addEventListener('visibilitychange',focus);return()=>{active=false;clearInterval(timer);window.removeEventListener('focus',focus);window.removeEventListener('online',focus);document.removeEventListener('visibilitychange',focus);};},[departmentId,reloadKey,session?.userId]);
   // Load operational data
   useEffect(() => {
     let active = true;
@@ -82,7 +84,7 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
       if (timer !== undefined) clearTimeout(timer);
       running = true;
       void Promise.all([
-      fieldOperations.orders(departmentId),
+      fieldOperations.orders(departmentId).then(rows=>{if(active)setOrders(rows);return rows;}),
       fieldOperations.orderLinksMap(departmentId),
       fieldOperations.officersDirectory(departmentId),
       fieldOperations.fetchNotifications(departmentId),
@@ -99,14 +101,14 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
         });
         if (!active) return;
 
-        setOrders(orderRows);
         setOfficers(officerRows);
         setComplaints(items);
         setDepartmentNotifs(notifRows);
+        setDataUnavailable(false);setIsLoading(false);
 
         // Read authorized evidence; never substitute a stock photograph for real proof.
         const proofsMap: Record<string, DepartmentProof> = {};
-        await Promise.all(orderRows.filter(order => order.status === 'pending_review' || order.status === 'verified').map(async order => {
+        await Promise.all(orderRows.filter(order => order.status === 'pending_review').map(async order => {
           try {
             const proof = await fieldOperations.proofForReview(order.id);
             if (proof) proofsMap[order.id] = proof;
@@ -122,7 +124,7 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
         if (active) {setDataUnavailable(true);setIsLoading(false);}
       }).finally(() => {
         running = false;
-        if (active && !isLocalFieldDemo()) timer = setTimeout(refresh, 4000);
+        if (active && !isLocalFieldDemo()) timer = setTimeout(refresh, 3000);
       });
     };
     const onVisible = () => { if (document.visibilityState === 'visible') refresh(); };
@@ -139,7 +141,7 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
       window.removeEventListener('online', onVisible);
       document.removeEventListener('visibilitychange', onVisible);
     };
-  }, [departmentId, reloadKey]);
+  }, [departmentId, reloadKey,session?.userId]);
 
   // Derived counts for morphing tabs badges
   const unassignedCount = complaints.filter(
@@ -162,7 +164,7 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
   const hodTabs: NavTabOption[] = [
     { id: 'home', label: 'Home' },
     { id: 'dashboard', label: 'Dashboard' },
-    { id: 'complaints', label: 'Complaints', badge: unassignedCount },
+    { id: 'complaints', label: 'Complaints', badge: unassignedCount+(reviewCount||0) },
     { id: 'verification', label: 'Verification', badge: verificationPendingCount },
     { id: 'service-reports', label: 'Requests', badge:extensionRequests.length },
     { id: 'officers', label: 'Officers' },
@@ -491,7 +493,9 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
           onAssignComplaint={handleAssignComplaint}
           onTransferComplaint={handleTransferComplaint}
           onFindCandidates={(_lat, _lng, _types, complaintId) => complaintId ? fieldOperations.findCandidateOrders(departmentId, complaintId) : Promise.resolve([])}
-          routingReview={!isLocalFieldDemo() ? <HodRoutingReview key={departmentId} departmentId={departmentId} onRouted={() => setReloadKey(k => k + 1)} /> : undefined}
+          initialReview={initialTab==='routing-review'}
+          routingReviewCount={reviewCount}
+          routingReview={!isLocalFieldDemo() ? <HodRoutingReview key={departmentId} departmentId={departmentId} onCount={setReviewCount} onRouted={() => setReloadKey(k => k + 1)} /> : undefined}
           isLoading={isLoading}
         />
         </>

@@ -1,6 +1,6 @@
 import { LinkGuestComplaint } from '../../components/citizen/LinkGuestComplaint';
 import { CitizenNotice, retryClass } from '../../components/citizen/CitizenNotice';
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '../../components/common/Button';
 import { useLanguage } from '../../context/LanguageContext';
@@ -46,13 +46,17 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({ isDevHarness
   const [sortOrder, setSortOrder] = useState<'newest' | 'oldest'>('newest');
 
 
+  const refreshRunning=useRef(false);
   const loadComplaints = useCallback(async (silent = false) => {
+    if(refreshRunning.current)return;
+    refreshRunning.current=true;
     if (!silent) setIsLoading(true);
     if (isDevHarness) {
       // A demo must never read live Supabase data or browser-stored complaints,
       // even if the developer happens to be signed in to a real project.
       setComplaints(demoComplaints?.filter((record) => record.isDemonstration === true) ?? []);
       if (!silent) setIsLoading(false);
+      refreshRunning.current=false;
       return;
     }
     try {
@@ -68,6 +72,7 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({ isDevHarness
     } catch {
       setLoadError(true);
     } finally {
+      refreshRunning.current=false;
       if (!silent) {
         setIsLoading(false);
       }
@@ -98,14 +103,14 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({ isDevHarness
     }
 
     const handleFocus = () => loadComplaints(true);
-    window.addEventListener('focus', handleFocus);
-    const intervalId = setInterval(() => {if(document.visibilityState!=='hidden')void loadComplaints(true);}, 5000);
+    window.addEventListener('focus', handleFocus);window.addEventListener('online',handleFocus);document.addEventListener('visibilitychange',handleFocus);
+    const intervalId = setInterval(() => {if(document.visibilityState!=='hidden')void loadComplaints(true);}, 3000);
 
     return () => {
       if (channel && supabase) {
         supabase.removeChannel(channel);
       }
-      window.removeEventListener('focus', handleFocus);
+      window.removeEventListener('focus', handleFocus);window.removeEventListener('online',handleFocus);document.removeEventListener('visibilitychange',handleFocus);
       clearInterval(intervalId);
     };
   }, [loadComplaints, isDevHarness]);

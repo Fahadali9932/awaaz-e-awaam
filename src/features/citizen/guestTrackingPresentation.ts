@@ -49,8 +49,8 @@ export function getTrackingCopy(stage: TrackingStage, urdu: boolean): { title: s
       ur: ['شکایت موصول ہو گئی', 'آپ کی شکایت درج ہو گئی ہے۔ ابھی متعلقہ محکمے کی تصدیق نہیں ہوئی۔', 'اگلی تصدیق شدہ پیش رفت یہاں ظاہر ہوگی۔'],
     },
     review: {
-      en: ['Complaint received', 'Your complaint has been registered for delivery to the responsible department.', 'Department confirmation will appear here when available.'],
-      ur: ['شکایت موصول ہو گئی', 'آپ کی شکایت متعلقہ محکمے کو ارسال کرنے کے لیے درج ہو گئی ہے۔', 'محکمے کی تصدیق دستیاب ہونے پر یہاں ظاہر ہوگی۔'],
+      en: ['Under routing review', 'Your complaint is received. The responsible department has not yet been confirmed.', 'The tracking page will update automatically after routing.'],
+      ur: ['متعلقہ محکمے کا تعین جاری ہے', 'آپ کی شکایت موصول ہو گئی ہے۔ متعلقہ محکمے کی تصدیق ابھی باقی ہے۔', 'محکمے کے تعین کے بعد یہ صفحہ خود بخود اپ ڈیٹ ہوگا۔'],
     },
     assigned: {
       en: ['Sent to department', 'Your complaint has been routed to the responsible department. Work has not yet been confirmed as started.', 'The next update will show whether work has begun.'],
