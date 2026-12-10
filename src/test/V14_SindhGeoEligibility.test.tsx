@@ -125,8 +125,8 @@ describe('V14 Sindh Geographical Eligibility & Service Coverage', () => {
     expect(karachiKmc.eligible).toBe(true);
   });
 
-  // 6. Frontend UI rejection keeps citizen text & supports English + Urdu RTL
-  it('shows Outside our service region in English without clearing entered draft text', async () => {
+  // 6. Expanded intake accepts external GPS and retains private address in English and Urdu.
+  it('accepts external GPS and requires actual external district and locality', async () => {
     render(
       <BrowserRouter>
         <LanguageProvider>
@@ -155,7 +155,7 @@ describe('V14 Sindh Geographical Eligibility & Service Coverage', () => {
     fireEvent.change(screen.getByLabelText(/street, block or nearby landmark/i), { target: { value: 'Street 9' } });
     fireEvent.change(screen.getByLabelText(/home address/i), { target: { value: 'House 20' } });
 
-    // Live location with Lahore coordinates -> blocked with Outside our service area
+    // Live Lahore GPS is accepted; prior Karachi site details must be reconfirmed.
     Object.defineProperty(navigator, 'geolocation', {
       writable: true,
       configurable: true,
@@ -177,14 +177,24 @@ describe('V14 Sindh Geographical Eligibility & Service Coverage', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /^(Confirm and add location|مقام کی تصدیق کریں)$/i }));
 
-    expect(await screen.findByTestId('outside-sindh-alert')).toHaveTextContent(/outside our service area/i);
+    expect(await screen.findByTestId('location-attached-badge')).toBeInTheDocument();
+    expect(screen.queryByTestId('outside-sindh-alert')).not.toBeInTheDocument();
+    const continueBtn = screen.getByRole('button', { name: /continue/i });
+    expect(continueBtn).toBeDisabled();
     openIncidentDialog();
-    expect(screen.getByRole('combobox', { name: /area \/ locality/i })).toHaveValue('Clifton');
-    expect(screen.getByLabelText(/street, block or nearby landmark/i)).toHaveValue('Street 9');
+    const area = screen.getByLabelText(/area \/ locality/i);
+    const district = screen.getByLabelText(/^district$/i);
+    expect(area).toHaveValue('');
+    expect(district).toHaveValue('');
+    fireEvent.change(area, { target: { value: 'Gulberg' } });
+    fireEvent.change(district, { target: { value: 'Lahore' } });
+    fireEvent.change(screen.getByLabelText(/street, block or nearby landmark/i), { target: { value: 'Street 9' } });
     expect(screen.getByLabelText(/home address/i)).toHaveValue('House 20');
+    fireEvent.click(screen.getByRole('button', { name: /^(Confirm and add location|مقام کی تصدیق کریں)$/i }));
+    expect(continueBtn).not.toBeDisabled();
   });
 
-  it('shows localized Urdu Outside our service region message when Urdu RTL is active', async () => {
+  it('accepts valid external GPS in Urdu and keeps location details mandatory', async () => {
     render(
       <BrowserRouter>
         <LanguageProvider>
@@ -234,7 +244,9 @@ describe('V14 Sindh Geographical Eligibility & Service Coverage', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /^(Confirm and add location|مقام کی تصدیق کریں)$/i }));
 
-    expect(await screen.findByTestId('outside-sindh-alert')).toHaveTextContent(/ہماری سروس کے دائرہ کار سے باہر ہے/i);
+    expect(await screen.findByTestId('location-attached-badge')).toHaveTextContent(/مقام منسلک ہو گیا/);
+    expect(screen.queryByTestId('outside-sindh-alert')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /آگے بڑھیں/i })).toBeDisabled();
   });
 });
 
