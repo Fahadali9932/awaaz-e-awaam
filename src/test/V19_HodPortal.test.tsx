@@ -307,6 +307,16 @@ describe('V19 Department Head Portal & Operational Primitives', () => {
   });
 
   describe('4. HOD Officers Management (HodOfficersView)', () => {
+    it('shows an accurate five-star rating on the directory and selected profile', () => {
+      const officers = MOCK_OFFICERS.map(o => o.user_id === 'off-02' ? {...o, verified_cases:0} : o);
+      render(<HodOfficersView departmentCode="KMC" officers={officers} orders={MOCK_ORDERS} onProvisionOfficer={vi.fn()} onToggleSuspension={vi.fn()} onIssueWarning={vi.fn()}/>);
+      expect(screen.getByLabelText('Rating 5.0 out of 5')).toBeInTheDocument();
+      expect(screen.getByLabelText('Not rated yet')).toBeInTheDocument();
+      fireEvent.click(screen.getByText('Tariq Mehmood'));
+      expect(screen.getByLabelText('Rating 5.0 out of 5')).toBeInTheDocument();
+      expect(screen.queryByText('Online · Operational')).not.toBeInTheDocument();
+    });
+
     it('opens an assigned complaint from the officer profile and returns without losing the selected officer', async () => {
       const complaints = MOCK_COMPLAINTS.map(c => c.id === 'c-3' ? {...c, workOrderId: 'ord-101'} : c);
       render(<HodOfficersView departmentCode="KMC" officers={MOCK_OFFICERS} orders={MOCK_ORDERS} complaints={complaints} onProvisionOfficer={vi.fn()} onToggleSuspension={vi.fn()} onIssueWarning={vi.fn()}/>);
@@ -366,7 +376,8 @@ describe('V19 Department Head Portal & Operational Primitives', () => {
       // Select active officer to view details
       fireEvent.click(screen.getByText('Tariq Mehmood'));
 
-      // Issue warning
+      // Management actions live in their own section.
+      fireEvent.click(screen.getByRole('button', { name: /Management/i }));
       fireEvent.click(screen.getByRole('button', { name: /Issue Formal Warning/i }));
       const warnInput = screen.getByPlaceholderText(/Specify the operational reason/i);
       fireEvent.change(warnInput, { target: { value: 'Delayed response to urgent hazard dispatch.' } });
