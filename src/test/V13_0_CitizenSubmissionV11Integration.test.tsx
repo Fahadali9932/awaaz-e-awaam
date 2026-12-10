@@ -312,8 +312,6 @@ describe('PHASE V13.0 — REAL CITIZEN SUBMISSION & V11 INTEGRATION', () => {
 
       // Step 3: Location & Residential Address
       openIncidentDialog();
-      fireEvent.change(container.querySelector('#locality')!, { target: { value: 'Gulshan-e-Iqbal' } });
-      fireEvent.change(container.querySelector('#publicLocation')!, { target: { value: 'Near Disco Bakery' } });
       fireEvent.change(container.querySelector('#applicantAddress')!, { target: { value: 'House 123, Street 4' } });
       await attachLiveLocation(24.9056, 67.0822);
 
@@ -375,8 +373,6 @@ describe('PHASE V13.0 — REAL CITIZEN SUBMISSION & V11 INTEGRATION', () => {
 
       // Step 3
       openIncidentDialog();
-      fireEvent.change(container.querySelector('#locality')!, { target: { value: 'Gulshan-e-Iqbal' } });
-      fireEvent.change(container.querySelector('#publicLocation')!, { target: { value: 'Near Disco Bakery' } });
       fireEvent.change(container.querySelector('#applicantAddress')!, { target: { value: 'House 123, Street 4' } });
       await attachLiveLocation(24.9056, 67.0822);
       fireEvent.click(screen.getByRole('button', { name: /Continue|آگے بڑھیں/i }));
@@ -450,8 +446,6 @@ describe('PHASE V13.0 — REAL CITIZEN SUBMISSION & V11 INTEGRATION', () => {
 
       // Step 3
       openIncidentDialog();
-      fireEvent.change(container.querySelector('#locality')!, { target: { value: 'Gulshan-e-Iqbal' } });
-      fireEvent.change(container.querySelector('#publicLocation')!, { target: { value: 'Near Disco Bakery' } });
       fireEvent.change(container.querySelector('#applicantAddress')!, { target: { value: 'House 123, Street 4' } });
       await attachLiveLocation(24.9056, 67.0822);
       fireEvent.click(screen.getByRole('button', { name: /Continue|آگے بڑھیں/i }));
@@ -525,8 +519,6 @@ describe('PHASE V13.0 — REAL CITIZEN SUBMISSION & V11 INTEGRATION', () => {
 
       // Step 3
       openIncidentDialog();
-      fireEvent.change(container.querySelector('#locality')!, { target: { value: 'Gulshan Block 7' } });
-      fireEvent.change(container.querySelector('#publicLocation')!, { target: { value: 'Street 4 Main Market' } });
       fireEvent.change(container.querySelector('#applicantAddress')!, { target: { value: 'House 12, Block 7' } });
       await attachLiveLocation(24.9056, 67.0822);
       fireEvent.click(screen.getByRole('button', { name: /Continue|آگے بڑھیں/i }));
