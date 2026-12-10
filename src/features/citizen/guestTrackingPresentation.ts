@@ -110,6 +110,11 @@ export function getLifecycleCopy(record: GuestTrackingRecord, ur: boolean) {
   if (stage === 'review') return base;
   if (['resolved','partial','rejected','closed'].includes(stage)) return base;
   const work = record.public_work || [];
+  const issues = (record.public_issues || []).filter(i=>i.status!=='rejected');
+  const allVerified = work.length>0 && work.every(w=>w.status==='verified') &&
+    issues.length>0 && issues.every(i=>['completed','resolved'].includes(i.status) && work.some(w=>w.department===i.department_id&&w.status==='verified'));
+  if (allVerified) return {title:ur?'کام مکمل اور تصدیق شدہ':'Repair completed',explanation:ur?'محکمے نے کام کی تصدیق کر دی ہے۔':'The department has approved the completed work.',next:ur?'حتمی بندش شہری جائزے کے بعد ہوگی۔':'Review the evidence below. Formal closure follows the citizen review process.'};
+  if (work.some(w=>w.status==='verified')) return {title:ur?'جزوی طور پر کام مکمل':'Partially resolved',explanation:ur?'کچھ کام کی تصدیق ہو چکی ہے۔':'Some departmental work is verified; remaining work is not complete.',next:ur?'باقی کام جاری ہے۔':'Remaining work will appear here.'};
   if (work.length && work.every(w=>w.status==='pending_review')) return {title:getPublicWorkLabel('pending_review',ur),explanation:ur?'کام کی تکمیل کی رپورٹ موصول ہوئی ہے۔':'Work submitted for review.',next:ur?'محکمہ تصدیق کرے گا۔':'Department review.'};
   if (work.some(w=>w.status==='returned')) return {title:getPublicWorkLabel('returned',ur),explanation:ur?'مزید کارروائی درکار ہے۔':'The department has requested further action.',next:ur?'اگلی تصدیق شدہ پیش رفت یہاں ظاہر ہوگی۔':'Further progress will appear here once recorded.'};
   if (work.some(w=>w.status==='in_progress')) return {title:getPublicWorkLabel('in_progress',ur),explanation:base.explanation,next:base.next};

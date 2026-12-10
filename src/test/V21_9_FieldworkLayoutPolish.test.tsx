@@ -164,6 +164,25 @@ describe('V21.9 Officer Fieldwork Layout & Alignment Refinement', () => {
       expect(openBtn).toHaveClass('v20-field-btn', 'primary');
     });
 
+    it('keeps submitted and completed work out of active tasks and prioritizes returned work', () => {
+      const orders = [mockOrder,
+        {...mockOrder,id:'review',status:'pending_review' as const},
+        {...mockOrder,id:'done',status:'verified' as const},
+        {...mockOrder,id:'returned',status:'returned' as const}];
+      render(<OfficerWorkList orders={orders} complaints={[mockComplaint]} onSelectOrder={vi.fn()}/>);
+      expect(screen.getByText('Active (2)')).toBeInTheDocument();
+      expect(screen.queryByTestId('officer-work-card-review')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('officer-work-card-done')).not.toBeInTheDocument();
+      const first = screen.getByTestId('officer-work-card-returned');
+      expect(first.compareDocumentPosition(screen.getByTestId('officer-work-card-order-kmc-101')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      fireEvent.click(screen.getByRole('button',{name:'Awaiting verification (1)'}));
+      expect(screen.getByTestId('officer-work-card-review')).toBeInTheDocument();
+      expect(screen.queryByTestId('officer-work-card-returned')).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button',{name:'Completed (1)'}));
+      expect(screen.getByTestId('officer-work-card-done')).toBeInTheDocument();
+      expect(screen.queryByTestId('officer-work-card-review')).not.toBeInTheDocument();
+    });
+
     it('filter tabs accurately filter and display task counts', () => {
       const orders = [
         mockOrder,
@@ -183,7 +202,7 @@ describe('V21.9 Officer Fieldwork Layout & Alignment Refinement', () => {
         />
       );
 
-      expect(screen.getByText('All tasks (2)')).toBeInTheDocument();
+      expect(screen.getByText('Active (2)')).toBeInTheDocument();
       expect(screen.getByText('In Progress (1)')).toBeInTheDocument();
       expect(screen.getByText('Awaiting Start (1)')).toBeInTheDocument();
 

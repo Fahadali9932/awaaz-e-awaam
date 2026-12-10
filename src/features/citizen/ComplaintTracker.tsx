@@ -9,6 +9,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { complaintService } from '../../services';
 import { fetchGuestNarrative } from './guestNarrative';
 import { CitizenProgress } from '../../components/citizen/CitizenProgress';
+import { GuestResolutionProof } from './GuestResolutionProof';
 import {
 
   getPublicWorkLabel,
@@ -139,10 +140,11 @@ export const ComplaintTracker: React.FC = () => {
   };
   useEffect(() => {
     if (!record?.found) return;
-    const timer=setInterval(()=>{if(document.visibilityState!=='hidden')void refreshRecord();},15000);
+    const timer=setInterval(()=>{if(document.visibilityState!=='hidden')void refreshRecord();},5000);
     const focus=()=>void refreshRecord();
-    window.addEventListener('focus',focus);
-    return ()=>{clearInterval(timer);window.removeEventListener('focus',focus);};
+    window.addEventListener('focus',focus);window.addEventListener('online',focus);
+    const visible=()=>{if(document.visibilityState==='visible')focus();};document.addEventListener('visibilitychange',visible);
+    return ()=>{clearInterval(timer);window.removeEventListener('focus',focus);window.removeEventListener('online',focus);document.removeEventListener('visibilitychange',visible);};
     // eslint-disable-next-line react-hooks/exhaustive-deps
   },[record?.found,trackingNumber]);
 
@@ -203,12 +205,12 @@ export const ComplaintTracker: React.FC = () => {
           </form>
         ) : (
           <section aria-live="polite" className="animate-in fade-in duration-300">
-            <CitizenProgress record={record} ur={ur} refresh={refreshing} onRefresh={()=>void refreshRecord()} stale={stale}/>
+            <CitizenProgress record={record} ur={ur} refresh={refreshing} onRefresh={()=>void refreshRecord()} stale={stale} evidence={record.public_work?.some(w=>w.status==='verified')&&<GuestResolutionProof key={receiptRef.current} receipt={receiptRef.current} ur={ur} version={record.updated_at||''}/>}/>
             <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
               {record.submitted_at && <div className="rounded-xl border border-[#EAE4DF] p-4"><p className="text-xs font-bold text-[#605751]">{ur ? 'جمع کرانے کی تاریخ' : 'Submitted'}</p><p className="mt-1 text-base font-extrabold text-[#211C1C]">{formatDate(record.submitted_at)}</p></div>}
               {record.updated_at && <div className="rounded-xl border border-[#EAE4DF] p-4"><p className="text-xs font-bold text-[#605751]">{ur ? 'آخری اپ ڈیٹ' : 'Last updated'}</p><p className="mt-1 text-base font-extrabold text-[#211C1C]">{formatDate(record.updated_at)}</p></div>}
             </div>
-            {record.public_work?.map((work,index) => {
+            {record.public_work?.filter(work=>['assigned','in_progress','returned'].includes(work.status)).map((work,index) => {
               const remaining = Date.parse(work.deadline)-now;
               const active = ['assigned','in_progress','returned'].includes(work.status);
               const department = record.public_issues?.find(issue=>issue.department_id===work.department)?.department_name || work.department.toUpperCase();
