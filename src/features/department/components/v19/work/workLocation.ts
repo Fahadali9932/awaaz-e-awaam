@@ -1,4 +1,4 @@
-import {WORK_LOCATION_RADIUS_M,WORK_LOCATION_MAX_ACCURACY_M,WORK_LOCATION_TIMEOUT_MS,WORK_LOCATION_SETTLE_MS} from '../../../services/workLocationPolicy';
+import {WORK_LOCATION_MAX_ACCURACY_M,WORK_LOCATION_TIMEOUT_MS,WORK_LOCATION_SETTLE_MS} from '../../../services/workLocationPolicy';
 export type FreshLocation = {latitude:number;longitude:number;accuracy:number;timestamp:number};
 export function readBestLocation(onResult:(p:FreshLocation)=>void,onError:(message:string)=>void):()=>void{
  const geo=navigator.geolocation;
@@ -21,11 +21,6 @@ export function readBestLocation(onResult:(p:FreshLocation)=>void,onError:(messa
  try{if(typeof geo.watchPosition==='function'){watch=geo.watchPosition(sample,failure,options);if(done&&watch!==undefined)geo.clearWatch?.(watch);}else geo.getCurrentPosition(p=>{sample(p);finish();},failure,options);}catch{stop();onError('Could not get your location. Try again.');}
  return stop;
 }
-export function locationLabel(status:string,distance?:number):string{
- const measured=typeof distance==='number'&&Number.isFinite(distance)?' · '+distance.toFixed(1)+' m from site':'';
- if(status==='verified')return 'Location verified'+measured;
- if(status==='inconclusive_accuracy')return 'Location recorded · limited accuracy'+measured;
- if(status==='outside_radius')return 'Outside '+WORK_LOCATION_RADIUS_M+' m radius'+measured;
- if(status==='no_baseline')return 'Complaint location unavailable';
- return 'Location not verified';
+export function locationLabel(verified:boolean):string{
+ return verified?'Verified':'Not verified';
 }
