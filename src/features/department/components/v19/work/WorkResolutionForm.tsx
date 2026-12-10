@@ -42,7 +42,7 @@ export function WorkResolutionForm({order,complaint,onBack,onSubmit,onOpenLightb
    {gps.status==='idle'&&<p><MapPin size={15}/> Verify your current location.</p>}
    {gps.status==='acquiring'&&<p>Getting your location…</p>}
    {gps.status==='error'&&<p>{gps.message}</p>}
-   {gps.status==='acquired'&&<><strong className={gps.record.verified&&fresh?'work-location-ok':'work-location-warn'}>{fresh?locationLabel(gps.record.status,gps.record.distanceMeters):'Location expired. Verify again.'}</strong><p>Accuracy: ±{gps.position.accuracy.toFixed(1)} m</p>{fresh&&!gps.record.verified&&<p>{gps.record.status==='inconclusive_accuracy'?'Your reported position is recorded. Submit for HOD review or retry on a GPS-enabled phone.':'The HOD will review your location.'}</p>}</>}
+   {gps.status==='acquired'&&<><strong className={gps.record.verified&&fresh?'work-location-ok':'work-location-warn'}>{fresh?locationLabel(gps.record.status,gps.record.distanceMeters):'Location expired. Verify again.'}</strong><p>Accuracy: ±{gps.position.accuracy.toFixed(1)} m</p>{fresh&&!gps.record.verified&&<p>{gps.record.status==='inconclusive_accuracy'?'You can submit now. The HOD will check your location. Retry only if you want a more accurate reading.':'The HOD will review your location.'}</p>}</>}
    </div></section>
    {error&&<p role="alert" className="work-location-warn">{error}</p>}
    <footer className="work-form-actions"><button type="button" disabled={busy} onClick={onBack} className="v20-field-btn secondary">Cancel</button><button type="submit" disabled={!photo||!fresh||busy} data-testid="submit-for-verification-btn" className="v20-field-btn success"><Send size={16}/>{busy?'Submitting…':'Submit for verification'}</button></footer>

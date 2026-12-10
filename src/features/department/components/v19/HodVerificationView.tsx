@@ -1,3 +1,4 @@
+import {WORK_LOCATION_RADIUS_M,WORK_LOCATION_MAX_ACCURACY_M} from '../../services/workLocationPolicy';
 import React, { useState } from 'react';
 import { type DepartmentWorkOrder, type DepartmentProof } from '../../services/fieldOperations';
 import { ImageLightbox } from './ImageLightbox';
@@ -261,7 +262,7 @@ export const HodVerificationView: React.FC<HodVerificationViewProps> = ({
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', marginTop: '4px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: 600, color: '#F59E0B' }}>
                     <AlertTriangle size={18} />
-                    <span>{typeof activeProof?.accuracy_m==='number'&&activeProof.accuracy_m>50?'GPS accuracy too low':typeof activeProof?.original_distance_m==='number'&&activeProof.original_distance_m>50?'Outside 50 metres':'Location needs review'}{typeof activeProof?.original_distance_m==='number'?` · ${activeProof.original_distance_m.toFixed(1)}m from site`:''}{typeof activeProof?.accuracy_m==='number'?` · ±${activeProof.accuracy_m}m accuracy`:''}</span>
+                    <span>{typeof activeProof?.accuracy_m==='number'&&activeProof.accuracy_m>WORK_LOCATION_MAX_ACCURACY_M?'GPS accuracy too low':typeof activeProof?.original_distance_m==='number'&&activeProof.original_distance_m>WORK_LOCATION_RADIUS_M?`Outside ${WORK_LOCATION_RADIUS_M} metres`:'Location needs review'}{typeof activeProof?.original_distance_m==='number'?` · ${activeProof.original_distance_m.toFixed(1)}m from site`:''}{typeof activeProof?.accuracy_m==='number'?` · ±${activeProof.accuracy_m}m accuracy`:''}</span>
                   </div>
                 </div>
               ) : (
