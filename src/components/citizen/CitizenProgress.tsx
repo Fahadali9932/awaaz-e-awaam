@@ -1,4 +1,3 @@
-import React from 'react';
 import { CheckCircle2, Clock3, RefreshCw } from 'lucide-react';
 import { getLifecycleCopy, type GuestTrackingRecord } from '../../features/citizen/guestTrackingPresentation';
 
