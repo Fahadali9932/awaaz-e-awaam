@@ -163,11 +163,9 @@ describe('AWAAZ-E-AWAM — Citizen Portal Camera & Location Refinement', () => {
       await captureCameraPhoto();
       fireEvent.click(screen.getByRole('button', { name: /continue/i }));
 
-      // Step 3: Fill known Karachi locality and home address (without touching GPS)
+      // Step 3: Fill private home address (without touching GPS)
       await screen.findByRole('heading', { level: 2, name: /tell us where/i });
       openIncidentDialog();
-      fireEvent.change(screen.getByLabelText(/area \/ locality/i), { target: { value: 'Gulshan-e-Iqbal' } });
-      fireEvent.change(screen.getByLabelText(/street, block or nearby landmark/i), { target: { value: 'Block 13-A' } });
       fireEvent.change(screen.getByLabelText(/home address/i), { target: { value: 'House 55, Street 2' } });
 
       // Step 3 Continue button MUST BE DISABLED
