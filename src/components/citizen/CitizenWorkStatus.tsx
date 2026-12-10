@@ -3,7 +3,8 @@ import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import { useLanguage } from '../../context/LanguageContext';
 import { getPublicWorkLabel } from '../../features/citizen/guestTrackingPresentation';
 
-type Work = { orderId: string; department: string; assignedAt: string; deadline: string; status: string; serverNow: string; canReport: boolean; reported: boolean };
+type DeadlineChange={previous:string;revised:string;at:string};
+type Work = { originalDeadline?:string; deadlineHistory?:DeadlineChange[]; orderId: string; department: string; assignedAt: string; deadline: string; status: string; serverNow: string; canReport: boolean; reported: boolean };
 export function CitizenWorkStatus({ complaintId }: { complaintId: string }) {
   const { language } = useLanguage();
   const ur = language === 'ur';
@@ -62,7 +63,8 @@ export function CitizenWorkStatus({ complaintId }: { complaintId: string }) {
       return <article key={row.orderId} className="rounded-xl border border-[#E5E3E0] p-4 space-y-2">
         <strong>{row.department.toUpperCase()}</strong>
         <p className="text-sm">{getPublicWorkLabel(row.status,ur)}</p>
-        <p className="text-sm">{ur?'آخری تاریخ':'Deadline'}: {date(row.deadline)}</p>
+        <p className="text-sm">{ur?'موجودہ آخری تاریخ':'Current deadline'}: {date(row.deadline)}</p>
+        {!!row.deadlineHistory?.length&&<details className="text-sm"><summary className="cursor-pointer font-semibold">{ur?'آخری تاریخ کی تاریخ':'Deadline history'} ({row.deadlineHistory.length})</summary>{row.originalDeadline&&<p>{ur?'اصل آخری تاریخ':'Original deadline'}: {date(row.originalDeadline)}</p>}{row.deadlineHistory.map((h,i)=><p key={i}>{date(h.at)} · {date(h.previous)} → {date(h.revised)}</p>)}</details>}
         {active&&Number.isFinite(delta)&&<p className="font-bold text-sm">{delta<0?(ur?'تاخیر':'Overdue'):(ur?'باقی وقت':'Time remaining')}: {hours}h {minutes}m</p>}
         {active&&!row.reported&&<p className="text-xs">{ur?'آخری تاریخ کے 48 گھنٹے بعد غیر حل شدہ شکایت کی رپورٹ کریں۔':'If the issue remains unresolved 48 hours after the current deadline, you can report the officer to the department head.'}</p>}
         {active&&!row.reported&&!row.canReport&&Number.isFinite(eligibleAt)&&<p className="text-xs text-[#625D58]">{ur?'رپورٹ کرنے کا وقت':'Report available from'}: {date(new Date(eligibleAt).toISOString())}</p>}

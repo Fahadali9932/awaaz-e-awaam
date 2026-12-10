@@ -15,7 +15,7 @@ export const ComplaintStatusBadge: React.FC<ComplaintStatusBadgeProps> = ({
   size = 'md',
   className = '',
 }) => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   switch (status) {
     case 'submitted':
@@ -73,6 +73,8 @@ export const ComplaintStatusBadge: React.FC<ComplaintStatusBadgeProps> = ({
           {t('statusInProgress')}
         </Badge>
       );
+    case 'partly_resolved':
+      return <Badge variant="blue" size={size} className={className}>{language==='ur'?'جزوی حل':'Partially resolved'}</Badge>;
     case 'resolved':
       return (
         <Badge

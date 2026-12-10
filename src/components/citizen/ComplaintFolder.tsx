@@ -29,6 +29,10 @@ export const ComplaintFolder: React.FC<ComplaintFolderProps> = ({
             <span>{ur ? 'حل شدہ' : 'Resolved'}</span>
           </span>
         );
+      case 'partly_resolved':
+        return <span className="inline-flex rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-bold text-blue-800">{ur?'جزوی حل':'Partially resolved'}</span>;
+      case 'submitted':
+        return <span className="inline-flex rounded-full border px-3 py-1 text-xs font-bold">{ur?'شکایت موصول':'Complaint received'}</span>;
       case 'in_progress':
         return (
           <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-800 border border-blue-200">

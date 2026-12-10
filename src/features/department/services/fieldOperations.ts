@@ -600,7 +600,7 @@ class FieldOperationsService {
       .from('department_work_order_reports')
       .select('order_id, complaint_id, attached_at, complaints(id, reference_number, status, generated_heading, title, incident_public_location, incident_locality)')
       .eq('department_id', departmentId);
-    if (error || !Array.isArray(links)) return map;
+    if (error || !Array.isArray(links)) throw new Error('Work order links unavailable');
     for (const row of links as Array<Record<string, unknown>>) {
       const orderId = String(row.order_id);
       const comp = (row.complaints || {}) as Record<string, unknown>;

@@ -133,14 +133,19 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
             <span>{ur ? 'حل شدہ' : 'Resolved'}</span>
           </span>
         );
+      case 'partly_resolved':
+        return <span className="inline-flex rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-bold text-blue-800">{ur?'جزوی حل':'Partially resolved'}</span>;
+      case 'submitted':
+        return <span className="inline-flex rounded-full border px-3 py-1 text-xs font-bold">{ur?'شکایت موصول':'Complaint received'}</span>;
       case 'in_progress':
-      case 'accepted':
         return (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200">
             <span className="w-1.5 h-1.5 rounded-full bg-blue-600" />
             <span>{ur ? 'زیرِ کارروائی' : 'In Progress'}</span>
           </span>
         );
+      case 'accepted':
+        return <span className="inline-flex rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-bold text-blue-800">{ur?'محکمے نے قبول کیا':'Department accepted'}</span>;
       case 'assigned':
         return (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">

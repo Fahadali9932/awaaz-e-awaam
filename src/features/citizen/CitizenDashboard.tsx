@@ -41,7 +41,7 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({ isDevHarness
 
   // Search, Filter, Sort state
   const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'under_review' | 'in_progress' | 'resolved' | 'rejected'>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'under_review' | 'in_progress' | 'partly_resolved' | 'resolved' | 'rejected'>('all');
   const [sortOrder, setSortOrder] = useState<'newest' | 'oldest'>('newest');
 
 
@@ -112,6 +112,8 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({ isDevHarness
       ).length,
       inProgress: complaints.filter((c) => c.status === 'accepted' || c.status === 'in_progress').length,
       resolved: complaints.filter((c) => c.status === 'resolved').length,
+      partial: complaints.filter((c)=>c.status==='partly_resolved').length,
+      rejected: complaints.filter((c)=>c.status==='rejected').length,
     };
   }, [complaints]);
 
@@ -125,6 +127,7 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({ isDevHarness
         if (statusFilter === 'in_progress') {
           return c.status === 'accepted' || c.status === 'in_progress';
         }
+        if (statusFilter === 'partly_resolved') return c.status==='partly_resolved';
         if (statusFilter === 'resolved') {
           return c.status === 'resolved';
         }
@@ -283,10 +286,11 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({ isDevHarness
               />
             </div>
 
+            <p className="text-sm text-[#625D58]">{ur?'جزوی حل':'Partially resolved'}: {stats.partial} · {ur?'مسترد':'Rejected'}: {stats.rejected}</p>
             {/* Filter Pills & Sort Selector */}
             <div className="flex min-w-0 flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 w-full sm:w-auto">
               <div className="grid w-full min-w-0 grid-cols-2 gap-1 rounded-xl bg-white border border-[#D9D3CC] p-1 shadow-xs sm:inline-flex sm:w-auto">
-                {(['all', 'under_review', 'in_progress', 'resolved'] as const).map((status) => (
+                {(['all', 'under_review', 'in_progress', 'partly_resolved', 'resolved', 'rejected'] as const).map((status) => (
                   <button
                     key={status}
                     type="button"
@@ -303,7 +307,7 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({ isDevHarness
                       ? ur ? 'زیرِ جائزہ' : 'Under Review'
                       : status === 'in_progress'
                       ? ur ? 'زیرِ کارروائی' : 'In Progress'
-                      : ur ? 'حل شدہ' : 'Resolved'}
+                      : status === 'partly_resolved' ? (ur ? 'جزوی حل' : 'Partially resolved') : status === 'rejected' ? (ur ? 'مسترد' : 'Rejected') : ur ? 'حل شدہ' : 'Resolved'}
                   </button>
                 ))}
               </div>
