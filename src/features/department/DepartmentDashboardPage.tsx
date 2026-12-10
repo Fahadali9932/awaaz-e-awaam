@@ -821,7 +821,7 @@ export const DepartmentDashboardPage: React.FC = () => {
 
   const isHeadDesktopShell = staffPosition === 'head';
   const isV19Head = isHeadDesktopShell && searchParams.get('legacy') !== 'true' && (import.meta.env.MODE !== 'test' || searchParams.get('v19') === 'true');
-  const isV19Officer = staffPosition === 'officer' && searchParams.get('legacy') !== 'true' && (import.meta.env.MODE !== 'test' || searchParams.get('v19') === 'true');
+  const isV19Officer = staffPosition === 'officer' && (import.meta.env.MODE !== 'test' || (searchParams.get('legacy') !== 'true' && searchParams.get('v19') === 'true'));
 
   if (isV19Head) {
     return (

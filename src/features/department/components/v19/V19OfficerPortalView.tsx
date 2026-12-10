@@ -11,7 +11,7 @@ import { OfficerNotificationsView, type OfficerNotificationItem } from './Office
 import { OfficerProfileView } from './OfficerProfileView';
 import { OfficerMobileGate } from './OfficerMobileGate';
 import { useDepartmentAuth } from '../../../../context/DepartmentAuthContext';
-import { useDeviceSupport, DesktopRequiredScreen } from '../../device';
+import { useDeviceSupport, DesktopRequiredScreen, isPhoneBrowser } from '../../device';
 import { canonicalizeDepartmentKey } from '../../services/departmentThemes';
 import { useDepartmentAtmosphereEffect } from '../../hooks/useCivicTheme';
 import { Sun, Moon, LogOut } from 'lucide-react';
@@ -47,6 +47,7 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
   initialTab = 'home',
 }) => {
   const deviceSupport = useDeviceSupport();
+  const allowCompletion = isPhoneBrowser();
   const auth = useDepartmentAuth();
   const session = auth?.session;
   const sessionUserId = session?.userId;
@@ -216,6 +217,7 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
     evidenceFile: File,
     gps: { latitude: number; longitude: number; accuracy: number; distanceM?: number; verificationId?: string }
   ) => {
+    if (!isPhoneBrowser()) throw new Error('Use your phone to submit completed work.');
     const storagePath = `proofs/${departmentCode}/${orderId}_${Date.now()}.jpg`;
     const res = await fieldOperations.submitWorkCompletion(
       orderId,
@@ -274,7 +276,7 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
   useDepartmentAtmosphereEffect(departmentCode);
 
   // Mobile / Tablet Viewport Boundary Enforcement
-  if (!deviceSupport.isDesktop) {
+  if (!deviceSupport.isDesktop || allowCompletion) {
     const canonicalDept = canonicalizeDepartmentKey(departmentCode);
 
     if (activeTab === 'work') {
@@ -395,7 +397,7 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
               departmentCode={departmentCode}
               orders={orders.filter(o => !['verified','rejected'].includes(o.status))}
               complaints={complaints}
-              onSubmitCompletion={handleSubmitCompletion}
+              allowCompletion={allowCompletion} onSubmitCompletion={handleSubmitCompletion}
               onRequestMoreTime={handleRequestMoreTime}
               onStartWork={isLocalFieldDemo() ? handleStartWork : undefined}
               onFlagSubmitted={() => setReloadKey(k => k + 1)}
@@ -480,14 +482,14 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
             onStartWork={handleStartWork}
             isLoading={isLoading}
           />
-        ) : <OfficerWorkView departmentCode={departmentCode} orders={orders.filter(o => !['verified','rejected'].includes(o.status))} complaints={complaints} onSubmitCompletion={handleSubmitCompletion} onRequestMoreTime={handleRequestMoreTime} onFlagSubmitted={() => setReloadKey(k => k + 1)} isLoading={isLoading} />)}
+        ) : <OfficerWorkView departmentCode={departmentCode} orders={orders.filter(o => !['verified','rejected'].includes(o.status))} complaints={complaints} allowCompletion={allowCompletion} onSubmitCompletion={handleSubmitCompletion} onRequestMoreTime={handleRequestMoreTime} onFlagSubmitted={() => setReloadKey(k => k + 1)} isLoading={isLoading} />)}
 
         {activeTab === 'work' && (
           <OfficerWorkView
             departmentCode={departmentCode}
             orders={orders.filter(o => !['verified','rejected'].includes(o.status))}
             complaints={complaints}
-            onSubmitCompletion={handleSubmitCompletion}
+            allowCompletion={allowCompletion} onSubmitCompletion={handleSubmitCompletion}
             onRequestMoreTime={handleRequestMoreTime}
             onStartWork={isLocalFieldDemo() ? handleStartWork : undefined}
             onFlagSubmitted={() => setReloadKey(k => k + 1)}

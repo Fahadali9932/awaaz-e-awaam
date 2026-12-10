@@ -169,6 +169,11 @@ export const HodVerificationView: React.FC<HodVerificationViewProps> = ({
             </h3>
           </div>
 
+          <section aria-label="Original complaint" style={{display:'grid',gap:8,padding:'16px 18px',border:'1px solid var(--v20-glass-border)',borderRadius:14}}>
+            <h4 style={{margin:0,fontSize:12,fontWeight:700,color:'var(--v20-text-muted)',textTransform:'uppercase',letterSpacing:'0.05em'}}>Original complaint</h4>
+            <p style={{margin:0,fontSize:14,lineHeight:1.65,whiteSpace:'pre-wrap',overflowWrap:'anywhere',color:'var(--v20-text-primary)'}}>{citizenReport?.sanitizedText?.trim() || 'Complaint text unavailable.'}</p>
+          </section>
+
           {/* Dual-Evidence Photo Inspection (Citizen Before vs Officer After) */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px' }}>
             {/* Citizen Before Photo */}

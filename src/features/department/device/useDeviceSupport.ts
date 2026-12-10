@@ -36,6 +36,11 @@ export interface DeviceSupportState {
  * Designed to prevent phone landscape orientation from accidentally bypassing the restriction,
  * while fully supporting genuine desktop / laptop computers (including touchscreen laptops).
  */
+export function isPhoneBrowser(userAgent = typeof navigator === 'undefined' ? '' : navigator.userAgent): boolean {
+  // Do not mistake a narrow desktop window or a touchscreen laptop for a phone.
+  return /iPhone|iPod|Windows Phone|Android.*Mobile|Mobile.*Android/i.test(userAgent);
+}
+
 export function checkDeviceSupport(): DeviceSupportState {
   if (typeof window === 'undefined') {
     return {

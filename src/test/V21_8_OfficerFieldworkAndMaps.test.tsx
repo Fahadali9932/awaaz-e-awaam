@@ -516,6 +516,7 @@ describe('V21.8 OfficerWorkView Complete Orchestration', () => {
         departmentCode="KMC"
         orders={mockOrders}
         complaints={mockComplaints}
+        allowCompletion
         onSubmitCompletion={handleSubmit}
         onRequestMoreTime={handleExt}
         onStartWork={handleStart}

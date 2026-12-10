@@ -23,6 +23,7 @@ export interface OfficerWorkViewProps {
   onStartWork?: (orderId: string) => void | Promise<void>;
   isLoading?: boolean;
   onFlagSubmitted?: () => void;
+  allowCompletion?: boolean;
 }
 
 export const OfficerWorkView: React.FC<OfficerWorkViewProps> = ({
@@ -34,6 +35,7 @@ export const OfficerWorkView: React.FC<OfficerWorkViewProps> = ({
   onStartWork,
   onFlagSubmitted,
   isLoading = false,
+  allowCompletion = false,
 }) => {
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'list' | 'detail' | 'resolution'>('list');
@@ -88,7 +90,7 @@ export const OfficerWorkView: React.FC<OfficerWorkViewProps> = ({
 
   // Open resolution form
   const handleOpenResolution = () => {
-    setViewMode('resolution');
+    if (allowCompletion) setViewMode('resolution');
   };
 
   // Submit Completion & Trigger Confirmation
@@ -97,6 +99,7 @@ export const OfficerWorkView: React.FC<OfficerWorkViewProps> = ({
     evidenceFile: File,
     gps: { latitude: number; longitude: number; accuracy: number; distanceM?: number; verificationId?: string }
   ) => {
+    if (!allowCompletion) throw new Error('Use your phone to submit completed work.');
     await onSubmitCompletion(orderId, evidenceFile, gps);
 
     const refNum = selectedComplaint?.referenceNumber || selectedOrder?.anchor_complaint_id || orderId;
@@ -165,14 +168,14 @@ export const OfficerWorkView: React.FC<OfficerWorkViewProps> = ({
           onStartWork={onStartWork}
           isLoading={isLoading}
         />
-      ) : viewMode === 'detail' ? (
+      ) : viewMode === 'detail' || !allowCompletion ? (
         <>
         <OfficerWorkDetail
           order={selectedOrder}
           complaint={selectedComplaint}
           onBack={handleBackToList}
           onStartWork={onStartWork}
-          onOpenResolution={handleOpenResolution}
+          onOpenResolution={allowCompletion ? handleOpenResolution : undefined}
           onOpenExtension={() => {setExtensionError('');setIsExtModalOpen(true);}}
           onOpenLightbox={(url) => setLightboxImg(url)}
           isLoading={isLoading}
