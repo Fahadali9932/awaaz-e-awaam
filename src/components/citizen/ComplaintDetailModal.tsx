@@ -15,7 +15,7 @@ import { KARACHI_DEPARTMENTS } from '../../mocks/complaints';
 import { CitizenProofPanel } from './CitizenProofPanel';
 import { CitizenWorkStatus } from './CitizenWorkStatus';
 import { CitizenProgress } from './CitizenProgress';
-import type { GuestTrackingRecord } from '../../features/citizen/guestTrackingPresentation';
+import { getLifecycleCopy, type GuestTrackingRecord } from '../../features/citizen/guestTrackingPresentation';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 
 interface ComplaintDetailModalProps {
@@ -199,7 +199,7 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
                 {copiedRef ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
               </button>
               <span className="text-[#D9D3CC]">•</span>
-              {getStatusBadge((currentProgress?.public_status||complaint.status) as Complaint['status'])}
+              {currentProgress?.public_work?.length&&currentProgress.public_work.every(w=>w.status==='pending_review')&&['assigned','accepted','in_progress'].includes(currentProgress.public_status||'')?<span className="inline-flex rounded-full border px-3 py-1 text-xs font-bold">{getLifecycleCopy(currentProgress,ur).title}</span>:getStatusBadge((currentProgress?.public_status||complaint.status) as Complaint['status'])}
             </div>
 
             <h2

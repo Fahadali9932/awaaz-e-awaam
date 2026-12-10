@@ -1,14 +1,17 @@
-import {assessWorkLocation} from '../../services/workLocationPolicy';
+import type { HeadIndependentComplaintRow } from '../../../../services/CaseOperationsService';
 import React, { useState } from 'react';
 import { type DepartmentWorkOrder, type DepartmentProof } from '../../services/fieldOperations';
 import { ImageLightbox } from './ImageLightbox';
-import { CheckCircle2, RotateCcw, ShieldCheck, X, AlertTriangle, HelpCircle, FileCheck } from 'lucide-react';
+import { CheckCircle2, RotateCcw, X, AlertTriangle } from 'lucide-react';
 
 export interface HodVerificationViewProps {
   departmentId?: string;
   departmentCode: string;
   orders: DepartmentWorkOrder[];
   proofs: Record<string, DepartmentProof>;
+  complaints?: HeadIndependentComplaintRow[];
+  officerNames?: Record<string,string>;
+  flags?: React.ReactNode;
   onApproveResolution: (orderId: string) => Promise<void>;
   onReturnCorrection: (orderId: string, reason: string, correctionHours: number) => Promise<void>;
   isLoading?: boolean;
@@ -29,6 +32,9 @@ export const HodVerificationView: React.FC<HodVerificationViewProps> = ({
   departmentCode,
   orders,
   proofs,
+  complaints = [],
+  officerNames = {},
+  flags,
   onApproveResolution,
   onReturnCorrection,
   requireSignedEvidence = false,
@@ -50,7 +56,8 @@ export const HodVerificationView: React.FC<HodVerificationViewProps> = ({
   const activeOrder = orders.find((o) => o.id === selectedOrderId) || null;
   const activeProof = activeOrder ? proofs[activeOrder.id] : null;
   const afterUrl = activeProof?.signed_url || (!requireSignedEvidence ? activeProof?.storage_path : undefined);
-  const beforeUrl = activeProof?.before_signed_url || (!requireSignedEvidence ? activeProof?.before_storage_path : undefined);
+  const citizenReport = activeOrder ? complaints.find(c=>c.id===activeOrder.anchor_complaint_id) : undefined;
+  const beforeUrl = citizenReport?.photoUrl || (!requireSignedEvidence ? activeProof?.before_signed_url || activeProof?.before_storage_path : undefined);
 
   const handleApprove = async () => {
     if (!activeOrder || !afterUrl) return;
@@ -89,25 +96,22 @@ export const HodVerificationView: React.FC<HodVerificationViewProps> = ({
         watermarkText={`${departmentCode} · HOD VERIFICATION`}
       />
 
+      {!activeOrder && flags}
       {/* Header */}
       <div>
         <h2 style={{ fontSize: '24px', fontWeight: 600, letterSpacing: '-0.02em', margin: 0, color: 'var(--v19-text-primary)' }}>
-          Work Resolution Verification
+          Work verification
         </h2>
-        <p style={{ fontSize: '13px', color: 'var(--v19-text-muted)', margin: '4px 0 0' }}>
-          Check the submitted photos and location before approving the work or sending it back.
-        </p>
+
       </div>
 
       {pendingOrders.length === 0 ? (
         <div className="v19-glass-card" style={{ padding: '64px', textAlign: 'center', color: 'var(--v20-text-muted)', borderRadius: '24px', background: 'var(--v20-glass-surface)', border: '1.5px solid var(--v20-glass-border)' }}>
           <CheckCircle2 size={36} style={{ color: 'var(--success, #3BC977)', margin: '0 auto 12px' }} />
           <h3 style={{ fontSize: '18px', fontWeight: 600, color: 'var(--v20-text-primary)', margin: '0 0 6px' }}>
-            All Field Resolutions Verified
+            No work awaiting review
           </h3>
-          <p style={{ fontSize: '13px', margin: 0 }}>
-            There are no field orders currently awaiting supervisor proof review.
-          </p>
+
         </div>
       ) : activeOrder ? (
         /* Dedicated Full-Width Verification Inspection View */
@@ -144,7 +148,7 @@ export const HodVerificationView: React.FC<HodVerificationViewProps> = ({
                 ORDER #{activeOrder.id.slice(0, 8)}
               </span>
               <span style={{ fontSize: '12px', color: 'var(--v20-text-muted)' }}>
-                · Assigned to Officer: {activeOrder.officer_id}
+                {officerNames[activeOrder.officer_id] || 'Assigned officer'}
               </span>
             </div>
 
@@ -161,7 +165,7 @@ export const HodVerificationView: React.FC<HodVerificationViewProps> = ({
           {/* Centered Task Title */}
           <div style={{ textAlign: 'center', padding: '6px 12px' }}>
             <h3 style={{ fontSize: 'clamp(22px, 2.4vw, 28px)', fontWeight: 700, color: 'var(--v20-text-primary)', margin: 0, letterSpacing: '-0.02em' }}>
-              {activeOrder.case_label}
+              {(citizenReport?.heading || activeOrder.case_label).replace(/\s+in\s+Not identified$/i,'')}
             </h3>
           </div>
 
@@ -170,7 +174,7 @@ export const HodVerificationView: React.FC<HodVerificationViewProps> = ({
             {/* Citizen Before Photo */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--v20-text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                Citizen Initial Report (Before)
+                Citizen photo
               </span>
               <div
                 style={{
@@ -185,7 +189,7 @@ export const HodVerificationView: React.FC<HodVerificationViewProps> = ({
                 onClick={() => {
                   if (beforeUrl) {
                     setLightboxImg(beforeUrl);
-                    setLightboxCaption('Citizen initial report photographic evidence');
+                    setLightboxCaption('Citizen photo');
                   }
                 }}
               >
@@ -197,19 +201,19 @@ export const HodVerificationView: React.FC<HodVerificationViewProps> = ({
                   />
                 ) : (
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', fontSize: '13px', color: 'var(--v20-text-muted)' }}>
-                    No before photo attached
+                    Citizen photo unavailable
                   </div>
                 )}
-                <span style={{ position: 'absolute', bottom: '10px', right: '10px', fontSize: '11px', fontWeight: 600, padding: '4px 10px', borderRadius: '9999px', background: 'rgba(0,0,0,0.65)', color: '#FFFFFF' }}>
-                  Inspect Fullscreen ↗
-                </span>
+                {beforeUrl && <span style={{ position: 'absolute', bottom: '10px', right: '10px', fontSize: '11px', fontWeight: 600, padding: '4px 10px', borderRadius: '9999px', background: 'rgba(0,0,0,0.65)', color: '#FFFFFF' }}>
+                  View photo ↗
+                </span>}
               </div>
             </div>
 
             {/* Officer Completed Photo */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--v20-accent, #DFA51D)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                Officer Completed Work (After)
+                Completed work photo
               </span>
               <div
                 style={{
@@ -236,67 +240,22 @@ export const HodVerificationView: React.FC<HodVerificationViewProps> = ({
                   />
                 ) : (
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', fontSize: '13px', color: 'var(--v20-text-muted)' }}>
-                    Completed photo pending
+                    Completed photo unavailable
                   </div>
                 )}
-                <span style={{ position: 'absolute', bottom: '10px', right: '10px', fontSize: '11px', fontWeight: 600, padding: '4px 10px', borderRadius: '9999px', background: 'rgba(0,0,0,0.65)', color: '#FFFFFF' }}>
-                  Inspect Fullscreen ↗
-                </span>
+                {afterUrl && <span style={{ position: 'absolute', bottom: '10px', right: '10px', fontSize: '11px', fontWeight: 600, padding: '4px 10px', borderRadius: '9999px', background: 'rgba(0,0,0,0.65)', color: '#FFFFFF' }}>
+                  View photo ↗
+                </span>}
               </div>
             </div>
           </div>
 
-          {/* 30m GPS Proximity & Evidence Integrity Audit (Truthful Conditional States) */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '14px', background: 'rgba(0,0,0,0.22)', padding: '16px 20px', borderRadius: '16px', border: '1px solid var(--v20-glass-border)' }}>
-            {/* GPS Proximity State */}
-            <div>
-              <span style={{ fontSize: '11.5px', color: 'var(--v20-text-muted)' }}>Location check</span>
-              {activeProof?.location_result === 'near' && activeProof?.original_distance_m !== null ? (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', marginTop: '4px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: 600, color: 'var(--v20-status-solved, #43A047)' }}>
-                    <ShieldCheck size={18} />
-                    <span>Location verified ({activeProof.original_distance_m.toFixed(1)}m · ±{activeProof.accuracy_m}m)</span>
-                  </div>
-                </div>
-              ) : activeProof?.location_result === 'needs_review' || (activeProof?.original_distance_m != null && activeProof?.accuracy_m != null && assessWorkLocation(activeProof.original_distance_m,activeProof.accuracy_m)!=='verified') ? (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', marginTop: '4px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: 600, color: '#F59E0B' }}>
-                    <AlertTriangle size={18} />
-                    <span>{activeProof?.provisional_location_match?'Provisional match · review required':typeof activeProof?.original_distance_m==='number'&&typeof activeProof?.accuracy_m==='number'&&assessWorkLocation(activeProof.original_distance_m,activeProof.accuracy_m)==='outside_radius'?'Outside permitted area':'Location needs review'}{typeof activeProof?.original_distance_m==='number'?` · ${activeProof.original_distance_m.toFixed(1)}m from site`:''}{typeof activeProof?.accuracy_m==='number'?` · ±${activeProof.accuracy_m}m accuracy`:''}</span>
-                  </div>
-                </div>
-              ) : (
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px', fontSize: '13px', fontWeight: 600, color: 'var(--v20-text-muted)' }}>
-                  <HelpCircle size={18} />
-                  <span>Location not confirmed. Check manually.</span>
-                </div>
-              )}
-            </div>
-
-            {/* Cryptographic SHA-256 Checksum State */}
-            <div>
-              <span style={{ fontSize: '11.5px', color: 'var(--v20-text-muted)' }}>Saved evidence</span>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px', fontSize: '13px', fontWeight: 600, color: 'var(--v20-text-muted)' }}>
-                <FileCheck size={18} />
-                <span>{afterUrl ? 'Photo available · file integrity not independently checked' : 'Evidence unavailable'}</span>
-              </div>
-            </div>
-
-            {/* Authenticity / Duplicate Screening State */}
-            <div>
-              <span style={{ fontSize: '11.5px', color: 'var(--v20-text-muted)' }}>Photo review</span>
-              {activeProof?.duplicate_warning ? (
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px', fontSize: '13px', fontWeight: 600, color: '#F59E0B' }}>
-                  <AlertTriangle size={18} />
-                  <span>This photo may have been reused. Check before approving.</span>
-                </div>
-              ) : (
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px', fontSize: '13px', fontWeight: 600, color: 'var(--v20-status-solved, #43A047)' }}>
-                  <ShieldCheck size={18} />
-                  <span>Check that the photo shows the completed work</span>
-                </div>
-              )}
-            </div>
+          <div style={{display:'flex',flexWrap:'wrap',alignItems:'center',gap:16,padding:'14px 18px',border:'1px solid var(--v20-glass-border)',borderRadius:14,color:'var(--v20-text-primary)'}}>
+            <span style={{fontWeight:600}}>Location</span>
+            <span>{activeProof?.location_result==='near'&&!activeProof.provisional_location_match?'Verified':activeProof?.provisional_location_match?'Provisional match':'Not verified'}</span>
+            {activeProof?.location_result!=='near'&&<span style={{display:'inline-flex',alignItems:'center',gap:6,color:'var(--v19-amber,#E59B2F)'}}><AlertTriangle size={15}/>Review location</span>}
+            {activeProof?.duplicate_warning&&<span style={{display:'inline-flex',alignItems:'center',gap:6,color:'var(--v19-amber,#E59B2F)'}}><AlertTriangle size={15}/>Possible duplicate photo</span>}
+            {!afterUrl&&<span role="alert">Completed photo unavailable</span>}
           </div>
 
           {/* Action Controls */}
@@ -351,14 +310,14 @@ export const HodVerificationView: React.FC<HodVerificationViewProps> = ({
                       ORDER #{order.id.slice(0, 8)}
                     </span>
                     <span className="v20-card-date">
-                      · Officer: {order.officer_id}
+                      {officerNames[order.officer_id] || 'Assigned officer'}
                     </span>
                   </div>
 
                   <div>
                     {proof?.location_result === 'near' ? (
                       <span className="v20-priority-badge routine">
-                        Location verified ✓
+                        Location verified
                       </span>
                     ) : (
                       <span className="v20-priority-badge high">
@@ -369,7 +328,7 @@ export const HodVerificationView: React.FC<HodVerificationViewProps> = ({
                 </div>
 
                 <h4 className="v20-card-title">
-                  {order.case_label}
+                  {order.case_label.replace(/\s+in\s+Not identified$/i,'')}
                 </h4>
 
                 <div className="v20-card-bottom-row">

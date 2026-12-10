@@ -500,12 +500,14 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
       {activeTab === 'service-reports' && <HodRequests departmentId={departmentId} orders={orders} officers={officers} onDecide={handleDecideExtension} onChanged={()=>setReloadKey(k=>k+1)}/>}
       {activeTab === 'verification' && (
         <>
-        {!isLocalFieldDemo() && <HodFalseComplaintReview departmentId={departmentId} onDecision={() => setReloadKey(k => k + 1)} />}
         <HodVerificationView
           departmentId={departmentId}
           departmentCode={departmentCode}
           orders={orders}
           proofs={proofs}
+          complaints={complaints}
+          officerNames={Object.fromEntries(officers.map(o=>[o.user_id,o.display_name]))}
+          flags={!isLocalFieldDemo() ? <HodFalseComplaintReview departmentId={departmentId} onDecision={() => setReloadKey(k => k + 1)} /> : undefined}
           requireSignedEvidence={!isLocalFieldDemo()}
           onApproveResolution={handleApproveResolution}
           onReturnCorrection={handleReturnCorrection}

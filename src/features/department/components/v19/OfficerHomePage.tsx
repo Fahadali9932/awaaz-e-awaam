@@ -156,7 +156,7 @@ export const OfficerHomePage: React.FC<OfficerHomePageProps> = ({
             <div className="v19-stat-detail">
               <span>{stats.inProgress} active on site</span>
               <span>·</span>
-              <span style={{ color: 'var(--v19-amber)' }}>{stats.assignedNotStarted} pending commencement</span>
+              <span style={{ color: 'var(--v19-amber)' }}>{stats.assignedNotStarted} not started</span>
             </div>
           </div>
 
@@ -169,14 +169,14 @@ export const OfficerHomePage: React.FC<OfficerHomePageProps> = ({
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <span className="v19-stat-label">Verified Completions</span>
               <span style={{ fontSize: '11px', fontWeight: 600, padding: '2px 8px', borderRadius: '9999px', background: 'var(--v19-green-soft)', color: 'var(--v19-green)' }}>
-                Ledger ↗
+                View ↗
               </span>
             </div>
             <div className="v19-stat-value" style={{ color: 'var(--v19-green)' }}>
               {stats.verified}
             </div>
             <div className="v19-stat-detail">
-              <span>Audited 30m GPS proof</span>
+              <span>Approved work</span>
               <span>·</span>
               <span>{stats.pendingVerification} awaiting HOD review</span>
             </div>

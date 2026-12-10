@@ -126,8 +126,8 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
             },
             {
               id: 'notif-2',
-              title: '30m Proximity Audit',
-              message: 'Remember to capture evidence on site. The system validates high-accuracy GPS coordinates against the citizen report.',
+              title: 'Location check',
+              message: 'Capture the completed work at the site.',
               type: 'deadline',
               createdAt: new Date(Date.now() - 86400000).toISOString(),
               read: true,

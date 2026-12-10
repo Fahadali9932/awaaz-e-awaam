@@ -139,7 +139,7 @@ export const ComplaintTracker: React.FC = () => {
   };
   useEffect(() => {
     if (!record?.found) return;
-    const timer=setInterval(()=>{if(document.visibilityState!=='hidden')void refreshRecord();},30000);
+    const timer=setInterval(()=>{if(document.visibilityState!=='hidden')void refreshRecord();},15000);
     const focus=()=>void refreshRecord();
     window.addEventListener('focus',focus);
     return ()=>{clearInterval(timer);window.removeEventListener('focus',focus);};

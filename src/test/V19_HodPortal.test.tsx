@@ -301,16 +301,16 @@ describe('V19 Department Head Portal & Operational Primitives', () => {
         />
       );
 
-      expect(screen.getByText('Work Resolution Verification')).toBeInTheDocument();
+      expect(screen.getByText('Work verification')).toBeInTheDocument();
       expect(screen.getByText('Pothole restoration near NED University')).toBeInTheDocument();
-      expect(screen.getByText('Location verified ✓')).toBeInTheDocument();
+      expect(screen.getByText('Location verified')).toBeInTheDocument();
 
       // Select order to inspect dual proof
       fireEvent.click(screen.getByText('Pothole restoration near NED University'));
 
       await waitFor(() => {
-        expect(screen.getByText(/Citizen Initial Report \(Before\)/i)).toBeInTheDocument();
-        expect(screen.getByText(/Officer Completed Work \(After\)/i)).toBeInTheDocument();
+        expect(screen.getByText(/Citizen photo/i)).toBeInTheDocument();
+        expect(screen.getByText(/Completed work photo/i)).toBeInTheDocument();
       });
 
       // Approve resolution
