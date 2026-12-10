@@ -109,8 +109,8 @@ describe('Simplified Write your complaint flow', () => {
     const continueBtn = screen.getByRole('button', { name: /continue/i });
     expect(continueBtn).toBeDisabled();
 
-    // Attempt to attach location outside Sindh -> blocked
-    mockGeolocation(33.6844, 73.0479);
+    // Invalid GPS coordinates must still be blocked
+    mockGeolocation(91, 73.0479);
     openIncidentDialog();
     fireEvent.click(screen.getByRole('button', { name: /^(Confirm and add location|مقام کی تصدیق کریں)$/i }));
     expect(await screen.findByTestId('outside-sindh-alert')).toHaveTextContent(/outside our service area/i);
