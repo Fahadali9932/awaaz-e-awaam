@@ -54,7 +54,7 @@ describe('Live recovered field evidence boundary', () => {
   });
   it('requires explicit server confirmation instead of interpreting an empty response as success', async () => {
     gateway.invoke.mockResolvedValueOnce({ data: {}, error: null });
-    await expect(fieldOperations.submitWorkCompletion(order, 'ignored', { ...coords, verificationId: verification }, photo)).rejects.toThrow('did not confirm');
+    await expect(fieldOperations.submitWorkCompletion(order, 'ignored', { ...coords, verificationId: verification }, photo)).rejects.toThrow('Submission failed. Try again.');
   });
   it('does not replace missing private evidence with a stock image', async () => {
     const row = { id: 'fixture-proof', order_id: order, storage_path: 'work/kmc/fixture.jpg', decision: 'pending' };
