@@ -15,7 +15,6 @@ import {
   Info,
   Lock,
   Mail,
-  MapPin,
   Phone,
   Send,
   ShieldAlert,
@@ -24,13 +23,9 @@ import {
   X,
 } from 'lucide-react';
 import { useLanguage } from '../../../context/LanguageContext';
-import { KarachiAreaCombobox } from '../components/KarachiAreaCombobox';
 import { IncidentPinPicker, type IncidentPin } from '../components/IncidentPinPicker';
 import { IssuePhotoCaptureSection } from '../components/IssuePhotoCaptureSection';
 import { verifyIncidentLocation } from '../../../lib/geo/sindhEligibility';
-import { resolveCurrentIncidentArea } from '../../../lib/geo/resolveIncidentArea';
-import { defaultLocalityResolver } from '../../../data/karachi/locationResolver';
-import { KARACHI_DISTRICTS_DATA } from '../../../data/karachi/districts';
 import { KARACHI_DEPARTMENTS } from '../../../mocks/complaints';
 import { complaintService, localV11ComplaintService } from '../../../services';
 import {
@@ -43,7 +38,6 @@ import { supabase, isSupabaseConfigured } from '../../../lib/supabase';
 import {
   ApplicantFormData,
   KarachiDistrict,
-  ProblemLocationData,
   FullComplaintFormState,
   SubmissionResult,
 } from '../../../types';
@@ -204,16 +198,12 @@ export const SimplifiedComplaintContainer: React.FC = () => {
   const submitBlockedUntil = useRef(0);
   const [submission, setSubmission] = useState<SubmissionResult | null>(null);
   const [incidentPin, setIncidentPin] = useState<IncidentPin | null>(null);
-  const externalIncident = !!incidentPin && verifyIncidentLocation(incidentPin.latitude, incidentPin.longitude).code === 'ELIGIBLE_EXTERNAL';
   const [isLocatingLocation, setIsLocatingLocation] = useState(false);
-  const [areaLookupState, setAreaLookupState] = useState<'idle' | 'loading' | 'resolved' | 'fallback'>('idle');
-  const lookupGeneration = useRef(0);
 
   const [photo, setPhoto] = useState<File | null>(null);
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
   const [evidenceNotice, setEvidenceNotice] = useState('');
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
-  useEffect(() => { setAreaLookupState('idle'); return () => { lookupGeneration.current += 1; }; }, [currentUserId]);
   const dirty = !submission && Boolean(Object.values(formData.applicant).some(Boolean) || formData.complaint.description.trim() || formData.location.locality || formData.location.publicLocation || photo || incidentPin);
   useUnsavedComplaintWarning(dirty, ur ? 'نامکمل شکایت چھوڑنے سے کچھ معلومات ضائع ہو سکتی ہیں۔ جاری رکھیں؟' : 'Leaving this unfinished complaint may lose some information. Continue?');
   const [searchParams] = useSearchParams();
@@ -365,9 +355,6 @@ export const SimplifiedComplaintContainer: React.FC = () => {
     Boolean(formData.applicant.citizenName.trim() && phoneIsValid && emailIsValid),
     Boolean(photo),
     Boolean(
-      formData.location.locality &&
-      formData.location.district &&
-      formData.location.publicLocation.trim() &&
       formData.applicant.applicantAddress.trim() &&
       incidentPin
     ),
@@ -415,22 +402,6 @@ export const SimplifiedComplaintContainer: React.FC = () => {
     });
     setErrors((current) => ({ ...current, [field]: '', submit: '', submitCode: '' }));
   };
-  const updateLocation = (updates: Partial<ProblemLocationData>) => {
-    setFormData((current) => {
-      const next = { ...current, location: { ...current.location, ...updates } };
-      saveDraft(next);
-      return next;
-    });
-    setErrors((current) => ({ ...current, locality: '', district: '', publicLocation: '', submit: '', submitCode: '' }));
-  };
-  const handleLocality = (locality: string, matchedDistrict?: KarachiDistrict) => {
-    if (!locality.trim()) return updateLocation({ locality: '', district: '', isDistrictAutoResolved: false, districtNeedsConfirmation: false });
-    if (matchedDistrict) return updateLocation({ locality, district: matchedDistrict, isDistrictAutoResolved: true, districtNeedsConfirmation: false });
-    const resolution = defaultLocalityResolver.resolve(locality);
-    updateLocation(resolution.status === 'verified' && resolution.district
-      ? { locality, district: resolution.district, isDistrictAutoResolved: true, districtNeedsConfirmation: false }
-      : { locality, district: '', isDistrictAutoResolved: false, districtNeedsConfirmation: true });
-  };
   const validate = (target: Stage) => {
     const next: Record<string, string> = {};
     if (target === 1) {
@@ -444,9 +415,6 @@ export const SimplifiedComplaintContainer: React.FC = () => {
       }
     }
     if (target === 3) {
-      if (!formData.location.locality.trim()) next.locality = ur ? 'علاقہ درج کریں۔' : 'Enter an area or locality.';
-      if (!formData.location.district) next.district = ur ? 'ضلع منتخب کریں۔' : 'Enter or select the incident district.';
-      if (!formData.location.publicLocation.trim()) next.publicLocation = ur ? 'قریبی نشانی درج کریں۔' : 'Enter the incident street or landmark.';
       if (!formData.applicant.applicantAddress.trim()) next.applicantAddress = ur ? 'رہائشی پتہ درج کریں۔' : 'Enter your home address.';
       if (!incidentPin) {
         next.incidentLocation = ur ? 'جاری رکھنے کے لیے مقام کی اجازت دیں یا مقام شامل کریں۔' : 'Attach your location while at the issue site to continue.';
@@ -553,9 +521,9 @@ export const SimplifiedComplaintContainer: React.FC = () => {
         citizenPhone: formData.applicant.citizenPhone,
         citizenEmail: formData.applicant.citizenEmail,
         residentialAddress: formData.applicant.applicantAddress,
-        locality: formData.location.locality,
-        district: formData.location.district as KarachiDistrict,
-        publicLocation: formData.location.publicLocation,
+        locality: 'Not identified',
+        district: 'Not identified' as KarachiDistrict,
+        publicLocation: 'GPS location attached',
         incidentLatitude: incidentPin.latitude,
         incidentLongitude: incidentPin.longitude,
         title: formData.complaint.description.trim().slice(0, 50) || 'Public complaint',
@@ -1049,119 +1017,13 @@ export const SimplifiedComplaintContainer: React.FC = () => {
                 >
                   <IncidentPinPicker
                     value={incidentPin}
-                    allowAreaLookup
-                    locationFields={<>
-                  <div>
-                    {externalIncident ? (
-                      <input id="locality" aria-label="Area / Locality" required value={formData.location.locality}
-                        onChange={(e) => updateLocation({ locality: e.target.value })}
-                        className={fieldClass(Boolean(errors.locality))} />
-                    ) : <KarachiAreaCombobox
-                      id="locality"
-                      label={copy.locationLabel}
-                      required
-                      value={formData.location.locality}
-                      onChange={handleLocality}
-                      selectedDistrict={formData.location.district}
-                      error={errors.locality}
-                      placeholder={ur ? 'علاقہ یا بلاک تلاش کریں' : 'Search by area or block'}
-                    />}
-                  </div>
-
-                  {externalIncident ? (
-                    <Field htmlFor="district" label={copy.district} required error={errors.district}>
-                      <input id="district" aria-label="District" required value={formData.location.district}
-                        onChange={(e) => updateLocation({ district: e.target.value as KarachiDistrict, isDistrictAutoResolved: false, districtNeedsConfirmation: false })}
-                        className={fieldClass(Boolean(errors.district))} />
-                      <p className="mt-2 text-xs">{ur ? 'درست ضلع درج کریں۔ شکایت کا جائزہ لیا جائے گا۔' : 'Enter the actual district. Complaints outside service coverage will be reviewed.'}</p>
-                    </Field>
-                  ) : formData.location.isDistrictAutoResolved && formData.location.district ? (
-                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3 rounded-xl border border-[#E0DCD6] bg-[#FAF9F7] px-4 py-3">
-                      <span data-testid="resolved-district" className="text-sm font-semibold text-[#141414]">
-                        {copy.district}: {formData.location.district}
-                      </span>
-                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#681822]">
-                        <CheckCircle2 className="h-4 w-4 shrink-0" />
-                        <span>{ur ? 'خودکار تصدیق شدہ' : 'Automatically identified'}</span>
-                      </span>
-                    </div>
-                  ) : (
-                    <Field htmlFor="district" label={copy.district} required error={errors.district}>
-                      <select
-                        id="district"
-                        aria-label="Karachi District"
-                        value={formData.location.district}
-                        onChange={(e) =>
-                          updateLocation({
-                            district: e.target.value as KarachiDistrict,
-                            isDistrictAutoResolved: false,
-                            districtNeedsConfirmation: false,
-                          })
-                        }
-                        className={fieldClass(Boolean(errors.district))}
-                      >
-                        <option value="">{ur ? 'ضلع منتخب کریں' : 'Select a district'}</option>
-                        {KARACHI_DISTRICTS_DATA.map((district) => (
-                          <option key={district.id} value={district.id}>
-                            {district.name}
-                          </option>
-                        ))}
-                      </select>
-                    </Field>
-                  )}
-
-                  <Field htmlFor="publicLocation" label={copy.landmark} required error={errors.publicLocation}>
-                    <div className="relative">
-                      <MapPin
-                        className={`pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-[#88827A] ${
-                          isRTL ? 'right-4' : 'left-4'
-                        }`}
-                      />
-                      <input
-                        id="publicLocation"
-                        aria-label="Street, block or nearby landmark"
-                        value={formData.location.publicLocation}
-                        onChange={(e) => updateLocation({ publicLocation: e.target.value })}
-                        className={`${fieldClass(Boolean(errors.publicLocation))} ${
-                          isRTL ? 'pr-11 pl-4' : 'pl-11 pr-4'
-                        }`}
-                      />
-                    </div>
-                    <p className="mt-2 text-xs text-[#6B6864]">{copy.streetHelp}</p>
-                  </Field>
-
-                    </>}
-                    onChange={(pin, identifyArea) => {
-                      const generation = ++lookupGeneration.current;
+                    onChange={(pin) => {
                       setIncidentPin(pin);
                       setErrors((current) => ({ ...current, incidentLocation: '', submit: '', submitCode: '' }));
-                      if (pin && verifyIncidentLocation(pin.latitude, pin.longitude).code === 'ELIGIBLE_EXTERNAL') {
-                        if (!externalIncident) updateLocation({ locality: '', district: '', publicLocation: '', isDistrictAutoResolved: false, districtNeedsConfirmation: true });
-                        setAreaLookupState('fallback');
-                        return;
-                      }
-                      if (pin && externalIncident) updateLocation({ locality: '', district: '', publicLocation: '', isDistrictAutoResolved: false, districtNeedsConfirmation: true });
-                      if (!pin || !identifyArea) { setAreaLookupState('idle'); return; }
-                      setAreaLookupState('loading');
-                      updateLocation({ locality: '', district: '', publicLocation: '', isDistrictAutoResolved: false, districtNeedsConfirmation: false });
-                      void resolveCurrentIncidentArea(pin.latitude, pin.longitude).then((resolved) => {
-                        if (generation !== lookupGeneration.current) return;
-                        if (resolved) {
-                          updateLocation({ ...resolved, publicLocation: formData.location.publicLocation.trim() || resolved.publicLocation, isDistrictAutoResolved: true, districtNeedsConfirmation: false });
-                          setAreaLookupState('resolved');
-                        } else {
-                          setAreaLookupState('fallback');
-                        }
-                      });
                     }}
                     onLocatingChange={setIsLocatingLocation}
                     error={errors.incidentLocation}
                   />
-                  {areaLookupState === 'loading' && <p role="status" className="text-sm">{ur ? 'علاقہ معلوم کیا جا رہا ہے۔' : 'Identifying the incident area…'}</p>}
-                  {areaLookupState === 'resolved' && <p role="status" className="text-sm font-semibold">{formData.location.locality} · {formData.location.district}</p>}
-                  {areaLookupState === 'fallback' && <p role="status" className="text-sm">{ur ? 'علاقہ خودکار طور پر معلوم نہیں ہو سکا۔ براہ کرم علاقے اور ضلع کی تصدیق کریں۔' : 'Area could not be identified automatically. Please confirm the area and district.'}</p>}
-                  {incidentPin && areaLookupState !== 'loading' && areaLookupState !== 'resolved' && <p className="text-sm">{formData.location.publicLocation || formData.location.locality || (ur ? 'مقام کی تفصیل کے لیے مقام تبدیل کریں۔' : 'Use Update location to enter the exact site details.')}{formData.location.district ? ` · ${formData.location.district}` : ''}</p>}
-                  {(errors.locality || errors.district || errors.publicLocation) && <p role="alert" className="text-xs font-semibold text-[#B4233E]">{ur ? 'مقام کی تفصیل مکمل کرنے کے لیے مقام شامل کریں یا تبدیل کریں۔' : 'Open Add location or Update location to complete the required site details.'}</p>}
 
                   <Field htmlFor="applicantAddress" label={copy.address} required error={errors.applicantAddress}>
                     <div className="relative">
@@ -1194,7 +1056,7 @@ export const SimplifiedComplaintContainer: React.FC = () => {
                       <ArrowLeft className={`h-4 w-4 ${isRTL ? 'rotate-180' : ''}`} />
                       {copy.back}
                     </button>
-                    <ActionButton label={copy.continue} disabled={!incidentPin || isLocatingLocation || areaLookupState === 'loading' || (externalIncident && !complete[2])} />
+                    <ActionButton label={copy.continue} disabled={!incidentPin || isLocatingLocation || !formData.applicant.applicantAddress.trim()} />
                   </div>
                 </form>
               )}
