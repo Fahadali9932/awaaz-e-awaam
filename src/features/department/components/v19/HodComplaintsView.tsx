@@ -80,7 +80,7 @@ export interface HodComplaintsViewProps {
     expectedCandidateOrderIds?: string[]
   ) => Promise<void>;
   onTransferComplaint?: (complaintId: string, target: string, reason: string) => Promise<void>;
-  onFindCandidates?: (lat: number, lng: number, issueTypes: string[], complaintId?: string) => Promise<CandidateWorkOrderMatch[]>;
+  onFindCandidates?: (lat: number | null, lng: number | null, issueTypes: string[], complaintId?: string) => Promise<CandidateWorkOrderMatch[]>;
   isLoading?: boolean;
   routingReview?: React.ReactNode;
   initialComplaintId?: string;
@@ -144,6 +144,8 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
   const [assignmentSnapshot, setAssignmentSnapshot] = useState<HeadIndependentComplaintRow | null>(null);
   const [assignmentError, setAssignmentError] = useState<string | null>(null);
   const eligibleOfficers = officers.filter((o) => (!o.membership_status || o.membership_status === 'active') && o.staff_role !== 'head');
+  const candidateRequest=useRef(0);
+  const [candidateState,setCandidateState]=useState<'ready'|'loading'|'error'>('ready');
   const [candidateMatches, setCandidateMatches] = useState<CandidateWorkOrderMatch[]>([]);
   const [selectedAttachOrderId, setSelectedAttachOrderId] = useState<string | undefined>(undefined);
   const [isAssignSuccessOpen, setIsAssignSuccessOpen] = useState(false);
@@ -218,6 +220,14 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
     return complaints.find((c) => c.id === selectedComplaintId) || (assignmentSnapshot?.id === selectedComplaintId ? assignmentSnapshot : null);
   }, [complaints, selectedComplaintId, assignmentSnapshot]);
 
+  const refreshCandidates=async(complaint:HeadIndependentComplaintRow)=>{
+    const request=++candidateRequest.current;
+    setCandidateState(onFindCandidates?'loading':'ready');
+    setCandidateMatches([]);setSelectedAttachOrderId(undefined);
+    if(!onFindCandidates)return;
+    try{const matches=await onFindCandidates(complaint.latitude??null,complaint.longitude??null,complaint.issueTypes||[],complaint.id);if(request===candidateRequest.current){setCandidateMatches(matches);setCandidateState('ready');}}
+    catch{if(request===candidateRequest.current)setCandidateState('error');}
+  };
   // Handle opening dedicated assignment destination view
   const handleOpenAssign = async () => {
     if (!activeComplaint || activeComplaint.workOrderId || assignmentInFlight.current) return;
@@ -233,19 +243,8 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
     setCandidateMatches([]);
     setSelectedAttachOrderId(undefined);
 
-    // If GPS coordinates exist and candidate finder is available, search for 30m duplicate advisories
-    if (activeComplaint.latitude != null && activeComplaint.longitude != null && onFindCandidates) {
-      try {
-        const matches = await onFindCandidates(
-          activeComplaint.latitude,
-          activeComplaint.longitude,
-          activeComplaint.issueTypes || [], activeComplaint.id
-        );
-        setCandidateMatches(matches);
-      } catch (err) {
-        console.warn('Candidate advisory search error:', err);
-      }
-    }
+    // The server checks its stored pin, even if the browser has not loaded it.
+    await refreshCandidates(activeComplaint);
   };
 
   const handleTransfer = async () => {
@@ -279,7 +278,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
   };
   const orderedOfficers=[...eligibleOfficers].sort((a,b)=>Number(areaMatch(b))-Number(areaMatch(a)));
   const handleConfirmAssign = async () => {
-    if (!activeComplaint || assignmentInFlight.current) return;
+    if (!activeComplaint || assignmentInFlight.current || candidateState!=='ready') return;
     if (!eligibleOfficers.some((o) => o.user_id === selectedOfficerId)) {
       setAssignmentError('Please select an available field officer.');
       return;
@@ -314,6 +313,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
     } catch (err) {
       console.error('Assignment failed:', err);
       const detail = err instanceof Error ? err.message : '';
+      if(/STALE_CANDIDATES/i.test(detail)){await refreshCandidates(activeComplaint);setAssignmentError('Nearby work changed. Please review the updated choices and confirm again.');return;}
       setAssignmentError(/STALE_CANDIDATES/i.test(detail) ? 'A matching nearby work order exists. Return to complaint details and reopen assignment to review it.' : /ALREADY_LINKED|already assigned/i.test(detail) ? 'This complaint has already been assigned. Return to the complaint list to see its current status.' : /authorization required|restricted to department head/i.test(detail) ? 'Your department-head session needs verification. Sign in again and retry.' : /inactive|suspended|revoked/i.test(detail) ? 'This officer is no longer active in this department. Choose another officer.' : /Invalid work order parameters/i.test(detail) ? 'Check the resolution duration and supervisor instructions.' : 'Assignment was not confirmed. Check the complaint status before retrying.');
     } finally {
       assignmentInFlight.current = false;
@@ -405,7 +405,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
       )}
 
       {!activeComplaint&&<nav className="officer-profile-tabs" aria-label="Complaint groups">{(['new','active','closed'] as const).map(tab=><button type="button" key={tab} aria-pressed={complaintTab===tab} onClick={()=>{setComplaintTab(tab);setAreaFilter('all');}}>{tab==='new'?'New':tab==='active'?'Active':'Closed'} <span>{groups[tab].length}</span></button>)}</nav>}
-      {!activeComplaint && complaintTab==='new' && routingReview}
+      {!activeComplaint && complaintTab==='new' && routingReview && <div className="complaint-review-slot">{routingReview}</div>}
       {/* Main Content Area: Dedicated Assign View vs Reading Detail View vs Parallax List */}
       {activeComplaint ? (
         isAssignOpen ? (
@@ -439,7 +439,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
                   type="button"
                   className="v19-nav-tab"
                   disabled={isSubmittingAssign}
-                onClick={() => { setIsAssignOpen(false); setAssignmentSnapshot(null); }}
+                onClick={() => { candidateRequest.current++;setIsAssignOpen(false); setAssignmentSnapshot(null); }}
                   style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px' }}
                 >
                   <ArrowLeft size={15} />
@@ -482,7 +482,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
                 </h3>
                 <div style={{ fontSize: '12.5px', color: 'var(--v20-text-muted)', display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <MapPin size={14} style={{ color: 'var(--v20-accent, #DFA51D)' }} />
-                  <span>{activeComplaint.latitude != null && activeComplaint.longitude != null ? `GPS: ${activeComplaint.latitude.toFixed(5)}, ${activeComplaint.longitude.toFixed(5)}` : 'No confirmed GPS available'}</span>
+                  <span>{activeComplaint.latitude != null && activeComplaint.longitude != null ? `GPS: ${activeComplaint.latitude.toFixed(5)}, ${activeComplaint.longitude.toFixed(5)}` : activeComplaint.locationUnavailable?'Location could not be loaded':'No confirmed GPS available'}</span>
                 </div>
               </div>
 
@@ -504,12 +504,14 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
               )}
             </div>
 
+            {candidateState==='loading'&&<p role="status" className="complaint-ops-muted">Checking nearby complaints…</p>}
+            {candidateState==='error'&&<div role="alert" className="nearby-complaints"><p>Could not check nearby complaints. Retry before assigning.</p><button type="button" className="complaint-ops-secondary" onClick={()=>void refreshCandidates(activeComplaint)}>Retry</button></div>}
             {candidateMatches.length > 0 && (
               <section className="nearby-complaints" aria-label="Nearby complaints">
                 <div className="nearby-complaints-heading"><MapPin size={19}/><div><h3>Nearby work found</h3><p>An officer is already handling a complaint within 30 metres. If both complaints are about the same issue, use the same officer and deadline. Otherwise, assign an officer separately.</p></div></div>
                 <fieldset disabled={isSubmittingAssign} className="nearby-options">
                   <legend className="sr-only">Choose how to assign this complaint</legend>
-                  {candidateMatches.map(cand=><label key={cand.order_id} className="nearby-option" data-selected={selectedAttachOrderId===cand.order_id}>
+                  {candidateMatches.filter(cand=>cand.can_direct_attach&&eligibleOfficers.some(o=>o.user_id===cand.officer_id)).map(cand=><label key={cand.order_id} className="nearby-option" data-selected={selectedAttachOrderId===cand.order_id}>
                     <input type="radio" name="attachOrder" checked={selectedAttachOrderId===cand.order_id} onChange={()=>{setSelectedAttachOrderId(cand.order_id);setSelectedOfficerId(cand.officer_id);}}/>
                     <span><strong>Use the already assigned officer</strong><small>#{cand.anchor_reference} · {cand.officer_name} · {cand.distance_m.toFixed(0)} m away</small></span>
                   </label>)}
@@ -705,7 +707,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
                 type="button"
                 className="v19-nav-tab"
                 disabled={isSubmittingAssign}
-                onClick={() => { setIsAssignOpen(false); setAssignmentSnapshot(null); }}
+                onClick={() => { candidateRequest.current++;setIsAssignOpen(false); setAssignmentSnapshot(null); }}
                 style={{ padding: '10px 22px', fontSize: '13px' }}
               >
                 Cancel
@@ -714,7 +716,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
               <button
                 type="button"
                 className="complaint-ops-primary complaint-assign-confirm"
-                disabled={!selectedOfficerId || isSubmittingAssign}
+                disabled={!selectedOfficerId || isSubmittingAssign || candidateState!=='ready'}
                 style={{
                   background: 'var(--button-primary, #F0ECE3)',
                   color: '#101216',
@@ -805,7 +807,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
                   {activeComplaint.latitude != null && activeComplaint.longitude != null ? <>
                     <span>GPS: {activeComplaint.latitude.toFixed(5)}, {activeComplaint.longitude.toFixed(5)}</span>
                     <a className="complaint-ops-secondary" href={`https://www.google.com/maps/dir/?api=1&destination=${activeComplaint.latitude},${activeComplaint.longitude}`} target="_blank" rel="noopener noreferrer">Open directions ↗</a>
-                  </> : <span>No precise GPS coordinates captured</span>}
+                  </> : <span>{activeComplaint.locationUnavailable?'Location could not be loaded. Refresh to retry.':'No precise GPS coordinates recorded'}</span>}
                 </div>
                 {activeComplaint.latitude != null && activeComplaint.longitude != null && <div className="complaint-detail-map"><AuthorizedComplaintMap latitude={activeComplaint.latitude} longitude={activeComplaint.longitude} label={activeComplaint.referenceNumber}/></div>}
               </section>

@@ -2,7 +2,7 @@
 // Security Boundary: Caches ONLY static application shell assets.
 // STRICT PRIVACY RULE: Never caches Supabase REST endpoints, Auth APIs, JWT tokens, complaints data, or citizen PII.
 
-const SHELL_CACHE_NAME = 'awaaz-dept-shell-v1';
+const SHELL_CACHE_NAME = 'awaaz-dept-shell-v2';
 
 const PRECACHE_ASSETS = [
   '/department',
@@ -46,7 +46,7 @@ self.addEventListener('activate', (event) => {
       .then((cacheNames) => {
         return Promise.all(
           cacheNames.map((name) => {
-            if (name !== SHELL_CACHE_NAME) {
+            if (name.startsWith('awaaz-dept-shell-') && name !== SHELL_CACHE_NAME) {
               return caches.delete(name);
             }
           })
@@ -62,7 +62,7 @@ self.addEventListener('fetch', (event) => {
 
   // 1. STRICT PRIVACY GUARD: Bypass Service Worker for any auth, Supabase, or API requests
   const isExcluded = STRICT_EXCLUDE_PATTERNS.some((pattern) => pattern.test(request.url));
-  if (isExcluded || request.method !== 'GET' || request.headers.has('Authorization')) {
+  if (url.origin!==self.location.origin || isExcluded || request.method !== 'GET' || request.headers.has('Authorization')) {
     // Network only — completely bypassed from cache
     return;
   }
@@ -85,7 +85,7 @@ self.addEventListener('fetch', (event) => {
   // 3. Navigation Requests within /department (HTML App Shell)
   if (request.mode === 'navigate' && isDepartmentRoute) {
     event.respondWith(
-      fetch(request)
+      fetch(request, {cache:'no-store'})
         .then((response) => {
           // Cache successful shell response
           if (response.status === 200) {
@@ -137,7 +137,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   // 4. Static Assets (JS, CSS, Icons): Stale-While-Revalidate
-  if (isStaticAsset) {
+  if (isStaticAsset && url.origin===self.location.origin) {
     event.respondWith(
       caches.match(request).then((cachedResponse) => {
         const fetchPromise = fetch(request)

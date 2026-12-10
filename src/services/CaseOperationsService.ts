@@ -59,6 +59,7 @@ export interface HeadIndependentComplaintRow {
   longitude?: number | null;
   rawText?: string;
   photoUrl?: string | null;
+  locationUnavailable?: boolean;
 }
 
 const PKT_OFFSET_MS = 5 * 60 * 60 * 1000;
@@ -1506,6 +1507,7 @@ export class CaseOperationsService implements ICaseOperationsService {
             client.from('complaint_evidence').select('complaint_id,storage_path,mime_type').in('complaint_id', batch),
           ]);
           const byId = new Map(rows.map(row => [row.id, row]));
+          if(pins.error) for(const id of batch){const row=byId.get(id);if(row)row.locationUnavailable=true;}
           if (!pins.error) for (const pin of pins.data || []) {
             const row = byId.get(pin.complaint_id);
             if (!row || pin.latitude == null || pin.longitude == null) continue;
@@ -1530,7 +1532,7 @@ export class CaseOperationsService implements ICaseOperationsService {
             }
           }
         }
-      } catch { /* Unavailable evidence must not hide complaint lists or expose a public URL. */ }
+      } catch { for(const row of rows)if(row.latitude==null||row.longitude==null)row.locationUnavailable=true; }
     }
     rows.sort((a, b) => b.submittedAt.localeCompare(a.submittedAt));
     return rows;

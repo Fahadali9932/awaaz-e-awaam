@@ -46,9 +46,10 @@ export function HodRoutingReview({ departmentId,onRouted }: { departmentId:strin
     } catch { setError('Routing was not confirmed. Refresh and check the complaint before retrying.'); }
     finally { setBusy(false); }
   }
+  if(queue?.total===0&&!error&&!success)return null;
   return <section className="v19-glass-card complaint-review-panel" aria-label="Complaints needing routing review">
     <header className="complaint-review-header"><h2>Needs review</h2><span className="complaint-review-count">{queue?.total ?? '—'}</span></header>
-    <p className="complaint-ops-muted">Select the responsible department or departments. Your queue contains relevant routing candidates; KMC handles unassigned cases. Privacy and safety holds remain with authorized administrators.</p>
+    <p className="complaint-ops-muted">Choose the correct department for each complaint. You can select up to two.</p>
     {error && <p role="alert">{error} <button type="button" onClick={() => setReload(v => v + 1)}>Refresh</button></p>}
     {success && <p role="status">{success}</p>}
     {!queue && !error && <p role="status">Loading routing queue…</p>}
