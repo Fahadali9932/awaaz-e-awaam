@@ -14,10 +14,10 @@ describe('Officer GPS accuracy',()=>{
   vi.useFakeTimers();let sample!:PositionCallback;const clearWatch=vi.fn();
   Object.defineProperty(navigator,'geolocation',{configurable:true,value:{watchPosition:(s:PositionCallback)=>{sample=s;return 9;},clearWatch}});
   const result=vi.fn();readBestLocation(result,vi.fn());
-  for(const accuracy of [126,42,85])sample({coords:{latitude:24.86,longitude:67.01,accuracy},timestamp:Date.now()} as GeolocationPosition);
-  vi.advanceTimersByTime(20000);expect(result).toHaveBeenCalledWith(expect.objectContaining({accuracy:42}));expect(clearWatch).toHaveBeenCalledWith(9);
+  for(const accuracy of [126,62,85])sample({coords:{latitude:24.86,longitude:67.01,accuracy},timestamp:Date.now()} as GeolocationPosition);
+  vi.advanceTimersByTime(2499);expect(result).not.toHaveBeenCalled();vi.advanceTimersByTime(1);expect(result).toHaveBeenCalledWith(expect.objectContaining({accuracy:62}));expect(clearWatch).toHaveBeenCalledWith(9);
   expect(locationLabel('inconclusive_accuracy',.4)).toBe('GPS accuracy too low · 0.4 m from site');
-  expect(locationLabel('outside_radius',60)).toBe('Outside 30 m radius · 60.0 m from site');
+  expect(locationLabel('outside_radius',60)).toBe('Outside 50 m radius · 60.0 m from site');
   expect(locationLabel('no_baseline')).toBe('Complaint location unavailable');
  });
 });

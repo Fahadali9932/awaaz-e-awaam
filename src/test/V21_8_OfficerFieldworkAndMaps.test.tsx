@@ -413,7 +413,7 @@ describe('V21.8 Dedicated Work Resolution Form', () => {
     expect(screen.getByTestId('submit-for-verification-btn')).toBeDisabled();
     await captureLiveWorkPhoto(126,'inconclusive_accuracy');
     expect(screen.getByText('GPS accuracy too low · 0.4 m from site')).toBeInTheDocument();
-    expect(screen.queryByText(/Outside 30 m radius/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Outside 50 m radius/)).not.toBeInTheDocument();
 
     // Submit button should now be enabled
     const submitBtn = screen.getByTestId('submit-for-verification-btn');

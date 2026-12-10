@@ -254,14 +254,14 @@ export const HodVerificationView: React.FC<HodVerificationViewProps> = ({
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', marginTop: '4px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: 600, color: 'var(--v20-status-solved, #43A047)' }}>
                     <ShieldCheck size={18} />
-                    <span>Within 30 metres ({activeProof.original_distance_m.toFixed(1)}m · ±{activeProof.accuracy_m}m)</span>
+                    <span>Location verified ({activeProof.original_distance_m.toFixed(1)}m · ±{activeProof.accuracy_m}m)</span>
                   </div>
                 </div>
               ) : activeProof?.location_result === 'needs_review' || (activeProof?.original_distance_m !== null && (activeProof?.original_distance_m ?? 0) > 30) ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', marginTop: '4px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: 600, color: '#F59E0B' }}>
                     <AlertTriangle size={18} />
-                    <span>{typeof activeProof?.accuracy_m==='number'&&activeProof.accuracy_m>30?'GPS accuracy too low':typeof activeProof?.original_distance_m==='number'&&activeProof.original_distance_m>30?'Outside 30 metres':'Location needs review'}{typeof activeProof?.original_distance_m==='number'?` · ${activeProof.original_distance_m.toFixed(1)}m from site`:''}{typeof activeProof?.accuracy_m==='number'?` · ±${activeProof.accuracy_m}m accuracy`:''}</span>
+                    <span>{typeof activeProof?.accuracy_m==='number'&&activeProof.accuracy_m>50?'GPS accuracy too low':typeof activeProof?.original_distance_m==='number'&&activeProof.original_distance_m>50?'Outside 50 metres':'Location needs review'}{typeof activeProof?.original_distance_m==='number'?` · ${activeProof.original_distance_m.toFixed(1)}m from site`:''}{typeof activeProof?.accuracy_m==='number'?` · ±${activeProof.accuracy_m}m accuracy`:''}</span>
                   </div>
                 </div>
               ) : (
@@ -357,7 +357,7 @@ export const HodVerificationView: React.FC<HodVerificationViewProps> = ({
                   <div>
                     {proof?.location_result === 'near' ? (
                       <span className="v20-priority-badge routine">
-                        GPS 30m Match ✓
+                        Location verified ✓
                       </span>
                     ) : (
                       <span className="v20-priority-badge high">
