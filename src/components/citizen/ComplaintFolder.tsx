@@ -109,7 +109,7 @@ export const ComplaintFolder: React.FC<ComplaintFolderProps> = ({
         }
       }}
       data-scroll-depth
-      className={`civic-depth-card group cursor-pointer select-none text-start rounded-[20px] sm:rounded-[30px] bg-white border-2 border-[#E5E3E0] p-4 sm:p-9 transition-all duration-200 hover:border-[#681822]/40 hover:shadow-md outline-none focus-visible:ring-2 focus-visible:ring-[#681822] ${className}`}
+      className={`civic-depth-card group cursor-pointer select-none text-start rounded-xl bg-white border-2 border-[#E5E3E0] p-4 sm:p-5 transition-all duration-200 hover:border-[#681822]/40 hover:shadow-md outline-none focus-visible:ring-2 focus-visible:ring-[#681822] ${className}`}
       aria-label={`Complaint ${complaint.referenceNumber}: ${complaint.title}`}
     >
       {/* Top Meta Line: Reference, Dept & Status */}
@@ -129,17 +129,17 @@ export const ComplaintFolder: React.FC<ComplaintFolderProps> = ({
       </div>
 
       {/* Main Content: Title & Preview */}
-      <div className="py-6 sm:py-8 space-y-3">
-        <h3 className="font-display font-black text-xl sm:text-2xl lg:text-3xl leading-tight text-[#141414] tracking-tight group-hover:text-[#681822] transition-colors">
+      <div className="py-4 space-y-2">
+        <h3 className="font-display font-black text-lg sm:text-xl leading-tight text-[#141414] tracking-tight group-hover:text-[#681822] transition-colors">
           {complaint.title}
         </h3>
-        <p className="text-base sm:text-lg text-[#5A554E] line-clamp-2 leading-relaxed">
+        <p className="text-sm text-[#5A554E] line-clamp-2 leading-relaxed">
           {complaint.description}
         </p>
       </div>
 
       {/* Footer Meta & Call-To-Action */}
-      <div className="pt-5 border-t border-[#F2EFEA] flex flex-wrap items-center justify-between gap-4 text-sm text-[#645C55]">
+      <div className="pt-3 border-t border-[#F2EFEA] flex flex-wrap items-center justify-between gap-4 text-sm text-[#645C55]">
         <div className="flex items-center gap-3">
           <span className="inline-flex items-center gap-1 text-[#5A554E] font-medium">
             <MapPin className="w-3.5 h-3.5 text-[#681822] shrink-0" />

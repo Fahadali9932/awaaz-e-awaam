@@ -199,7 +199,7 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
                 {copiedRef ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
               </button>
               <span className="text-[#D9D3CC]">•</span>
-              {getStatusBadge(complaint.status)}
+              {getStatusBadge((currentProgress?.public_status||complaint.status) as Complaint['status'])}
             </div>
 
             <h2
@@ -222,7 +222,8 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
 
         {/* Modal Scrollable Body */}
         <div className="p-5 sm:p-7 space-y-5 overflow-y-auto font-ui text-base">
-          <CitizenProgress record={currentProgress||fallbackProgress} ur={ur} stale={progressStale} refresh={progressRefresh} onRefresh={!complaint.isDemonstration&&isSupabaseConfigured()?()=>refreshProgress.current():undefined}/>
+          <CitizenProgress key={complaint.id} record={currentProgress||fallbackProgress} ur={ur} stale={progressStale} refresh={progressRefresh} onRefresh={!complaint.isDemonstration&&isSupabaseConfigured()?()=>refreshProgress.current():undefined}/>
+          {!complaint.isDemonstration && <CitizenWorkStatus key={complaint.id} complaintId={complaint.id} />}
           {/* Section 1: Complaint Information */}
           <div className="space-y-3">
             <h3 className="text-sm sm:text-base font-black tracking-wide text-[#681822] flex items-center gap-2">
@@ -230,7 +231,7 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
               <span>{ur ? 'معلوماتِ شکایت' : 'Complaint Information'}</span>
             </h3>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 p-5 sm:p-7 rounded-[24px] bg-[#FAF9F7] border-2 border-[#E5E3E0]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 p-4 sm:p-5 rounded-xl bg-[#FAF9F7] border-2 border-[#E5E3E0]">
               <div>
                 <span className="block text-sm text-[#645C55] font-bold">
                   {ur ? 'تاریخِ اندراج' : 'Submitted Date'}
@@ -289,7 +290,7 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
               </span>
             </h3>
 
-            <div className="p-5 sm:p-8 rounded-[24px] bg-[#FAF9F7] border-2 border-[#E5E3E0]">
+            <div className="p-4 sm:p-5 rounded-xl bg-[#FAF9F7] border-2 border-[#E5E3E0]">
               <p className="text-base sm:text-lg text-[#141414] leading-[1.75] whitespace-pre-wrap font-sans">
                 {original?.id === complaint.id ? original.text : complaint.description}
               </p>
@@ -299,8 +300,7 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
           {originalState === 'loading' && <p role="status" className="text-xs text-[#625D58]">{ur ? 'اصل شکایت حاصل کی جا رہی ہے۔' : 'Loading your original complaint…'}</p>}
           {originalState === 'unavailable' && <p className="text-xs text-[#625D58]">{ur ? 'اصل بیان دستیاب نہیں۔ محفوظ تفصیل دکھائی گئی ہے۔' : 'The original statement is unavailable. The saved description is shown instead.'}</p>}
 
-          {!complaint.isDemonstration && <CitizenWorkStatus key={complaint.id} complaintId={complaint.id} />}
-          <CitizenProofPanel complaintId={complaint.id} />
+          {!complaint.isDemonstration&&<CitizenProofPanel key={complaint.id} complaintId={complaint.id} />}
 
         </div>
 

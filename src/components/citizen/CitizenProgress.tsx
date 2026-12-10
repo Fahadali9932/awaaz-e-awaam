@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { CheckCircle2, Clock3, RefreshCw } from 'lucide-react';
-import { getLifecycleCopy, type GuestTrackingRecord } from '../../features/citizen/guestTrackingPresentation';
+import { getLifecycleCopy, getPublicWorkLabel, getTrackingStage, type GuestTrackingRecord } from '../../features/citizen/guestTrackingPresentation';
 
 const labels: Record<string,[string,string]> = {
  submitted:['Complaint received','شکایت موصول ہو گئی'], under_review:['Complaint under review','شکایت زیر جائزہ'],
@@ -12,10 +13,14 @@ const labels: Record<string,[string,string]> = {
  resolved:['Complaint resolved','شکایت حل ہو گئی'], rejected:['Complaint rejected','شکایت مسترد ہو گئی'],
 };
 export function CitizenProgress({record,ur,refresh,onRefresh,stale=false}: {record:GuestTrackingRecord;ur:boolean;refresh?:boolean;onRefresh?:()=>void;stale?:boolean}) {
+ const [expanded,setExpanded]=useState(false);
  const copy=getLifecycleCopy(record,ur);
+ const stage=getTrackingStage(record);
+ const issues=['assigned','in_progress','partial','resolved'].includes(stage)?record.public_issues||[]:[];
  const date=(s:string)=>{const d=new Date(s);return Number.isFinite(d.getTime())?d.toLocaleString(ur?'ur-PK':'en-PK',{timeZone:'Asia/Karachi',dateStyle:'medium',timeStyle:'short'}):''};
  const updates=[...(record.public_updates||[])].filter(e=>Number.isFinite(Date.parse(e.at))).sort((a,b)=>Date.parse(b.at)-Date.parse(a.at));
- return <section className="space-y-5" aria-label={ur?'شکایت کی پیش رفت':'Complaint progress'}>
+ const visible=expanded?updates:updates.slice(0,5);
+ return <section className="space-y-4" aria-label={ur?'شکایت کی پیش رفت':'Complaint progress'}>
    <div className="rounded-2xl border border-[#E4D8D6] bg-[#FAF6F5] p-5 sm:p-6">
      <div className="flex flex-wrap items-center justify-between gap-2"><p className="flex items-center gap-2 text-xs font-bold text-[#681822]"><CheckCircle2 className="size-4"/>{ur?'تصدیق شدہ تازہ صورتحال':'Current complaint status'}</p>{onRefresh&&<button type="button" disabled={refresh} onClick={onRefresh} className="inline-flex items-center gap-2 rounded-lg border border-[#D8CAC8] px-3 py-2 text-xs font-bold text-[#681822]"><RefreshCw className="size-4"/>{ur?'تازہ کریں':'Refresh'}</button>}</div>
      <h2 className="mt-3 text-2xl sm:text-3xl font-black tracking-tight text-[#211C1C]">{copy.title}</h2>
@@ -23,13 +28,15 @@ export function CitizenProgress({record,ur,refresh,onRefresh,stale=false}: {reco
      <p className="mt-4 flex items-start gap-2 text-sm text-[#393230]"><Clock3 className="mt-0.5 size-4 shrink-0 text-[#681822]"/><span><strong>{ur?'اگلا مرحلہ:':'Next:'}</strong> {copy.next}</span></p>
      {stale&&<p role="status" className="mt-3 text-xs font-semibold text-[#815317]">{ur?'تازہ معلومات دستیاب نہیں۔ آخری تصدیق شدہ صورتحال دکھائی گئی ہے۔':'Refresh unavailable. Showing the last confirmed status.'}</p>}
    </div>
-   <div className="rounded-2xl border border-[#E5E3E0] p-5 sm:p-6">
+   {issues.length>0&&<section className="rounded-xl border border-[#E5E3E0] p-4 sm:p-5" aria-label={ur?'محکموں کی پیش رفت':'Department progress'}><h3 className="font-bold text-sm mb-3">{ur?'محکموں کی پیش رفت':'Assigned department'+(issues.length>1?'s':'')}</h3><div className="grid gap-3 sm:grid-cols-2">{issues.map(i=>{const work=record.public_work?.find(w=>w.department===i.department_id);const status=work?getPublicWorkLabel(work.status,ur):i.status==='completed'||i.status==='resolved'?(ur?'تصدیق شدہ':'Work verified'):i.status==='rejected'?(ur?'بند':'Closed'):i.status==='accepted'?(ur?'قبول شدہ':'Accepted'):(ur?'محکمے کو بھیج دی گئی':'Sent to department');return <div key={i.department_id} className="min-w-0 border border-[#E5E3E0] rounded-lg p-3"><p className="font-bold text-sm break-words">{i.department_name}</p><p className="text-xs text-[#625D58] mt-1">{status}</p></div>;})}</div></section>}
+   <div className="rounded-2xl border border-[#E5E3E0] p-4 sm:p-5">
      <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-base font-black text-[#211C1C]">{ur?'پیش رفت کی تاریخ':'Progress history'}</h3><span className="text-xs text-[#625D58]">{ur?'تازہ ترین پہلے':'Latest first · PKT'}</span></div>
-     {updates.length ? <ol className="mt-5 space-y-0">{updates.map((e,i)=><li key={e.status+'-'+e.at+'-'+(e.department||'')+'-'+i} className="relative flex gap-3 pb-5 last:pb-0">
-       {i<updates.length-1&&<span aria-hidden="true" className="absolute start-[11px] top-6 bottom-0 w-px bg-[#E5E3E0]"/>}
+     {updates.length ? <ol className="mt-5 space-y-0">{visible.map((e,i)=><li key={e.status+'-'+e.at+'-'+(e.department||'')+'-'+i} className="relative flex gap-3 pb-5 last:pb-0">
+       {i<visible.length-1&&<span aria-hidden="true" className="absolute start-[11px] top-6 bottom-0 w-px bg-[#E5E3E0]"/>}
        <span aria-hidden="true" className={'relative flex size-6 shrink-0 items-center justify-center rounded-full '+(i===0?'bg-[#681822] text-white':'bg-[#F3EBE8] text-[#681822]')}><CheckCircle2 className="size-3.5"/></span>
        <div className="min-w-0 flex-1"><p className="text-sm font-bold text-[#211C1C]">{labels[e.status]?.[ur?1:0] || e.message}</p>{e.department&&<p className="text-xs text-[#625D58] mt-1">{e.department}</p>}<time dateTime={e.at} className="block text-xs text-[#625D58] mt-1">{date(e.at)}</time></div>
      </li>)}</ol>:<p className="mt-3 text-sm text-[#625D58]">{ur?'ابھی کوئی مزید تصدیق شدہ پیش رفت نہیں۔':'No additional recorded updates yet.'}</p>}
+     {updates.length>5&&<button type="button" className="mt-4 text-sm font-bold text-[#681822]" onClick={()=>setExpanded(x=>!x)}>{expanded?(ur?'کم دکھائیں':'Show fewer updates'):(ur?'تمام پیش رفت':'Show all '+updates.length+' updates')}</button>}
    </div>
  </section>;
 }
