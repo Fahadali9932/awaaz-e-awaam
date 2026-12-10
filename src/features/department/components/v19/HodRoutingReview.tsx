@@ -63,7 +63,7 @@ export function HodRoutingReview({ departmentId,onRouted,onCount,searchQuery='' 
       <p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',margin:0}}>{item.text}</p>
       {item.hold?<p className="complaint-ops-muted">{item.hold==='privacy'?'Referral is blocked until a safe complaint description is available.':'Referral is blocked until the existing classification review is completed.'}</p>:<>
         <fieldset className="complaint-department-grid" disabled={busy}><legend>Choose up to two departments</legend>
-          {queue.departments.map(dept => <label key={dept.id} className={`complaint-department-option ${labels.includes(dept.id) ? 'is-selected' : ''}`}>
+          {(queue?.departments || []).map(dept => <label key={dept.id} className={`complaint-department-option ${labels.includes(dept.id) ? 'is-selected' : ''}`}>
             <input type="checkbox" checked={labels.includes(dept.id)} disabled={!labels.includes(dept.id) && labels.length >= 2} onChange={event => setLabels(current => event.target.checked ? [...current, dept.id] : current.filter(id => id !== dept.id))} /> {dept.name}
           </label>)}
         </fieldset>
