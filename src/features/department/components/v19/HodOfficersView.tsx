@@ -8,6 +8,7 @@ import './complaint-operations.css';
 import { HodComplaintsView } from './HodComplaintsView';
 import type { HeadIndependentComplaintRow } from '../../../../services/CaseOperationsService';
 import './hod-officer-credentials.css';
+import { OfficerStars } from './OfficerStars';
 import {
   type DepartmentOfficer,
   type DepartmentWorkOrder,
@@ -27,21 +28,11 @@ import {
   ShieldAlert,
   Clock,
   AlertTriangle,
-  Star,
   FileText,
   RotateCcw,
   ShieldCheck,
 } from 'lucide-react';
 
-/** Preserve the existing performance score; render five accurately filled stars. */
-function OfficerStars({ rating }: { rating: string }) {
-  const value = Number(rating);
-  const rated = Number.isFinite(value);
-  return <span className="officer-stars" aria-label={rated ? `Rating ${rating} out of 5` : 'Not rated yet'}>
-    <span className="officer-star-icons" aria-hidden="true">{Array.from({length:5},(_,index)=><span className="officer-star" key={index}><Star size={17}/><span className="officer-star-fill" style={{width:`${rated ? Math.max(0,Math.min(1,value-index))*100 : 0}%`}}><Star size={17} fill="currentColor"/></span></span>)}</span>
-    <strong>{rated ? rating : 'Not rated yet'}</strong>
-  </span>;
-}
 export interface HodOfficersViewProps {
   departmentId?: string;
   departmentCode: string;
@@ -99,6 +90,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
   const [retakeReason, setRetakeReason] = useState('');
   const [isSubmittingReview, setIsSubmittingReview] = useState(false);
   const [reviewFeedback, setReviewFeedback] = useState<string | null>(null);
+  const [activeWarnings,setActiveWarnings]=useState<Array<{id:string;reason:string;issued_at:string}>|null>(null);
   const [activeProfile, setActiveProfile] = useState<OfficerProfileDetails | null>(null);
 
   // Add Officer Modal State
@@ -349,6 +341,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
     }
   }, [selectedOfficerId]);
 
+  useEffect(()=>{let active=true;setActiveWarnings(null);if(!departmentId||!selectedOfficerId)return;const load=()=>fieldOperations.fetchOfficerWarnings(departmentId,selectedOfficerId).then(rows=>{if(active)setActiveWarnings(rows);}).catch(()=>{if(active)setActiveWarnings(null);});void load();const timer=setInterval(()=>void load(),15000);return()=>{active=false;clearInterval(timer);};},[departmentId,selectedOfficerId]);
   const handleApprovePhoto = async (targetUserId: string) => {
     setIsSubmittingReview(true);
     setReviewFeedback(null);
@@ -664,15 +657,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                     Formal Warnings
                   </span>
                 </div>
-                {activeOfficer.overdue_cases > 0 ? (
-                  <p style={{ fontSize: '13px', color: 'var(--v20-text-secondary)', margin: 0, lineHeight: 1.5 }}>
-                    Officer has active operational delay advisories issued for exceeded commencement thresholds.
-                  </p>
-                ) : (
-                  <p style={{ fontSize: '13px', color: 'var(--v20-text-muted)', margin: 0 }}>
-                    No warnings recorded.
-                  </p>
-                )}
+                {activeWarnings===null?<p>Warning records unavailable.</p>:activeWarnings.length?activeWarnings.map(w=><p key={w.id} style={{fontSize:13}}>{w.reason} · {new Date(w.issued_at).toLocaleDateString('en-PK',{timeZone:'Asia/Karachi'})}</p>):<p>No warnings recorded.</p>}
               </div>
 
               {/* Extension Requests Sub-section */}

@@ -263,8 +263,8 @@ describe('AWAAZ-E-AWAM Phase V22.1 — Department Identity, Theme Architecture, 
 
       // Heading is Performance
       expect(screen.getByRole('heading', { level: 2, name: /Performance/i })).toBeInTheDocument();
-      // Standing is Active (Good standing)
-      expect(screen.getByText('Active (Good standing)')).toBeInTheDocument();
+      // Standing is Active
+      expect(screen.getByText('Active')).toBeInTheDocument();
       // Warnings section header
       expect(screen.getByText(/Warnings \(0\)/i)).toBeInTheDocument();
       // Work history section header

@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { officerRating, type DepartmentWorkOrder, type DepartmentOfficer } from '../../services/fieldOperations';
+import { OfficerStars } from './OfficerStars';
 import { Trophy, AlertTriangle, CheckCircle2, ShieldCheck } from 'lucide-react';
 
 export interface OfficerPerformanceViewProps {
@@ -40,7 +41,7 @@ export const OfficerPerformanceView: React.FC<OfficerPerformanceViewProps> = ({
         </p>
       </div>
 
-      {officer&&<section className="v19-glass-card" style={{padding:20,borderRadius:16}}><strong>Performance rating</strong><p>{officerRating(officer)===null?'Not rated yet · 5 verified jobs required':officerRating(officer)?.toFixed(1)+' / 5 stars'}</p>{officer.ranking_points!==undefined&&<p>{officer.ranking_points} ranking points</p>}</section>}
+      {officer&&<section className="v19-glass-card" style={{padding:20,borderRadius:16}}><strong>Performance rating</strong><p><OfficerStars rating={officerRating(officer)?.toFixed(1)??'Unrated'}/></p>{officerRating(officer)===null&&<small>5 verified jobs required</small>}{officer.ranking_points!==undefined&&<p>{officer.ranking_points} ranking points</p>}</section>}
       {/* Top 3 Metric Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
         {/* On-Time Delivery Rate */}
