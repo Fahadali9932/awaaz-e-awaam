@@ -5,6 +5,8 @@ import { MemoryRouter } from 'react-router-dom';
 import { LanguageProvider } from '../context/LanguageContext';
 import { ComplaintTracker } from '../features/citizen/ComplaintTracker';
 import { complaintService } from '../services';
+import { fetchGuestNarrative } from '../features/citizen/guestNarrative';
+vi.mock('../features/citizen/guestNarrative', () => ({ fetchGuestNarrative: vi.fn() }));
 
 describe('AWAAZ-E-AWAM — Gate C: One-Number 24-Digit Guest Tracking', () => {
   beforeEach(() => {
@@ -104,5 +106,17 @@ describe('AWAAZ-E-AWAM — Gate C: One-Number 24-Digit Guest Tracking', () => {
     expect(screen.queryByText(/Phone/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Email/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Address/i)).not.toBeInTheDocument();
+  });
+  it('opens the submitted statement with the private receipt without registration', async () => {
+    vi.spyOn(complaintService, 'trackGuestComplaint').mockResolvedValueOnce({ found: true, public_status: 'submitted' });
+    vi.mocked(fetchGuestNarrative).mockResolvedValueOnce('Electricity has been unavailable for six days.');
+    render(<MemoryRouter initialEntries={['/track']}><LanguageProvider><ComplaintTracker /></LanguageProvider></MemoryRouter>);
+    fireEvent.change(screen.getByLabelText(/Tracking number/i), { target: { value: '804172639150284603716628' } });
+    fireEvent.click(screen.getByRole('button', { name: /Check Complaint Status/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /Open complaint/i }));
+    expect(await screen.findByText('Electricity has been unavailable for six days.')).toBeInTheDocument();
+    expect(fetchGuestNarrative).toHaveBeenCalledWith('804172639150284603716628');
+    fireEvent.click(screen.getByRole('button', { name: /Hide complaint/i }));
+    expect(screen.queryByText('Electricity has been unavailable for six days.')).not.toBeInTheDocument();
   });
 });

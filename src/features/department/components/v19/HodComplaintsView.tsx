@@ -424,7 +424,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
                   <span>Back to Complaint Details</span>
                 </button>
                 <span className="v20-ref-num" style={{ fontSize: '13.5px' }}>
-                  DISPATCH WORK ORDER · #{activeComplaint.referenceNumber}
+                  WORK ORDER · #{activeComplaint.referenceNumber}
                 </span>
               </div>
 
@@ -451,8 +451,9 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
               </div>
             </div>
 
+            <h2 className="complaint-assignment-heading">Assign field officer</h2>
             {/* Complaint Summary Strip */}
-            <div
+            <div className="complaint-assignment-summary"
               style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -571,15 +572,20 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
               <div
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
                   gap: '14px',
                 }}
               >
+                {eligibleOfficers.length === 0 && <p role="status" className="complaint-ops-muted">No officer available.</p>}
                 {eligibleOfficers
                   .map((off) => {
                     const isSelected = selectedOfficerId === off.user_id;
                     return (
-                      <div
+                      <button
+                        type="button"
+                        aria-pressed={isSelected}
+                        disabled={isSubmittingAssign}
+                        className={`complaint-officer-card ${isSelected ? 'is-selected' : ''}`}
                         key={off.user_id}
                         onClick={() => { if (!assignmentInFlight.current) { setSelectedOfficerId(off.user_id); setSelectedAttachOrderId(undefined); } }}
                         style={{
@@ -619,7 +625,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
                             <div style={{ width: '18px', height: '18px', borderRadius: '50%', border: '1.5px solid var(--v20-glass-border)' }} />
                           )}
                         </div>
-                      </div>
+                      </button>
                     );
                   })}
               </div>
@@ -641,7 +647,8 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
                   <button
                     key={h}
                     type="button"
-                    className={`v19-nav-tab ${durationHours === h ? 'is-active' : ''}`}
+                    aria-pressed={durationHours === h}
+                    className={`v19-nav-tab complaint-duration-option ${durationHours === h ? 'is-active' : ''}`}
                     style={{
                       flex: '1 1 80px',
                       padding: '10px 0',
@@ -663,6 +670,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
                 <span style={{ fontSize: '12px', color: 'var(--v20-text-muted)' }}>Custom Resolution Target:</span>
                 <input
                   type="number"
+                  aria-label="Custom resolution duration in hours"
                   min={1}
                   max={720}
                   value={durationHours}
@@ -697,6 +705,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
               </span>
               <textarea
                 rows={3}
+                aria-label="Supervisor instructions"
                 placeholder="Specific instructions for the field officer (e.g. verify broken manhole cover on northern sidewalk, secure cordon before repair)..."
                 value={instructions}
                 onChange={(e) => setInstructions(e.target.value)}
@@ -739,7 +748,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
 
               <button
                 type="button"
-                className="v19-nav-tab"
+                className="complaint-ops-primary complaint-assign-confirm"
                 disabled={!selectedOfficerId || isSubmittingAssign}
                 style={{
                   background: 'var(--button-primary, #F0ECE3)',

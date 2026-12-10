@@ -23,3 +23,12 @@
 .complaint-transfer-panel textarea{min-height:110px;resize:vertical}
 .complaint-assignment-panel{border-radius:20px!important;max-width:100%;min-width:0}
 @media(max-width:640px){.complaint-assignment-panel{padding:20px!important}.complaint-ops-actions>button{flex:1}}
+
+.complaint-ops-primary{color:var(--v20-bg-base,#111827)}
+.complaint-assignment-heading{font-size:clamp(25px,3.2vw,38px);line-height:1.08;letter-spacing:-.035em;font-weight:760;margin:0;color:var(--v20-text-primary)}
+.complaint-assignment-summary{background:var(--v20-glass-surface)!important}
+.complaint-officer-card{text-align:start;font:inherit;width:100%;min-width:0;border:1px solid var(--v20-glass-border)!important;background:var(--v20-glass-surface)!important}
+.complaint-officer-card.is-selected{border-color:var(--v20-accent)!important;box-shadow:inset 0 0 0 1px var(--v20-accent)!important;background:var(--v20-accent-soft)!important}
+.complaint-officer-card:focus-visible,.complaint-duration-option:focus-visible,.complaint-assignment-panel input:focus-visible,.complaint-assignment-panel textarea:focus-visible{outline:2px solid var(--v20-accent);outline-offset:3px}
+.complaint-assignment-panel textarea,.complaint-assignment-panel input[type=number]{background:var(--v20-glass-surface)!important}
+.complaint-assign-confirm{min-height:46px}
