@@ -15,6 +15,7 @@ import {
   type ResetOfficerCredentialsResult,
   type OfficerProfileDetails,
   fieldOperations,
+  officerRating,
   isLocalFieldDemo,
 } from '../../services/fieldOperations';
 import {
@@ -315,9 +316,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
   };
 
   const calculateRating = (off: DepartmentOfficer) => {
-    if (!off.verified_cases || off.verified_cases === 0) return 'Unrated';
-    const score = Math.max(1, Math.min(5, 3.5 + off.verified_cases * 0.1 - off.overdue_cases * 0.2 + (off.ranking_points || 0) / 100));
-    return score.toFixed(1);
+    return officerRating(off)?.toFixed(1) ?? 'Unrated';
   };
 
   const calculateOnTimeRate = (off: DepartmentOfficer) => {
@@ -440,7 +439,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                 {activeProfile?.approval_status && <span data-testid="officer-approval-status-badge" className="officer-photo-state">{activeProfile.approval_status === 'approved' ? 'Profile Approved' : activeProfile.approval_status === 'awaiting_approval' ? 'Photo Awaiting Approval' : activeProfile.approval_status === 'retake_required' ? 'Retake Required' : 'Photo Required'}</span>}
                 <p>Service area: {activeOfficer.service_area || 'Not configured'}</p>
               </div>
-              <div className="officer-profile-rating"><span>Performance rating</span><OfficerStars rating={calculateRating(activeOfficer)}/><small>{activeOfficer.verified_cases ? 'Based on verified work and ranking points' : 'Available after verified work'}</small></div>
+              <div className="officer-profile-rating"><span>Performance rating</span><OfficerStars rating={calculateRating(activeOfficer)}/><small>{activeOfficer.verified_cases >= 5 ? '70% on-time work · 30% low disputes' : 'Available after 5 verified jobs'}</small>{activeOfficer.ranking_points!==undefined&&<small>{activeOfficer.ranking_points} ranking points</small>}</div>
             </div>
             <div className="officer-profile-metrics" aria-label="Performance Overview">
               <div><span>On-time completion</span><strong>{calculateOnTimeRate(activeOfficer)}</strong></div>

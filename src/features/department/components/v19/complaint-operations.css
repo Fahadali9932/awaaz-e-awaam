@@ -126,3 +126,18 @@
 .officer-profile-tabs button:focus-visible,.officer-profile-back:focus-visible{outline:2px solid var(--v20-accent-light);outline-offset:3px}
 .v20-light-mode .officer-star-fill,[data-theme="light"] .officer-star-fill{color:#a96a08}
 @media(max-width:640px){.officer-profile-metrics{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:16px}.officer-profile-rating{flex-basis:100%}.officer-profile-hero,.officer-profile-work,.officer-profile-management{padding:16px}.officer-profile-top{gap:12px}.officer-profile-tabs{gap:16px}}
+
+/* Nearby work: neutral, compact choice rather than a warning panel. */
+.nearby-complaints{display:grid;gap:14px;border:1px solid var(--v20-glass-border);background:var(--ops-inner);border-radius:14px;padding:18px;color:var(--v20-text-primary)}
+.nearby-complaints-heading{display:flex;align-items:flex-start;gap:10px}
+.nearby-complaints-heading>svg{flex:none;margin-top:2px;color:var(--v20-text-secondary)}
+.nearby-complaints-heading h3{font-size:15px;margin:0 0 5px;font-weight:700}
+.nearby-complaints-heading p,.nearby-help{margin:0;font-size:12.5px;line-height:1.5;color:var(--v20-text-secondary)}
+.nearby-options{display:grid;gap:8px;padding:0;margin:0;border:0;min-width:0}
+.nearby-option{display:flex;align-items:center;gap:10px;border:1px solid var(--v20-glass-border);border-radius:10px;padding:11px 12px;cursor:pointer;min-width:0}
+.nearby-option[data-selected=true]{border-color:var(--v20-text-secondary);background:color-mix(in srgb,var(--v20-text-primary) 6%,transparent)}
+.nearby-option input{accent-color:#557ed9;flex:none;width:16px;height:16px}
+.nearby-option span{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
+.nearby-option strong{font-size:13px;font-weight:650}
+.nearby-option small{font-size:12px;color:var(--v20-text-secondary)}
+.nearby-option:focus-within{outline:2px solid var(--v20-text-secondary);outline-offset:2px}

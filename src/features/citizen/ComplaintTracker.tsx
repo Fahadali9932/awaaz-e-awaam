@@ -223,7 +223,8 @@ export const ComplaintTracker: React.FC = () => {
                 <p className="text-sm">{getPublicWorkLabel(work.status,ur)}</p>
                 {Number.isFinite(Date.parse(work.deadline))&&<p className="text-sm">{ur?'آخری تاریخ':'Deadline'}: {new Date(work.deadline).toLocaleString(ur?'ur-PK':'en-PK',{timeZone:'Asia/Karachi',dateStyle:'medium',timeStyle:'short'})}</p>}
                 {active&&Number.isFinite(remaining)&&<p className="font-bold">{remaining<0?(ur?'تاخیر':'Overdue'):(ur?'باقی وقت':'Time remaining')}: {Math.floor(Math.abs(remaining)/3600000)}h {Math.floor(Math.abs(remaining)%3600000/60000)}m</p>}
-                {active&&remaining<=-48*3600000&&<Link to="/dashboard" className="text-sm font-bold text-[#681822]">{ur?'افسر کی رپورٹ کے لیے اکاؤنٹ کھولیں':'Sign in to report the overdue officer'}</Link>}
+                {active&&Number.isFinite(remaining)&&remaining>-48*3600000&&<p className="text-xs text-[#625D58]">{ur?'رپورٹ کرنے کا وقت':'Report available from'}: {new Date(Date.parse(work.deadline)+48*3600000).toLocaleString(ur?'ur-PK':'en-PK',{timeZone:'Asia/Karachi',dateStyle:'medium',timeStyle:'short'})}</p>}
+                {active&&remaining<=-48*3600000&&<Link to="/dashboard" className="text-sm font-bold text-[#681822]">{ur?'افسر کی رپورٹ کے لیے اکاؤنٹ کھولیں':'Sign in and link this complaint to report the officer'}</Link>}
               </article>;
             })}
             <div className="mt-5 rounded-xl border border-[#EAE4DF] p-5">

@@ -6,7 +6,7 @@ import { ParallaxComplaintList, type ParallaxComplaintItem } from './ParallaxCom
 import { ImageLightbox } from './ImageLightbox';
 import { KARACHI_DEPARTMENTS } from '../../../../mocks/complaints';
 import { type HeadIndependentComplaintRow } from '../../../../services/CaseOperationsService';
-import { type DepartmentOfficer, type CandidateWorkOrderMatch } from '../../services/fieldOperations';
+import { officerRating, type DepartmentOfficer, type CandidateWorkOrderMatch } from '../../services/fieldOperations';
 import { MapPin, CheckCircle2, X, Search, AlertTriangle, ArrowLeft, Send, Clock } from 'lucide-react';
 
 /** Flat read-only GPS map inside an authenticated detail panel using OpenStreetMap free tiles. */
@@ -280,7 +280,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
       setAssignmentError('Enter at least 8 characters for custom instructions, or leave the field blank to use the standard instruction.');
       return;
     }
-    if (!Number.isInteger(durationHours) || durationHours < 1 || durationHours > 720) { setAssignmentError('Choose a resolution duration between 1 and 720 hours.'); return; }
+    if (!selectedAttachOrderId && (!Number.isInteger(durationHours) || durationHours < 1 || durationHours > 720)) { setAssignmentError('Choose a resolution duration between 1 and 720 hours.'); return; }
     assignmentInFlight.current = true;
     setAssignmentSnapshot(activeComplaint);
     setIsSubmittingAssign(true);
@@ -297,7 +297,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
       setAssignedDetails({
         officerName: officer?.display_name || 'Assigned Officer',
         refNum: activeComplaint.referenceNumber,
-        deadlineHours: durationHours,
+        deadlineHours: selectedAttachOrderId ? 0 : durationHours,
       });
       setIsAssignOpen(false);
       setSelectedComplaintId(null);
@@ -495,70 +495,22 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
               )}
             </div>
 
-            {/* 30m Duplicate Incident Advisory Banner */}
             {candidateMatches.length > 0 && (
-              <div
-                style={{
-                  background: 'rgba(245, 158, 11, 0.12)',
-                  border: '1.5px solid rgba(245, 158, 11, 0.35)',
-                  borderRadius: '16px',
-                  padding: '18px 20px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '10px',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13.5px', fontWeight: 700, color: '#F59E0B' }}>
-                  <AlertTriangle size={18} />
-                  <span>30m Incident Advisory: Existing Work Order Found In Immediate Vicinity</span>
-                </div>
-                <p style={{ fontSize: '12.5px', color: 'var(--v20-text-secondary)', margin: 0, lineHeight: 1.5 }}>
-                  An active work order exists within 30 metres of this incident. You can attach this complaint to consolidate fieldwork under a single dispatch, preventing duplicate officer travel.
-                </p>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginTop: '4px' }}>
-                  {candidateMatches.map((cand) => (
-                    <label
-                      key={cand.order_id}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '10px',
-                        fontSize: '13px',
-                        color: 'var(--v20-text-primary)',
-                        cursor: 'pointer',
-                        padding: '8px 12px',
-                        borderRadius: '10px',
-                        background: selectedAttachOrderId === cand.order_id ? 'rgba(245, 158, 11, 0.2)' : 'rgba(0,0,0,0.2)',
-                        border: selectedAttachOrderId === cand.order_id ? '1px solid #F59E0B' : '1px solid transparent',
-                      }}
-                    >
-                      <input
-                        type="radio"
-                        name="attachOrder"
-                        checked={selectedAttachOrderId === cand.order_id}
-                        onChange={() => {
-                          setSelectedAttachOrderId(cand.order_id);
-                          setSelectedOfficerId(cand.officer_id);
-                        }}
-                      />
-                      <span>
-                        Consolidate into Order <strong>#{cand.anchor_reference}</strong> ({cand.officer_name} · {cand.distance_m.toFixed(0)}m away)
-                      </span>
-                    </label>
-                  ))}
-                  {selectedAttachOrderId && (
-                    <button
-                      type="button"
-                      onClick={() => setSelectedAttachOrderId(undefined)}
-                      style={{ alignSelf: 'flex-start', background: 'transparent', border: 'none', color: '#F59E0B', fontSize: '12px', cursor: 'pointer', textDecoration: 'underline', marginTop: '2px' }}
-                    >
-                      Clear consolidation (dispatch as independent work order)
-                    </button>
-                  )}
-                </div>
-              </div>
+              <section className="nearby-complaints" aria-label="Nearby complaints">
+                <div className="nearby-complaints-heading"><MapPin size={19}/><div><h3>Nearby work found</h3><p>There is an open job within 30 metres. If it is the same issue, add this complaint to that job. Otherwise, create a separate job.</p></div></div>
+                <fieldset disabled={isSubmittingAssign} className="nearby-options">
+                  <legend className="sr-only">Choose how to assign this complaint</legend>
+                  {candidateMatches.map(cand=><label key={cand.order_id} className="nearby-option" data-selected={selectedAttachOrderId===cand.order_id}>
+                    <input type="radio" name="attachOrder" checked={selectedAttachOrderId===cand.order_id} onChange={()=>{setSelectedAttachOrderId(cand.order_id);setSelectedOfficerId(cand.officer_id);}}/>
+                    <span><strong>Add to existing job</strong><small>#{cand.anchor_reference} · {cand.officer_name} · {cand.distance_m.toFixed(0)} m away</small></span>
+                  </label>)}
+                  <label className="nearby-option" data-selected={!selectedAttachOrderId}><input type="radio" name="attachOrder" checked={!selectedAttachOrderId} onChange={()=>setSelectedAttachOrderId(undefined)}/><span><strong>Create a separate job</strong><small>Choose an officer and a new deadline below.</small></span></label>
+                </fieldset>
+                {selectedAttachOrderId&&<p className="nearby-help">The existing officer, instructions and deadline will be used. This does not restart the timer.</p>}
+              </section>
             )}
 
+            {!selectedAttachOrderId && <>
             {/* Officer Selection Roster Grid */}
             <div className="complaint-assignment-section complaint-roster" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -609,7 +561,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
                           </div>
                           {off.employee_id && <span style={{ fontSize: '12px', color: 'var(--v20-text-muted)' }}>{off.employee_id}</span>}
                           <span style={{ fontSize: '12px', color: 'var(--v20-text-secondary)' }}>{off.service_area || 'Service area not configured'}</span>
-                          {off.ranking_points !== undefined && <span style={{ fontSize: '12px' }}>{off.ranking_points} ranking points</span>}
+                          <span style={{fontSize:'12px',color:'var(--v20-text-secondary)'}}>{officerRating(off)===null?'Not rated yet':officerRating(off)?.toFixed(1)+' / 5 stars'}{off.ranking_points!==undefined?' · '+off.ranking_points+' points':''}</span>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '11.5px', color: 'var(--v20-text-muted)' }}>
                             <span style={{ padding: '2px 6px', borderRadius: '4px', background: 'rgba(255,255,255,0.06)' }}>
                               {off.active_cases || 0} Active Cases
@@ -695,7 +647,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: 'var(--v20-text-muted)' }}>
                 <Clock size={14} style={{ color: 'var(--v20-text-secondary)' }} />
-                <span>Notice: Official completion countdown begins strictly when the field officer taps &ldquo;Start Working&rdquo;.</span>
+                <span>The countdown starts when you assign the job.</span>
               </div>
             </div>
 
@@ -728,6 +680,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
             </div>
 
             <p className="complaint-ops-muted">If left blank, the officer will receive the standard instruction to inspect the issue and take appropriate action.</p>
+            </>}
             {/* Bottom Action Controls */}
             <div
               style={{

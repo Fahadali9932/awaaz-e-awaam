@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { type DepartmentWorkOrder, type DepartmentOfficer } from '../../services/fieldOperations';
+import { officerRating, type DepartmentWorkOrder, type DepartmentOfficer } from '../../services/fieldOperations';
 import { Trophy, AlertTriangle, CheckCircle2, ShieldCheck } from 'lucide-react';
 
 export interface OfficerPerformanceViewProps {
@@ -21,10 +21,8 @@ export const OfficerPerformanceView: React.FC<OfficerPerformanceViewProps> = ({
   const verifiedOrders = useMemo(() => orders.filter((o) => o.status === 'verified'), [orders]);
 
   const onTimePercentage = useMemo(() => {
-    if (!officer) return 100;
-    const total = officer.verified_cases + officer.overdue_cases;
-    if (total === 0) return 100;
-    return Math.round((officer.on_time_cases / total) * 100);
+    if (!officer || !officer.verified_cases) return null;
+    return Math.min(100,Math.max(0,Math.round(officer.on_time_cases / officer.verified_cases * 100)));
   }, [officer]);
 
   return (
@@ -40,6 +38,7 @@ export const OfficerPerformanceView: React.FC<OfficerPerformanceViewProps> = ({
         </p>
       </div>
 
+      {officer&&<section className="v19-glass-card" style={{padding:20,borderRadius:16}}><strong>Performance rating</strong><p>{officerRating(officer)===null?'Not rated yet · 5 verified jobs required':officerRating(officer)?.toFixed(1)+' / 5 stars'}</p>{officer.ranking_points!==undefined&&<p>{officer.ranking_points} ranking points</p>}</section>}
       {/* Top 3 Metric Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
         {/* On-Time Delivery Rate */}
@@ -51,10 +50,10 @@ export const OfficerPerformanceView: React.FC<OfficerPerformanceViewProps> = ({
             <CheckCircle2 size={18} style={{ color: 'var(--v20-accent, #DFA51D)' }} />
           </div>
           <div style={{ fontSize: 'clamp(32px, 3.2vw, 40px)', fontWeight: 800, color: 'var(--v20-accent, #DFA51D)', fontFamily: 'var(--v20-font-number)' }}>
-            {onTimePercentage}%
+            {onTimePercentage===null?'—':onTimePercentage+'%'}
           </div>
           <div style={{ fontSize: '12.5px', color: 'var(--v20-text-secondary)' }}>
-            {officer?.on_time_cases || 0} completed within initial commencement deadline
+            {officer?.on_time_cases || 0} completed within authorized deadline
           </div>
         </div>
 
@@ -70,7 +69,7 @@ export const OfficerPerformanceView: React.FC<OfficerPerformanceViewProps> = ({
             {officer?.verified_cases || verifiedOrders.length}
           </div>
           <div style={{ fontSize: '12.5px', color: 'var(--v20-text-secondary)' }}>
-            {verifiedOrders.length} verified with 30m GPS validation
+            {verifiedOrders.length} verified by the department
           </div>
         </div>
 
@@ -170,7 +169,7 @@ export const OfficerPerformanceView: React.FC<OfficerPerformanceViewProps> = ({
                     {o.case_label}
                   </div>
                   <div style={{ fontSize: '11.5px', color: 'var(--v20-text-muted)', fontFamily: 'var(--v20-font-number, monospace)', marginTop: '2px' }}>
-                    ORDER #{o.id.slice(0, 8)} · Due: {new Date(o.due_at).toLocaleDateString()}
+                    ORDER #{o.id.slice(0, 8)} · Due: {new Date(o.effective_deadline_at || o.due_at).toLocaleDateString()}
                   </div>
                 </div>
 

@@ -58,16 +58,18 @@ export function CitizenWorkStatus({ complaintId }: { complaintId: string }) {
       const delta=Date.parse(row.deadline)-now;
       const hours=Math.floor(Math.abs(delta)/3600000), minutes=Math.floor(Math.abs(delta)%3600000/60000);
       const active=['assigned','in_progress','returned'].includes(row.status);
+      const eligibleAt=Date.parse(row.deadline)+48*3600000;
       return <article key={row.orderId} className="rounded-xl border border-[#E5E3E0] p-4 space-y-2">
         <strong>{row.department.toUpperCase()}</strong>
         <p className="text-sm">{getPublicWorkLabel(row.status,ur)}</p>
         <p className="text-sm">{ur?'آخری تاریخ':'Deadline'}: {date(row.deadline)}</p>
         {active&&Number.isFinite(delta)&&<p className="font-bold text-sm">{delta<0?(ur?'تاخیر':'Overdue'):(ur?'باقی وقت':'Time remaining')}: {hours}h {minutes}m</p>}
-        {active&&!row.reported&&<p className="text-xs">{ur?'آخری تاریخ کے 48 گھنٹے بعد غیر حل شدہ شکایت کی رپورٹ کریں۔':'If unresolved 48 hours after the deadline, you may report this assignment to the department head.'}</p>}
+        {active&&!row.reported&&<p className="text-xs">{ur?'آخری تاریخ کے 48 گھنٹے بعد غیر حل شدہ شکایت کی رپورٹ کریں۔':'If the issue remains unresolved 48 hours after the current deadline, you can report the officer to the department head.'}</p>}
+        {active&&!row.reported&&!row.canReport&&Number.isFinite(eligibleAt)&&<p className="text-xs text-[#625D58]">{ur?'رپورٹ کرنے کا وقت':'Report available from'}: {date(new Date(eligibleAt).toISOString())}</p>}
         {row.reported&&<p className="text-sm">{ur?'رپورٹ درج ہے۔':'Officer report recorded.'}</p>}
         {row.canReport&&!row.reported&&<button type="button" className="font-bold text-[#681822]" onClick={()=>{setSelected(row.orderId);setRating(0);setNote('');setResult('');}}>{ur?'افسر کی رپورٹ کریں':'Report officer'}</button>}
         {selected===row.orderId&&row.canReport&&<div className="space-y-2">
-          <fieldset disabled={busy}><legend className="font-semibold">{ur?'درجہ بندی':'Rating'}</legend><div className="flex flex-wrap gap-2">{[1,2,3,4,5].map(n=><button type="button" key={n} aria-label={n+' stars'} aria-pressed={rating===n} className={'rounded border px-3 py-2 '+(rating===n?'bg-[#681822] text-white':'')} onClick={()=>setRating(n)}>{n} ★</button>)}</div></fieldset>
+          <fieldset disabled={busy}><legend className="font-semibold">{ur?'درجہ بندی':'Rating'}</legend><div className="flex flex-wrap gap-2">{[1,2,3,4,5].map(n=><button type="button" key={n} aria-label={n+' stars'} aria-pressed={rating===n} className={'rounded border px-3 py-2 '+(rating===n?'bg-[#681822] text-white':'')} onClick={()=>setRating(n)}>{'★'.repeat(n)}</button>)}</div></fieldset>
           <label className="block text-sm">{ur?'تفصیل (ذاتی معلومات نہ لکھیں)':'Details (do not include personal information)'}<textarea maxLength={1000} value={note} disabled={busy} onChange={e=>setNote(e.target.value)} className="block w-full rounded-lg border p-2"/></label>
           <button type="button" disabled={busy||rating===0||note.trim().length<5} onClick={()=>void report()} className="rounded-lg bg-[#681822] text-white px-4 py-2">{ur?'رپورٹ بھیجیں':'Submit report'}</button>
           <button type="button" disabled={busy} onClick={()=>setSelected(null)} className="ms-3">{ur?'منسوخ':'Cancel'}</button>

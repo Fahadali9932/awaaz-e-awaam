@@ -76,7 +76,7 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
       running = true;
       void Promise.all([
       fieldOperations.orders(departmentId).catch(() => [] as DepartmentWorkOrder[]),
-      fieldOperations.officersDirectory(departmentId).catch(() => [] as DepartmentOfficer[]),
+      (isLocalFieldDemo()?fieldOperations.officersDirectory(departmentId):fieldOperations.myOfficerScorecard(departmentId).then(row=>row?[row]:[])).catch(() => [] as DepartmentOfficer[]),
       fieldOperations.orderLinksMap(departmentId).catch(() => new Map()),
       fieldOperations.fetchNotifications(departmentId, isLocalFieldDemo() ? username : sessionUserId).catch(() => []),
     ])
