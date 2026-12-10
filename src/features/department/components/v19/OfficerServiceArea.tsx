@@ -9,8 +9,8 @@ export function OfficerServiceArea({departmentId,officerId,initialArea,onSaved}:
    if(error||data?.success!==true)throw new Error('Not saved');setMessage('Service area updated.');onSaved();
   }catch{setMessage('Service area could not be saved.');}finally{setSaving(false);}
  }
- return <section className="v19-glass-card" style={{padding:18,display:'grid',gap:10}}>
-  <h3 style={{margin:0}}>Assigned service area</h3><label>Area / district<input type="text" maxLength={120} value={area} disabled={saving} onChange={e=>setArea(e.target.value)} style={{display:'block',width:'100%'}}/></label>
-  <button type="button" className="v19-nav-tab" disabled={saving||area.trim().length<2} onClick={()=>void save()}>Save service area</button>{message&&<p role="status">{message}</p>}
+ return <section className="v19-glass-card officer-service-area">
+  <h3 style={{margin:0}}>Assigned service area</h3><label>Area / district<input type="text" maxLength={120} value={area} disabled={saving} onChange={e=>setArea(e.target.value)} placeholder="Enter area or district"/></label>
+  <button type="button" className="complaint-ops-primary" disabled={saving||area.trim().length<2} onClick={()=>void save()}>Save service area</button>{message&&<p role="status">{message}</p>}
  </section>;
 }

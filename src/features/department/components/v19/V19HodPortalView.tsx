@@ -516,6 +516,7 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
           departmentCode={departmentCode}
           officers={officers}
           orders={orders}
+          complaints={complaints}
           onProvisionOfficer={handleProvisionOfficer}
           onResetCredentials={handleResetOfficerCredentials}
           onRosterChanged={()=>setReloadKey(k=>k+1)}
