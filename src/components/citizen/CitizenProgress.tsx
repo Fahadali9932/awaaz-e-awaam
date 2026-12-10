@@ -35,7 +35,7 @@ export function CitizenProgress({record,ur,refresh,onRefresh,stale=false}: {reco
        {i<visible.length-1&&<span aria-hidden="true" className="absolute start-[11px] top-6 bottom-0 w-px bg-[#E5E3E0]"/>}
        <span aria-hidden="true" className={'relative flex size-6 shrink-0 items-center justify-center rounded-full '+(i===0?'bg-[#681822] text-white':'bg-[#F3EBE8] text-[#681822]')}><CheckCircle2 className="size-3.5"/></span>
        <div className="min-w-0 flex-1"><p className="text-sm font-bold text-[#211C1C]">{labels[e.status]?.[ur?1:0] || e.message}</p>{e.department&&<p className="text-xs text-[#625D58] mt-1">{e.department}</p>}<time dateTime={e.at} className="block text-xs text-[#625D58] mt-1">{date(e.at)}</time></div>
-     </li>)}</ol>:<p className="mt-3 text-sm text-[#625D58]">{ur?'ابھی کوئی مزید تصدیق شدہ پیش رفت نہیں۔':'No additional recorded updates yet.'}</p>}
+     </li>)}</ol>:<p className="mt-3 text-sm text-[#625D58]">{ur?'ابھی کوئی مزید تصدیق شدہ پیش رفت نہیں۔':'No updates yet.'}</p>}
      {updates.length>5&&<button type="button" className="mt-4 text-sm font-bold text-[#681822]" onClick={()=>setExpanded(x=>!x)}>{expanded?(ur?'کم دکھائیں':'Show fewer updates'):(ur?'تمام پیش رفت':'Show all '+updates.length+' updates')}</button>}
    </div>
  </section>;

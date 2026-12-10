@@ -110,7 +110,7 @@ export function getLifecycleCopy(record: GuestTrackingRecord, ur: boolean) {
   if (stage === 'review') return base;
   if (['resolved','partial','rejected','closed'].includes(stage)) return base;
   const work = record.public_work || [];
-  if (work.length && work.every(w=>w.status==='pending_review')) return {title:getPublicWorkLabel('pending_review',ur),explanation:ur?'کام کی تکمیل کی رپورٹ موصول ہوئی ہے۔':'Completion evidence has been submitted for review.',next:ur?'محکمہ تصدیق کرے گا۔':'The department will verify the submitted evidence.'};
+  if (work.length && work.every(w=>w.status==='pending_review')) return {title:getPublicWorkLabel('pending_review',ur),explanation:ur?'کام کی تکمیل کی رپورٹ موصول ہوئی ہے۔':'Work submitted for review.',next:ur?'محکمہ تصدیق کرے گا۔':'Department review.'};
   if (work.some(w=>w.status==='returned')) return {title:getPublicWorkLabel('returned',ur),explanation:ur?'مزید کارروائی درکار ہے۔':'The department has requested further action.',next:ur?'اگلی تصدیق شدہ پیش رفت یہاں ظاہر ہوگی۔':'Further progress will appear here once recorded.'};
   if (work.some(w=>w.status==='in_progress')) return {title:getPublicWorkLabel('in_progress',ur),explanation:base.explanation,next:base.next};
   if (work.some(w=>w.status==='assigned')) return {title:ur?'فیلڈ افسر کو تفویض':'Assigned to field officer',explanation:ur?'محکمے نے شکایت فیلڈ افسر کو تفویض کر دی ہے۔':'The department has assigned your complaint to a field officer.',next:ur?'کام شروع ہونے کی تصدیق یہاں ظاہر ہوگی۔':'Work commencement will appear here when confirmed.'};

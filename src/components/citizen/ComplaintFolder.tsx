@@ -7,12 +7,14 @@ import { KARACHI_DEPARTMENTS } from '../../mocks/complaints';
 
 interface ComplaintFolderProps {
   complaint: Complaint;
+  awaitingReview?: boolean;
   onClick: () => void;
   className?: string;
 }
 
 export const ComplaintFolder: React.FC<ComplaintFolderProps> = ({
   complaint,
+  awaitingReview=false,
   onClick,
   className = '',
 }) => {
@@ -125,7 +127,7 @@ export const ComplaintFolder: React.FC<ComplaintFolderProps> = ({
           </span>
         </div>
 
-        {getStatusBadge(complaint.status)}
+        {awaitingReview&&['assigned','accepted','in_progress'].includes(complaint.status)?<span className="inline-flex rounded-full border border-[#D9D3CC] px-3 py-1 text-xs font-bold text-[#514A45]">{ur?'تصدیق کا انتظار':'Awaiting verification'}</span>:getStatusBadge(complaint.status)}
       </div>
 
       {/* Main Content: Title & Preview */}

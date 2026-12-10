@@ -34,6 +34,7 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({ isDevHarness
   const [complaints, setComplaints] = useState<Complaint[]>(() =>
     isDevHarness ? (demoComplaints?.filter((record) => record.isDemonstration === true) ?? []) : []
   );
+  const [awaitingReview,setAwaitingReview]=useState<Set<string>>(new Set());
   const [loadError, setLoadError] = useState(false);
   const [isLoading, setIsLoading] = useState(!isDevHarness);
   const [selectedComplaint, setSelectedComplaint] = useState<Complaint | null>(null);
@@ -58,6 +59,12 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({ isDevHarness
       const data = await complaintService.getCitizenComplaints();
       setComplaints(data);
       setLoadError(false);
+      if(isSupabaseConfigured()&&supabase){
+        const ids=data.filter(c=>!c.isDemonstration&&['assigned','accepted','in_progress'].includes(c.status)).map(c=>c.id);
+        const found=new Set<string>();let complete=true;
+        try{for(let i=0;i<ids.length;i+=100){const r=await supabase.rpc('v50_citizen_review_status',{p_complaints:ids.slice(i,i+100)});if(r.error||!Array.isArray(r.data)){complete=false;break;}for(const id of r.data)if(typeof id==='string')found.add(id);}
+        if(complete)setAwaitingReview(found);}catch{/* keep last confirmed review state */}
+      }
     } catch {
       setLoadError(true);
     } finally {
@@ -332,6 +339,7 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({ isDevHarness
                 <ComplaintFolder
                   key={c.id}
                   complaint={c}
+                  awaitingReview={awaitingReview.has(c.id)}
                   onClick={() => {
                     setSelectedComplaint(c);
                     setIsDetailOpen(true);

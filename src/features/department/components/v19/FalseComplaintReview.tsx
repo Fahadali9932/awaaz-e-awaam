@@ -42,10 +42,10 @@ export function HodFalseComplaintReview({departmentId,onDecision}:{departmentId:
   }catch{setError('Decision not confirmed. The work order may have changed; refresh before retrying.');}
   finally{setBusy(false);inFlight.current=false;}
  }
+ if(!rows.length&&!error)return null;
  return <section className="v19-glass-card" aria-label="False complaint flags" style={{padding:20,display:'grid',gap:12}}>
-  <h2 style={{margin:0,fontWeight:900,fontSize:22}}>FALSE COMPLAINT FLAGS</h2>
+  <h2 style={{margin:0,fontWeight:900,fontSize:22}}>Reported complaints</h2>
   {error&&<p role="alert">{error} <button type="button" onClick={()=>setReload(n=>n+1)}>Refresh</button></p>}
-  {!rows.length&&!error&&<p>No recorded flags.</p>}
   {rows.map(row=><article key={row.id} style={{padding:14,border:'1px solid var(--v20-glass-border)',borderRadius:12}}>
    <strong>{row.referenceNumber} · {row.officerName}</strong><p>{reasons[row.reason]||row.reason} · {row.status}</p><p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{row.note}</p>
    {row.reviewNote&&<p>Decision: {row.reviewNote}</p>}
