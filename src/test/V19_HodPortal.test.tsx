@@ -287,6 +287,19 @@ describe('V19 Department Head Portal & Operational Primitives', () => {
   });
 
   describe('3. HOD Verification View (HodVerificationView)', () => {
+    it('uses the authorized citizen complaint photo for a live after-only work submission',()=>{
+      const original='https://fixture.invalid/signed-citizen.jpg';
+      const completed='https://fixture.invalid/signed-work.jpg';
+      render(<HodVerificationView departmentCode="KMC" orders={MOCK_ORDERS}
+        complaints={[{...MOCK_COMPLAINTS[2],photoUrl:original}]}
+        proofs={{'ord-101':{...MOCK_PROOFS['ord-101'],before_storage_path:null,before_signed_url:undefined,signed_url:completed}}}
+        requireSignedEvidence onApproveResolution={vi.fn()} onReturnCorrection={vi.fn()}/>);
+      fireEvent.click(screen.getByText('Pothole restoration near NED University'));
+      expect(screen.getByAltText('Before work evidence')).toHaveAttribute('src',original);
+      expect(screen.getByAltText('Officer completed field evidence')).toHaveAttribute('src',completed);
+      expect(screen.queryByText(/GPS Haversine|Cryptographic|Capture Origin|Token:/i)).not.toBeInTheDocument();
+    });
+
     it('presents dual-evidence photo comparison, verified location badge, and approve/return actions', async () => {
       const onApprove = vi.fn().mockResolvedValue(undefined);
       const onReturn = vi.fn().mockResolvedValue(undefined);

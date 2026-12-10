@@ -2,7 +2,7 @@
 // Security Boundary: Caches ONLY static application shell assets.
 // STRICT PRIVACY RULE: Never caches Supabase REST endpoints, Auth APIs, JWT tokens, complaints data, or citizen PII.
 
-const SHELL_CACHE_NAME = 'awaaz-dept-shell-v2';
+const SHELL_CACHE_NAME = 'awaaz-dept-shell-v3';
 
 const PRECACHE_ASSETS = [
   '/department',
@@ -123,8 +123,8 @@ self.addEventListener('fetch', (event) => {
               </head>
               <body>
                 <div class="card">
-                  <h1>APPLICATION SHELL OFFLINE</h1>
-                  <p>Awaaz-e-Awam Department Portal application shell is loaded. An active internet connection is required to authenticate with Supabase and synchronize municipal complaints.</p>
+                  <h1>You're offline</h1>
+                  <p>Check your internet connection and try again.</p>
                   <button onclick="window.location.reload()">Retry Connection</button>
                 </div>
               </body>

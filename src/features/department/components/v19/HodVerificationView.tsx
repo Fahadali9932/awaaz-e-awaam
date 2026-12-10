@@ -212,7 +212,7 @@ export const HodVerificationView: React.FC<HodVerificationViewProps> = ({
 
             {/* Officer Completed Photo */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--v20-accent, #DFA51D)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+              <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--v20-text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                 Completed work photo
               </span>
               <div
@@ -222,7 +222,7 @@ export const HodVerificationView: React.FC<HodVerificationViewProps> = ({
                   overflow: 'hidden',
                   height: '240px',
                   background: 'rgba(0,0,0,0.3)',
-                  border: '1.5px solid var(--v20-accent, #DFA51D)',
+                  border: '1.5px solid var(--v20-glass-border)',
                   cursor: 'zoom-in',
                 }}
                 onClick={() => {
