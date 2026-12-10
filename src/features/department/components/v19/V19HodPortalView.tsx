@@ -180,7 +180,8 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
     officerId: string,
     durationHours: number,
     instructions: string,
-    attachToOrderId?: string
+    attachToOrderId?: string,
+    expectedCandidateOrderIds?: string[]
   ) => {
     const dueAt = new Date(Date.now() + durationHours * 3600000).toISOString();
     if (attachToOrderId) {
@@ -197,7 +198,8 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
         officerId,
         instructions,
         dueAt,
-        caseLabel: complaints.find((c) => c.id === complaintId)?.heading || 'Municipal Task',
+        caseLabel: (complaints.find((c) => c.id === complaintId)?.heading || 'Municipal Task').slice(0, 80),
+        expectedCandidateOrderIds,
         idempotencyKey: crypto.randomUUID(),
       });
     }
@@ -484,6 +486,7 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
           onRejectComplaint={handleRejectComplaint}
           onAssignComplaint={handleAssignComplaint}
           onTransferComplaint={handleTransferComplaint}
+          onFindCandidates={(_lat, _lng, _types, complaintId) => complaintId ? fieldOperations.findCandidateOrders(departmentId, complaintId) : Promise.resolve([])}
           routingReview={!isLocalFieldDemo() ? <HodRoutingReview key={departmentId} departmentId={departmentId} onRouted={() => setReloadKey(k => k + 1)} /> : undefined}
           isLoading={isLoading}
         />
