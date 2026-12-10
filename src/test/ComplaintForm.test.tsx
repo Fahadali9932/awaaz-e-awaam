@@ -101,9 +101,6 @@ describe('Simplified Write your complaint flow', () => {
     await screen.findByRole('heading', { level: 2, name: /tell us where/i });
 
     openIncidentDialog();
-    const locality = screen.getByLabelText(/area \/ locality/i);
-    fireEvent.change(locality, { target: { value: 'Clifton' } });
-    fireEvent.change(screen.getByLabelText(/street, block or nearby landmark/i), { target: { value: 'Block 4' } });
 
     // Location continue button is disabled until location is attached
     const continueBtn = screen.getByRole('button', { name: /continue/i });
@@ -125,7 +122,7 @@ describe('Simplified Write your complaint flow', () => {
     expect(await screen.findByRole('heading', { level: 2, name: /describe what happened/i })).toBeInTheDocument();
   });
 
-  it('keeps the resolver and privacy boundary, then opens the verified confirmation outcome', async () => {
+  it('keeps GPS capture and privacy boundary, then opens the verified confirmation outcome', async () => {
     renderForm();
     fireEvent.change(screen.getByLabelText(/full name/i), { target: { value: 'Fatima Noor' } });
     fireEvent.change(screen.getByLabelText(/phone number/i), { target: { value: '03129876543' } });
@@ -135,10 +132,6 @@ describe('Simplified Write your complaint flow', () => {
     fireEvent.click(screen.getByRole('button', { name: /continue/i }));
 
     openIncidentDialog();
-    const locality = await screen.findByLabelText(/area \/ locality/i);
-    fireEvent.change(locality, { target: { value: 'DHA Phase 6' } });
-    expect(await screen.findByText(/automatically identified/i)).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText(/street, block or nearby landmark/i), { target: { value: '26th Street' } });
     fireEvent.change(screen.getByLabelText(/home address/i), { target: { value: 'House 42-A, Street 26, Phase 6' } });
     
     await attachLiveLocation(24.8138, 67.0300);

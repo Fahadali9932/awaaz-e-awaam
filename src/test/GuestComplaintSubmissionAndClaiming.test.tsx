@@ -74,9 +74,6 @@ describe('AWAAZ-E-AWAM — Guest Complaint Submission & Ownership Claiming', () 
 
     // Step 3: Fill location
     openIncidentDialog();
-    const locality = await screen.findByLabelText(/area \/ locality/i);
-    fireEvent.change(locality, { target: { value: 'Gulshan-e-Iqbal' } });
-    fireEvent.change(screen.getByLabelText(/street, block or nearby landmark/i), { target: { value: 'Block 13-D' } });
     fireEvent.change(screen.getByLabelText(/home address/i), { target: { value: 'Flat 402, Block 13-D' } });
     await attachLiveLocation(24.9056, 67.0822);
     fireEvent.click(screen.getByRole('button', { name: /continue/i }));
@@ -115,9 +112,6 @@ describe('AWAAZ-E-AWAM — Guest Complaint Submission & Ownership Claiming', () 
 
     // Step 3: Fill location
     openIncidentDialog();
-    const locality = await screen.findByLabelText(/علاقہ \/ محلہ/i);
-    fireEvent.change(locality, { target: { value: 'Gulshan-e-Iqbal' } });
-    fireEvent.change(screen.getByLabelText(/گلی، بلاک یا قریبی نشانی/i), { target: { value: 'Block 13-D' } });
     fireEvent.change(screen.getByLabelText(/رہائشی پتہ/i), { target: { value: 'فلیٹ 402' } });
     await attachLiveLocation(24.9056, 67.0822);
     fireEvent.click(screen.getByRole('button', { name: /آگے بڑھیں/i }));
@@ -147,9 +141,6 @@ describe('AWAAZ-E-AWAM — Guest Complaint Submission & Ownership Claiming', () 
 
     // Step 3
     openIncidentDialog();
-    const locality = await screen.findByLabelText(/area \/ locality/i);
-    fireEvent.change(locality, { target: { value: 'Clifton' } });
-    fireEvent.change(screen.getByLabelText(/street, block or nearby landmark/i), { target: { value: 'Block 2' } });
     fireEvent.change(screen.getByLabelText(/home address/i), { target: { value: 'House 14' } });
     await attachLiveLocation(24.8138, 67.0300);
     fireEvent.click(screen.getByRole('button', { name: /continue/i }));
