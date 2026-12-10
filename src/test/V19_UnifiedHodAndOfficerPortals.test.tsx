@@ -119,7 +119,7 @@ describe('V19 Unified HOD & Officer Cross-Portal E2E Workflow', () => {
     fireEvent.click(verifyTab);
 
     await waitFor(() => {
-      expect(screen.getByText(/Work Resolution Verification/i)).toBeInTheDocument();
+      expect(screen.getByText(/^Work verification$/i)).toBeInTheDocument();
     });
 
     unmount();
