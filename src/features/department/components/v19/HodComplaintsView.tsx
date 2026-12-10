@@ -83,6 +83,8 @@ export interface HodComplaintsViewProps {
   onFindCandidates?: (lat: number, lng: number, issueTypes: string[], complaintId?: string) => Promise<CandidateWorkOrderMatch[]>;
   isLoading?: boolean;
   routingReview?: React.ReactNode;
+  initialComplaintId?: string;
+  onBackToOfficer?: () => void;
 }
 
 /**
@@ -111,8 +113,10 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
   onFindCandidates,
   isLoading = false,
   routingReview,
+  initialComplaintId,
+  onBackToOfficer,
 }) => {
-  const [selectedComplaintId, setSelectedComplaintId] = useState<string | null>(null);
+  const [selectedComplaintId, setSelectedComplaintId] = useState<string | null>(initialComplaintId ?? null);
   const [searchQuery, setSearchQuery] = useState('');
   const [areaFilter, setAreaFilter] = useState('all');
   const [lightboxImg, setLightboxImg] = useState<string | null>(null);
@@ -210,8 +214,8 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
   }, [filteredItems]);
 
   const activeComplaint = useMemo(() => {
-    return unassignedComplaints.find((c) => c.id === selectedComplaintId) || (assignmentSnapshot?.id === selectedComplaintId ? assignmentSnapshot : null);
-  }, [unassignedComplaints, selectedComplaintId, assignmentSnapshot]);
+    return (onBackToOfficer ? complaints : unassignedComplaints).find((c) => c.id === selectedComplaintId) || (assignmentSnapshot?.id === selectedComplaintId ? assignmentSnapshot : null);
+  }, [complaints, unassignedComplaints, selectedComplaintId, assignmentSnapshot, onBackToOfficer]);
 
   // Handle opening dedicated assignment destination view
   const handleOpenAssign = async () => {
@@ -309,6 +313,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
     }
   };
 
+  if (onBackToOfficer && !activeComplaint) return <section className="v19-glass-card complaint-detail-shell"><button type="button" className="complaint-ops-secondary" onClick={onBackToOfficer}><ArrowLeft size={16}/> Back to officer</button><p role="status">{isLoading ? 'Loading complaint…' : 'This complaint is no longer available in your department.'}</p></section>;
   return (
     <div data-testid="v19-hod-complaints" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
       {/* Lightbox for citizen photo */}
@@ -771,7 +776,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
         ) : (
           /* Dedicated Reading Detail View */
           <div
-            className="v19-glass-card v20-complaint-detail"
+            className="v19-glass-card v20-complaint-detail complaint-detail-shell"
             style={{
               display: 'flex',
               flexDirection: 'column',
@@ -794,11 +799,11 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
                 <button
                   type="button"
                   className="v19-nav-tab"
-                  onClick={() => setSelectedComplaintId(null)}
+                  onClick={() => onBackToOfficer ? onBackToOfficer() : setSelectedComplaintId(null)}
                   style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px' }}
                 >
                   <ArrowLeft size={15} />
-                  <span>Back to Inbox</span>
+                  <span>{onBackToOfficer ? 'Back to officer' : 'Back to Inbox'}</span>
                 </button>
                 <span className="v20-ref-num" style={{ fontSize: '13.5px' }}>
                   REF #{activeComplaint.referenceNumber}
@@ -818,166 +823,39 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
               </div>
             </div>
 
-            {/* 1. Centered Title */}
-            <div style={{ textAlign: 'center', padding: '12px 0' }}>
-              <h3
-                style={{
-                  fontSize: 'clamp(22px, 3vw, 32px)',
-                  fontWeight: 700,
-                  color: 'var(--v20-text-primary)',
-                  letterSpacing: '-0.02em',
-                  margin: '0 0 8px',
-                  lineHeight: 1.3,
-                }}
-              >
-                {activeComplaint.heading}
-              </h3>
-              <div style={{ fontSize: '13px', color: 'var(--v20-text-muted)' }}>
-                Citizen Incident Report · Awaiting Departmental Action
+            <header className="complaint-detail-title">
+              <span className="complaint-detail-eyebrow">Citizen incident report</span>
+              <h3>{activeComplaint.heading.replace(/\s+in\s+Not identified$/i, '')}</h3>
+              <div className="complaint-detail-meta">
+                <span className="complaint-detail-status">{activeComplaint.workOrderStatus ? activeComplaint.workOrderStatus.replaceAll('_',' ') : activeComplaint.status.replaceAll('_',' ')}</span>
+                {activeComplaint.assignedOfficerName && <span>Assigned to {activeComplaint.assignedOfficerName}</span>}
               </div>
-            </div>
-
-            {/* 2. Structured Location Information & Free Leaflet Map */}
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '12px',
-                background: 'rgba(0,0,0,0.25)',
-                padding: '16px 20px',
-                borderRadius: '16px',
-                border: '1px solid var(--v20-glass-border)',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-                <MapPin size={20} style={{ color: 'var(--info, #4E9CFF)', marginTop: '2px', flexShrink: 0 }} />
-                <div style={{ fontSize: '13.5px', flex: 1 }}>
-                  <div style={{ fontWeight: 600, color: 'var(--v20-text-primary)' }}>
-                    {activeComplaint.publicPlace || 'Location unspecified'}
-                    {activeComplaint.locality ? `, ${activeComplaint.locality}` : ''}
-                  </div>
-                  {activeComplaint.latitude != null && activeComplaint.longitude != null ? (
-                    <div
-                      style={{
-                        fontSize: '12px',
-                        color: 'var(--v20-text-muted)',
-                        marginTop: '4px',
-                        fontFamily: 'var(--v20-font-number, monospace)',
-                      }}
-                    >
-                      GPS: {activeComplaint.latitude.toFixed(5)}, {activeComplaint.longitude.toFixed(5)} ·{' '}
-                      <a
-                        href={`https://www.google.com/maps/dir/?api=1&destination=${activeComplaint.latitude},${activeComplaint.longitude}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        style={{ color: 'var(--info, #4E9CFF)', textDecoration: 'none' }}
-                      >
-                        Open Directions ↗
-                      </a>
-                    </div>
-                  ) : (
-                    <div style={{ fontSize: '12px', color: 'var(--v20-text-muted)', marginTop: '4px' }}>
-                      No precise GPS coordinates captured
-                    </div>
-                  )}
+            </header>
+            <section className="complaint-detail-section">
+              <h4>Citizen Complaint Narrative</h4>
+              <p className="complaint-detail-narrative">{activeComplaint.sanitizedText || activeComplaint.rawText || activeComplaint.factualSummary}</p>
+            </section>
+            <div className="complaint-detail-evidence-grid">
+              <section className="complaint-detail-section">
+                <h4><MapPin size={17}/> Incident location</h4>
+                <div className="complaint-location-caption">
+                  <strong>{activeComplaint.publicPlace || 'Location unspecified'}{activeComplaint.locality && activeComplaint.locality !== 'Not identified' ? `, ${activeComplaint.locality}` : ''}</strong>
+                  {activeComplaint.latitude != null && activeComplaint.longitude != null ? <>
+                    <span>GPS: {activeComplaint.latitude.toFixed(5)}, {activeComplaint.longitude.toFixed(5)}</span>
+                    <a className="complaint-ops-secondary" href={`https://www.google.com/maps/dir/?api=1&destination=${activeComplaint.latitude},${activeComplaint.longitude}`} target="_blank" rel="noopener noreferrer">Open directions ↗</a>
+                  </> : <span>No precise GPS coordinates captured</span>}
                 </div>
-              </div>
-
-              {/* Free OpenStreetMap Leaflet Interactive View */}
-              {activeComplaint.latitude != null && activeComplaint.longitude != null && (
-                <div style={{ height: '200px', width: '100%', borderRadius: '12px', overflow: 'hidden', border: '1px solid rgba(255, 255, 255, 0.1)', marginTop: '6px' }}>
-                  <AuthorizedComplaintMap
-                    latitude={activeComplaint.latitude}
-                    longitude={activeComplaint.longitude}
-                    label={`${activeComplaint.referenceNumber} · ${activeComplaint.publicPlace || 'Incident location'}`}
-                  />
-                </div>
-              )}
+                {activeComplaint.latitude != null && activeComplaint.longitude != null && <div className="complaint-detail-map"><AuthorizedComplaintMap latitude={activeComplaint.latitude} longitude={activeComplaint.longitude} label={activeComplaint.referenceNumber}/></div>}
+              </section>
+              <section className="complaint-detail-section">
+                <h4>Citizen Photographic Evidence</h4>
+                {activeComplaint.photoUrl ? <button type="button" className="complaint-detail-photo" onClick={() => setLightboxImg(activeComplaint.photoUrl || null)} aria-label="Inspect citizen photograph"><img src={activeComplaint.photoUrl} alt="Citizen evidence thumbnail"/><span>Inspect fullscreen ↗</span></button> : <div className="complaint-detail-empty">No accessible photograph attached.</div>}
+              </section>
             </div>
-
-            {/* 3. Sanitized Citizen Description Narrative */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              <span
-                style={{
-                  fontSize: '11.5px',
-                  fontWeight: 700,
-                  color: 'var(--v20-text-muted)',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.06em',
-                }}
-              >
-                Citizen Complaint Narrative
-              </span>
-              <p
-                style={{
-                  fontSize: '14.5px',
-                  lineHeight: 1.6,
-                  color: 'var(--v20-text-secondary)',
-                  background: 'rgba(0,0,0,0.2)',
-                  padding: '18px 22px',
-                  borderRadius: '16px',
-                  border: '1px solid var(--v20-glass-border)',
-                  margin: 0,
-                }}
-              >
-                {activeComplaint.sanitizedText || activeComplaint.rawText || activeComplaint.factualSummary}
-              </p>
-            </div>
-
-            {/* 4. Citizen Photographic Evidence */}
-            {activeComplaint.photoUrl && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                <span
-                  style={{
-                    fontSize: '11.5px',
-                    fontWeight: 700,
-                    color: 'var(--v20-text-muted)',
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.06em',
-                  }}
-                >
-                  Citizen Photographic Evidence (Click to inspect)
-                </span>
-                <div
-                  style={{
-                    position: 'relative',
-                    borderRadius: '16px',
-                    overflow: 'hidden',
-                    cursor: 'zoom-in',
-                    maxHeight: '280px',
-                    border: '1.5px solid var(--v20-glass-border)',
-                    width: 'fit-content',
-                  }}
-                  onClick={() => setLightboxImg(activeComplaint.photoUrl || null)}
-                >
-                  <img
-                    src={activeComplaint.photoUrl}
-                    alt="Citizen evidence thumbnail"
-                    style={{ maxHeight: '280px', maxWidth: '100%', objectFit: 'cover', display: 'block' }}
-                  />
-                  <span
-                    style={{
-                      position: 'absolute',
-                      bottom: '10px',
-                      right: '10px',
-                      fontSize: '11px',
-                      fontWeight: 600,
-                      padding: '4px 10px',
-                      borderRadius: '9999px',
-                      background: 'rgba(0,0,0,0.65)',
-                      color: '#FFFFFF',
-                      backdropFilter: 'blur(8px)',
-                    }}
-                  >
-                    Inspect Fullscreen ↗
-                  </span>
-                </div>
-              </div>
-            )}
 
             {activeComplaint.status === 'under_review' && <strong style={{ fontSize: 18, fontWeight: 900 }}>NEEDS REVIEW</strong>}
             {/* 5. Reject & Accept Controls */}
-            <div
+            {!onBackToOfficer && <div className="complaint-detail-actions"
               style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -988,7 +866,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
               }}
             >
               {onTransferComplaint && ['submitted','assigned','accepted','in_progress','partly_resolved'].includes(activeComplaint.status) && (!activeComplaint.workOrderId || ['assigned','in_progress','returned'].includes(activeComplaint.workOrderStatus || '')) && <button type="button" className="v19-nav-tab" onClick={() => { setTransferTarget(''); setTransferReason(''); setTransferError(''); setTransferOpen(true); }}>Transfer complaint</button>}
-              {!activeComplaint.workOrderId && <>
+              {!activeComplaint.workOrderId && !['resolved','rejected'].includes(activeComplaint.status) && <>
               <button
                 type="button"
                 className="v19-nav-tab"
@@ -1021,7 +899,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
                 Accept &amp; Assign ↗
               </button>
               </>}
-            </div>
+            </div>}
           </div>
         )
       ) : (

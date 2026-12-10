@@ -4,6 +4,9 @@ import { OfficerCredentialPanel } from './OfficerCredentialPanel';
 import { OfficerPersonnelControls } from './OfficerPersonnelControls';
 import { OfficerServiceArea } from './OfficerServiceArea';
 import './staff-personnel-management.css';
+import './complaint-operations.css';
+import { HodComplaintsView } from './HodComplaintsView';
+import type { HeadIndependentComplaintRow } from '../../../../services/CaseOperationsService';
 import './hod-officer-credentials.css';
 import {
   type DepartmentOfficer,
@@ -36,6 +39,7 @@ export interface HodOfficersViewProps {
   departmentCode: string;
   officers: DepartmentOfficer[];
   orders: DepartmentWorkOrder[];
+  complaints?: HeadIndependentComplaintRow[];
   onProvisionOfficer: (data: {
     fullName: string;
     email: string;
@@ -56,6 +60,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
   departmentCode,
   officers,
   orders,
+  complaints = [],
   onProvisionOfficer,
   onResetCredentials,
   onRosterChanged,
@@ -74,6 +79,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
     finally { setExtensionDecisionBusy(null); }
   }
   const [selectedOfficerId, setSelectedOfficerId] = useState<string | null>(null);
+  const [openedComplaintId, setOpenedComplaintId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
 
   // V22.1 Profile Approvals Sub-Tab State
@@ -386,6 +392,9 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
     }
   };
 
+  const orderComplaints = (order: DepartmentWorkOrder) => complaints.filter(c => c.workOrderId === order.id || c.id === order.anchor_complaint_id);
+  const complaintLinks = (order: DepartmentWorkOrder) => <div className="officer-complaint-links">{orderComplaints(order).length ? orderComplaints(order).map(c => <button key={c.id} type="button" className="complaint-ops-secondary" onClick={() => setOpenedComplaintId(c.id)}><FileText size={16}/> View complaint · {c.referenceNumber} ↗</button>) : <button type="button" className="complaint-ops-secondary" onClick={() => setOpenedComplaintId(order.anchor_complaint_id)}><FileText size={16}/> View complaint ↗</button>}</div>;
+  if (openedComplaintId) return <HodComplaintsView key={openedComplaintId} departmentId={departmentId} departmentCode={departmentCode} complaints={complaints} officers={officers} initialComplaintId={openedComplaintId} onBackToOfficer={() => setOpenedComplaintId(null)} onRejectComplaint={async()=>{throw new Error('Read-only view')}} onAssignComplaint={async()=>{throw new Error('Read-only view')}} />;
   return (
     <div
       data-testid="v19-hod-officers"
@@ -467,8 +476,8 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                     width: '92px',
                     height: '92px',
                     borderRadius: '50%',
-                    background: 'rgba(255, 255, 255, 0.08)',
-                    border: '2px solid rgba(255, 255, 255, 0.18)',
+                    background: 'var(--ops-inner)',
+                    border: '1px solid var(--v20-glass-border)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -586,7 +595,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                             ? 'rgba(255,255,255,0.04)'
                             : 'rgba(59, 201, 119, 0.12)',
                         color: activeOfficer.membership_status === 'suspended' ? 'var(--v20-text-muted)' : '#3BC977',
-                        border: '1px solid rgba(255,255,255,0.06)',
+                        border: '1px solid var(--v20-glass-border)',
                         display: 'inline-flex',
                         alignItems: 'center',
                         gap: '6px',
@@ -669,12 +678,6 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
             </div>
           </div>
 
-          {onRosterChanged && departmentId && activeOfficer.staff_role==='officer' && activeOfficer.membership_status!=='revoked' && <OfficerServiceArea key={activeOfficer.user_id} departmentId={departmentId} officerId={activeOfficer.user_id} initialArea={activeOfficer.service_area} onSaved={onRosterChanged} />}
-          {onResetCredentials && activeOfficer.staff_role==='officer' && activeOfficer.membership_status!=='revoked' && (
-            <OfficerPersonnelControls key={activeOfficer.user_id} departmentId={departmentId||departmentCode.toLowerCase()} officer={activeOfficer} onReset={onResetCredentials}
-              onRemoved={()=>{setRemovedOfficerIds(prev=>new Set([...prev,activeOfficer.user_id]));setSelectedOfficerId(null);onRosterChanged?.();}}/>
-          )}
-
           {/* Section 3: Performance Overview (Standalone Prominent Numerical Values) */}
           <div
             className="v19-glass-card"
@@ -695,12 +698,12 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))',
                 gap: '16px',
-                background: 'rgba(0, 0, 0, 0.25)',
+                background: 'var(--ops-inner)',
                 borderRadius: '20px',
                 padding: '24px 28px',
-                border: '1px solid rgba(255, 255, 255, 0.05)',
+                border: '1px solid var(--v20-glass-border)',
               }}
             >
               <div>
@@ -717,7 +720,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                 <div style={{ fontSize: '11.5px', textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--v20-text-muted)' }}>
                   On-Time Completion
                 </div>
-                <div style={{ fontSize: '26px', fontWeight: 700, color: '#3BC977', marginTop: '4px' }}>
+                <div style={{ fontSize: '26px', fontWeight: 700, color: 'var(--ops-success)', marginTop: '4px' }}>
                   {calculateOnTimeRate(activeOfficer)}
                 </div>
               </div>
@@ -735,7 +738,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                 <div style={{ fontSize: '11.5px', textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--v20-text-muted)' }}>
                   Resolved &amp; Verified
                 </div>
-                <div style={{ fontSize: '26px', fontWeight: 700, color: '#43A047', marginTop: '4px' }}>
+                <div style={{ fontSize: '26px', fontWeight: 700, color: 'var(--ops-success)', marginTop: '4px' }}>
                   {activeOfficer.verified_cases}
                 </div>
               </div>
@@ -783,18 +786,19 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               {activeOrders.length === 0 ? (
                 <div style={{ padding: '36px', textAlign: 'center', color: 'var(--v20-text-muted)' }}>
-                  <CheckCircle2 size={32} style={{ color: '#43A047', margin: '0 auto 10px' }} />
+                  <CheckCircle2 size={32} style={{ color: 'var(--ops-success)', margin: '0 auto 10px' }} />
                   <p style={{ margin: 0, fontSize: '14px' }}>No active field tasks currently assigned to this officer.</p>
                 </div>
               ) : (
                 activeOrders.map((o) => (
                   <div
                     key={o.id}
+                    className="officer-work-order"
                     style={{
                       padding: '22px 26px',
                       borderRadius: '20px',
-                      background: 'rgba(0, 0, 0, 0.25)',
-                      border: '1px solid rgba(255, 255, 255, 0.06)',
+                      background: 'var(--ops-inner)',
+                      border: '1px solid var(--v20-glass-border)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
@@ -802,7 +806,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                       gap: '16px',
                     }}
                   >
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', minWidth: '240px' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', minWidth: 0 }}>
                       <div style={{ fontSize: '16px', fontWeight: 650, color: 'var(--v20-text-primary, #F0ECE3)' }}>
                         {o.case_label}
                       </div>
@@ -821,6 +825,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                       )}
                     </div>
 
+                    {complaintLinks(o)}
                     <button
                       type="button"
                       className="v19-nav-tab"
@@ -828,8 +833,8 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                         padding: '8px 18px',
                         fontSize: '12.5px',
                         fontWeight: 600,
-                        background: 'rgba(255, 255, 255, 0.08)',
-                        border: '1px solid rgba(255, 255, 255, 0.12)',
+                        background: 'var(--ops-inner)',
+                        border: '1px solid var(--v20-glass-border)',
                         borderRadius: '9999px',
                         color: 'var(--v20-text-primary, #F0ECE3)',
                         cursor: 'pointer',
@@ -879,11 +884,12 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                 completedOrders.map((o) => (
                   <div
                     key={o.id}
+                    className="officer-work-order"
                     style={{
                       padding: '20px 24px',
                       borderRadius: '20px',
-                      background: 'rgba(0, 0, 0, 0.25)',
-                      border: '1px solid rgba(255, 255, 255, 0.06)',
+                      background: 'var(--ops-inner)',
+                      border: '1px solid var(--v20-glass-border)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
@@ -900,6 +906,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                       </div>
                     </div>
 
+                    {complaintLinks(o)}
                     <span
                       style={{
                         padding: '4px 14px',
@@ -907,7 +914,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                         fontSize: '11px',
                         fontWeight: 700,
                         background: 'rgba(67, 160, 71, 0.16)',
-                        color: '#66BB6A',
+                        color: 'var(--ops-success)',
                         border: '1px solid rgba(67,160,71,0.3)',
                         textTransform: 'uppercase',
                         letterSpacing: '0.04em',
@@ -920,6 +927,12 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
               )}
             </div>
           </div>
+
+          {onRosterChanged && departmentId && activeOfficer.staff_role==='officer' && activeOfficer.membership_status!=='revoked' && <OfficerServiceArea key={activeOfficer.user_id} departmentId={departmentId} officerId={activeOfficer.user_id} initialArea={activeOfficer.service_area} onSaved={onRosterChanged} />}
+          {onResetCredentials && activeOfficer.staff_role==='officer' && activeOfficer.membership_status!=='revoked' && (
+            <OfficerPersonnelControls key={activeOfficer.user_id} departmentId={departmentId||departmentCode.toLowerCase()} officer={activeOfficer} onReset={onResetCredentials}
+              onRemoved={()=>{setRemovedOfficerIds(prev=>new Set([...prev,activeOfficer.user_id]));setSelectedOfficerId(null);onRosterChanged?.();}}/>
+          )}
 
           {/* Section 6: Warnings and Extension Requests */}
           <div

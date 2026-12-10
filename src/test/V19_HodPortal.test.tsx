@@ -307,6 +307,18 @@ describe('V19 Department Head Portal & Operational Primitives', () => {
   });
 
   describe('4. HOD Officers Management (HodOfficersView)', () => {
+    it('opens an assigned complaint from the officer profile and returns without losing the selected officer', async () => {
+      const complaints = MOCK_COMPLAINTS.map(c => c.id === 'c-3' ? {...c, workOrderId: 'ord-101'} : c);
+      render(<HodOfficersView departmentCode="KMC" officers={MOCK_OFFICERS} orders={MOCK_ORDERS} complaints={complaints} onProvisionOfficer={vi.fn()} onToggleSuspension={vi.fn()} onIssueWarning={vi.fn()}/>);
+      fireEvent.click(screen.getByText('Tariq Mehmood'));
+      fireEvent.click(await screen.findByRole('button',{name:/View complaint · KHI-2026-9003/i}));
+      expect(screen.getByRole('heading',{name:'Faded Speed Breaker Markings'})).toBeInTheDocument();
+      expect(screen.getByText('Unmarked asphalt bump near school gate.')).toBeInTheDocument();
+      expect(screen.queryByRole('button',{name:/Accept & Assign/i})).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button',{name:/Back to officer/i}));
+      expect(screen.getByRole('heading',{name:/Current Assignments/i})).toBeInTheDocument();
+    });
+
     it('manages roster, provisions new officer with temporary credentials, and issues warning', async () => {
       const onProvision = vi.fn().mockResolvedValue({
         officerUserId: 'user-new',
