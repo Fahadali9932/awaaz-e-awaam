@@ -26,7 +26,7 @@ export const OfficerWorkList: React.FC<OfficerWorkListProps> = ({
   onStartWork,
   isLoading = false,
 }) => {
-  const [filterTab, setFilterTab] = useState<'all' | 'in_progress' | 'assigned' | 'pending_review'>('all');
+  const [filterTab, setFilterTab] = useState<'all' | 'in_progress' | 'assigned' | 'pending_review' | 'completed'>('all');
   const [nowMs,setNowMs] = useState(() => trustedTimeService.now().getTime());
   useEffect(() => { const timer = setInterval(() => setNowMs(trustedTimeService.now().getTime()), 1000); return () => clearInterval(timer); }, []);
 
@@ -48,7 +48,9 @@ export const OfficerWorkList: React.FC<OfficerWorkListProps> = ({
       let isOverdue = false;
       let urgencyColor = 'var(--v20-text-secondary, #A6AEB8)';
 
-      if (order.status==='pending_review'){remainingDisplay='Submitted · awaiting verification';}
+      if (order.status==='verified'){remainingDisplay='Approved by department';}
+      else if (order.status==='rejected'){remainingDisplay='Closed by department';}
+      else if (order.status==='pending_review'){remainingDisplay='Submitted · awaiting verification';}
       else if (order.started_at || order.effective_deadline_at) {
         const deadlineMs=Date.parse(order.effective_deadline_at||order.due_at);
 
@@ -87,6 +89,7 @@ export const OfficerWorkList: React.FC<OfficerWorkListProps> = ({
 
   const filteredOrders = useMemo(() => {
     if(filterTab==='pending_review')return enrichedOrders.filter(item=>item.order.status==='pending_review');
+    if(filterTab==='completed')return enrichedOrders.filter(item=>['verified','rejected'].includes(item.order.status));
     if (filterTab === 'in_progress') {
       return enrichedOrders.filter(
         (item) => ['in_progress','returned'].includes(item.order.status)
@@ -97,7 +100,7 @@ export const OfficerWorkList: React.FC<OfficerWorkListProps> = ({
         (item) => item.order.status === 'assigned' && !item.order.started_at
       );
     }
-    return enrichedOrders;
+    return enrichedOrders.filter(item=>['assigned','in_progress','returned'].includes(item.order.status)).sort((a,b)=>Number(b.order.status==='returned')-Number(a.order.status==='returned')||Date.parse(b.order.assigned_at||'')-Date.parse(a.order.assigned_at||''));
   }, [enrichedOrders, filterTab]);
 
   const inProgressCount = useMemo(
@@ -277,7 +280,7 @@ export const OfficerWorkList: React.FC<OfficerWorkListProps> = ({
             className={`v20-field-btn ${filterTab === 'all' ? 'primary' : 'secondary'}`}
             style={{ minHeight: '38px', padding: '8px 18px', fontSize: '13px' }}
           >
-            All tasks ({enrichedOrders.length})
+            Active ({inProgressCount+assignedCount})
           </button>
           <button
             type="button"
@@ -296,6 +299,7 @@ export const OfficerWorkList: React.FC<OfficerWorkListProps> = ({
             Awaiting Start ({assignedCount})
           </button>
           <button type="button" onClick={()=>setFilterTab('pending_review')} className={'v20-field-btn '+(filterTab==='pending_review'?'primary':'secondary')}>Awaiting verification ({orders.filter(o=>o.status==='pending_review').length})</button>
+          <button type="button" onClick={()=>setFilterTab('completed')} className={'v20-field-btn '+(filterTab==='completed'?'primary':'secondary')}>Completed ({orders.filter(o=>['verified','rejected'].includes(o.status)).length})</button>
         </div>
       </div>
 
@@ -350,14 +354,14 @@ export const OfficerWorkList: React.FC<OfficerWorkListProps> = ({
             const priority = (complaint?.priority || 'NORMAL').toUpperCase();
             const locationStr = complaint
               ? [complaint.publicPlace, complaint.locality, complaint.district]
-                  .filter(Boolean)
+                   .filter(p=>p&& !/^(not identified|unknown)$/i.test(p.trim()))
                   .join(', ')
               : order.case_label && order.case_label.includes('—')
                 ? `${order.case_label.split('—')[0].trim()}, Karachi`
                 : 'Incident address detailed in complaint';
 
             const isStarted = Boolean(order.started_at);
-            const statusLabel = order.status==='pending_review'?'Awaiting verification':order.status==='returned'?'Returned for correction':isStarted?'In Progress':'Assigned';
+            const statusLabel = order.status==='verified'?'Completed':order.status==='rejected'?'Closed':order.status==='pending_review'?'Awaiting verification':order.status==='returned'?'Returned for correction':isStarted?'In Progress':'Assigned';
 
             return (
               <div
@@ -470,11 +474,9 @@ export const OfficerWorkList: React.FC<OfficerWorkListProps> = ({
                           fontWeight: 700,
                           padding: '3px 10px',
                           borderRadius: '9999px',
-                          background: isStarted ? 'rgba(59, 201, 119, 0.12)' : 'rgba(229, 155, 47, 0.12)',
-                          color: isStarted ? 'var(--success, #3BC977)' : 'var(--warning, #E59B2F)',
-                          border: isStarted
-                            ? '1px solid rgba(59, 201, 119, 0.25)'
-                            : '1px solid rgba(229, 155, 47, 0.25)',
+                          background: 'var(--v20-card-subsurface, rgba(255,255,255,.05))',
+                          color: 'var(--v20-text-secondary)',
+                          border: '1px solid var(--v20-glass-border)',
                           display: 'inline-flex',
                           alignItems: 'center',
                           gap: '4px',
@@ -497,7 +499,7 @@ export const OfficerWorkList: React.FC<OfficerWorkListProps> = ({
                         lineHeight: 1.35,
                       }}
                     >
-                      {order.case_label || complaint?.heading || 'Municipal Fieldwork Assignment'}
+                      {(order.case_label || complaint?.heading || 'Municipal Fieldwork Assignment').replace(/\s+in\s+Not identified$/i,'')}
                     </h3>
                     <div
                       style={{

@@ -99,7 +99,7 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({ isDevHarness
 
     const handleFocus = () => loadComplaints(true);
     window.addEventListener('focus', handleFocus);
-    const intervalId = setInterval(() => loadComplaints(true), 15000);
+    const intervalId = setInterval(() => {if(document.visibilityState!=='hidden')void loadComplaints(true);}, 5000);
 
     return () => {
       if (channel && supabase) {

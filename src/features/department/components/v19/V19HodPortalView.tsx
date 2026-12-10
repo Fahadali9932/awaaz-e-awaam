@@ -122,7 +122,7 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
         if (active) {setDataUnavailable(true);setIsLoading(false);}
       }).finally(() => {
         running = false;
-        if (active && !isLocalFieldDemo()) timer = setTimeout(refresh, 10000);
+        if (active && !isLocalFieldDemo()) timer = setTimeout(refresh, 4000);
       });
     };
     const onVisible = () => { if (document.visibilityState === 'visible') refresh(); };

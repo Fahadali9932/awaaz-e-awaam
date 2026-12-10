@@ -318,7 +318,7 @@ export const OfficerWorkDetail: React.FC<OfficerWorkDetailProps> = ({
                   letterSpacing: '0.04em',
                 }}
               >
-                {isStarted ? 'In Progress' : 'Assigned (Pending Start)'}
+                {order.status==='verified'?'Completed':order.status==='rejected'?'Closed':order.status==='pending_review'?'Awaiting verification':order.status==='returned'?'Returned for correction':isStarted ? 'In Progress' : 'Assigned (Pending Start)'}
               </span>
             </div>
           </div>
@@ -738,7 +738,7 @@ export const OfficerWorkDetail: React.FC<OfficerWorkDetailProps> = ({
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <UserCheck size={16} style={{ color: 'var(--v20-text-muted, #7E858E)' }} />
             <span style={{ fontSize: '13px', color: 'var(--v20-text-secondary, #A6AEB8)' }}>
-              {order.status==='pending_review'?'Your work was submitted and is awaiting department verification.':isStarted
+              {order.status==='verified'?'Department approved this work.':order.status==='rejected'?'This work order is closed.':order.status==='pending_review'?'Your work was submitted and is awaiting department verification.':isStarted
                 ? onOpenResolution ? 'Submit a photo when the work is complete.' : 'Submit completed work from your phone.'
                 : onStartWork ? 'Start work when ready.' : 'Assignment recorded.'}
             </span>
