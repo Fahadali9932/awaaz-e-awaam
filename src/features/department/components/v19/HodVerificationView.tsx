@@ -1,4 +1,4 @@
-import {WORK_LOCATION_RADIUS_M,WORK_LOCATION_MAX_ACCURACY_M} from '../../services/workLocationPolicy';
+import {assessWorkLocation} from '../../services/workLocationPolicy';
 import React, { useState } from 'react';
 import { type DepartmentWorkOrder, type DepartmentProof } from '../../services/fieldOperations';
 import { ImageLightbox } from './ImageLightbox';
@@ -258,11 +258,11 @@ export const HodVerificationView: React.FC<HodVerificationViewProps> = ({
                     <span>Location verified ({activeProof.original_distance_m.toFixed(1)}m · ±{activeProof.accuracy_m}m)</span>
                   </div>
                 </div>
-              ) : activeProof?.location_result === 'needs_review' || (activeProof?.original_distance_m !== null && (activeProof?.original_distance_m ?? 0) > 30) ? (
+              ) : activeProof?.location_result === 'needs_review' || (activeProof?.original_distance_m != null && activeProof?.accuracy_m != null && assessWorkLocation(activeProof.original_distance_m,activeProof.accuracy_m)!=='verified') ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', marginTop: '4px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: 600, color: '#F59E0B' }}>
                     <AlertTriangle size={18} />
-                    <span>{typeof activeProof?.accuracy_m==='number'&&activeProof.accuracy_m>WORK_LOCATION_MAX_ACCURACY_M?'GPS accuracy too low':typeof activeProof?.original_distance_m==='number'&&activeProof.original_distance_m>WORK_LOCATION_RADIUS_M?`Outside ${WORK_LOCATION_RADIUS_M} metres`:'Location needs review'}{typeof activeProof?.original_distance_m==='number'?` · ${activeProof.original_distance_m.toFixed(1)}m from site`:''}{typeof activeProof?.accuracy_m==='number'?` · ±${activeProof.accuracy_m}m accuracy`:''}</span>
+                    <span>{typeof activeProof?.original_distance_m==='number'&&typeof activeProof?.accuracy_m==='number'&&assessWorkLocation(activeProof.original_distance_m,activeProof.accuracy_m)==='outside_radius'?'Outside permitted area':'Location needs review'}{typeof activeProof?.original_distance_m==='number'?` · ${activeProof.original_distance_m.toFixed(1)}m from site`:''}{typeof activeProof?.accuracy_m==='number'?` · ±${activeProof.accuracy_m}m accuracy`:''}</span>
                   </div>
                 </div>
               ) : (

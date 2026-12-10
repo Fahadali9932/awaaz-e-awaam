@@ -1,5 +1,5 @@
 import {WorkEvidenceError} from '../../../services/workEvidenceError';
-import {useEffect,useRef,useState} from 'react';
+import {useCallback,useEffect,useRef,useState} from 'react';
 import {ArrowLeft,RotateCcw,Send} from 'lucide-react';
 import {type DepartmentWorkOrder,type LocationVerificationResult,fieldOperations} from '../../../services/fieldOperations';
 import type {HeadIndependentComplaintRow} from '../../../../../services/CaseOperationsService';
@@ -16,14 +16,15 @@ export function WorkResolutionForm({order,complaint,onBack,onSubmit,onOpenLightb
  const [photo,setPhoto]=useState<File|null>(null),[gps,setGps]=useState<Gps>({status:'idle'}),[busy,setBusy]=useState(false),[error,setError]=useState(''),[now,setNow]=useState(Date.now());
  const stop=useRef<()=>void>(()=>{}),generation=useRef(0),lock=useRef(false);
  useEffect(()=>{const t=setInterval(()=>setNow(Date.now()),1000);return()=>{clearInterval(t);generation.current++;stop.current();};},[]);
- function verify(){
+ const verify=useCallback(()=>{
   const id=++generation.current;stop.current();setGps({status:'acquiring'});setError('');
   stop.current=readBestLocation(async position=>{
    try{const record=await fieldOperations.verifyLocation({orderId:order.id,latitude:position.latitude,longitude:position.longitude,accuracy:position.accuracy,deviceTimestamp:position.timestamp});
    if(id===generation.current){setGps({status:'acquired',position,record});setNow(Date.now());}}
    catch{if(id===generation.current)setGps({status:'error',message:'Location could not be verified. Try again.'});}
   },message=>{if(id===generation.current)setGps({status:'error',message});});
- }
+ },[order.id]);
+ useEffect(()=>{verify();return()=>{generation.current++;stop.current();};},[verify]);
  const fresh=gps.status==='acquired'&&!!gps.record.verificationId&&Date.parse(gps.record.expiresAt)>now&&!gps.record.consumed;
  async function submit(e:React.FormEvent){
   e.preventDefault();if(lock.current||!photo||gps.status!=='acquired'||!fresh||Date.parse(gps.record.expiresAt)<=Date.now())return;
@@ -37,7 +38,7 @@ export function WorkResolutionForm({order,complaint,onBack,onSubmit,onOpenLightb
   <form className="v19-glass-card work-resolution-card" onSubmit={submit}>
    <header><small>REF #{complaint?.referenceNumber||order.anchor_complaint_id}</small><h2>Submit completed work</h2><p>{(complaint?.heading||order.case_label||'Complaint').replace(/\s+in\s+Not identified$/i,'')}</p></header>
    {complaint?.photoUrl&&<section><h3>1. Citizen photo</h3><button className="work-citizen-photo" type="button" onClick={()=>onOpenLightbox(complaint.photoUrl!)}><img src={complaint.photoUrl} alt="Citizen evidence thumbnail"/><span>View original photo</span></button></section>}
-   <section><h3>{complaint?.photoUrl?'2.':'1.'} Completed work photo</h3><LiveWorkCamera disabled={busy} onPhoto={file=>{setPhoto(file);setError('');if(file)verify();}}/></section>
+   <section><h3>{complaint?.photoUrl?'2.':'1.'} Completed work photo</h3><LiveWorkCamera disabled={busy} onPhoto={file=>{setPhoto(file);setError('');if(file&&gps.status!=='acquiring'&&(gps.status!=='acquired'||Date.now()-gps.position.timestamp>30000||Date.parse(gps.record.expiresAt)<=Date.now()))verify();}}/></section>
    <section><div className="work-location-heading"><h3>{complaint?.photoUrl?'3.':'2.'} Verify location</h3><button type="button" className="v20-field-btn secondary" data-testid="verify-location-btn" disabled={busy||gps.status==='acquiring'} onClick={verify}><RotateCcw size={14}/>{gps.status==='idle'?'Verify my location':'Verify again'}</button></div>
    <div className="work-location-panel" role="status">
    {gps.status==='idle'&&<strong>Not verified</strong>}
