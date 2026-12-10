@@ -2,6 +2,7 @@ import { SINDH_BOUNDARY_GEOJSON } from "./sindh-boundary-data.ts";
 
 export type GeoErrorCode =
   | "ELIGIBLE_SINDH"
+  | "ELIGIBLE_EXTERNAL"
   | "LOCATION_REQUIRED"
   | "INVALID_COORDINATES"
   | "OUTSIDE_SINDH"
@@ -201,4 +202,12 @@ export function validateDepartmentCoverageServer(
     };
   }
   return sindhCheck;
+}
+
+
+// Keep the provincial eligibility helper unchanged for restoring restricted intake later.
+export function validateIncidentCoordinatesServer(latitude: unknown, longitude: unknown): GeoValidationOutcome {
+  const original = validateSindhCoordinatesServer(latitude, longitude);
+  if (original.code !== "OUTSIDE_SINDH") return original;
+  return { eligible: true, code: "ELIGIBLE_EXTERNAL", status: 200, karachiMetroCovered: false };
 }

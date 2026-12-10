@@ -27,7 +27,7 @@ import { useLanguage } from '../../../context/LanguageContext';
 import { KarachiAreaCombobox } from '../components/KarachiAreaCombobox';
 import { IncidentPinPicker, type IncidentPin } from '../components/IncidentPinPicker';
 import { IssuePhotoCaptureSection } from '../components/IssuePhotoCaptureSection';
-import { verifySindhLocation } from '../../../lib/geo/sindhEligibility';
+import { verifyIncidentLocation } from '../../../lib/geo/sindhEligibility';
 import { resolveCurrentIncidentArea } from '../../../lib/geo/resolveIncidentArea';
 import { defaultLocalityResolver } from '../../../data/karachi/locationResolver';
 import { KARACHI_DISTRICTS_DATA } from '../../../data/karachi/districts';
@@ -204,6 +204,7 @@ export const SimplifiedComplaintContainer: React.FC = () => {
   const submitBlockedUntil = useRef(0);
   const [submission, setSubmission] = useState<SubmissionResult | null>(null);
   const [incidentPin, setIncidentPin] = useState<IncidentPin | null>(null);
+  const externalIncident = !!incidentPin && verifyIncidentLocation(incidentPin.latitude, incidentPin.longitude).code === 'ELIGIBLE_EXTERNAL';
   const [isLocatingLocation, setIsLocatingLocation] = useState(false);
   const [areaLookupState, setAreaLookupState] = useState<'idle' | 'loading' | 'resolved' | 'fallback'>('idle');
   const lookupGeneration = useRef(0);
@@ -379,10 +380,10 @@ export const SimplifiedComplaintContainer: React.FC = () => {
     details: 'آپ کی تفصیلات', photo: 'مسئلے کی تصویر', location: 'مقام', complaint: 'شکایت',
     detailsLead: 'آپ سے رابطے کے لیے صرف ضروری معلومات لیں گے۔',
     photoLead: 'مسئلے کی واضح تصویر بنائیں یا اپلوڈ کریں۔',
-    locationLead: 'کراچی میں اس عوامی مسئلے کی جگہ بتائیں۔',
+    locationLead: 'اس عوامی مسئلے کی جگہ بتائیں۔',
     complaintLead: 'اپنے الفاظ میں بتائیں کہ کیا ہوا۔',
     name: 'پورا نام', phone: 'پاکستانی موبائل نمبر', email: 'ای میل (اختیاری)',
-    locationLabel: 'علاقہ / محلہ', district: 'کراچی کا ضلع', landmark: 'گلی، بلاک یا قریبی نشانی',
+    locationLabel: 'علاقہ / محلہ', district: 'ضلع', landmark: 'گلی، بلاک یا قریبی نشانی',
     address: 'رہائشی پتہ', addressHelp: 'یہ شکایت مکمل کرنے کے لیے ضروری ہے؛ نجی ریکارڈ میں محفوظ کی جاتی ہے اور محکمانہ عملے سے شیئر نہیں کی جاتی۔',
     description: 'شکایت کی تفصیل', continue: 'آگے بڑھیں', back: 'واپس', submit: 'شکایت جمع کروائیں',
     privacy: 'آپ کے رابطے کی تفصیلات صرف شکایت کے انتظام کے لیے استعمال ہوتی ہیں اور محکمانہ عملے کو نہیں دکھائی جاتیں۔',
@@ -394,10 +395,10 @@ export const SimplifiedComplaintContainer: React.FC = () => {
     details: 'Your details', photo: 'Issue photo', location: 'Location', complaint: 'Complaint',
     detailsLead: 'We only collect the contact details needed to reach you.',
     photoLead: 'Capture or attach a clear photograph of the issue.',
-    locationLead: 'Tell us where this public issue is happening in Karachi.',
+    locationLead: 'Tell us where this public issue is happening.',
     complaintLead: 'Describe what happened in your own words.',
     name: 'Full name', phone: 'Pakistani mobile number', email: 'Email (optional)',
-    locationLabel: 'Area / Locality', district: 'Karachi district', landmark: 'Street, block or nearby landmark',
+    locationLabel: 'Area / Locality', district: 'District', landmark: 'Street, block or nearby landmark',
     address: 'Home address', addressHelp: 'Required to complete your report. Stored in private records and never shared with department staff.',
     description: 'Complaint description', continue: 'Continue', back: 'Back', submit: 'Submit Complaint',
     privacy: 'We use your contact details to manage your complaint. They are kept private and never shown to department staff.',
@@ -444,13 +445,13 @@ export const SimplifiedComplaintContainer: React.FC = () => {
     }
     if (target === 3) {
       if (!formData.location.locality.trim()) next.locality = ur ? 'علاقہ درج کریں۔' : 'Enter an area or locality.';
-      if (!formData.location.district) next.district = ur ? 'ضلع منتخب کریں۔' : 'Select a Karachi district.';
+      if (!formData.location.district) next.district = ur ? 'ضلع منتخب کریں۔' : 'Enter or select the incident district.';
       if (!formData.location.publicLocation.trim()) next.publicLocation = ur ? 'قریبی نشانی درج کریں۔' : 'Enter the incident street or landmark.';
       if (!formData.applicant.applicantAddress.trim()) next.applicantAddress = ur ? 'رہائشی پتہ درج کریں۔' : 'Enter your home address.';
       if (!incidentPin) {
         next.incidentLocation = ur ? 'جاری رکھنے کے لیے مقام کی اجازت دیں یا مقام شامل کریں۔' : 'Attach your location while at the issue site to continue.';
       } else {
-        const pinCheck = verifySindhLocation(incidentPin.latitude, incidentPin.longitude);
+        const pinCheck = verifyIncidentLocation(incidentPin.latitude, incidentPin.longitude);
         if (!pinCheck.eligible) {
           next.incidentLocation = ur ? 'یہ مقام ہماری سروس کے دائرہ کار سے باہر ہے۔' : 'This location is outside our service area.';
         }
@@ -492,7 +493,7 @@ export const SimplifiedComplaintContainer: React.FC = () => {
       return;
     }
 
-    const pinCheck = verifySindhLocation(incidentPin.latitude, incidentPin.longitude);
+    const pinCheck = verifyIncidentLocation(incidentPin.latitude, incidentPin.longitude);
     if (!pinCheck.eligible) {
       const msg = ur ? 'یہ مقام ہماری سروس کے دائرہ کار سے باہر ہے۔' : 'This location is outside our service area.';
       setErrors((current) => ({
@@ -1051,7 +1052,11 @@ export const SimplifiedComplaintContainer: React.FC = () => {
                     allowAreaLookup
                     locationFields={<>
                   <div>
-                    <KarachiAreaCombobox
+                    {externalIncident ? (
+                      <input id="locality" aria-label="Area / Locality" required value={formData.location.locality}
+                        onChange={(e) => updateLocation({ locality: e.target.value })}
+                        className={fieldClass(Boolean(errors.locality))} />
+                    ) : <KarachiAreaCombobox
                       id="locality"
                       label={copy.locationLabel}
                       required
@@ -1060,10 +1065,17 @@ export const SimplifiedComplaintContainer: React.FC = () => {
                       selectedDistrict={formData.location.district}
                       error={errors.locality}
                       placeholder={ur ? 'علاقہ یا بلاک تلاش کریں' : 'Search by area or block'}
-                    />
+                    />}
                   </div>
 
-                  {formData.location.isDistrictAutoResolved && formData.location.district ? (
+                  {externalIncident ? (
+                    <Field htmlFor="district" label={copy.district} required error={errors.district}>
+                      <input id="district" aria-label="District" required value={formData.location.district}
+                        onChange={(e) => updateLocation({ district: e.target.value as KarachiDistrict, isDistrictAutoResolved: false, districtNeedsConfirmation: false })}
+                        className={fieldClass(Boolean(errors.district))} />
+                      <p className="mt-2 text-xs">{ur ? 'درست ضلع درج کریں۔ شکایت کا جائزہ لیا جائے گا۔' : 'Enter the actual district. Complaints outside service coverage will be reviewed.'}</p>
+                    </Field>
+                  ) : formData.location.isDistrictAutoResolved && formData.location.district ? (
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3 rounded-xl border border-[#E0DCD6] bg-[#FAF9F7] px-4 py-3">
                       <span data-testid="resolved-district" className="text-sm font-semibold text-[#141414]">
                         {copy.district}: {formData.location.district}
@@ -1123,6 +1135,12 @@ export const SimplifiedComplaintContainer: React.FC = () => {
                       const generation = ++lookupGeneration.current;
                       setIncidentPin(pin);
                       setErrors((current) => ({ ...current, incidentLocation: '', submit: '', submitCode: '' }));
+                      if (pin && verifyIncidentLocation(pin.latitude, pin.longitude).code === 'ELIGIBLE_EXTERNAL') {
+                        if (!externalIncident) updateLocation({ locality: '', district: '', publicLocation: '', isDistrictAutoResolved: false, districtNeedsConfirmation: true });
+                        setAreaLookupState('fallback');
+                        return;
+                      }
+                      if (pin && externalIncident) updateLocation({ locality: '', district: '', publicLocation: '', isDistrictAutoResolved: false, districtNeedsConfirmation: true });
                       if (!pin || !identifyArea) { setAreaLookupState('idle'); return; }
                       setAreaLookupState('loading');
                       updateLocation({ locality: '', district: '', publicLocation: '', isDistrictAutoResolved: false, districtNeedsConfirmation: false });
@@ -1176,7 +1194,7 @@ export const SimplifiedComplaintContainer: React.FC = () => {
                       <ArrowLeft className={`h-4 w-4 ${isRTL ? 'rotate-180' : ''}`} />
                       {copy.back}
                     </button>
-                    <ActionButton label={copy.continue} disabled={!incidentPin || isLocatingLocation || areaLookupState === 'loading'} />
+                    <ActionButton label={copy.continue} disabled={!incidentPin || isLocatingLocation || areaLookupState === 'loading' || (externalIncident && !complete[2])} />
                   </div>
                 </form>
               )}

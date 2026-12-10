@@ -9,7 +9,7 @@ import {
 } from "../_shared/run009/repaired-engine.ts";
 import { assessRun009Repaired } from "../_shared/run009/repaired-adapter.ts";
 import { processComplaintPrivacy } from "./privacy-engine.ts";
-import { validateDepartmentCoverageServer, validateSindhCoordinatesServer } from "../_shared/sindh-geo.ts";
+import { validateDepartmentCoverageServer, validateIncidentCoordinatesServer } from "../_shared/sindh-geo.ts";
 
 // Ship one verified model per runtime bundle; the frozen and incumbent artifacts
 // remain in GitHub for reproducible rollback by redeployment.
@@ -246,12 +246,11 @@ Deno.serve(async (req) => {
       (input.citizenEmail !== undefined && (typeof input.citizenEmail !== "string" || input.citizenEmail.length > 254))) {
       return json({ error: "Please complete all required complaint fields (200 words max).", code: "INVALID_COMPLAINT_PAYLOAD" }, 400);
     }
-    // Mandatory Sindh GeoJSON Point-in-Polygon boundary check before classifier/DB/uploads.
-    // Supersedes legacy optional INVALID_INCIDENT_PIN bbox check.
-    const geoCheck = validateSindhCoordinatesServer(input.incidentLatitude, input.incidentLongitude);
+    // Temporarily allow valid external GPS pins; service coverage is still enforced as a review hold.
+    const geoCheck = validateIncidentCoordinatesServer(input.incidentLatitude, input.incidentLongitude);
     if (!geoCheck.eligible) {
       return json({
-        error: geoCheck.error || "Please choose a valid point within Sindh.",
+        error: geoCheck.error || "Please choose valid incident coordinates.",
         code: geoCheck.code,
         legacyCode: geoCheck.code === "OUTSIDE_SINDH" ? "INVALID_INCIDENT_PIN" : geoCheck.code,
       }, geoCheck.status);
@@ -320,11 +319,11 @@ Deno.serve(async (req) => {
       Number(input.incidentLongitude),
       departments,
     );
-    if (!serviceCoverage.eligible) {
-      return json({
-        error: serviceCoverage.error || "Selected Sindh location is outside the matched municipal service coverage.",
-        code: serviceCoverage.code,
-      }, serviceCoverage.status);
+    if (geoCheck.code === "ELIGIBLE_EXTERNAL" || serviceCoverage.code === "UNSUPPORTED_SERVICE_AREA") {
+      needsReview = true;
+      reviewReason = "OUTSIDE_SERVICE_COVERAGE";
+    } else if (!serviceCoverage.eligible) {
+      return json({ error: serviceCoverage.error || "Unable to verify service coverage.", code: serviceCoverage.code }, serviceCoverage.status);
     }
 
     const primaryDept = departments[0] ?? null;

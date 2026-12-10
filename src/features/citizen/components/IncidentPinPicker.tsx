@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, type ReactNode } from 'react';
 import { MapPin, CheckCircle2, AlertTriangle, RotateCcw } from 'lucide-react';
-import { verifySindhLocation } from '../../../lib/geo/sindhEligibility';
+import { verifyIncidentLocation } from '../../../lib/geo/sindhEligibility';
 import { useLanguage } from '../../../context/LanguageContext';
 
 export type IncidentPin = { latitude: number; longitude: number };
@@ -69,7 +69,7 @@ export function IncidentPinPicker({
 
         const lat = coords.latitude;
         const lon = coords.longitude;
-        const check = verifySindhLocation(lat, lon);
+        const check = verifyIncidentLocation(lat, lon);
 
         if (!check.eligible) {
           onChange(null);

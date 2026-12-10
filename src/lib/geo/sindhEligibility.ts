@@ -3,6 +3,7 @@ import type { DepartmentId } from '../../types';
 
 export type GeoEligibilityCode =
   | 'ELIGIBLE_SINDH'
+  | 'ELIGIBLE_EXTERNAL'
   | 'LOCATION_REQUIRED'
   | 'INVALID_COORDINATES'
   | 'OUTSIDE_SINDH'
@@ -227,4 +228,14 @@ export function evaluateDepartmentServiceCoverage(
   }
 
   return sindhCheck;
+}
+
+
+// Temporary nationwide/expanded intake. Keep the Sindh coverage function intact for rollback.
+export function verifyIncidentLocation(latitude: unknown, longitude: unknown): GeoEligibilityResult {
+  const original = verifySindhLocation(latitude, longitude);
+  if (original.code !== 'OUTSIDE_SINDH') return original;
+  return { eligible: true, code: 'ELIGIBLE_EXTERNAL', karachiMetroCovered: false,
+    message: 'Location attached. Outside service coverage; routing will be reviewed.',
+    messageUrdu: 'مقام منسلک ہے۔ متعلقہ ادارے کی تصدیق کے لیے جائزہ لیا جائے گا۔' };
 }
