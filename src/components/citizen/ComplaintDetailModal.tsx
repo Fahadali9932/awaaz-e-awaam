@@ -165,7 +165,7 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
         return (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
             <span className="w-1.5 h-1.5 rounded-full bg-amber-600" />
-            <span>{ur ? 'زیرِ جائزہ' : 'Under Review'}</span>
+            <span>{ur ? 'شکایت موصول' : 'Complaint received'}</span>
           </span>
         );
     }

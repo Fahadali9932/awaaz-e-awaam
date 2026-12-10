@@ -107,7 +107,7 @@ export function getLifecycleCopy(record: GuestTrackingRecord, ur: boolean) {
   const stage = getTrackingStage(record);
   const base = getTrackingCopy(stage,ur);
   if (normalizeStatus(record.public_status)==='accepted'&&!record.public_work?.length) return {title:ur?'محکمے نے قبول کیا':'Department accepted',explanation:ur?'محکمے نے شکایت قبول کر لی ہے۔':'The department has accepted your complaint. Field work has not been confirmed.',next:ur?'افسر کی تفویض یہاں ظاہر ہوگی۔':'Officer assignment will appear here when recorded.'};
-  if (stage === 'review') return {title:ur?'زیر جائزہ':'Under review',explanation:base.explanation,next:base.next};
+  if (stage === 'review') return base;
   if (['resolved','partial','rejected','closed'].includes(stage)) return base;
   const work = record.public_work || [];
   if (work.length && work.every(w=>w.status==='pending_review')) return {title:getPublicWorkLabel('pending_review',ur),explanation:ur?'کام کی تکمیل کی رپورٹ موصول ہوئی ہے۔':'Completion evidence has been submitted for review.',next:ur?'محکمہ تصدیق کرے گا۔':'The department will verify the submitted evidence.'};

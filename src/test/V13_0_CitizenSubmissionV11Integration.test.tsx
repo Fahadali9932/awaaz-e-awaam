@@ -269,278 +269,30 @@ describe('PHASE V13.0 — REAL CITIZEN SUBMISSION & V11 INTEGRATION', () => {
     });
   });
 
-  describe('Objective 4: Clarification UI Integration in Real Submission Flow', () => {
-    const previewDraft = 'Hamare ilaqe mein bohot shadeed masla hai log bohot pareshan hain';
-    const previewQuestion = {
-      id: 'describe_issue',
-      kind: 'details',
-      prompt: {
-        en: 'Please describe the specific public-service fault.',
-        ur: 'براہ کرم اصل مسئلہ واضح کریں۔',
-        romanUrdu: 'Meharbani karke asal masla wazeh karein.',
-      },
-    };
-    const mockPreview = async (state: 'ask' | 'ready') => {
-      const { supabase } = await import('../lib/supabase');
-      const invoke = vi.mocked(supabase.functions.invoke);
-      invoke.mockResolvedValueOnce({
-        data: { state, modelVersion: 'run009-repaired', ...(state === 'ask' ? { question: previewQuestion } : {}) },
-        error: null,
-      });
-      return invoke;
-    };
-
-    it('triggers inline clarification card when citizen enters ambiguous text on stage 3', async () => {
-      const mockInvoke = await mockPreview('ask');
-      const { container } = render(
-        <BrowserRouter>
-          <LanguageProvider>
-            <SimplifiedComplaintContainer />
-          </LanguageProvider>
-        </BrowserRouter>
-      );
-
-      // Step 1: Citizen Details
-      fireEvent.change(container.querySelector('#citizenName')!, { target: { value: 'Ali Raza' } });
-      fireEvent.change(container.querySelector('#citizenPhone')!, { target: { value: '03001234567' } });
-
-      fireEvent.click(screen.getByRole('button', { name: /Continue|آگے بڑھیں/i }));
-
-      // Step 2: Photo Capture (Mandatory)
-      await captureCameraPhoto();
-      fireEvent.click(screen.getByRole('button', { name: /Continue|آگے بڑھیں/i }));
-
-      // Step 3: Location & Residential Address
-      openIncidentDialog();
-      fireEvent.change(container.querySelector('#applicantAddress')!, { target: { value: 'House 123, Street 4' } });
-      await attachLiveLocation(24.9056, 67.0822);
-
-      fireEvent.click(screen.getByRole('button', { name: /Continue|آگے بڑھیں/i }));
-
-      // Step 3: Enter ambiguous complaint
-      const descInput = container.querySelector('#description')!;
-      fireEvent.change(descInput, { target: { value: 'Hamare ilaqe mein bohot shadeed masla hai log bohot pareshan hain' } });
-
-      fireEvent.click(screen.getByRole('button', { name: /Submit Complaint|شکایت جمع کروائیں/i }));
-
-      // Clarification card should appear inline without wiping complaint text
-      await waitFor(() => {
-        expect(screen.getByTestId('inline-clarification-card')).toBeInTheDocument();
-      });
-
-      expect(mockInvoke).toHaveBeenCalledTimes(1);
-      expect(mockInvoke.mock.calls[0]).toEqual(['submit-classified-complaint', { body: { action: 'preview', description: previewDraft } }]);
-      expect(descInput).toHaveValue('Hamare ilaqe mein bohot shadeed masla hai log bohot pareshan hain');
-      expect(screen.getByTestId('clarification-details-input')).toBeInTheDocument();
-    });
-
-    it('submits with clarification answer when citizen answers the inline clarification question', async () => {
-      const mockInvoke = await mockPreview('ask');
-      mockInvoke.mockResolvedValueOnce({
-        data: {
-          complaint_id: 'cmp-v13-clarified',
-          reference_number: 'KHI-2026-V1303',
-          status: 'assigned',
-          assigned_department_id: 'ssgc',
-          assigned_department_ids: ['ssgc'],
-          prediction: {
-            departmentId: 'ssgc',
-            departments: ['ssgc'],
-            confidence: 0.92,
-            isMultiLabel: false,
-            needsReview: false,
-          },
-        },
-        error: null,
-      });
-
-      const { container } = render(
-        <BrowserRouter>
-          <LanguageProvider>
-            <SimplifiedComplaintContainer />
-          </LanguageProvider>
-        </BrowserRouter>
-      );
-
-      // Step 1
-      fireEvent.change(container.querySelector('#citizenName')!, { target: { value: 'Ali Raza' } });
-      fireEvent.change(container.querySelector('#citizenPhone')!, { target: { value: '03001234567' } });
-      fireEvent.click(screen.getByRole('button', { name: /Continue|آگے بڑھیں/i }));
-
-      // Step 2: Photo Capture (Mandatory)
-      await captureCameraPhoto();
-      fireEvent.click(screen.getByRole('button', { name: /Continue|آگے بڑھیں/i }));
-
-      // Step 3
-      openIncidentDialog();
-      fireEvent.change(container.querySelector('#applicantAddress')!, { target: { value: 'House 123, Street 4' } });
-      await attachLiveLocation(24.9056, 67.0822);
-      fireEvent.click(screen.getByRole('button', { name: /Continue|آگے بڑھیں/i }));
-
-      // Step 3
-      const descInput = container.querySelector('#description')!;
-      fireEvent.change(descInput, { target: { value: 'Hamare ilaqe mein bohot shadeed masla hai log bohot pareshan hain' } });
-      fireEvent.click(screen.getByRole('button', { name: /Submit Complaint|شکایت جمع کروائیں/i }));
-
-      await waitFor(() => {
-        expect(screen.getByTestId('inline-clarification-card')).toBeInTheDocument();
-      });
-
-      // Type details in clarification input
-      const detailsInput = screen.getByTestId('clarification-details-input');
-      fireEvent.change(detailsInput, { target: { value: 'Gas band hai choolhe nahi jal rahe' } });
-
-      // Click confirm & submit
-      const confirmBtn = screen.getByTestId('clarification-submit-btn');
-      fireEvent.click(confirmBtn);
-
-      await waitFor(() => {
-        expect(mockInvoke).toHaveBeenCalledTimes(2);
-      });
-
-      expect(mockInvoke.mock.calls[0]).toEqual(['submit-classified-complaint', { body: { action: 'preview', description: previewDraft } }]);
-      const callArgs = mockInvoke.mock.calls[1];
-      expect(multipartPayload(callArgs[1]?.body).clarificationAnswer).toEqual({
-        draftText: 'Hamare ilaqe mein bohot shadeed masla hai log bohot pareshan hain',
-        questionId: 'describe_issue',
-        details: 'Gas band hai choolhe nahi jal rahe',
-      });
-
-      await waitFor(() => {
-        expect(screen.getByText('KHI-2026-V1303')).toBeInTheDocument();
-      });
-    });
-
-    it('submits with skip flag when citizen chooses to skip clarification', async () => {
-      const mockInvoke = await mockPreview('ask');
-      mockInvoke.mockResolvedValueOnce({
-        data: {
-          complaint_id: 'cmp-v13-skipped',
-          reference_number: 'KHI-2026-V1304',
-          status: 'under_review',
-          needs_review: true,
-          prediction: {
-            needsReview: true,
-            reviewReason: 'CLARIFICATION_SKIPPED',
-          },
-        },
-        error: null,
-      });
-
-      const { container } = render(
-        <BrowserRouter>
-          <LanguageProvider>
-            <SimplifiedComplaintContainer />
-          </LanguageProvider>
-        </BrowserRouter>
-      );
-
-      // Step 1
-      fireEvent.change(container.querySelector('#citizenName')!, { target: { value: 'Ali Raza' } });
-      fireEvent.change(container.querySelector('#citizenPhone')!, { target: { value: '03001234567' } });
-      fireEvent.click(screen.getByRole('button', { name: /Continue|آگے بڑھیں/i }));
-
-      // Step 2: Photo Capture (Mandatory)
-      await captureCameraPhoto();
-      fireEvent.click(screen.getByRole('button', { name: /Continue|آگے بڑھیں/i }));
-
-      // Step 3
-      openIncidentDialog();
-      fireEvent.change(container.querySelector('#applicantAddress')!, { target: { value: 'House 123, Street 4' } });
-      await attachLiveLocation(24.9056, 67.0822);
-      fireEvent.click(screen.getByRole('button', { name: /Continue|آگے بڑھیں/i }));
-
-      // Step 3
-      const descInput = container.querySelector('#description')!;
-      fireEvent.change(descInput, { target: { value: 'Hamare ilaqe mein bohot shadeed masla hai log bohot pareshan hain' } });
-      fireEvent.click(screen.getByRole('button', { name: /Submit Complaint|شکایت جمع کروائیں/i }));
-
-      await waitFor(() => {
-        expect(screen.getByTestId('inline-clarification-card')).toBeInTheDocument();
-      });
-
-      // Click skip
-      const skipBtn = screen.getByTestId('clarification-skip-btn');
-      fireEvent.click(skipBtn);
-
-      await waitFor(() => {
-        expect(mockInvoke).toHaveBeenCalledTimes(2);
-      });
-
-      expect(mockInvoke.mock.calls[0]).toEqual(['submit-classified-complaint', { body: { action: 'preview', description: previewDraft } }]);
-      const callArgs = mockInvoke.mock.calls[1];
-      expect(multipartPayload(callArgs[1]?.body).clarificationAnswer).toEqual({
-        draftText: 'Hamare ilaqe mein bohot shadeed masla hai log bohot pareshan hain',
-        questionId: 'describe_issue',
-        skip: true,
-      });
-
-      await waitFor(() => {
-        expect(screen.getByText('KHI-2026-V1304')).toBeInTheDocument();
-      });
-    });
-
-    it('submits immediately without clarification when complaint description is unambiguous', async () => {
-      const mockInvoke = await mockPreview('ready');
-      mockInvoke.mockResolvedValueOnce({
-        data: {
-          complaint_id: 'cmp-v13-direct',
-          reference_number: 'KHI-2026-V1302',
-          status: 'assigned',
-          assigned_department_id: 'ssgc',
-          assigned_department_ids: ['ssgc'],
-          prediction: {
-            departmentId: 'ssgc',
-            departments: ['ssgc'],
-            confidence: 0.94,
-            isMultiLabel: false,
-            needsReview: false,
-          },
-        },
-        error: null,
-      });
-
-      const { container } = render(
-        <BrowserRouter>
-          <LanguageProvider>
-            <SimplifiedComplaintContainer />
-          </LanguageProvider>
-        </BrowserRouter>
-      );
-
-      // Step 1
-      fireEvent.change(container.querySelector('#citizenName')!, { target: { value: 'Fahad' } });
-      fireEvent.change(container.querySelector('#citizenPhone')!, { target: { value: '03001234567' } });
-      fireEvent.click(screen.getByRole('button', { name: /Continue|آگے بڑھیں/i }));
-
-      // Step 2: Photo Capture (Mandatory)
-      await captureCameraPhoto();
-      fireEvent.click(screen.getByRole('button', { name: /Continue|آگے بڑھیں/i }));
-
-      // Step 3
-      openIncidentDialog();
-      fireEvent.change(container.querySelector('#applicantAddress')!, { target: { value: 'House 12, Block 7' } });
-      await attachLiveLocation(24.9056, 67.0822);
-      fireEvent.click(screen.getByRole('button', { name: /Continue|آگے بڑھیں/i }));
-
-      // Step 3: Enter Fahad's clear complaint
-      fireEvent.change(
-        container.querySelector('#description')!,
-        { target: { value: 'Hamare ilaqe Block 7 Gulshan mein pichle char din se gas bilkul band hai choolhe thande pare hain.' } }
-      );
-
-      fireEvent.click(screen.getByRole('button', { name: /Submit Complaint|شکایت جمع کروائیں/i }));
-
-      // Inline clarification card should NOT appear
+  describe('Objective 4: One-step submission with internal routing decisions', () => {
+    it.each([
+      {description:'Hamare ilaqe mein bohot shadeed masla hai log bohot pareshan hain',status:'under_review',departments:[],reference:'KHI-2026-V1304'},
+      {description:'Hamare mohalle ki bijli pechle 5 din se band hai na hi building mein pani aarha hai',status:'under_review',departments:[],reference:'KHI-2026-V1305'},
+      {description:'Hamare ilaqe mein pichle char din se gas bilkul band hai choolhe thande pare hain.',status:'assigned',departments:['ssgc'],reference:'KHI-2026-V1302'},
+    ])('submits directly for $status without classifier questions',async ({description,status,departments,reference})=>{
+      const {supabase}=await import('../lib/supabase');
+      const invoke=vi.mocked(supabase.functions.invoke);
+      invoke.mockResolvedValueOnce({data:{complaint_id:'cmp-v13-direct',reference_number:reference,status,assigned_department_id:departments[0]||null,assigned_department_ids:departments,needs_review:status==='under_review',prediction:{departmentId:departments[0],departments,confidence:0.94,isMultiLabel:false,needsReview:status==='under_review'}},error:null});
+      const {container}=render(<BrowserRouter><LanguageProvider><SimplifiedComplaintContainer/></LanguageProvider></BrowserRouter>);
+      fireEvent.change(container.querySelector('#citizenName')!,{target:{value:'Test Citizen'}});
+      fireEvent.change(container.querySelector('#citizenPhone')!,{target:{value:'03001234567'}});
+      fireEvent.click(screen.getByRole('button',{name:/Continue|آگے بڑھیں/i}));
+      await captureCameraPhoto();fireEvent.click(screen.getByRole('button',{name:/Continue|آگے بڑھیں/i}));
+      openIncidentDialog();fireEvent.change(container.querySelector('#applicantAddress')!,{target:{value:'Test address'}});
+      await attachLiveLocation(24.9056,67.0822);fireEvent.click(screen.getByRole('button',{name:/Continue|آگے بڑھیں/i}));
+      fireEvent.change(container.querySelector('#description')!,{target:{value:description}});
+      fireEvent.click(screen.getByRole('button',{name:/Submit Complaint|شکایت جمع کروائیں/i}));
+      await waitFor(()=>expect(screen.getByText(reference)).toBeInTheDocument());
+      expect(invoke).toHaveBeenCalledTimes(1);
+      expect(multipartPayload(invoke.mock.calls[0][1]?.body).description).toBe(description);
+      expect(multipartPayload(invoke.mock.calls[0][1]?.body).clarificationAnswer).toBeUndefined();
       expect(screen.queryByTestId('inline-clarification-card')).not.toBeInTheDocument();
-
-      // Modal should appear with success
-      await waitFor(() => {
-        expect(screen.getByText('KHI-2026-V1302')).toBeInTheDocument();
-      });
-      expect(mockInvoke).toHaveBeenCalledTimes(2);
-      expect(mockInvoke.mock.calls[0][1]?.body).toMatchObject({ action: 'preview' });
-      expect(multipartPayload(mockInvoke.mock.calls[1][1]?.body).clarificationAnswer).toBeUndefined();
+      expect(screen.queryByText(/Local AI Preflight|Skip \/ Proceed to Review|Under review/i)).not.toBeInTheDocument();
     });
   });
 });

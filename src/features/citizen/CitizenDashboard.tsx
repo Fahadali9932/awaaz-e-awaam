@@ -304,7 +304,7 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({ isDevHarness
                     {status === 'all'
                       ? ur ? 'تمام' : 'All'
                       : status === 'under_review'
-                      ? ur ? 'زیرِ جائزہ' : 'Under Review'
+                      ? ur ? 'زیر التوا' : 'Pending'
                       : status === 'in_progress'
                       ? ur ? 'زیرِ کارروائی' : 'In Progress'
                       : status === 'partly_resolved' ? (ur ? 'جزوی حل' : 'Partially resolved') : status === 'rejected' ? (ur ? 'مسترد' : 'Rejected') : ur ? 'حل شدہ' : 'Resolved'}

@@ -37,7 +37,7 @@ export const ComplaintStatusBadge: React.FC<ComplaintStatusBadgeProps> = ({
           icon={<Clock className="w-3 h-3" />}
           className={className}
         >
-          {t('statusUnderReview')}
+          {language==='ur'?'شکایت موصول':'Complaint received'}
         </Badge>
       );
     case 'assigned':
