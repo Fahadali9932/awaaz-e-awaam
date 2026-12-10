@@ -76,10 +76,11 @@ export interface HodComplaintsViewProps {
     officerId: string,
     durationHours: number,
     instructions: string,
-    attachToOrderId?: string
+    attachToOrderId?: string,
+    expectedCandidateOrderIds?: string[]
   ) => Promise<void>;
   onTransferComplaint?: (complaintId: string, target: string, reason: string) => Promise<void>;
-  onFindCandidates?: (lat: number, lng: number, issueTypes: string[]) => Promise<CandidateWorkOrderMatch[]>;
+  onFindCandidates?: (lat: number, lng: number, issueTypes: string[], complaintId?: string) => Promise<CandidateWorkOrderMatch[]>;
   isLoading?: boolean;
   routingReview?: React.ReactNode;
 }
@@ -137,7 +138,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
   const assignmentInFlight = useRef(false);
   const [assignmentSnapshot, setAssignmentSnapshot] = useState<HeadIndependentComplaintRow | null>(null);
   const [assignmentError, setAssignmentError] = useState<string | null>(null);
-  const eligibleOfficers = officers.filter((o) => o.membership_status !== 'suspended' && o.membership_status !== 'revoked');
+  const eligibleOfficers = officers.filter((o) => (!o.membership_status || o.membership_status === 'active') && o.staff_role !== 'head');
   const [candidateMatches, setCandidateMatches] = useState<CandidateWorkOrderMatch[]>([]);
   const [selectedAttachOrderId, setSelectedAttachOrderId] = useState<string | undefined>(undefined);
   const [isAssignSuccessOpen, setIsAssignSuccessOpen] = useState(false);
@@ -228,12 +229,12 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
     setSelectedAttachOrderId(undefined);
 
     // If GPS coordinates exist and candidate finder is available, search for 30m duplicate advisories
-    if (activeComplaint.latitude && activeComplaint.longitude && onFindCandidates) {
+    if (activeComplaint.latitude != null && activeComplaint.longitude != null && onFindCandidates) {
       try {
         const matches = await onFindCandidates(
           activeComplaint.latitude,
           activeComplaint.longitude,
-          activeComplaint.issueTypes || []
+          activeComplaint.issueTypes || [], activeComplaint.id
         );
         setCandidateMatches(matches);
       } catch (err) {
@@ -271,6 +272,11 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
       setAssignmentError('Please select an available field officer.');
       return;
     }
+    if (!selectedAttachOrderId && instructions.trim().length > 0 && instructions.trim().length < 8) {
+      setAssignmentError('Enter at least 8 characters for custom instructions, or leave the field blank to use the standard instruction.');
+      return;
+    }
+    if (!Number.isInteger(durationHours) || durationHours < 1 || durationHours > 720) { setAssignmentError('Choose a resolution duration between 1 and 720 hours.'); return; }
     assignmentInFlight.current = true;
     setAssignmentSnapshot(activeComplaint);
     setIsSubmittingAssign(true);
@@ -279,8 +285,9 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
         activeComplaint.id,
         selectedOfficerId,
         durationHours,
-        instructions.trim(),
-        selectedAttachOrderId
+        instructions.trim() || 'Inspect the reported issue and take appropriate action.',
+        selectedAttachOrderId,
+        candidateMatches.map(match => match.order_id)
       );
       const officer = officers.find((o) => o.user_id === selectedOfficerId);
       setAssignedDetails({
@@ -294,7 +301,8 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
       setIsAssignSuccessOpen(true);
     } catch (err) {
       console.error('Assignment failed:', err);
-      setAssignmentError('The complaint could not be assigned. Please check the officer and try again.');
+      const detail = err instanceof Error ? err.message : '';
+      setAssignmentError(/STALE_CANDIDATES/i.test(detail) ? 'A matching nearby work order exists. Return to complaint details and reopen assignment to review it.' : /ALREADY_LINKED|already assigned/i.test(detail) ? 'This complaint has already been assigned. Return to the complaint list to see its current status.' : /authorization required|restricted to department head/i.test(detail) ? 'Your department-head session needs verification. Sign in again and retry.' : /inactive|suspended|revoked/i.test(detail) ? 'This officer is no longer active in this department. Choose another officer.' : /Invalid work order parameters/i.test(detail) ? 'Check the resolution duration and supervisor instructions.' : 'Assignment was not confirmed. Check the complaint status before retrying.');
     } finally {
       assignmentInFlight.current = false;
       setIsSubmittingAssign(false);
@@ -421,7 +429,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
                   style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px' }}
                 >
                   <ArrowLeft size={15} />
-                  <span>Back to Complaint Details</span>
+                  <span>Back to complaint</span>
                 </button>
                 <span className="v20-ref-num" style={{ fontSize: '13.5px' }}>
                   WORK ORDER · #{activeComplaint.referenceNumber}
@@ -435,19 +443,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
                 >
                   {activeComplaint.priority.toUpperCase()} PRIORITY
                 </span>
-                <span
-                  style={{
-                    fontSize: '11px',
-                    fontWeight: 600,
-                    padding: '4px 10px',
-                    borderRadius: '9999px',
-                    background: 'rgba(223, 165, 29, 0.15)',
-                    color: 'var(--v20-accent, #DFA51D)',
-                    border: '1px solid rgba(223, 165, 29, 0.3)',
-                  }}
-                >
-                  Assignment Mode
-                </span>
+
               </div>
             </div>
 
@@ -472,7 +468,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
                 </h3>
                 <div style={{ fontSize: '12.5px', color: 'var(--v20-text-muted)', display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <MapPin size={14} style={{ color: 'var(--v20-accent, #DFA51D)' }} />
-                  <span>{activeComplaint.publicPlace || 'Location unspecified'}{activeComplaint.locality ? `, ${activeComplaint.locality}` : ''}</span>
+                  <span>{activeComplaint.latitude != null && activeComplaint.longitude != null ? `GPS: ${activeComplaint.latitude.toFixed(5)}, ${activeComplaint.longitude.toFixed(5)}` : 'No confirmed GPS available'}</span>
                 </div>
               </div>
 
@@ -559,20 +555,20 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
             )}
 
             {/* Officer Selection Roster Grid */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <div className="complaint-assignment-section complaint-roster" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--v20-text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                  Select Field Officer Roster
+                  Select field officer
                 </span>
                 <span style={{ fontSize: '12px', color: 'var(--v20-text-muted)' }}>
-                  {eligibleOfficers.length} active field officers available
+                  {eligibleOfficers.length} available
                 </span>
               </div>
 
               <div
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
+                  gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 260px), 1fr))',
                   gap: '14px',
                 }}
               >
@@ -632,13 +628,13 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
             </div>
 
             {/* Permitted Completion Duration */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <div className="complaint-assignment-section" style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--v20-text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                  Permitted Duration for Resolution
+                  Resolution deadline
                 </span>
                 <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--v20-text-primary)' }}>
-                  {durationHours} Hours ({Math.round(durationHours / 24)} Days)
+                  {durationHours} hours
                 </span>
               </div>
 
@@ -699,14 +695,15 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
             </div>
 
             {/* Supervisor Instructions */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <div className="complaint-assignment-section" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--v20-text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                Supervisor Instructions &amp; Directives
+                Supervisor instructions (optional)
               </span>
               <textarea
                 rows={3}
                 aria-label="Supervisor instructions"
-                placeholder="Specific instructions for the field officer (e.g. verify broken manhole cover on northern sidewalk, secure cordon before repair)..."
+                maxLength={1200}
+                placeholder="Add instructions for the officer…"
                 value={instructions}
                 onChange={(e) => setInstructions(e.target.value)}
                 style={{
@@ -725,6 +722,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
               />
             </div>
 
+            <p className="complaint-ops-muted">If left blank, the officer will receive the standard instruction to inspect the issue and take appropriate action.</p>
             {/* Bottom Action Controls */}
             <div
               style={{
@@ -858,7 +856,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
                     {activeComplaint.publicPlace || 'Location unspecified'}
                     {activeComplaint.locality ? `, ${activeComplaint.locality}` : ''}
                   </div>
-                  {activeComplaint.latitude && activeComplaint.longitude ? (
+                  {activeComplaint.latitude != null && activeComplaint.longitude != null ? (
                     <div
                       style={{
                         fontSize: '12px',
@@ -886,7 +884,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
               </div>
 
               {/* Free OpenStreetMap Leaflet Interactive View */}
-              {activeComplaint.latitude && activeComplaint.longitude && (
+              {activeComplaint.latitude != null && activeComplaint.longitude != null && (
                 <div style={{ height: '200px', width: '100%', borderRadius: '12px', overflow: 'hidden', border: '1px solid rgba(255, 255, 255, 0.1)', marginTop: '6px' }}>
                   <AuthorizedComplaintMap
                     latitude={activeComplaint.latitude}

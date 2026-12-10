@@ -32,3 +32,17 @@
 .complaint-officer-card:focus-visible,.complaint-duration-option:focus-visible,.complaint-assignment-panel input:focus-visible,.complaint-assignment-panel textarea:focus-visible{outline:2px solid var(--v20-accent);outline-offset:3px}
 .complaint-assignment-panel textarea,.complaint-assignment-panel input[type=number]{background:var(--v20-glass-surface)!important}
 .complaint-assign-confirm{min-height:46px}
+
+/* Assignment workspace: compact, department-toned surfaces, deliberate grouping. */
+.complaint-assignment-panel{width:100%;max-width:1040px;margin-inline:auto;padding:clamp(20px,3vw,34px)!important;gap:18px!important}
+.complaint-assignment-heading{font-size:clamp(23px,2.6vw,32px);letter-spacing:-.035em}
+.complaint-assignment-summary,.complaint-officer-card,.complaint-assignment-panel textarea,.complaint-assignment-panel input[type=number]{background:color-mix(in srgb,var(--v20-glass-surface) 45%,transparent)!important}
+.complaint-assignment-section{padding:18px;border:1px solid var(--v20-glass-border);border-radius:16px}
+.complaint-assignment-section>div:first-child>span:first-child,.complaint-assignment-section>span:first-child{text-transform:none!important;letter-spacing:0!important;font-size:14px!important;color:var(--v20-text-primary)!important}
+.complaint-officer-card{max-width:360px;min-height:104px}
+.complaint-officer-card.is-selected{background:var(--v20-accent-soft)!important}
+.complaint-duration-option{min-height:44px}
+.complaint-assignment-panel textarea{min-height:90px;resize:vertical!important}
+.complaint-assignment-panel .complaint-ops-muted{margin-top:-10px}
+.complaint-assignment-panel .complaint-assign-confirm{min-height:46px;padding-inline:24px!important;border-radius:12px!important}
+@media(max-width:640px){.complaint-assignment-section{padding:14px}.complaint-officer-card{max-width:none}}

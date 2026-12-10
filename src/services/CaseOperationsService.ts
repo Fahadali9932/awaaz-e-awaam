@@ -1493,6 +1493,45 @@ export class CaseOperationsService implements ICaseOperationsService {
       });
     }
 
+    // Evidence is intentionally stored separately from the sanitized complaints projection.
+    // Existing RLS limits pins and private photos to the authorized HOD or assigned officer.
+    const client = supabase;
+    if (client && isSupabaseConfigured() && rows.length > 0) {
+      try {
+        const ids = rows.map(row => row.id);
+        for (let start = 0; start < ids.length; start += 100) {
+          const batch = ids.slice(start, start + 100);
+          const [pins, evidence] = await Promise.all([
+            client.from('complaint_geo_points').select('complaint_id,latitude,longitude').in('complaint_id', batch),
+            client.from('complaint_evidence').select('complaint_id,storage_path,mime_type').in('complaint_id', batch),
+          ]);
+          const byId = new Map(rows.map(row => [row.id, row]));
+          if (!pins.error) for (const pin of pins.data || []) {
+            const row = byId.get(pin.complaint_id);
+            if (!row || pin.latitude == null || pin.longitude == null) continue;
+            const lat = Number(pin.latitude), lng = Number(pin.longitude);
+            if (Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) {
+              row.latitude = lat; row.longitude = lng;
+            }
+          }
+          if (!evidence.error) {
+            const photos = (evidence.data || []).filter(item => typeof item.storage_path === 'string' && item.mime_type?.startsWith('image/'));
+            const paths = [...new Set(photos.map(item => item.storage_path as string))];
+            if (paths.length) {
+              const signed = await client.storage.from('complaint-evidence-private').createSignedUrls(paths, 300);
+              if (!signed.error) {
+                const urls = new Map((signed.data || []).filter(item => !item.error && item.signedUrl).map(item => [item.path, item.signedUrl]));
+                for (const photo of photos) {
+                  const row = byId.get(photo.complaint_id);
+                  const url = urls.get(photo.storage_path);
+                  if (row && url) row.photoUrl = url;
+                }
+              }
+            }
+          }
+        }
+      } catch { /* Unavailable evidence must not hide complaint lists or expose a public URL. */ }
+    }
     rows.sort((a, b) => b.submittedAt.localeCompare(a.submittedAt));
     return rows;
   }
