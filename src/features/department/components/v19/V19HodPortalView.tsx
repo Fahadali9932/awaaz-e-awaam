@@ -6,7 +6,7 @@ import { V20DashboardPage } from '../v20/V20DashboardPage';
 import '../../v20-atmospheric.css';
 import { HodComplaintsView } from './HodComplaintsView';
 import { HodRoutingReview } from './HodRoutingReview';
-import { HodOverdueReports } from './HodOverdueReports';
+import { HodRequests } from './HodRequests';
 import { HodFalseComplaintReview } from './FalseComplaintReview';
 import { supabase } from '../../../../lib/supabase';
 import { HodVerificationView } from './HodVerificationView';
@@ -142,7 +142,7 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
 
   // Derived counts for morphing tabs badges
   const unassignedCount = complaints.filter(
-    (c) => (c.status === 'submitted' || c.status === 'under_review' || c.status === 'assigned') && (!c.workOrderStatus || c.workOrderStatus === 'assigned')
+    (c) => !c.workOrderId && ['submitted','under_review','assigned','accepted','in_progress','partly_resolved'].includes(c.status)
   ).length;
 
   const verificationPendingCount = orders.filter(
@@ -163,7 +163,7 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
     { id: 'dashboard', label: 'Dashboard' },
     { id: 'complaints', label: 'Complaints', badge: unassignedCount },
     { id: 'verification', label: 'Verification', badge: verificationPendingCount },
-    { id: 'service-reports', label: 'Officer reports' },
+    { id: 'service-reports', label: 'Requests', badge:extensionRequests.length },
     { id: 'officers', label: 'Officers' },
     { id: 'profile', label: 'Profile' },
   ];
@@ -312,16 +312,16 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
     ...overdueOrders.map((o) => ({
       id: `overdue-${o.id}`,
       title: 'Overdue Assignment Alert',
-      message: `Work Order #${o.id.slice(0, 8)} (${o.case_label}) assigned to officer ${o.officer_id} is overdue.`,
+      message: `Work Order #${o.id.slice(0, 8)} (${o.case_label}) assigned to officer ${officers.find(x=>x.user_id===o.officer_id)?.display_name||'Assigned officer'} is overdue.`,
       type: 'overdue' as const,
-      createdAt: o.due_at,
+      createdAt: o.effective_deadline_at || o.due_at,
       read: dismissedDerivedIds.has(`overdue-${o.id}`),
       orderId: o.id,
     })),
     ...extensionRequests.map((o) => ({
       id: `ext-${o.id}`,
       title: 'Time Extension Requested',
-      message: `Officer ${o.officer_id} requested deadline extension for #${o.id.slice(0, 8)} (${o.case_label}): ${o.extension_reason || 'Fieldwork delay'}.`,
+      message: `Officer ${officers.find(x=>x.user_id===o.officer_id)?.display_name||'Assigned officer'} requested deadline extension for #${o.id.slice(0, 8)} (${o.case_label}): ${o.extension_reason || 'Fieldwork delay'}.`,
       type: 'extension' as const,
       createdAt: o.extension_requested_due_at || new Date().toISOString(),
       read: dismissedDerivedIds.has(`ext-${o.id}`),
@@ -496,7 +496,7 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
         </>
       )}
 
-      {activeTab === 'service-reports' && <HodOverdueReports departmentId={departmentId} />}
+      {activeTab === 'service-reports' && <HodRequests departmentId={departmentId} orders={orders} officers={officers} onDecide={handleDecideExtension} onChanged={()=>setReloadKey(k=>k+1)}/>}
       {activeTab === 'verification' && (
         <>
         {!isLocalFieldDemo() && <HodFalseComplaintReview departmentId={departmentId} onDecision={() => setReloadKey(k => k + 1)} />}

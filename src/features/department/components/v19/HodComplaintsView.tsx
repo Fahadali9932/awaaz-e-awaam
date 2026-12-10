@@ -88,7 +88,7 @@ export interface HodComplaintsViewProps {
 }
 
 /**
- * V20 HOD Incoming Complaints & Assignment Flow
+ * V20 HOD Complaints & Assignment Flow
  * Architecture:
  * - Deterministic priority-first sorting (Critical/Urgent > High > Normal/Medium > Routine).
  * - Full-width hardware-accelerated ParallaxComplaintList.
@@ -119,6 +119,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
   const [selectedComplaintId, setSelectedComplaintId] = useState<string | null>(initialComplaintId ?? null);
   const [searchQuery, setSearchQuery] = useState('');
   const [areaFilter, setAreaFilter] = useState('all');
+  const [complaintTab,setComplaintTab]=useState<'new'|'active'|'closed'>('new');
   const [lightboxImg, setLightboxImg] = useState<string | null>(null);
 
   // Rejection Modal State
@@ -152,12 +153,12 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
     deadlineHours: number;
   } | null>(null);
 
-  // Filter only actionable, unassigned incoming complaints
-  const unassignedComplaints = useMemo(() => {
-    return complaints.filter(
-      (c) => (!c.workOrderId && ['submitted','under_review','assigned','accepted','in_progress','partly_resolved'].includes(c.status)) || (Boolean(onTransferComplaint) && Boolean(c.workOrderId) && ['assigned','in_progress','returned'].includes(c.workOrderStatus || '') && !['resolved','rejected'].includes(c.status))
-    );
-  }, [complaints, onTransferComplaint]);
+  const groups=useMemo(()=>{
+    const closed=complaints.filter(c=>['resolved','rejected'].includes(c.status)||['verified','rejected'].includes(c.workOrderStatus||''));
+    const remaining=complaints.filter(c=>!closed.some(x=>x.id===c.id));
+    return {new:remaining.filter(c=>!c.workOrderId),active:remaining.filter(c=>!!c.workOrderId),closed};
+  },[complaints]);
+  const unassignedComplaints=groups[complaintTab];
 
   // Distinct areas
   const areas = useMemo(() => {
@@ -208,14 +209,14 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
       heading: c.heading,
       publicLocation: `${c.publicPlace || 'Location unspecified'}${c.locality ? `, ${c.locality}` : ''}`,
       priority: c.priority.toLowerCase() as any,
-      status: c.status === 'under_review' ? 'Needs Review' : c.workOrderId ? 'Assigned to officer' : 'Unassigned',
+      status: c.status==='under_review'?'Needs Review':c.status==='resolved'||c.workOrderStatus==='verified'?'Resolved':c.status==='rejected'||c.workOrderStatus==='rejected'?'Closed':c.workOrderStatus==='pending_review'?'Awaiting verification':c.workOrderStatus==='returned'?'Returned for correction':c.workOrderId?'Assigned to officer':'Unassigned',
       submittedAt: new Date(c.submittedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }),
     }));
   }, [filteredItems]);
 
   const activeComplaint = useMemo(() => {
-    return (onBackToOfficer ? complaints : unassignedComplaints).find((c) => c.id === selectedComplaintId) || (assignmentSnapshot?.id === selectedComplaintId ? assignmentSnapshot : null);
-  }, [complaints, unassignedComplaints, selectedComplaintId, assignmentSnapshot, onBackToOfficer]);
+    return complaints.find((c) => c.id === selectedComplaintId) || (assignmentSnapshot?.id === selectedComplaintId ? assignmentSnapshot : null);
+  }, [complaints, selectedComplaintId, assignmentSnapshot]);
 
   // Handle opening dedicated assignment destination view
   const handleOpenAssign = async () => {
@@ -339,7 +340,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
               Incoming Complaints
             </h2>
             <p style={{ fontSize: '13px', color: 'var(--v20-text-muted)', margin: '4px 0 0' }}>
-              Actionable unassigned citizen reports requiring departmental assignment or rejection
+              Review new complaints, manage ongoing work and view closed cases.
             </p>
           </div>
 
@@ -403,7 +404,8 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
         </div>
       )}
 
-      {!activeComplaint && routingReview}
+      {!activeComplaint&&<nav className="officer-profile-tabs" aria-label="Complaint groups">{(['new','active','closed'] as const).map(tab=><button type="button" key={tab} aria-pressed={complaintTab===tab} onClick={()=>{setComplaintTab(tab);setAreaFilter('all');}}>{tab==='new'?'New':tab==='active'?'Active':'Closed'} <span>{groups[tab].length}</span></button>)}</nav>}
+      {!activeComplaint && complaintTab==='new' && routingReview}
       {/* Main Content Area: Dedicated Assign View vs Reading Detail View vs Parallax List */}
       {activeComplaint ? (
         isAssignOpen ? (
@@ -868,7 +870,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
           items={parallaxItems}
           selectedId={selectedComplaintId}
           onSelectItem={(item) => setSelectedComplaintId(item.id)}
-          emptyMessage={isLoading ? 'Loading actionable complaints…' : 'No unassigned complaints in this view.'}
+          emptyMessage={isLoading ? 'Loading actionable complaints…' : 'No complaints in this view.'}
         />
       )}
 

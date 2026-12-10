@@ -94,7 +94,7 @@ export const HodVerificationView: React.FC<HodVerificationViewProps> = ({
           Work Resolution Verification
         </h2>
         <p style={{ fontSize: '13px', color: 'var(--v19-text-muted)', margin: '4px 0 0' }}>
-          Inspect completed field evidence, audit 30m GPS proximity, and approve official resolution or return for correction
+          Check the submitted photos and location before approving the work or sending it back.
         </p>
       </div>
 
@@ -249,12 +249,12 @@ export const HodVerificationView: React.FC<HodVerificationViewProps> = ({
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '14px', background: 'rgba(0,0,0,0.22)', padding: '16px 20px', borderRadius: '16px', border: '1px solid var(--v20-glass-border)' }}>
             {/* GPS Proximity State */}
             <div>
-              <span style={{ fontSize: '11.5px', color: 'var(--v20-text-muted)' }}>GPS Haversine Verification</span>
+              <span style={{ fontSize: '11.5px', color: 'var(--v20-text-muted)' }}>Location check</span>
               {activeProof?.location_result === 'near' && activeProof?.original_distance_m !== null && activeProof.original_distance_m <= 30 ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', marginTop: '4px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: 600, color: 'var(--v20-status-solved, #43A047)' }}>
                     <ShieldCheck size={18} />
-                    <span>30m Proximity Verified ({activeProof.original_distance_m.toFixed(1)}m · ±{activeProof.accuracy_m}m)</span>
+                    <span>Within 30 metres ({activeProof.original_distance_m.toFixed(1)}m · ±{activeProof.accuracy_m}m)</span>
                   </div>
                   {activeOrder?.location_verification_id && (
                     <div style={{ fontSize: '11px', color: 'var(--v20-text-muted)', fontFamily: 'monospace' }}>
@@ -266,7 +266,7 @@ export const HodVerificationView: React.FC<HodVerificationViewProps> = ({
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', marginTop: '4px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: 600, color: '#F59E0B' }}>
                     <AlertTriangle size={18} />
-                    <span>Outside 30m Proximity ({activeProof?.original_distance_m !== null ? `${activeProof?.original_distance_m}m` : 'Flagged'} · Manual Review Required)</span>
+                    <span>Outside 30 metres ({activeProof?.original_distance_m !== null ? `${activeProof?.original_distance_m}m` : 'Flagged'} · Manual Review Required)</span>
                   </div>
                   {activeOrder?.location_verification_id && (
                     <div style={{ fontSize: '11px', color: 'var(--v20-text-muted)', fontFamily: 'monospace' }}>
@@ -277,32 +277,32 @@ export const HodVerificationView: React.FC<HodVerificationViewProps> = ({
               ) : (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px', fontSize: '13px', fontWeight: 600, color: 'var(--v20-text-muted)' }}>
                   <HelpCircle size={18} />
-                  <span>Missing Baseline Coordinates · Manual Location Inspection</span>
+                  <span>Location not confirmed. Check manually.</span>
                 </div>
               )}
             </div>
 
             {/* Cryptographic SHA-256 Checksum State */}
             <div>
-              <span style={{ fontSize: '11.5px', color: 'var(--v20-text-muted)' }}>Cryptographic Hash Verification</span>
+              <span style={{ fontSize: '11.5px', color: 'var(--v20-text-muted)' }}>Saved evidence</span>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px', fontSize: '13px', fontWeight: 600, color: 'var(--v20-text-muted)' }}>
                 <FileCheck size={18} />
-                <span>{afterUrl ? 'Stored evidence available · checksum not independently reverified' : 'Evidence unavailable'}</span>
+                <span>{afterUrl ? 'Photo available · file integrity not independently checked' : 'Evidence unavailable'}</span>
               </div>
             </div>
 
             {/* Authenticity / Duplicate Screening State */}
             <div>
-              <span style={{ fontSize: '11.5px', color: 'var(--v20-text-muted)' }}>Capture Origin Screening</span>
+              <span style={{ fontSize: '11.5px', color: 'var(--v20-text-muted)' }}>Photo review</span>
               {activeProof?.duplicate_warning ? (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px', fontSize: '13px', fontWeight: 600, color: '#F59E0B' }}>
                   <AlertTriangle size={18} />
-                  <span>Warning: Duplicate Proof Match Flagged (Reused Capture)</span>
+                  <span>This photo may have been reused. Check before approving.</span>
                 </div>
               ) : (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px', fontSize: '13px', fontWeight: 600, color: 'var(--v20-status-solved, #43A047)' }}>
                   <ShieldCheck size={18} />
-                  <span>Capture authenticity requires human review</span>
+                  <span>Check that the photo shows the completed work</span>
                 </div>
               )}
             </div>
