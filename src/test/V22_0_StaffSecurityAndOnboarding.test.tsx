@@ -58,10 +58,11 @@ describe('AWAAZ-E-AWAM Phase V22.0 — Staff Security, GPS Verification & Office
       );
 
       // Verify human labels are present
-      expect(screen.getByText(/1\. Citizen evidence/i)).toBeInTheDocument();
-      expect(screen.getByText(/2\. Completed work/i)).toBeInTheDocument();
-      expect(screen.getByText(/3\. Verify location/i)).toBeInTheDocument();
-      expect(screen.getByText(/4\. Completion notes/i)).toBeInTheDocument();
+      expect(screen.getByRole('heading',{name:'1. Completed work photo'})).toBeInTheDocument();
+      expect(screen.getByRole('heading',{name:'2. Verify location'})).toBeInTheDocument();
+      expect(screen.getByRole('button',{name:'Open camera'})).toBeInTheDocument();
+      expect(document.querySelector('input[type="file"]')).toBeNull();
+      expect(screen.queryByText(/Completion notes/i)).not.toBeInTheDocument();
       expect(screen.getAllByText(/Submit completed work/i).length).toBeGreaterThanOrEqual(1);
 
       // Verify button uses neutral styling with v20-field-btn success

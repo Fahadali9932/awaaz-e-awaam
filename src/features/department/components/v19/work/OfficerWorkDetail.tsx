@@ -608,7 +608,7 @@ export const OfficerWorkDetail: React.FC<OfficerWorkDetailProps> = ({
               letterSpacing: '0.06em',
             }}
           >
-            Citizen Photographic Evidence
+            Citizen photo
           </span>
 
           {complaint?.photoUrl ? (

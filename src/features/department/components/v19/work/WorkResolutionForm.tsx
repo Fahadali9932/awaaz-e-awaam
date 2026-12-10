@@ -45,7 +45,7 @@ export function WorkResolutionForm({order,complaint,onBack,onSubmit,onOpenLightb
    {gps.status==='acquired'&&<><strong className={gps.record.verified&&fresh?'work-location-ok':'work-location-warn'}>{fresh?locationLabel(gps.record.status,gps.record.distanceMeters):'Location expired. Verify again.'}</strong><p>Accuracy: ±{gps.position.accuracy.toFixed(1)} m</p>{fresh&&!gps.record.verified&&<p>{gps.record.status==='inconclusive_accuracy'?'Try again outdoors or on a GPS-enabled phone. You may also submit for HOD review.':'The HOD will review your location.'}</p>}</>}
    </div></section>
    {error&&<p role="alert" className="work-location-warn">{error}</p>}
-   <footer className="work-form-actions"><button type="button" disabled={busy} onClick={onBack} className="v20-field-btn secondary">Cancel</button><button type="submit" disabled={!photo||!fresh||busy||gps.status==='acquiring'} data-testid="submit-for-verification-btn" className="v20-field-btn success"><Send size={16}/>{busy?'Submitting…':'Submit for verification'}</button></footer>
+   <footer className="work-form-actions"><button type="button" disabled={busy} onClick={onBack} className="v20-field-btn secondary">Cancel</button><button type="submit" disabled={!photo||!fresh||busy} data-testid="submit-for-verification-btn" className="v20-field-btn success"><Send size={16}/>{busy?'Submitting…':'Submit for verification'}</button></footer>
   </form>
  </div>;
 }
