@@ -436,7 +436,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
               <div className="officer-profile-avatar">{(activeProfile?.profile_photo_signed_url || (isLocalFieldDemo() && activeProfile?.profile_photo_storage_path)) ? <img src={activeProfile?.profile_photo_signed_url || (isLocalFieldDemo() ? activeProfile?.profile_photo_storage_path || undefined : undefined)} alt={activeOfficer.display_name} data-testid="officer-detail-photo"/> : activeOfficer.display_name[0]?.toUpperCase() || 'O'}</div>
               <div className="officer-profile-name">
                 <div className="officer-profile-name-row"><h2>{activeOfficer.display_name}</h2><span className="officer-account-state" data-state={activeOfficer.membership_status || 'active'}>{activeOfficer.membership_status === 'suspended' ? 'Suspended' : activeOfficer.membership_status === 'revoked' ? 'Revoked' : 'Active Account'}</span></div>
-                <p>{departmentCode} Field Operations · <span className="hod-officer-full-id">{activeOfficer.employee_id || activeOfficer.staff_username || 'Officer'}</span></p>
+                <p>{departmentCode} Field Operations · Officer ID: <span className="hod-officer-full-id">{activeOfficer.employee_id || activeOfficer.staff_username || 'Officer'}</span></p>
                 {activeProfile?.approval_status && <span data-testid="officer-approval-status-badge" className="officer-photo-state">{activeProfile.approval_status === 'approved' ? 'Profile Approved' : activeProfile.approval_status === 'awaiting_approval' ? 'Photo Awaiting Approval' : activeProfile.approval_status === 'retake_required' ? 'Retake Required' : 'Photo Required'}</span>}
                 <p>Service area: {activeOfficer.service_area || 'Not configured'}</p>
               </div>

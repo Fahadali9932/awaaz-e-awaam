@@ -71,6 +71,8 @@ describe('HOD card and credential rotation', () => {
     const card = screen.getByTestId('v20-officer-card-test-long-id');
     expect(within(card).getByTitle(legacyId)).toHaveTextContent('off-aaaaaa…aaaa');
     fireEvent.click(within(card).getByRole('button', {name: /View profile/}));
+    expect(screen.getByText(legacyId)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button',{name:/Management/i}));
     expect(screen.getByText(officer.staff_username)).toBeInTheDocument();
     expect(screen.queryByRole('button',{name:'Shorten staff username'})).not.toBeInTheDocument();
     expect(screen.queryByRole('button',{name:'View access key'})).not.toBeInTheDocument();
@@ -82,6 +84,7 @@ describe('HOD card and credential rotation', () => {
     const reset = vi.fn().mockRejectedValueOnce(new Error('Reset unavailable.')).mockResolvedValueOnce({officerUserId: officer.user_id, temporaryAccessKey: 'REPLACEMENT-TEST-ONLY', mustChangePassword: false});
     render(<HodOfficersView departmentCode="KMC" officers={[officer]} orders={[]} onProvisionOfficer={vi.fn()} onResetCredentials={reset} onToggleSuspension={vi.fn()} onIssueWarning={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', {name: /View profile/}));
+    fireEvent.click(screen.getByRole('button',{name:/Management/i}));
     fireEvent.click(screen.getByRole('button', {name: 'Reset access key'}));
     const dialog = within(screen.getByRole('dialog', {name: 'Reset access key'}));
     expect(reset).not.toHaveBeenCalled();
@@ -111,6 +114,7 @@ describe('HOD card and credential rotation', () => {
     const show=vi.spyOn(staffManagement,'showStaffCredentials').mockResolvedValue({staffUsername:officer.staff_username,employeeId:legacyId,officialEmail:'officer@example.test',available:true,accessKey:'TEST-ISSUED-KEY'});
     render(<HodOfficersView departmentCode="KMC" officers={[officer]} orders={[]} onProvisionOfficer={vi.fn()} onResetCredentials={vi.fn()} onToggleSuspension={vi.fn()} onIssueWarning={vi.fn()} />);
     fireEvent.click(screen.getByRole('button',{name:/View profile/}));
+    fireEvent.click(screen.getByRole('button',{name:/Management/i}));
     fireEvent.click(screen.getByRole('button',{name:'Show staff credentials'}));
     const dialog=within(screen.getByRole('dialog',{name:'Show staff credentials'}));
     expect(show).not.toHaveBeenCalled();
