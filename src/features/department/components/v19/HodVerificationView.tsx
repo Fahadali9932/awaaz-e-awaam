@@ -251,7 +251,7 @@ export const HodVerificationView: React.FC<HodVerificationViewProps> = ({
             {/* GPS Proximity State */}
             <div>
               <span style={{ fontSize: '11.5px', color: 'var(--v20-text-muted)' }}>Location check</span>
-              {activeProof?.location_result === 'near' && activeProof?.original_distance_m !== null && activeProof.original_distance_m <= 30 ? (
+              {activeProof?.location_result === 'near' && activeProof?.original_distance_m !== null ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', marginTop: '4px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: 600, color: 'var(--v20-status-solved, #43A047)' }}>
                     <ShieldCheck size={18} />
@@ -262,7 +262,7 @@ export const HodVerificationView: React.FC<HodVerificationViewProps> = ({
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', marginTop: '4px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: 600, color: '#F59E0B' }}>
                     <AlertTriangle size={18} />
-                    <span>{typeof activeProof?.original_distance_m==='number'&&typeof activeProof?.accuracy_m==='number'&&assessWorkLocation(activeProof.original_distance_m,activeProof.accuracy_m)==='outside_radius'?'Outside permitted area':'Location needs review'}{typeof activeProof?.original_distance_m==='number'?` · ${activeProof.original_distance_m.toFixed(1)}m from site`:''}{typeof activeProof?.accuracy_m==='number'?` · ±${activeProof.accuracy_m}m accuracy`:''}</span>
+                    <span>{activeProof?.provisional_location_match?'Provisional match · review required':typeof activeProof?.original_distance_m==='number'&&typeof activeProof?.accuracy_m==='number'&&assessWorkLocation(activeProof.original_distance_m,activeProof.accuracy_m)==='outside_radius'?'Outside permitted area':'Location needs review'}{typeof activeProof?.original_distance_m==='number'?` · ${activeProof.original_distance_m.toFixed(1)}m from site`:''}{typeof activeProof?.accuracy_m==='number'?` · ±${activeProof.accuracy_m}m accuracy`:''}</span>
                   </div>
                 </div>
               ) : (
@@ -362,7 +362,7 @@ export const HodVerificationView: React.FC<HodVerificationViewProps> = ({
                       </span>
                     ) : (
                       <span className="v20-priority-badge high">
-                        GPS Review
+                        {proof?.provisional_location_match?'Provisional match':'GPS Review'}
                       </span>
                     )}
                   </div>

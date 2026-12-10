@@ -205,6 +205,7 @@ export interface DepartmentProof {
   signed_url?: string;
   before_signed_url?: string;
   location_result: 'near' | 'needs_review' | 'no_original_pin';
+  provisional_location_match?: boolean;
   original_distance_m: number | null;
   accuracy_m: number;
   duplicate_warning: boolean;
@@ -245,6 +246,7 @@ export interface VerifyLocationParams {
   longitude: number;
   accuracy: number;
   deviceTimestamp?: number;
+  samples?: {latitude:number;longitude:number;accuracy:number;timestamp:number}[];
 }
 
 export interface LocationVerificationResult {
@@ -254,6 +256,7 @@ export interface LocationVerificationResult {
   verified: boolean;
   distanceMeters?: number;
   accuracyMeters: number;
+  provisionalMatch?: boolean;
   status: 'verified' | 'outside_radius' | 'inconclusive_accuracy' | 'no_baseline' | 'expired';
   verifiedAt: string;
   expiresAt: string;
@@ -1194,9 +1197,10 @@ class FieldOperationsService {
       if (!Number.isFinite(params.accuracy) || params.accuracy <= 0 || !params.deviceTimestamp) {
         throw new Error('Fresh device GPS timestamp and accuracy are required.');
       }
-      const record = requireSuccess(await requireSupabase().rpc('v23_verify_work_location', {
+      const record = requireSuccess(await requireSupabase().rpc(params.samples?.length ? 'v49_verify_work_location' : 'v23_verify_work_location', {
         p_order_id: params.orderId, p_lat: params.latitude, p_lng: params.longitude,
         p_accuracy: params.accuracy, p_device_timestamp: new Date(params.deviceTimestamp).toISOString(),
+        ...(params.samples?.length ? {p_samples:params.samples} : {}),
       })) as LocationVerificationResult;
       if (!record?.verificationId || record.orderId !== params.orderId || typeof record.verified !== 'boolean') {
         throw new Error('The server did not return a valid location verification.');
