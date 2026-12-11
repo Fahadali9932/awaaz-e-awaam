@@ -45,7 +45,6 @@ export function useCivicTheme() {
       document.documentElement.setAttribute('data-theme', mode);
       document.documentElement.classList.toggle('dark', mode === 'dark');
       document.body?.setAttribute('data-theme', mode);
-      document.body?.classList.toggle('dark', mode === 'dark');
     }
   }, []);
 
