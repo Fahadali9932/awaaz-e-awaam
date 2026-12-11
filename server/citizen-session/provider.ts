@@ -14,8 +14,11 @@ export class SupabaseCitizenProvider implements CitizenAuthProvider {
   private readonly origin: string;
   private readonly publishableKey: string;
   private readonly fetcher: Fetch;
+  // Explicitly enabled only for one email-exchange HTTP request.
+  private readonly shareExchangeValidation:boolean;
+  private exchangeIdentity?:{token:string;citizen:CitizenIdentity};
 
-  constructor(origin: string, publishableKey: string, fetcher: Fetch = fetch) {
+  constructor(origin: string, publishableKey: string, fetcher: Fetch = fetch, shareExchangeValidation=false) {
     if (origin !== APPROVED_BACKEND || !publishableKey || publishableKey.length > 4096) throw new Error('Invalid citizen auth configuration');
     // Only public/legacy anon keys are permitted here. The service role is
     // unnecessary: all profile queries retain the user's own RLS identity.
@@ -29,6 +32,7 @@ export class SupabaseCitizenProvider implements CitizenAuthProvider {
     this.origin = origin;
     this.publishableKey = publishableKey;
     this.fetcher = fetcher;
+    this.shareExchangeValidation=shareExchangeValidation;
   }
 
   private async call(path: string, options: RequestInit = {}, token?: string): Promise<Response> {
@@ -128,6 +132,10 @@ export class SupabaseCitizenProvider implements CitizenAuthProvider {
   }
 
   async validateCitizen(accessToken: string): Promise<CitizenIdentity | null> {
+    // Consume a successful identity proof at most once, for the exact same
+    // provider token in the same request. No sharing across HTTP requests.
+    const previous=this.exchangeIdentity;this.exchangeIdentity=undefined;
+    if(this.shareExchangeValidation&&previous?.token===accessToken)return previous.citizen;
     const response = await this.call('/auth/v1/user', {}, accessToken);
     if ([401,403].includes(response.status)) return null;
     if (!response.ok) throw new SessionUnavailable('Unable to validate session');
@@ -139,10 +147,13 @@ export class SupabaseCitizenProvider implements CitizenAuthProvider {
     if (!result.ok) throw new SessionUnavailable('Unable to validate citizen role');
     const rows = await result.json() as Array<{ role?: unknown }>;
     if (!Array.isArray(rows) || rows.length !== 1 || rows[0].role !== 'citizen') return null;
-    return { id: user.id, email: user.email, ...(typeof user.user_metadata?.phone==='string'?{phone:user.user_metadata.phone.slice(0,40)}:{}) };
+    const citizen={ id: user.id, email: user.email, ...(typeof user.user_metadata?.phone==='string'?{phone:user.user_metadata.phone.slice(0,40)}:{}) };
+    if(this.shareExchangeValidation)this.exchangeIdentity={token:accessToken,citizen};
+    return citizen;
   }
 
   async revoke(accessToken: string): Promise<void> {
+    this.exchangeIdentity=undefined;
     const result = await this.call('/auth/v1/logout?scope=local', { method: 'POST' }, accessToken);
     if (!result.ok) throw new SessionUnavailable('Provider logout could not be confirmed');
   }

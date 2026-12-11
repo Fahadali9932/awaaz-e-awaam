@@ -48,6 +48,13 @@ export const CitizenRequiredRoute: React.FC<CitizenRequiredRouteProps> = ({ chil
         }
 
         hadSession.current = true;
+        // The cookie facade obtains metadata only from the citizen gateway,
+        // which already validates email confirmation and the citizen role.
+        // A second profile proxy request would repeat the same upstream checks.
+        if(citizenCookieSessionsEnabled){
+          if(isCurrent())setState('authenticated');
+          return;
+        }
         const { data: profile, error: profileError } = await client
           .from('profiles')
           .select('role')

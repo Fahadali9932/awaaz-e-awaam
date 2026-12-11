@@ -1,4 +1,5 @@
 import { attachBotProof,type BotProof } from './botProof';
+import { createAuthInFlightRead } from './authInFlight';
 // Browser metadata only; opaque bearer cookie is HttpOnly and managed by the server.
 export const staffCookieSessionsEnabled=import.meta.env.VITE_STAFF_COOKIE_SESSIONS==='true';
 export type StaffCookieRole='head'|'officer'|'admin';
@@ -49,24 +50,32 @@ async function request<T>(path:string,method:'GET'|'POST'='GET',body?:unknown,se
  if(!response.ok)throw new StaffApiError(typeof data.error==='string'?data.error:'Staff authentication failed.',response.status);
  return data as T;
 }
+const currentRead=createAuthInFlightRead(async (selected:string|null):Promise<StaffCookieView|null>=>{
+ try{return view((await request<{session:unknown}>('session','GET',undefined,selected)).session,selected);}catch(e){if(e instanceof StaffApiError&&e.status===401)return null;throw e;}
+});
 export const staffSessionApi={
- async current(){
+ async current():Promise<StaffCookieView|null>{
   if(!initialStaffCookieRole||initialStaffCookieRole!=='admin'&&!department)return null;
-  try{return view((await request<{session:unknown}>('session')).session,department);}catch(e){if(e instanceof StaffApiError&&e.status===401)return null;throw e;}
+  const selected=department;
+  const result=await currentRead.get(selected);
+  if(selected!==department)return staffSessionApi.current();
+  return result;
  },
  async login(identifier:string,password:string,selected:string|null,botToken?:BotProof){
   if(!initialStaffCookieRole||initialStaffCookieRole==='admin'&&selected!==null||initialStaffCookieRole!=='admin'&&(!selected||!departments.has(selected)))throw new StaffApiError('Choose your assigned staff portal and department.',400);
+  currentRead.invalidate();
   const result=view((await request<{session:unknown}>('login','POST',{identifier,password},selected,botToken)).session,selected);
-  department=selected;set(scopeKey,selected);emit('SIGNED_IN');return result;
+  department=selected;set(scopeKey,selected);currentRead.invalidate();emit('SIGNED_IN');return result;
  },
  async logout(){
   if(!initialStaffCookieRole||initialStaffCookieRole!=='admin'&&!department)return;
-  try{await request('logout','POST');}catch(e){if(!(e instanceof StaffApiError&&e.status===401))throw e;}finally{department=null;set(scopeKey,null);emit('SIGNED_OUT');}
+  currentRead.invalidate();
+  try{await request('logout','POST');}catch(e){if(!(e instanceof StaffApiError&&e.status===401))throw e;}finally{department=null;set(scopeKey,null);currentRead.invalidate();emit('SIGNED_OUT');}
  },
  factors:()=>request<{all:unknown[];totp:Array<{id:string;status:string;friendly_name?:string}>;phone:unknown[];webauthn:unknown[]}>('factors'),
  enroll:()=>request<{id:string;type:string;totp:{qr_code:string;secret:string;uri:string}}>('enroll','POST'),
  challenge:(factorId:string)=>request<{id:string;expires_at?:number}>('challenge','POST',{factorId}),
- async verify(factorId:string,challengeId:string,code:string){const result=view((await request<{session:unknown}>('verify','POST',{factorId,challengeId,code})).session,department);emit('TOKEN_REFRESHED');return result;},
- async password(password:string){await request('password','POST',{password});emit('USER_UPDATED');},
+ async verify(factorId:string,challengeId:string,code:string){currentRead.invalidate();const result=view((await request<{session:unknown}>('verify','POST',{factorId,challengeId,code})).session,department);currentRead.invalidate();emit('TOKEN_REFRESHED');return result;},
+ async password(password:string){currentRead.invalidate();await request('password','POST',{password});currentRead.invalidate();emit('USER_UPDATED');},
  proxyPath(path:string){return endpoint('proxy'+path,initialStaffCookieRole??'admin');},
 };
