@@ -1331,19 +1331,19 @@ const SubmissionModal: React.FC<{
             <div>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#625D58]">
-                  {ur ? 'بلدیاتی تفویض' : 'Department Assignment'}
+                  {ur ? 'شکایت کی صورتحال' : 'Complaint status'}
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-xs font-bold text-amber-900">
-                  {ur ? 'محکمے کی تصدیق باقی ہے' : 'Received'}
+                  {ur ? 'موصول ہو گئی' : 'Received'}
                 </span>
               </div>
               <h3 className="mt-3 text-xl sm:text-2xl font-black text-[#191515]">
-                {ur ? 'متعلقہ محکمے کو بھیجی جا رہی ہے' : 'Complaint registered'}
+                {ur ? 'شکایت موصول ہو گئی' : 'Complaint received'}
               </h3>
               <p className="mt-2 text-base leading-relaxed text-[#4C4541]">
                 {ur
-                  ? 'آپ کی شکایت درج کر لی گئی ہے۔ متعلقہ محکمے کی تصدیق ہوتے ہی یہاں نام ظاہر ہوگا۔'
-                  : 'You can follow your complaint using your tracking number or account. Department details will appear once confirmed.'}
+                  ? 'آپ کی شکایت کامیابی سے درج ہو گئی ہے۔ آپ اپنے ٹریکنگ نمبر سے پیش رفت دیکھ سکتے ہیں۔'
+                  : 'Your complaint has been successfully registered. Follow its progress using your tracking number or account.'}
               </p>
             </div>
           ) : (

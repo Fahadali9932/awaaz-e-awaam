@@ -57,3 +57,5 @@ describe('Confirmed work-order stages',()=>{
   record.public_status='resolved';expect(getLifecycleCopy(record,false).title).toBe('Marked resolved');
  });
 });
+
+it('uses the same receipt copy for internal review and submission in both languages',()=>{for(const ur of [false,true])expect(getTrackingCopy('review',ur)).toEqual(getTrackingCopy('received',ur));});

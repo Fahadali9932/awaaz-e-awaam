@@ -101,6 +101,7 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
 
   // Helper for department names
   const getDepartmentNames = (): string[] => {
+    if (['submitted','under_review'].includes(currentProgress?.public_status||complaint.status)) return [];
     if (complaint.assignedDepartmentIds && complaint.assignedDepartmentIds.length > 0) {
       return complaint.assignedDepartmentIds.map((id) => {
         const d = KARACHI_DEPARTMENTS[id];
@@ -272,8 +273,8 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
                 ) : (
                   <p className="text-base text-[#625D58] leading-relaxed">
                     {ur
-                      ? 'آپ کی شکایت کا جائزہ لیا جا رہا ہے۔ تصدیق کے بعد متعلقہ محکمہ یہاں ظاہر ہوگا۔'
-                      : 'Your complaint is being reviewed. The responsible department will appear here once confirmed.'}
+                      ? 'آپ کی شکایت درج ہو گئی ہے۔ مزید معلومات دستیاب ہوتے ہی یہاں ظاہر ہوں گی۔'
+                      : 'Your complaint has been registered. Further updates will appear here when available.'}
                   </p>
                 )}
               </div>

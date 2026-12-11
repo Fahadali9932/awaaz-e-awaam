@@ -102,7 +102,7 @@ describe('V13.7 Citizen Portal Redesign & Secure Tracking', () => {
       // Metrics bar
       expect(screen.getByText('Total Complaints')).toBeInTheDocument();
       expect(screen.getByText('3')).toBeInTheDocument();
-      expect(screen.getByText('Pending Review')).toBeInTheDocument();
+      expect(screen.getByText('Awaiting action')).toBeInTheDocument();
       expect(screen.getAllByText('In Progress').length).toBeGreaterThanOrEqual(1);
       expect(screen.getAllByText('Resolved').length).toBeGreaterThanOrEqual(1);
 
@@ -160,7 +160,7 @@ describe('V13.7 Citizen Portal Redesign & Secure Tracking', () => {
         referenceNumber: 'KHI-2026-TEST-99',
         title: 'Open manhole cover on main road',
         description: 'Main road par gutter ka dhakkan gayab hai.',
-        status: 'under_review',
+        status: 'assigned',
         assignedDepartmentId: 'kwsc',
         assignedDepartmentName: 'Karachi Water & Sewerage Corporation',
         district: 'District Central',
@@ -217,8 +217,8 @@ describe('V13.7 Citizen Portal Redesign & Secure Tracking', () => {
         title: 'General civic issue',
         description: 'Masla hal nahi ho raha.',
         status: 'under_review',
-        assignedDepartmentId: 'unassigned',
-        assignedDepartmentName: '',
+        assignedDepartmentId: 'kwsc',
+        assignedDepartmentName: 'Karachi Water & Sewerage Corporation',
         district: 'District West',
         locality: 'Orangi',
         submittedAt: '2026-11-19T12:00:00Z',
@@ -234,9 +234,10 @@ describe('V13.7 Citizen Portal Redesign & Secure Tracking', () => {
       );
 
       expect(
-        screen.getByText(/your complaint is being reviewed. the responsible department will appear here once confirmed/i)
+        screen.getByText(/your complaint has been registered. further updates will appear here when available/i)
       ).toBeInTheDocument();
       expect(screen.queryByText(/municipal triage/i)).not.toBeInTheDocument();
+      expect(screen.queryByText('Karachi Water & Sewerage Corporation')).not.toBeInTheDocument();
     });
   });
 
@@ -320,8 +321,9 @@ describe('V13.7 Citizen Portal Redesign & Secure Tracking', () => {
       fireEvent.submit(form);
 
       await waitFor(() => {
-        expect(screen.getByRole('heading', { name: /Under routing review/i })).toBeInTheDocument();
-        expect(screen.getByText('Sent for routing review')).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: /Complaint received/i })).toBeInTheDocument();
+        expect(screen.queryByText('Sent for routing review')).not.toBeInTheDocument();
+        expect(screen.getAllByRole('listitem')).toHaveLength(1);
         expect(screen.queryByText('Water & Sewerage')).not.toBeInTheDocument();
         expect(screen.getByRole('heading', { name: /Complaint timeline/i })).toBeInTheDocument();
         expect(screen.getAllByRole('listitem').some(item=>item.textContent?.includes('Complaint received'))).toBe(true);

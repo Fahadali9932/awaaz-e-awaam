@@ -76,6 +76,7 @@ export const ComplaintFolder: React.FC<ComplaintFolderProps> = ({
 
   // Determine friendly department display
   const getDepartmentLabel = (): string => {
+    if (['submitted','under_review'].includes(complaint.status)) return ur ? 'تفصیلات بعد میں' : 'Details to follow';
     if (complaint.assignedDepartmentIds && complaint.assignedDepartmentIds.length > 0) {
       return complaint.assignedDepartmentIds
         .map((id) => {
@@ -94,7 +95,7 @@ export const ComplaintFolder: React.FC<ComplaintFolderProps> = ({
         ? d?.nameUrdu || complaint.assignedDepartmentName || d?.code || complaint.assignedDepartmentId.toUpperCase()
         : d?.code || complaint.assignedDepartmentName || d?.name || complaint.assignedDepartmentId.toUpperCase();
     }
-    return ur ? 'جائزہ جاری ہے' : 'Awaiting Department';
+    return ur ? 'تفصیلات بعد میں' : 'Awaiting Department';
   };
 
   const departmentLabel = getDepartmentLabel();
