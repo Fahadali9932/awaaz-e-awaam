@@ -7,10 +7,14 @@ import { Mail, Lock, User, Phone, Eye, EyeOff, Shield } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 import { safeCitizenReturn } from '../citizen/reliability';
 import { DEFAULT_COOLDOWN_MS, isRateLimited, rateLimitMessage } from '../citizen/security';
+import { citizenCookieSessionsEnabled, citizenSessionApi } from '../../lib/citizenSessionApi';
+import { useCitizenBotChallenge } from './CitizenBotChallenge';
+import { PasswordStrength } from './PasswordStrength';
 import { PasswordRecoveryDialog } from './PasswordRecoveryDialog';
 
 export const RegisterPage: React.FC = () => {
   const { t, isRTL } = useLanguage();
+  const {verify:verifyBot,dialog:botDialog}=useCitizenBotChallenge(isRTL);
   const navigate = useNavigate();
   const location = useLocation();
   const returnTo = safeCitizenReturn((location.state as { from?: string } | null)?.from);
@@ -66,6 +70,12 @@ export const RegisterPage: React.FC = () => {
     registrationFlight.current = true;
     try {
       if (!isSupabaseConfigured() || !supabase) throw new Error('Live registration is not configured.');
+      if(citizenCookieSessionsEnabled){
+        const result=await citizenSessionApi.register(normalizedEmail,password,fullName.trim(),phone.trim(),await verifyBot('register'));
+        setPassword('');setConfirmPassword('');setShowPassword(false);setShowConfirmPassword(false);
+        if(result.state==='duplicate')setDuplicateEmail(normalizedEmail);else setVerificationEmail(normalizedEmail);
+        return;
+      }
       const { data, error: authError } = await supabase.auth.signUp({
         email: normalizedEmail,
         password,
@@ -102,6 +112,7 @@ export const RegisterPage: React.FC = () => {
 
   return (
     <div className="w-full bg-[#F7F6F3] min-h-[calc(100svh-80px)] flex flex-col justify-center items-center py-6 sm:py-8 px-4">
+      {botDialog}
       {duplicateEmail && <PasswordRecoveryDialog mode="registration" email={duplicateEmail} error={isRTL ? 'یہ ای میل پہلے سے استعمال ہو رہی ہے۔ دوسری ای میل استعمال کریں یا اپنے موجودہ اکاؤنٹ میں سائن ان کریں۔' : 'This email is already being used. Please use another email address or sign in to your existing account.'} duplicateAccount isRTL={isRTL} resetting={false} retrySeconds={0} onClose={() => setDuplicateEmail('')} onResend={() => {}} />}
       {verificationEmail && <PasswordRecoveryDialog mode="registration" email={verificationEmail} error="" isRTL={isRTL} resetting={false} retrySeconds={0} onClose={() => setVerificationEmail('')} onResend={() => {}} />}
       {/* The monument leads on phones; the full-height form/art columns sit side by side on desktop. */}
@@ -251,6 +262,7 @@ export const RegisterPage: React.FC = () => {
                 </p>
               </div>
 
+              <PasswordStrength password={password} isRTL={isRTL}/>
               {/* Confirm Password */}
               <div className="space-y-1">
                 <label

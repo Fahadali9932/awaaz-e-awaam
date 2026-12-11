@@ -1,4 +1,4 @@
-import React, { useLayoutEffect } from 'react';
+import React, { useLayoutEffect, useEffect } from 'react';
 import { BrowserRouter, useLocation } from 'react-router-dom';
 import { LanguageProvider } from './context/LanguageContext';
 import { AdminAuthProvider } from './context/AdminAuthContext';
@@ -8,6 +8,9 @@ import { useCivicTheme } from './features/department/hooks/useCivicTheme';
 import { CitizenConnectivityBoundary, CitizenRenderBoundary } from './features/citizen/errors/CitizenErrorPage';
 import { ReleaseMetadata } from './components/layout/ReleaseMetadata';
 import { initialStaffPortalScope, isSupabaseConfigured, staffPortalScope } from './lib/supabase';
+
+import { citizenCookieSessionsEnabled, startCitizenActivity } from './lib/citizenSessionApi';
+import { migrateLegacyCitizenSession } from './lib/legacyCitizenSession';
 
 const ScrollToTop: React.FC = () => {
   const { pathname, hash } = useLocation();
@@ -37,17 +40,22 @@ const PortalSessionBoundary: React.FC<{ children: React.ReactNode }> = ({ childr
 
 export const App: React.FC = () => {
   useCivicTheme();
+  useEffect(() => {
+    if (!citizenCookieSessionsEnabled || initialStaffPortalScope) return;
+    void migrateLegacyCitizenSession();
+    return startCitizenActivity();
+  }, []);
   return (
     <BrowserRouter>
       <ScrollToTop />
       <PortalSessionBoundary>
       <LanguageProvider>
         <ReleaseMetadata />
-        <AdminAuthProvider>
+        {citizenCookieSessionsEnabled && !initialStaffPortalScope ? <CitizenRenderBoundary><CitizenConnectivityBoundary><AppRoutes /></CitizenConnectivityBoundary></CitizenRenderBoundary> : <AdminAuthProvider>
           <DepartmentAuthProvider>
             <CitizenRenderBoundary><CitizenConnectivityBoundary><AppRoutes /></CitizenConnectivityBoundary></CitizenRenderBoundary>
           </DepartmentAuthProvider>
-        </AdminAuthProvider>
+        </AdminAuthProvider>}
       </LanguageProvider>
       </PortalSessionBoundary>
     </BrowserRouter>

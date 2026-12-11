@@ -4,6 +4,8 @@ import { useLanguage } from '../../context/LanguageContext';
 import { Navigate, useLocation } from 'react-router-dom';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 
+import { citizenCookieSessionsEnabled, exchangeCitizenLink } from '../../lib/citizenSessionApi';
+
 type CitizenRequiredRouteProps = {
   children: React.ReactElement;
 };
@@ -72,7 +74,9 @@ export const CitizenRequiredRoute: React.FC<CitizenRequiredRouteProps> = ({ chil
       }
     };
 
-    void checkRole();
+    const code=citizenCookieSessionsEnabled?new URLSearchParams(window.location.search).get('code'):null;
+    if(code){void exchangeCitizenLink(code,'signup').then(()=>{if(active)void checkRole();}).catch(()=>{if(active){setNotice('Email link expired. Please sign in again.');setState('unauthenticated');}}).finally(()=>{window.history.replaceState(null,'',window.location.pathname);});}
+    else void checkRole();
 
     const { data: listener } = client.auth.onAuthStateChange((event, session) => {
       if (event === 'INITIAL_SESSION') return;
@@ -115,7 +119,7 @@ export const CitizenRequiredRoute: React.FC<CitizenRequiredRouteProps> = ({ chil
         to="/login"
         replace
         state={{
-          from: `${location.pathname}${location.search}`,
+          from: location.pathname,
           error: notice || undefined,
         }}
       />

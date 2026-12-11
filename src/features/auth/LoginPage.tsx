@@ -8,10 +8,14 @@ import { Mail, Lock, LogIn, ArrowRight, Eye, EyeOff, Shield, AlertCircle } from 
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 import { DEFAULT_COOLDOWN_MS, isRateLimited, rateLimitMessage } from '../citizen/security';
 import { classifyCitizenFailure, safeCitizenReturn } from '../citizen/reliability';
+import { citizenCookieSessionsEnabled, citizenSessionApi } from '../../lib/citizenSessionApi';
+import { useCitizenBotChallenge } from './CitizenBotChallenge';
 import { PasswordRecoveryDialog } from './PasswordRecoveryDialog';
 
 export const LoginPage: React.FC = () => {
   const { t, isRTL } = useLanguage();
+  const {verify:verifyBot,dialog:botDialog} = useCitizenBotChallenge(isRTL);
+  const [remember,setRemember] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
   const returnTo = safeCitizenReturn((location.state as { from?: string } | null)?.from);
@@ -56,6 +60,10 @@ export const LoginPage: React.FC = () => {
     setSubmitted(true);
     try {
       if (!isSupabaseConfigured() || !supabase) throw new Error('Live sign-in is not configured.');
+      if (citizenCookieSessionsEnabled) {
+        await citizenSessionApi.login(email.trim().toLowerCase(),password,remember,await verifyBot('login'));
+        navigate(returnTo,{replace:true}); return;
+      }
       const { data, error: authError } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
       if (authError) throw authError;
       const { data: profile, error: profileError } = await supabase
@@ -98,10 +106,11 @@ export const LoginPage: React.FC = () => {
     setRetrySeconds(15);
     setResetting(true);
     try {
-      const { error: resetError } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
-        redirectTo: `${window.location.origin}/reset-password`,
-      });
-      if (resetError) throw resetError;
+      if (citizenCookieSessionsEnabled) await citizenSessionApi.recover(normalizedEmail,await verifyBot('recover'));
+      else {
+        const {error:resetError}=await supabase.auth.resetPasswordForEmail(normalizedEmail,{redirectTo:`${window.location.origin}/reset-password`});
+        if(resetError) throw resetError;
+      }
       if (!recoveryDismissed.current) {
         setRecoveryError('');
         setResetEmail(normalizedEmail);
@@ -128,6 +137,7 @@ export const LoginPage: React.FC = () => {
 
   return (
     <div className="py-4 sm:py-6">
+      {botDialog}
       {recoveryOpen && <PasswordRecoveryDialog email={resetEmail} error={recoveryError} isRTL={isRTL} resetting={resetting} retrySeconds={retrySeconds} onClose={closeRecovery} onResend={() => void handlePasswordReset(resetEmail)} />}
       <div className="w-full max-w-[540px] mx-auto px-4">
         <div className="text-center space-y-2 mb-5">
@@ -205,6 +215,7 @@ export const LoginPage: React.FC = () => {
               <label className="flex items-center gap-2 cursor-pointer select-none">
                 <input
                   type="checkbox"
+                  checked={remember} onChange={event=>setRemember(event.target.checked)}
                   className="rounded border-[#D9D3CC] bg-white text-[#681822] focus:ring-[#681822] h-4 w-4"
                 />
                 <span className="font-medium">{t('authRememberMe')}</span>
