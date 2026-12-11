@@ -4,6 +4,7 @@ import { CitizenNotFoundPage, CitizenOfflineRoute } from '../features/citizen/er
 import { useLanguage } from '../context/LanguageContext';
 import { AppLayout } from '../components/layout/AppLayout';
 import { CitizenLayout } from '../components/layout/CitizenLayout';
+import { CitizenWorkspaceLayout } from '../components/layout/CitizenWorkspaceLayout';
 import { LandingPage } from '../features/landing/LandingPage';
 import { CitizenRequiredRoute } from '../features/auth/CitizenRequiredRoute';
 // Legacy /department/login redirector: without role redirects to Homepage (/), otherwise routes to dedicated portal
@@ -84,7 +85,6 @@ export const AppRoutes: React.FC = () => {
         <Route path="/karachi-map" element={<KarachiIssuesMapPage />} />
         <Route path="/track/:referenceNumber" element={<ComplaintTracker />} />
         {/* Citizen Auth routes */}
-        <Route path="/account" element={<CitizenAccountPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/auth/confirm" element={<ConfirmSignupPage />} />
@@ -127,7 +127,8 @@ export const AppRoutes: React.FC = () => {
       )}
 
       {/* Authenticated Citizen Workspace layout */}
-      <Route element={<CitizenLayout />}>
+      <Route element={<CitizenWorkspaceLayout />}>
+        <Route path="/account" element={<CitizenAccountPage />} />
         <Route path="/dashboard" element={<CitizenRequiredRoute><CitizenDashboard /></CitizenRequiredRoute>} />
       </Route>
 
