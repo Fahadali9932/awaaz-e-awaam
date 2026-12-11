@@ -77,7 +77,7 @@ describe('AWAAZ-E-AWAM — Gate B: Role Separation & Draft Privacy (V6)', () => 
     );
 
     const emailInput = screen.getByLabelText(/Email Address/i);
-    const passwordInput = container.querySelector('#password') as HTMLInputElement;
+    const passwordInput = container.querySelector('#citizen-login-password') as HTMLInputElement;
     const submitBtn = screen.getByRole('button', { name: /Sign In/i });
 
     fireEvent.change(emailInput, { target: { value: 'staff@kmc.gov.pk' } });
