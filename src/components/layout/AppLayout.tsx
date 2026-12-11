@@ -1,10 +1,10 @@
-import React from 'react';
+import React,{Suspense} from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { PublicHeader } from './PublicHeader';
 import { PublicFooter } from './PublicFooter';
 import { StackedScrollContainer, StackedScrollSection } from './stacked-scroll';
 import { ScrollReveals } from './ScrollReveals';
-import { PageTransition } from './PageTransition';
+import { CitizenWorkspaceSkeleton } from '../../features/auth/CitizenWorkspaceSession';
 
 export const AppLayout: React.FC = () => {
   const location = useLocation();
@@ -15,31 +15,16 @@ export const AppLayout: React.FC = () => {
 
   const isSubmit = location.pathname === '/submit' || location.pathname === '/write-complaint';
 
-  if (location.pathname === '/account') {
-    return (
-      <div className="citizen-portal flex min-h-screen w-full flex-col bg-[#F7F6F3] text-[#141414] selection:bg-[#681822] selection:text-white">
-        <PublicHeader />
-        <main id="citizen-main" tabIndex={-1} className="w-full flex-1 pt-20 sm:pt-24">
-          <Outlet />
-        </main>
-        <footer className="mx-auto w-full max-w-[1000px] px-4 pb-6 text-sm text-[#625D58] sm:px-8">
-          <div className="border-t border-[#DEDAD5] pt-4">Awaaz-e-Awam</div>
-        </footer>
-      </div>
-    );
-  }
-
-  if (isHome) {
-    return (
-      <div className="citizen-portal min-h-screen flex flex-col w-full bg-[#F7F6F3] text-[#141414] overflow-visible selection:bg-[#681822] selection:text-[#FFFFFF]">
-        <PublicHeader />
-        <main id="citizen-main" tabIndex={-1} className="flex-1 w-full overflow-visible p-0 m-0">
-          <PageTransition>
-            <Outlet />
-          </PageTransition>
-        </main>
-      </div>
-    );
+  // Keep cinematic scrolling only on editorial pages. Utility routes do
+  // not need a remounted 460ms entrance, scroll stack, or reveal observer.
+  if(!isInfoPage){
+    return <div className="citizen-portal min-h-screen flex flex-col w-full bg-[#F7F6F3] text-[#141414] overflow-visible selection:bg-[#681822] selection:text-white">
+      <PublicHeader/>
+      <main id="citizen-main" tabIndex={-1} className={`flex-1 w-full ${isHome||isSubmit?'p-0 m-0 overflow-visible':'pt-20 sm:pt-24 pb-12'}`}>
+        <Suspense fallback={<div className="mx-auto max-w-[1080px] p-6"><CitizenWorkspaceSkeleton/></div>}><Outlet/></Suspense>
+      </main>
+      {!isHome&&<PublicFooter/>}
+    </div>;
   }
 
   return (
@@ -69,9 +54,7 @@ export const AppLayout: React.FC = () => {
           }`}
         >
           <div className="w-full relative z-10">
-            <PageTransition>
-              <Outlet />
-            </PageTransition>
+            <Suspense fallback={<div className="mx-auto max-w-[1080px] p-6"><CitizenWorkspaceSkeleton/></div>}><Outlet /></Suspense>
           </div>
         </StackedScrollSection>
 
