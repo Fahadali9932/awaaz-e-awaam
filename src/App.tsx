@@ -11,6 +11,7 @@ import { initialStaffPortalScope, isSupabaseConfigured, staffPortalScope } from 
 
 import { citizenCookieSessionsEnabled, startCitizenActivity } from './lib/citizenSessionApi';
 import { migrateLegacyCitizenSession } from './lib/legacyCitizenSession';
+import { clearLegacyStaffTokens,staffCookieSessionsEnabled } from './lib/staffSessionApi';
 
 const ScrollToTop: React.FC = () => {
   const { pathname, hash } = useLocation();
@@ -40,6 +41,7 @@ const PortalSessionBoundary: React.FC<{ children: React.ReactNode }> = ({ childr
 
 export const App: React.FC = () => {
   useCivicTheme();
+  useLayoutEffect(()=>{if(staffCookieSessionsEnabled)clearLegacyStaffTokens();},[]);
   useEffect(() => {
     if (!citizenCookieSessionsEnabled || initialStaffPortalScope) return;
     void migrateLegacyCitizenSession();

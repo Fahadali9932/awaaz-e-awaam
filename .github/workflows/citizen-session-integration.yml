@@ -7,6 +7,8 @@ on:
       - 'server/staff-session/**'
       - 'functions/api/staff/**'
       - 'src/test/V58StaffGatewayLocal.test.ts'
+      - 'src/test/V58StaffCookieClient.test.ts'
+      - 'scripts/test-staff-preview.mjs'
       - 'functions/api/citizen/**'
       - 'src/test/CitizenLocalAuthIntegration.test.ts'
       - 'src/test/V58LocalAuthorization.test.ts'
@@ -111,3 +113,20 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Browser and HTTP smoke tests against the authorized preview only
         run: node scripts/test-citizen-preview.mjs
+
+  staff-deployed-preview:
+    if: github.event_name == 'pull_request' && github.head_ref == 'fix/v58c-staff-cookie-foundation'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm install --no-save --package-lock=false playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - name: Verify staff preview gateway and browser login boundaries
+        run: node scripts/test-staff-preview.mjs

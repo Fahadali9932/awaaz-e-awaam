@@ -7,7 +7,7 @@ import { SupabaseStaffProvider,StaffProviderRateLimited } from './provider';
 import { allowStaffRequest } from './rate';
 import { handleStaffProxy } from './proxy';
 export type StaffRuntime={
- STAFF_SESSIONS_ENABLED?:string;STAFF_ORIGIN?:string;STAFF_SESSION_KEY?:string;STAFF_DB?:SessionDatabase;STAFF_TURNSTILE_SECRET?:string;STAFF_SUPABASE_ANON_KEY?:string;VITE_SUPABASE_URL?:string;VITE_SUPABASE_ANON_KEY?:string;
+ STAFF_SESSIONS_ENABLED?:string;STAFF_ORIGIN?:string;STAFF_SESSION_KEY?:string;STAFF_DB?:SessionDatabase;STAFF_TURNSTILE_SECRET?:string;STAFF_SUPABASE_ANON_KEY?:string;CITIZEN_SUPABASE_ANON_KEY?:string;VITE_SUPABASE_URL?:string;VITE_SUPABASE_ANON_KEY?:string;
 };
 const ROOT='/api/staff/';
 function response(body:unknown,status=200,cookie?:string){const headers=privateResponseHeaders();headers.set('Content-Type','application/json; charset=utf-8');if(cookie)headers.set('Set-Cookie',cookie);if(status===429)headers.set('Retry-After','300');return new Response(JSON.stringify(body),{status,headers});}
@@ -19,7 +19,7 @@ async function readBody(req:Request):Promise<Record<string,unknown>>{
  try{const value=JSON.parse(new TextDecoder().decode(out));if(!value||typeof value!=='object'||Array.isArray(value))throw Error();return value;}catch{throw new StaffSessionDenied();}
 }
 export async function handleStaffRequest(req:Request,env:StaffRuntime,fetcher:typeof fetch=fetch):Promise<Response>{
- const anon=env.STAFF_SUPABASE_ANON_KEY||env.VITE_SUPABASE_ANON_KEY;
+ const anon=env.STAFF_SUPABASE_ANON_KEY||env.CITIZEN_SUPABASE_ANON_KEY||env.VITE_SUPABASE_ANON_KEY;
  if(env.STAFF_SESSIONS_ENABLED!=='true'||!env.STAFF_DB||!env.STAFF_SESSION_KEY||!env.STAFF_ORIGIN||!env.STAFF_TURNSTILE_SECRET||!env.VITE_SUPABASE_URL||!anon)return response({error:'Secure staff sessions unavailable'},503);
  try{
   const url=new URL(req.url),origin=env.STAFF_ORIGIN;
