@@ -160,7 +160,7 @@ describe('V13.7 Citizen Portal Redesign & Secure Tracking', () => {
         referenceNumber: 'KHI-2026-TEST-99',
         title: 'Open manhole cover on main road',
         description: 'Main road par gutter ka dhakkan gayab hai.',
-        status: 'under_review',
+        status: 'assigned',
         assignedDepartmentId: 'kwsc',
         assignedDepartmentName: 'Karachi Water & Sewerage Corporation',
         district: 'District Central',
@@ -217,8 +217,8 @@ describe('V13.7 Citizen Portal Redesign & Secure Tracking', () => {
         title: 'General civic issue',
         description: 'Masla hal nahi ho raha.',
         status: 'under_review',
-        assignedDepartmentId: 'unassigned',
-        assignedDepartmentName: '',
+        assignedDepartmentId: 'kwsc',
+        assignedDepartmentName: 'Karachi Water & Sewerage Corporation',
         district: 'District West',
         locality: 'Orangi',
         submittedAt: '2026-11-19T12:00:00Z',
@@ -237,6 +237,7 @@ describe('V13.7 Citizen Portal Redesign & Secure Tracking', () => {
         screen.getByText(/your complaint has been registered. further updates will appear here when available/i)
       ).toBeInTheDocument();
       expect(screen.queryByText(/municipal triage/i)).not.toBeInTheDocument();
+      expect(screen.queryByText('Karachi Water & Sewerage Corporation')).not.toBeInTheDocument();
     });
   });
 
