@@ -39,6 +39,9 @@ export function useCitizenBotChallenge(isRTL:boolean,mode:'citizen'|'staff'='cit
     if(token)request.resolve(token);
     else request.reject(new Error(isRTL?'سیکیورٹی تصدیق مکمل نہیں ہوئی۔ دوبارہ کوشش کریں۔':'Security verification was not completed. Please try again.'));
   };
+  // Load the shared script while credentials are being entered; never pre-use or
+  // reuse a challenge token. Each operation still renders its own action-bound widget.
+  useEffect(()=>{if(enabled&&sitekey)void loadWidget().catch(()=>{/* submission can retry */});},[enabled,sitekey]);
   useEffect(()=>()=>{active.current?.reject(new Error('Verification cancelled.'));active.current=null;},[]);
   useEffect(()=>{
     if(!pending)return;
@@ -55,7 +58,7 @@ export function useCitizenBotChallenge(isRTL:boolean,mode:'citizen'|'staff'='cit
       if(!live||!container.current)return;
       widget=api;
       widgetId=api.render(container.current,{
-        sitekey:pending.sitekey,action:pending.action,theme:'light',size:'flexible',appearance:'always',
+        sitekey:pending.sitekey,action:pending.action,theme:'light',size:'flexible',appearance:'interaction-only',
         callback:(token:string)=>{if(live&&active.current===pending)settle(token);},
         'error-callback':()=>{if(live&&active.current===pending)settle();},
         'expired-callback':()=>{if(live&&active.current===pending)settle();},
@@ -80,7 +83,7 @@ export function useCitizenBotChallenge(isRTL:boolean,mode:'citizen'|'staff'='cit
   const dialog=pending?createPortal(<div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/50 p-3" dir={isRTL?'rtl':'ltr'}>
     <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="citizen-verification-title" tabIndex={-1} className="w-full max-w-[420px] rounded-2xl border border-[#E5E1DE] bg-[#FAF9F7] p-4 shadow-xl">
       <h2 id="citizen-verification-title" className="text-lg font-bold text-[#141414]">{isRTL?'سیکیورٹی تصدیق':'Security verification'}</h2>
-      <p className="mt-2 text-sm text-[#625D58]">{isRTL?'جاری رکھنے کے لیے حفاظتی تصدیق مکمل کریں۔':'Complete this security check to continue.'}</p>
+      <p className="mt-2 text-sm text-[#625D58]">{isRTL?'جاری رکھنے کے لیے حفاظتی تصدیق مکمل کریں۔':'Verifying your connection. Complete the security check if prompted.'}</p>
       <div ref={container} className="mt-4 min-h-[70px]"/>
       <button type="button" onClick={()=>settle()} className="mt-3 min-h-11 w-full rounded-xl border border-[#D9D5D1] text-sm font-semibold text-[#681822]">{isRTL?'منسوخ کریں':'Cancel'}</button>
     </div>
