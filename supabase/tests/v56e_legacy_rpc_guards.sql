@@ -1,3 +1,6 @@
+-- Minimal synthetic dependency needed to compile the real location RPC.
+CREATE TABLE IF NOT EXISTS public.complaint_geo_points(complaint_id uuid PRIMARY KEY,latitude numeric,longitude numeric);
+-- MIGRATION_INSERT
 -- Isolated V56E negative authorization tests. Never target the production database.
 DO $$
 DECLARE actor uuid:='00000000-0000-4000-8000-000000000005'; c uuid:='55000000-0000-4000-8000-000000000001'; o uuid:='55000000-0000-4000-8000-000000000011'; claims jsonb;

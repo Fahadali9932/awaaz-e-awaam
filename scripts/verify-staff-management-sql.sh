@@ -55,5 +55,5 @@ echo "PASS: V56B bounded quota, expiry, and private grants"
 echo "PASS: V56C restrictive session policy and service-only quota"
 
 # V56E exact function definitions and negative tests in the disposable database.
-{ cat supabase/operations/v56e_legacy_rpc_guards.sql; cat supabase/tests/v56e_legacy_rpc_guards.sql; } | docker exec -i "$name" psql -X -1 -U postgres -v ON_ERROR_STOP=1
+{ sed '/^-- MIGRATION_INSERT$/,$d' supabase/tests/v56e_legacy_rpc_guards.sql; cat supabase/operations/v56e_legacy_rpc_guards.sql; sed -n '/^-- MIGRATION_INSERT$/,$p' supabase/tests/v56e_legacy_rpc_guards.sql; } | docker exec -i "$name" psql -X -1 -U postgres -v ON_ERROR_STOP=1
 echo "PASS: V56E revoked-session and legacy RPC guards"
