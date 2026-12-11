@@ -83,7 +83,7 @@ BEGIN
         AND o.status='verified'
       JOIN public.department_work_evidence e ON e.order_id=o.id AND e.decision='approved'
       WHERE r.complaint_id=p_complaint
-      ORDER BY e.submitted_at DESC LIMIT 1;
+      ORDER BY e.submitted_at DESC,e.id LIMIT 1;
     IF v_order IS NULL OR v_proof IS NULL OR v_reviewed IS NULL THEN RETURN false; END IF;
     IF NOT EXISTS (
       SELECT 1 FROM public.department_work_feedback f WHERE f.evidence_id=v_proof
@@ -365,8 +365,8 @@ CREATE OR REPLACE FUNCTION public.staff_update_complaint_status(p_complaint_id u
  SET search_path TO ''
 AS $function$
 BEGIN
- IF p_new_status IS NULL OR p_new_status IN ('resolved','rejected') THEN
-  RAISE EXCEPTION 'Use verified work-order closure after evidence and citizen review' USING ERRCODE='42501';
+ IF p_new_status IS NULL OR p_new_status NOT IN ('accepted','in_progress') THEN
+  RAISE EXCEPTION 'Use the authorized complaint lifecycle action' USING ERRCODE='42501';
  END IF;
  RETURN app_private.v26_update_complaint_status(p_complaint_id,p_new_status,p_title_en,p_title_ur,p_note_en,p_note_ur);
 END;
@@ -377,6 +377,7 @@ CREATE OR REPLACE FUNCTION public.v55_approve_resolution(p_order uuid,p_note tex
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
 BEGIN
  IF length(coalesce(p_note,''))>1200 THEN RAISE EXCEPTION 'Review note is too long'; END IF;
+ PERFORM app_private.v38_require_head((SELECT department_id FROM public.department_work_orders WHERE id=p_order));
  RETURN app_private.v291_approve_resolution(p_order,trim(coalesce(p_note,'')));
 END $$;
 REVOKE ALL ON FUNCTION public.v55_approve_resolution(uuid,text) FROM PUBLIC,anon,authenticated,service_role;

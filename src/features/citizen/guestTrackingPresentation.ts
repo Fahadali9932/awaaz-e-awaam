@@ -107,8 +107,8 @@ export function getLifecycleCopy(record: GuestTrackingRecord, ur: boolean) {
   if (normalizeStatus(record.public_status)==='accepted'&&!record.public_work?.length) return {title:ur?'محکمے نے قبول کیا':'Department accepted',explanation:ur?'محکمے نے شکایت قبول کر لی ہے۔':'The department has accepted your complaint. Field work has not been confirmed.',next:ur?'افسر کی تفویض یہاں ظاہر ہوگی۔':'Officer assignment will appear here when recorded.'};
   if (stage === 'review') return base;
   if (['resolved','partial','rejected','closed'].includes(stage)) return base;
-  const work = record.public_work || [];
-  const issues = (record.public_issues || []).filter(i=>i.status!=='rejected');
+  const issues = (record.public_issues || []).filter(i=>!['rejected','duplicate'].includes(i.status));
+  const work = (record.public_work || []).filter(w=>w.status!=='rejected' && (!record.public_issues?.length || issues.some(i=>i.department_id===w.department)));
   const allVerified = work.length>0 && work.every(w=>w.status==='verified') &&
     issues.length>0 && issues.every(i=>['completed','resolved'].includes(i.status) && work.some(w=>w.department===i.department_id&&w.status==='verified'));
   if (allVerified) return {title:ur?'کام مکمل اور تصدیق شدہ':'Repair completed',explanation:ur?'محکمے نے کام کی تصدیق کر دی ہے۔':'The department has approved the completed work.',next:ur?'حتمی بندش شہری جائزے کے بعد ہوگی۔':'Review the evidence below. Formal closure follows the citizen review process.'};
