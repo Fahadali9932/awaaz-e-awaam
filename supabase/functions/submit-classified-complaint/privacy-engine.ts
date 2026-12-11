@@ -296,7 +296,7 @@ export function sanitizeComplaint(
   // F. Private Home Address & Residential Span Redaction
 
   // 1. Context phrase: Roman Urdu "main xyz colony mein rehta hoon", "hum log xyz society mein rehte hain"
-  const livingContextRegex = /\b(main|mein|ham|hum|hum\s+log)\s+([A-Za-z0-9\s,.'/-]+?)\s+(?:mein|main|me|ke\s+paas|k\s+paas|near)\s+(?:rehta|rehti|rehte|rahay|rahe)\s+(?:hoon|hun|hain|hen|hu|hon)\b/gi;
+  const livingContextRegex = /\b(main|mein|ham|hum|hum\s+log)\s+([A-Za-z0-9\s,.'/-]+?)\s+(?:mein|main|me|mai|mn|par|per|pe|pr|ke\s+paas|k\s+paas|near)\s+(?:rehta|rehti|rehte|rahay|rahe)\s+(?:hoon|hun|hain|hen|hu|hon)\b/gi;
   text = text.replace(livingContextRegex, (match, prefix, span) => {
     if (isPublicLocation(span, metadata)) return match;
     flags.hasPrivateAddress = true;
