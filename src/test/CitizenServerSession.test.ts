@@ -11,6 +11,7 @@ import {
 import { CitizenSessionStore, CitizenRecoveryStore, CitizenEmailFlowStore, type SessionDatabase, type SessionStatement } from '../../server/citizen-session/store';
 import { CitizenSessionService, SessionUnavailable, SessionDenied, type CitizenIdentity } from '../../server/citizen-session/service';
 import { createCitizenSessionHandler } from '../../server/citizen-session/http';
+import { createCitizenProxyHandler } from '../../server/citizen-session/proxy';
 import { createCitizenDataHandler } from '../../server/citizen-session/data';
 import { createCitizenEmailHandler } from '../../server/citizen-session/email';
 import { allowCitizenRequest } from '../../server/citizen-session/rate-limit';
@@ -362,4 +363,37 @@ describe('Citizen security activity',()=>{
     expect((await handler(request('/security-events'))).status).toBe(401);
     expect((await service.devices(active))[0].device_label).toBe('Chrome · Windows');
   });
+});
+
+describe('V58 citizen proxy negative authorization tests (synthetic identities only)',()=>{
+ function req(path:string,method='GET',id?:string,origin=ORIGIN,body?:unknown,extra:Record<string,string>={}){
+  return new Request(ORIGIN+'/api/citizen/proxy'+path,{method,headers:{'X-Awaaz-CSRF':'1',...(method==='POST'?{Origin:origin,'Content-Type':'application/json'}:{}),...(id?{Cookie:COOKIE_NAME+'='+id}:{}),...extra},...(body?{body:JSON.stringify(body)}:{})});
+ }
+ it('denies anonymous private data, admin RPCs, wrong schemas and cross-origin mutations before upstream',async()=>{
+  const {service}=await fixture();const issued=await service.issue(tokens(),false);
+  const upstream=vi.fn(async (_path:string,_token:string|undefined,_options?:RequestInit)=>Response.json([]));const handler=createCitizenProxyHandler(service,upstream,ORIGIN);
+  expect((await handler(req('/rest/v1/complaints'))).status).toBe(401);
+  expect((await handler(req('/rest/v1/rpc/admin_reassign_complaint','POST',issued.identifier,ORIGIN,{}))).status).toBe(403);
+  expect((await handler(req('/rest/v1/profiles','GET',issued.identifier,ORIGIN,undefined,{'Accept-Profile':'app_private'}))).status).toBe(403);
+  expect((await handler(req('/rest/v1/rpc/v44_link_tracking_receipt','POST',issued.identifier,'https://other.invalid',{}))).status).toBe(403);
+  expect((await handler(req('/rest/v1/complaints','POST',issued.identifier,ORIGIN,{}))).status).toBe(403);
+  expect(upstream).not.toHaveBeenCalled();
+ });
+ it('ignores browser bearer credentials and refuses identity changes during intake',async()=>{
+  const {service}=await fixture();const issued=await service.issue(tokens(),false);
+  const upstream=vi.fn(async (_path:string,_token:string|undefined,_options?:RequestInit)=>Response.json([]));const handler=createCitizenProxyHandler(service,upstream,ORIGIN);
+  expect((await handler(req('/rest/v1/profiles','GET',issued.identifier,ORIGIN,undefined,{Authorization:'Bearer synthetic-forged',apikey:'synthetic-forged'}))).status).toBe(200);
+  expect(upstream.mock.calls[0][1]).toBe('access-one');
+  const h=new Headers(upstream.mock.calls[0][2]?.headers);expect(h.has('Authorization')).toBe(false);expect(h.has('apikey')).toBe(false);expect(h.has('Cookie')).toBe(false);
+  expect((await handler(req('/functions/v1/submit-classified-complaint','POST',issued.identifier,ORIGIN,{},{'X-Awaaz-Expected-Citizen':'citizen-two'}))).status).toBe(401);
+  expect(upstream).toHaveBeenCalledTimes(1);
+ });
+ it('rejects oversized bodies and expired revoked sessions',async()=>{
+  const {service}=await fixture();const issued=await service.issue(tokens(),false);
+  const upstream=vi.fn(async (_path:string,_token:string|undefined,_options?:RequestInit)=>Response.json([]));const handler=createCitizenProxyHandler(service,upstream,ORIGIN);
+  expect((await handler(req('/rest/v1/rpc/v44_link_tracking_receipt','POST',issued.identifier,ORIGIN,{value:'x'.repeat(9000)}))).status).toBe(413);
+  await service.logout(issued.identifier);
+  expect((await handler(req('/rest/v1/complaints','GET',issued.identifier))).status).toBe(401);
+  expect(upstream).not.toHaveBeenCalled();
+ });
 });
