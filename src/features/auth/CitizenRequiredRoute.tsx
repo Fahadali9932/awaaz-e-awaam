@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { CitizenNotice, retryClass } from '../../components/citizen/CitizenNotice';
 import { useLanguage } from '../../context/LanguageContext';
-import { Navigate, useLocation } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 
 import { citizenCookieSessionsEnabled, exchangeCitizenLink } from '../../lib/citizenSessionApi';
@@ -138,7 +138,7 @@ export const CitizenRequiredRoute: React.FC<CitizenRequiredRouteProps>=({childre
  const {isRTL}=useLanguage();
  if(!workspace)return <LegacyCitizenRequiredRoute>{children}</LegacyCitizenRequiredRoute>;
  if(workspace.status==='checking')return <CitizenWorkspaceSkeleton label={isRTL?'صفحہ کھل رہا ہے…':'Loading page…'}/>;
- if(workspace.status==='unavailable')return <CitizenNotice action={<button type="button" className={retryClass} onClick={workspace.retry}>{isRTL?'دوبارہ کوشش کریں':'Try again'}</button>}>{isRTL?'اکاؤنٹ کی معلومات دستیاب نہیں۔':'Account information is temporarily unavailable.'}</CitizenNotice>;
+ if(workspace.status==='unavailable')return <CitizenNotice action={<div className="flex flex-wrap gap-3"><button type="button" className={retryClass} onClick={workspace.retry}>{isRTL?'دوبارہ کوشش کریں':'Try again'}</button><Link to="/login" state={{from:location.pathname}} className={retryClass}>{isRTL?'سائن ان':'Sign in'}</Link></div>}>{isRTL?'اکاؤنٹ کی معلومات دستیاب نہیں۔':'Account information is temporarily unavailable.'}</CitizenNotice>;
  if(workspace.status!=='authenticated'||!workspace.citizen)return <Navigate to="/login" replace state={{from:location.pathname,error:workspace.message}}/>;
  return <React.Fragment key={workspace.citizen.id}>{children}</React.Fragment>;
 };
