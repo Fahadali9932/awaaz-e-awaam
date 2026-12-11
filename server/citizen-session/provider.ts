@@ -46,6 +46,10 @@ export class SupabaseCitizenProvider implements CitizenAuthProvider {
     const response = await this.call('/auth/v1/token?grant_type=' + grant, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
     });
+    return this.readTokens(response);
+  }
+
+  private async readTokens(response:Response):Promise<ProviderTokens> {
     if (response.status === 429) throw new AuthRateLimited('Too many authentication requests');
     if (response.status >= 500) throw new SessionUnavailable('Authentication service unavailable');
     if (!response.ok) throw new SessionDenied('Authentication failed');
@@ -61,6 +65,16 @@ export class SupabaseCitizenProvider implements CitizenAuthProvider {
   // Use Supabase's PKCE exchange: the verifier is never delivered to browser JS.
   exchangeCode(code: string, verifier: string): Promise<ProviderTokens> {
     return this.exchange('pkce', { auth_code: code, code_verifier: verifier });
+  }
+
+  // Verify the one-use signup token on the server, never in the browser SDK.
+  // The fixed signup type cannot be used to exchange a recovery link.
+  async verifySignupToken(tokenHash:string):Promise<ProviderTokens> {
+    const response=await this.call('/auth/v1/verify',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({token_hash:tokenHash,type:'signup'}),
+    });
+    return this.readTokens(response);
   }
 
   async register(email: string, password: string, fullName: string, phone: string, challenge: string, redirect: string, captchaToken?:string): Promise<'verification' | 'duplicate'> {
