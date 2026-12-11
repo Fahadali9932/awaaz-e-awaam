@@ -9,6 +9,7 @@ import { WorkConfirmationModal } from './work/WorkConfirmationModal';
 import { OfficerFalseComplaintFlag } from './FalseComplaintReview';
 import { isLocalFieldDemo } from '../../services/fieldOperations';
 import { X } from 'lucide-react';
+import {officerWorkQueue,type OfficerQueue,type OfficerFlagState} from './work/officerWorkQueues';
 
 export interface OfficerWorkViewProps {
   departmentCode: string;
@@ -22,7 +23,8 @@ export interface OfficerWorkViewProps {
   onRequestMoreTime: (orderId: string, additionalHours: number, reason: string) => Promise<void>;
   onStartWork?: (orderId: string) => void | Promise<void>;
   isLoading?: boolean;
-  onFlagSubmitted?: () => void;
+  onFlagSubmitted?: (orderId:string) => void;
+  flags?: OfficerFlagState[];
   allowCompletion?: boolean;
 }
 
@@ -34,9 +36,12 @@ export const OfficerWorkView: React.FC<OfficerWorkViewProps> = ({
   onRequestMoreTime,
   onStartWork,
   onFlagSubmitted,
+  flags = [],
   isLoading = false,
   allowCompletion = false,
 }) => {
+  const [returnQueue,setReturnQueue]=useState<OfficerQueue>('active');
+  const [flagConfirmation,setFlagConfirmation]=useState(false);
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'list' | 'detail' | 'resolution'>('list');
   const [lightboxImg, setLightboxImg] = useState<string | null>(null);
@@ -73,6 +78,9 @@ export const OfficerWorkView: React.FC<OfficerWorkViewProps> = ({
 
   // Navigate to detail
   const handleSelectOrder = (orderId: string) => {
+    const order=orders.find(o=>o.id===orderId);
+    if(order)setReturnQueue(officerWorkQueue(order,flags));
+    setFlagConfirmation(false);
     setSelectedOrderId(orderId);
     setViewMode('detail');
   };
@@ -109,6 +117,7 @@ export const OfficerWorkView: React.FC<OfficerWorkViewProps> = ({
       submittedAt: new Date(),
     });
 
+    setReturnQueue('verification');
     setViewMode('list');
     setSelectedOrderId(null);
   };
@@ -159,10 +168,13 @@ export const OfficerWorkView: React.FC<OfficerWorkViewProps> = ({
         />
       )}
 
+      {flagConfirmation&&<p role="status" className="v19-glass-card" style={{padding:16}}>Flag sent for HOD review. Continue any remaining assigned work until a decision is made.</p>}
       {/* Main Orchestrated Views */}
       {viewMode === 'list' || !selectedOrder ? (
         <OfficerWorkList
           orders={orders}
+          flags={flags}
+          initialQueue={returnQueue}
           complaints={complaints}
           onSelectOrder={handleSelectOrder}
           onStartWork={onStartWork}
@@ -179,7 +191,7 @@ export const OfficerWorkView: React.FC<OfficerWorkViewProps> = ({
           onOpenExtension={() => {setExtensionError('');setIsExtModalOpen(true);}}
           onOpenLightbox={(url) => setLightboxImg(url)}
           isLoading={isLoading}
-          flagAction={!isLocalFieldDemo() && ['assigned','in_progress','returned'].includes(selectedOrder.status) ? <OfficerFalseComplaintFlag key={selectedOrder.id} orderId={selectedOrder.id} onSubmitted={() => onFlagSubmitted?.()} /> : undefined}
+          flagAction={!isLocalFieldDemo() && ['assigned','in_progress','returned'].includes(selectedOrder.status) ? <OfficerFalseComplaintFlag key={selectedOrder.id} orderId={selectedOrder.id} onSubmitted={() => {onFlagSubmitted?.(selectedOrder.id);setFlagConfirmation(true);setReturnQueue('flagged');handleBackToList();}} /> : undefined}
         />
         </>
       ) : (

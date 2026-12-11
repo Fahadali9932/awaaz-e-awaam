@@ -178,43 +178,27 @@ describe('V21.9 Officer Fieldwork Layout & Alignment Refinement', () => {
       fireEvent.click(screen.getByRole('button',{name:'Awaiting verification (1)'}));
       expect(screen.getByTestId('officer-work-card-review')).toBeInTheDocument();
       expect(screen.queryByTestId('officer-work-card-returned')).not.toBeInTheDocument();
-      fireEvent.click(screen.getByRole('button',{name:'Completed (1)'}));
+      fireEvent.click(screen.getByRole('button',{name:'Completed / closed (1)'}));
       expect(screen.getByTestId('officer-work-card-done')).toBeInTheDocument();
       expect(screen.queryByTestId('officer-work-card-review')).not.toBeInTheDocument();
     });
 
-    it('filter tabs accurately filter and display task counts', () => {
-      const orders = [
-        mockOrder,
-        {
-          ...mockOrder,
-          id: 'order-kmc-102',
-          started_at: null,
-          status: 'assigned' as const,
-        },
-      ];
-
-      render(
-        <OfficerWorkList
-          orders={orders}
-          complaints={[mockComplaint]}
-          onSelectOrder={vi.fn()}
-        />
-      );
-
-      expect(screen.getByText('Active (2)')).toBeInTheDocument();
-      expect(screen.getByText('In Progress (1)')).toBeInTheDocument();
-      expect(screen.getByText('Awaiting Start (1)')).toBeInTheDocument();
-
-      // Click In Progress filter
-      fireEvent.click(screen.getByText('In Progress (1)'));
-      expect(screen.getByTestId('officer-work-card-order-kmc-101')).toBeInTheDocument();
-      expect(screen.queryByTestId('officer-work-card-order-kmc-102')).not.toBeInTheDocument();
-
-      // Click Awaiting Start filter
-      fireEvent.click(screen.getByText('Awaiting Start (1)'));
-      expect(screen.queryByTestId('officer-work-card-order-kmc-101')).not.toBeInTheDocument();
-      expect(screen.getByTestId('officer-work-card-order-kmc-102')).toBeInTheDocument();
+    it('uses four exclusive queues and moves declined flags back to the top of active work', () => {
+      const orders=[mockOrder,{...mockOrder,id:'new',status:'assigned' as const,started_at:null},{...mockOrder,id:'flagged',status:'in_progress' as const},{...mockOrder,id:'verification',status:'pending_review' as const},{...mockOrder,id:'closed',status:'rejected' as const}];
+      const {rerender}=render(<OfficerWorkList orders={orders} complaints={[mockComplaint]} onSelectOrder={vi.fn()} flags={[{orderId:'flagged',status:'pending'}]}/>);
+      expect(screen.getByRole('button',{name:'Active (2)'})).toBeInTheDocument();
+      expect(screen.queryByRole('button',{name:/^In Progress|^Awaiting Start/})).not.toBeInTheDocument();
+      expect(screen.queryByTestId('officer-work-card-flagged')).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button',{name:'Flagged (1)'}));
+      expect(screen.getByTestId('officer-work-card-flagged')).toBeInTheDocument();
+      expect(screen.queryByTestId('officer-work-card-new')).not.toBeInTheDocument();
+      rerender(<OfficerWorkList orders={orders} complaints={[mockComplaint]} onSelectOrder={vi.fn()} flags={[{orderId:'flagged',status:'declined'}]}/>);
+      expect(screen.queryByTestId('officer-work-card-flagged')).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button',{name:'Active (3)'}));
+      const first=screen.getByTestId('officer-work-card-flagged');
+      expect(first.compareDocumentPosition(screen.getByTestId('officer-work-card-new')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      fireEvent.click(screen.getByRole('button',{name:'Completed / closed (1)'}));
+      expect(screen.getByTestId('officer-work-card-closed')).toBeInTheDocument();
     });
   });
 
