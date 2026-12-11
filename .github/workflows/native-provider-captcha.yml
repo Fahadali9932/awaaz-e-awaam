@@ -19,6 +19,12 @@ jobs:
   native:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        captcha: [accept, reject]
+    env:
+      NATIVE_CAPTCHA_TEST_MODE: ${{ matrix.captcha }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -48,17 +54,22 @@ jobs:
           if 'enable_confirmations = true' not in body: body='enable_confirmations = true\n'+body
           p.write_text(s[:m.start(2)]+body+s[m.end(2):])
           PY
-          cat >> supabase/config.toml <<'TOML'
+          case "$NATIVE_CAPTCHA_TEST_MODE" in
+            accept) captcha_secret='1x0000000000000000000000000000000AA' ;;
+            reject) captcha_secret='2x0000000000000000000000000000000AA' ;;
+            *) exit 1 ;;
+          esac
+          cat >> supabase/config.toml <<TOML
 
           [auth.captcha]
           enabled = true
           provider = "turnstile"
           # Public documented dummy secret; never a production setting.
-          secret = "1x0000000000000000000000000000000AA"
+          secret = "$captcha_secret"
           TOML
           supabase start
           supabase status -o env > "$RUNNER_TEMP/native-captcha-env"
-      - name: Actual local Auth denies missing/invalid proofs and accepts independent test proof
+      - name: Actual local Auth verifies missing proof and provider acceptance or rejection
         shell: bash
         run: |
           set -euo pipefail
