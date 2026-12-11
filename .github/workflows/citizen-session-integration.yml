@@ -56,6 +56,8 @@ jobs:
           change('auth','additional_redirect_urls','["https://citizen.local.invalid/dashboard", "https://citizen.local.invalid/reset-password"]')
           change('auth.email','enable_confirmations','true')
           change('auth.email','max_frequency','"1s"')
+          change('auth.mfa.totp','enroll_enabled','true')
+          change('auth.mfa.totp','verify_enabled','true')
           p.write_text(text)
           PY
           mkdir -p supabase/migrations
