@@ -83,6 +83,9 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
     const refresh = () => {
       if (!active || running) return;
       if (timer !== undefined) clearTimeout(timer);
+      // Pause expensive complaint/evidence reads when the tab is hidden. Existing
+      // visibility/focus/online handlers resume the refresh when it is visible.
+      if (!isLocalFieldDemo() && document.visibilityState === 'hidden') return;
       running = true;
       void Promise.all([
       fieldOperations.orders(departmentId).then(rows=>{if(active&&!isLocalFieldDemo())setOrders(rows.filter(o=>!!sessionUserId&&o.officer_id===sessionUserId));return rows;}),
