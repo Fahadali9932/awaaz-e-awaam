@@ -645,7 +645,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                 style={{
                   padding: '20px 24px',
                   borderRadius: '18px',
-                  background: 'rgba(0, 0, 0, 0.25)',
+                  background: 'var(--v20-card-subsurface)',
                   border: '1px solid rgba(255, 255, 255, 0.06)',
                   display: 'flex',
                   flexDirection: 'column',
@@ -666,7 +666,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                 style={{
                   padding: '20px 24px',
                   borderRadius: '18px',
-                  background: 'rgba(0, 0, 0, 0.25)',
+                  background: 'var(--v20-card-subsurface)',
                   border: '1px solid rgba(255, 255, 255, 0.06)',
                   display: 'flex',
                   flexDirection: 'column',
@@ -674,7 +674,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Clock size={16} style={{ color: '#29B6F6' }} />
+                  <Clock size={16} style={{ color: 'var(--info)' }} />
                   <span style={{ fontSize: '14px', fontWeight: 650, color: 'var(--v20-text-primary)' }}>
                     Extension Requests ({extensionRequests.length})
                   </span>
@@ -727,7 +727,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                 className="v19-nav-tab"
                 data-testid="officer-action-warning-btn"
                 style={{
-                  color: '#F59E0B',
+                  color: 'var(--warning)',
                   background: 'rgba(245, 158, 11, 0.12)',
                   border: '1px solid rgba(245, 158, 11, 0.35)',
                   padding: '9px 20px',
@@ -808,7 +808,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '4px',
-                  background: 'rgba(0, 0, 0, 0.25)',
+                  background: 'var(--v20-card-subsurface)',
                   padding: '3px',
                   borderRadius: '9999px',
                   border: '1px solid var(--v20-glass-border)',
@@ -924,7 +924,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                     borderRadius: '12px',
                     background: 'rgba(32, 100, 61, 0.15)',
                     border: '1px solid rgba(88, 199, 140, 0.3)',
-                    color: '#58C78C',
+                    color: 'var(--success)',
                     fontSize: '13px',
                     display: 'flex',
                     alignItems: 'center',
@@ -1011,7 +1011,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                               padding: '2px 8px',
                               borderRadius: '9999px',
                               background: 'rgba(229, 155, 47, 0.15)',
-                              color: '#E59B2F',
+                              color: 'var(--warning)',
                               border: '1px solid rgba(229, 155, 47, 0.3)',
                             }}
                           >
@@ -1039,7 +1039,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                             borderRadius: '12px',
                             background: 'rgba(224, 86, 86, 0.1)',
                             border: '1px solid rgba(224, 86, 86, 0.25)',
-                            color: '#E05656',
+                            color: 'var(--danger)',
                             fontSize: '12.5px',
                             fontWeight: 600,
                             cursor: 'pointer',
@@ -1217,7 +1217,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                           display: 'grid',
                           gridTemplateColumns: 'repeat(3, 1fr)',
                           gap: '12px',
-                          background: 'rgba(0, 0, 0, 0.26)',
+                          background: 'var(--v20-card-subsurface)',
                           padding: '16px 18px',
                           borderRadius: '18px',
                           border: '1px solid rgba(255, 255, 255, 0.05)',
@@ -1236,7 +1236,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                           <div style={{ fontSize: '11px', color: 'var(--v20-text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                             Resolved
                           </div>
-                          <div style={{ fontSize: '22px', fontWeight: 700, color: '#43A047', marginTop: '4px' }}>
+                          <div style={{ fontSize: '22px', fontWeight: 700, color: 'var(--success)', marginTop: '4px' }}>
                             {off.verified_cases}
                           </div>
                         </div>
@@ -1484,7 +1484,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
               </form>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: '#3BC977' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--success)' }}>
                   <CheckCircle2 size={24} />
                   <span style={{ fontSize: '15px', fontWeight: 650 }}>Officer Credentials Generated</span>
                 </div>
@@ -1529,7 +1529,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <AlertTriangle size={18} style={{ color: '#F59E0B' }} />
+                <AlertTriangle size={18} style={{ color: 'var(--warning)' }} />
                 <span style={{ fontSize: '16.5px', fontWeight: 650, color: 'var(--v20-text-primary, #F0ECE3)' }}>
                   Issue Formal Notice to Officer
                 </span>
@@ -1562,7 +1562,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
                   width: '100%',
                   padding: '10px 14px',
                   borderRadius: '12px',
-                  background: 'rgba(0,0,0,0.3)',
+                  background: 'var(--v20-card-subsurface)',
                   border: '1px solid rgba(255,255,255,0.12)',
                   color: 'var(--v20-text-primary, #F0ECE3)',
                   fontSize: '13px',
@@ -1687,7 +1687,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
             onClick={(e) => e.stopPropagation()}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <Clock size={20} style={{ color: '#29B6F6' }} />
+              <Clock size={20} style={{ color: 'var(--info)' }} />
               <span style={{ fontSize: '17px', fontWeight: 650, color: 'var(--v20-text-primary, #F0ECE3)' }}>
                 Extend Field Task Deadline
               </span>
@@ -1765,7 +1765,7 @@ export const HodOfficersView: React.FC<HodOfficersViewProps> = ({
             onClick={(e) => e.stopPropagation()}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <RotateCcw size={20} style={{ color: '#E05656' }} />
+              <RotateCcw size={20} style={{ color: 'var(--danger)' }} />
               <span style={{ fontSize: '17px', fontWeight: 650, color: 'var(--v20-text-primary, #F0ECE3)' }}>
                 Request Photograph Retake
               </span>

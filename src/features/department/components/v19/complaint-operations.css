@@ -188,3 +188,98 @@
 @media(max-width:900px){.hod-review-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.hod-review-card.v19-glass-card{padding:16px}.hod-review-heading{align-items:flex-start;flex-wrap:wrap}.hod-review-toggle{width:100%;justify-content:space-between}.hod-review-options{grid-template-columns:1fr}.hod-review-departments legend span{display:block;margin:4px 0 0}.hod-review-footer{flex-wrap:wrap}.hod-review-submit{width:100%}}
 @media(prefers-reduced-motion:reduce){.hod-review-option,.hod-review-toggle svg{transition:none}.hod-review-option:active{transform:none}}
+
+
+/* Staff complaint workspace — opaque operational surfaces, no atmospheric text
+   overdraw. The departmental background remains outside the cards. */
+.v20-portal-root[data-theme="dark"],.v20-mobile-officer-root[data-theme="dark"],.v20-dept-root[data-theme="dark"]{
+ --staff-card:#171b21;--staff-subtle:#20252d;--staff-edge:#39434f;--staff-edge-strong:#718092;
+ --staff-ink:#f3f5f7;--staff-muted:#aeb9c6;--staff-review:#f5c575;--staff-review-bg:#302719;
+ --staff-review-edge:#876438;--staff-danger:#ffaaa5;--staff-success:#86efac;
+ --staff-action:#f3f5f7;--staff-action-text:#171b21;--staff-focus:#a8c6f8;
+}
+.v20-portal-root[data-theme="light"],.v20-mobile-officer-root[data-theme="light"],.v20-dept-root[data-theme="light"]{
+ --staff-card:#fff;--staff-subtle:#f4f6f8;--staff-edge:#c7d0d9;--staff-edge-strong:#768798;
+ --staff-ink:#19242f;--staff-muted:#4c5d6e;--staff-review:#75470a;--staff-review-bg:#fff6e6;
+ --staff-review-edge:#bb8c47;--staff-danger:#a8201b;--staff-success:#17683e;
+ --staff-action:#263749;--staff-action-text:#fff;--staff-focus:#244f87;
+}
+.staff-complaint-workspace,.staff-complaint-list,.hod-review-list,.v20-work-list{min-width:0;width:100%;color:var(--staff-ink,var(--v20-text-primary));}
+.staff-complaint-workspace{max-width:1120px;margin-inline:auto}
+.staff-complaint-toolbar{display:flex;flex-wrap:wrap;align-items:end;gap:12px;padding:16px;border:1px solid var(--staff-edge,var(--v20-glass-border));border-radius:14px;background:var(--staff-card,var(--v20-glass-surface))}
+.staff-complaint-toolbar input,.staff-complaint-toolbar select{min-height:44px;max-width:100%;border-radius:9px!important;background:var(--staff-subtle,var(--v20-glass-surface))!important;border:1px solid var(--staff-edge,var(--v20-glass-border))!important;color:var(--staff-ink,var(--v20-text-primary))!important}
+.staff-complaint-toolbar input::placeholder{color:var(--staff-muted,var(--v20-text-secondary))}
+.staff-complaint-workspace .officer-profile-tabs{gap:6px;flex-wrap:wrap;align-items:center;padding:4px;border:1px solid var(--staff-edge,var(--v20-glass-border));border-radius:12px;background:var(--staff-card,var(--v20-glass-surface))}
+.staff-complaint-workspace .officer-profile-tabs button{min-height:44px;border:1px solid transparent;border-radius:8px;padding:8px 14px;color:var(--staff-muted,var(--v20-text-secondary))}
+.staff-complaint-workspace .officer-profile-tabs button[aria-pressed=true]{background:var(--staff-subtle,var(--v20-glass-surface-hover));border-color:var(--staff-edge-strong,var(--v20-glass-border));color:var(--staff-ink,var(--v20-text-primary))}
+.staff-complaint-list.v20-parallax-stack-container{display:grid;gap:12px;padding:0!important;min-height:0!important}
+.staff-complaint-list .v20-card-wrapper{position:static!important;margin:0!important;min-height:0!important;min-width:0}
+.staff-complaint-card.v20-horizontal-complaint-card,.hod-review-card.v19-glass-card,.v20-work-list .v20-work-card{width:100%;min-width:0;min-height:0!important;display:grid;gap:12px;padding:18px 22px!important;border:1px solid var(--staff-edge,var(--v20-glass-border))!important;border-radius:14px!important;background:var(--staff-card,var(--v20-glass-surface))!important;color:var(--staff-ink,var(--v20-text-primary))!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-align:start;box-sizing:border-box;transform:none!important;opacity:1!important}
+.staff-complaint-card.v20-horizontal-complaint-card:hover,.staff-complaint-card.is-selected,.hod-review-card[data-expanded=true],.v20-work-list .v20-work-card:hover{border-color:var(--staff-edge-strong,var(--v20-glass-border-highlight))!important}
+.staff-complaint-meta,.staff-complaint-body,.staff-complaint-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;min-width:0}
+.staff-complaint-meta{justify-content:flex-start;font-size:12px;color:var(--staff-muted,var(--v20-text-secondary))}
+.staff-complaint-meta .v20-priority-badge{margin-inline-start:auto}
+.staff-complaint-card .v20-card-title{font-size:clamp(16px,2vw,20px);font-weight:650;line-height:1.35;margin:0;min-width:0;overflow-wrap:anywhere;color:var(--staff-ink,var(--v20-text-primary))!important;flex:1 1 230px}
+.staff-complaint-card .v20-card-location{display:flex;align-items:center;gap:7px;min-width:0;flex:1 1 200px;color:var(--staff-muted,var(--v20-text-secondary));font-size:13px}
+.staff-complaint-card .v20-card-location span{white-space:normal;overflow-wrap:anywhere}
+.staff-complaint-card .v20-card-location svg{flex:none}
+.staff-complaint-open{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:650;color:var(--staff-ink,var(--v20-text-primary));white-space:nowrap}
+.staff-complaint-bottom{padding-top:10px;border-top:1px solid var(--staff-edge,var(--v20-glass-border))}
+.staff-complaint-status,.hod-review-status{display:inline-flex;align-items:center;gap:6px;width:fit-content;max-width:100%;padding:5px 9px;border:1px solid var(--staff-edge,var(--v20-glass-border));border-radius:6px;font-size:12px;line-height:1.35;font-weight:650;color:var(--staff-muted,var(--v20-text-secondary));background:var(--staff-subtle,var(--v20-glass-surface));overflow-wrap:anywhere}
+.staff-complaint-status[data-review=true],.hod-review-status{color:var(--staff-review,var(--warning));background:var(--staff-review-bg,var(--v20-card-subsurface));border-color:var(--staff-review-edge,var(--v20-glass-border))}
+.staff-complaint-card[data-review=true],.hod-review-card.v19-glass-card{border-inline-start:3px solid var(--staff-review-edge,var(--warning))!important}
+.hod-review-list{gap:12px}
+.hod-review-card.v19-glass-card{gap:0}
+.hod-review-heading h4{font-size:18px;font-weight:650;line-height:1.4;margin-top:7px;color:var(--staff-ink,var(--v20-text-primary))!important}
+.hod-review-content{border-color:var(--staff-edge,var(--v20-glass-border));margin-top:16px;padding-top:16px}
+.hod-review-narrative,.hod-review-option{background:var(--staff-subtle,var(--v20-card-subsurface));border-color:var(--staff-edge,var(--v20-glass-border));color:var(--staff-ink,var(--v20-text-primary))}
+.hod-review-narrative h5,.hod-review-selection,.hod-review-meta{color:var(--staff-muted,var(--v20-text-secondary))}
+.hod-review-narrative p{color:var(--staff-ink,var(--v20-text-primary))}
+.hod-review-option[data-selected=true]{border-color:var(--staff-edge-strong,var(--v20-text-primary));background:var(--staff-card,var(--v20-glass-surface));box-shadow:inset 0 0 0 1px var(--staff-edge-strong,var(--v20-text-primary))}
+.hod-review-option[data-selected=true] .hod-review-check,.hod-review-submit.complaint-ops-primary{background:var(--staff-action,var(--v20-text-primary));color:var(--staff-action-text,var(--v20-bg-base));border-color:var(--staff-action,var(--v20-text-primary))}
+.hod-review-toggle.complaint-ops-secondary{background:var(--staff-subtle,var(--v20-glass-surface));color:var(--staff-ink,var(--v20-text-primary));border-color:var(--staff-edge,var(--v20-glass-border))}
+.hod-review-footer{border-color:var(--staff-edge,var(--v20-glass-border))}
+.hod-review-message{background:var(--staff-subtle,var(--v20-glass-surface));border-color:var(--staff-edge,var(--v20-glass-border))}
+.hod-review-pagination{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.staff-complaint-card:focus-visible,.hod-review-option:focus-within,.staff-complaint-workspace button:focus-visible,.staff-complaint-workspace input:focus-visible,.staff-complaint-workspace select:focus-visible,.v20-work-list [role=button]:focus-visible{outline:2px solid var(--staff-focus,var(--v20-text-primary));outline-offset:3px}
+.complaint-detail-shell,.complaint-assignment-panel,.v20-complaint-detail,.v20-work-document,.work-resolution-card{background:var(--staff-card,var(--v20-glass-surface))!important;border:1px solid var(--staff-edge,var(--v20-glass-border))!important;color:var(--staff-ink,var(--v20-text-primary));box-shadow:none!important;min-width:0;max-width:100%;box-sizing:border-box}
+.complaint-detail-section,.complaint-assignment-section{border-color:var(--staff-edge,var(--v20-glass-border));background:var(--staff-subtle,var(--ops-inner))}
+.v20-work-list .v20-card-wrapper{min-height:0!important}
+@media(max-width:640px){.staff-complaint-card.v20-horizontal-complaint-card,.hod-review-card.v19-glass-card,.v20-work-list .v20-work-card{padding:14px 16px!important}.staff-complaint-toolbar{padding:12px}.staff-complaint-workspace .officer-profile-tabs button{flex:1 1 auto;justify-content:center}.staff-complaint-meta .v20-priority-badge{margin-inline-start:0}.staff-complaint-bottom{align-items:flex-start}.staff-complaint-open{margin-inline-start:auto}.v20-complaint-detail{padding:16px!important}.v20-complaint-detail>div:first-child,.v20-complaint-detail>div:first-child>div{flex-wrap:wrap;min-width:0}.hod-review-toggle,.hod-review-submit{width:100%}}
+
+/* Bind legacy text aliases at the actual shell, not inherited root defaults.
+   Keep the intentionally black navigation and photographic overlays intact. */
+:is(.v20-portal-root,.v20-mobile-officer-root,.v20-dept-root)[data-theme]{
+ --v19-text-primary:var(--staff-ink);--v19-text-secondary:var(--staff-muted);--v19-text-muted:var(--staff-muted);--v19-text-dim:var(--staff-muted);
+ --v20-text-primary:var(--staff-ink);--v20-text-secondary:var(--staff-muted);--v20-text-muted:var(--staff-muted);
+ --text-primary:var(--staff-ink);--text-secondary:var(--staff-muted);--text-muted:var(--staff-muted);
+ --v19-glass-surface:var(--staff-card);--v19-glass-border:var(--staff-edge);--v19-glass-border-light:var(--staff-edge-strong);
+ --v20-card-subsurface:var(--staff-subtle);
+ --button-primary:var(--staff-action);--button-primary-text:var(--staff-action-text);
+ --button-secondary-text:var(--staff-ink);
+ --warning:var(--staff-review);--danger:var(--staff-danger);--success:var(--staff-success);
+ color:var(--staff-ink);
+}
+:is(.v20-portal-root,.v20-mobile-officer-root,.v20-dept-root)[data-theme="light"]{color-scheme:light;--info:#245b9b}
+:is(.v20-portal-root,.v20-mobile-officer-root,.v20-dept-root)[data-theme="dark"]{color-scheme:dark;--info:#a7ceff}
+:is(.v20-portal-root,.v20-mobile-officer-root,.v20-dept-root)[data-theme] .v20-ref-num{color:var(--staff-muted)}
+:is(.v20-portal-root,.v20-mobile-officer-root,.v20-dept-root)[data-theme] :is(.v20-priority-badge,.v19-priority-square).critical,
+:is(.v20-portal-root,.v20-mobile-officer-root,.v20-dept-root)[data-theme] :is(.v20-priority-badge,.v19-priority-square).urgent{color:var(--staff-danger);border-color:currentColor;background:var(--staff-subtle)}
+:is(.v20-portal-root,.v20-mobile-officer-root,.v20-dept-root)[data-theme] :is(.v20-priority-badge,.v19-priority-square).high{color:var(--staff-review);border-color:var(--staff-review-edge);background:var(--staff-review-bg)}
+:is(.v20-portal-root,.v20-mobile-officer-root,.v20-dept-root)[data-theme] :is(.v20-priority-badge,.v19-priority-square):is(.normal,.medium,.routine){color:var(--staff-muted);border-color:var(--staff-edge);background:var(--staff-subtle)}
+:is(.v20-portal-root,.v20-mobile-officer-root,.v20-dept-root)[data-theme] :is(.staff-complaint-card,.hod-review-card,.v20-work-list .v20-work-card){background:var(--staff-card)!important;border-color:var(--staff-edge)!important;color:var(--staff-ink)!important;box-shadow:none!important}
+:is(.v20-portal-root,.v20-mobile-officer-root,.v20-dept-root)[data-theme] :is(.staff-complaint-card[data-review=true],.hod-review-card){border-inline-start-color:var(--staff-review-edge)!important}
+:is(.v20-portal-root,.v20-mobile-officer-root,.v20-dept-root)[data-theme] :is(.staff-complaint-card:hover,.staff-complaint-card.is-selected,.hod-review-card[data-expanded=true],.v20-work-list .v20-work-card:hover){border-color:var(--staff-edge-strong)!important}
+:is(.v20-portal-root,.v20-mobile-officer-root,.v20-dept-root)[data-theme] :is(.staff-complaint-card[data-review=true],.hod-review-card):is(:hover,[data-expanded=true]){border-inline-start-color:var(--staff-review-edge)!important}
+
+/* Theme changes are atomic: never interpolate the new text against the old
+   surface. Keep motion on geometry only, not operational content contrast. */
+:is(.v20-portal-root,.v20-mobile-officer-root,.v20-dept-root)[data-theme] :is(.staff-complaint-card,.hod-review-card,.v20-work-card,.complaint-detail-shell,.complaint-assignment-panel,.v20-complaint-detail,.v20-work-document,.work-resolution-card) {
+ transition:none!important;
+}
+:is(.v20-portal-root,.v20-mobile-officer-root,.v20-dept-root)[data-theme] :is(.staff-complaint-card,.hod-review-card,.v20-work-card,.complaint-detail-shell,.complaint-assignment-panel,.v20-complaint-detail,.v20-work-document,.work-resolution-card) :is(span,h1,h2,h3,h4,h5,p,button,input,select,textarea,label,time,div) {
+ transition-property:transform,opacity!important;
+}
+:is(.v20-portal-root,.v20-mobile-officer-root,.v20-dept-root)[data-theme] :is(.staff-complaint-card,.hod-review-card) :is(.v20-ref-num,.v20-card-date,.v20-card-location) {
+ color:var(--staff-muted)!important;
+}

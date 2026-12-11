@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { type DepartmentWorkOrder } from '../../../services/fieldOperations';
 import { type HeadIndependentComplaintRow } from '../../../../../services/CaseOperationsService';
 import { trustedTimeService } from '../../../../../services/trustedTimeService';
@@ -34,12 +34,6 @@ export const OfficerWorkList: React.FC<OfficerWorkListProps> = ({
   const [filterTab, setFilterTab] = useState<OfficerQueue>(initialQueue);
   const [nowMs,setNowMs] = useState(() => trustedTimeService.now().getTime());
   useEffect(() => { const timer = setInterval(() => setNowMs(trustedTimeService.now().getTime()), 1000); return () => clearInterval(timer); }, []);
-
-  const containerRef = useRef<HTMLDivElement>(null);
-  const cardOffsetsRef = useRef<number[]>([]);
-  const surfaceRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const rafIdRef = useRef<number>(0);
-  const isTickingRef = useRef(false);
 
   // Map order to its matched complaint row
   const enrichedOrders = useMemo(() => {
@@ -100,101 +94,6 @@ export const OfficerWorkList: React.FC<OfficerWorkListProps> = ({
   const filteredOrders = useMemo(() => enrichedOrders.filter(item=>item.queue===filterTab)
     .sort((a,b)=>Number(b.returned)-Number(a.returned)||(Date.parse(b.order.assigned_at||'')||0)-(Date.parse(a.order.assigned_at||'')||0)), [enrichedOrders,filterTab]);
   const queueCounts=useMemo(()=>({active:enrichedOrders.filter(x=>x.queue==='active').length,verification:enrichedOrders.filter(x=>x.queue==='verification').length,flagged:enrichedOrders.filter(x=>x.queue==='flagged').length,completed:enrichedOrders.filter(x=>x.queue==='completed').length}),[enrichedOrders]);
-
-  // Measure and cache card layout offsets once on mount/resize for Parallax scroll
-  const cacheLayoutGeometry = useCallback(() => {
-    if (!containerRef.current) return;
-    const wrappers = containerRef.current.querySelectorAll<HTMLElement>('.v20-card-wrapper');
-    const containerTop = containerRef.current.getBoundingClientRect().top + window.scrollY;
-    cardOffsetsRef.current = Array.from(wrappers).map((w) => {
-      return w.offsetTop + containerTop;
-    });
-  }, []);
-
-  useEffect(() => {
-    cacheLayoutGeometry();
-
-    const handleResize = () => {
-      cacheLayoutGeometry();
-    };
-
-    window.addEventListener('resize', handleResize, { passive: true });
-    return () => {
-      window.removeEventListener('resize', handleResize);
-    };
-  }, [cacheLayoutGeometry, filteredOrders.length]);
-
-  // High-performance scroll animation loop (identical to approved HOD parallax scroll)
-  useEffect(() => {
-    const prefersReducedMotion =
-      typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-        ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
-        : false;
-
-    if (prefersReducedMotion) {
-      surfaceRefs.current.forEach((el) => {
-        if (el) {
-          el.style.transform = '';
-          el.style.opacity = '1';
-        }
-      });
-      return;
-    }
-
-    const stickyCeiling = 140;
-
-    const onScroll = () => {
-      if (isTickingRef.current) return;
-      isTickingRef.current = true;
-
-      rafIdRef.current = requestAnimationFrame(() => {
-        const currentScrollY = window.scrollY;
-        const windowHeight = window.innerHeight;
-        const offsets = cardOffsetsRef.current;
-
-        for (let i = 0; i < offsets.length; i++) {
-          const surface = surfaceRefs.current[i];
-          if (!surface) continue;
-
-          const cardAbsoluteTop = offsets[i];
-          const viewportTop = cardAbsoluteTop - currentScrollY;
-
-          if (viewportTop > windowHeight + 100 || viewportTop < -300) {
-            continue;
-          }
-
-          if (viewportTop < stickyCeiling) {
-            const distancePast = stickyCeiling - viewportTop;
-            const progress = Math.min(distancePast / 260, 1.0);
-
-            const scale = 1 - 0.03 * progress;
-            const translateY = 14 * progress;
-            const translateZ = -20 * progress;
-            const opacity = 1 - 0.12 * progress;
-
-            surface.style.transform = `perspective(800px) scale(${scale.toFixed(4)}) translate3d(0, ${translateY.toFixed(1)}px, ${translateZ.toFixed(1)}px)`;
-            surface.style.opacity = opacity.toFixed(3);
-          } else {
-            surface.style.transform = '';
-            surface.style.opacity = '1';
-          }
-        }
-
-        isTickingRef.current = false;
-      });
-    };
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      if (rafIdRef.current) {
-        cancelAnimationFrame(rafIdRef.current);
-      }
-      isTickingRef.current = false;
-    };
-  }, [filteredOrders.length]);
 
   return (
     <div
@@ -305,11 +204,10 @@ export const OfficerWorkList: React.FC<OfficerWorkListProps> = ({
         </div>
       ) : (
         <div
-          ref={containerRef}
           className="v20-parallax-stack-container"
           style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}
         >
-          {filteredOrders.map(({ order, complaint, remainingDisplay, urgencyColor, queue, returned }, idx) => {
+          {filteredOrders.map(({ order, complaint, remainingDisplay, urgencyColor, queue, returned }) => {
             const refNumber = complaint?.referenceNumber || order.anchor_complaint_id;
             const priority = (complaint?.priority || 'NORMAL').toUpperCase();
             const locationStr = complaint
@@ -329,14 +227,10 @@ export const OfficerWorkList: React.FC<OfficerWorkListProps> = ({
                 className="v20-card-wrapper"
                 style={{
                   position: 'relative',
-                  zIndex: idx + 1,
                   minHeight: '160px',
                 }}
               >
                 <div
-                  ref={(el) => {
-                    surfaceRefs.current[idx] = el;
-                  }}
                   data-testid={`officer-work-card-${order.id}`}
                   className="v19-glass-card v19-parallax-card v20-work-card"
                   role="button" tabIndex={0} aria-label={'Open work '+refNumber} onKeyDown={e=>{if(e.target===e.currentTarget&&(e.key==='Enter'||e.key===' ')){e.preventDefault();onSelectOrder(order.id);}}}
@@ -350,8 +244,6 @@ export const OfficerWorkList: React.FC<OfficerWorkListProps> = ({
                     background: 'var(--v20-glass-surface, #111317)',
                     border: '1px solid var(--v20-glass-border, #2A3038)',
                     cursor: 'pointer',
-                    willChange: 'transform, opacity',
-                    transformOrigin: 'top center',
                   }}
                 >
                   {/* Top Row: Reference Left (Neutral Secondary), Badges Right */}

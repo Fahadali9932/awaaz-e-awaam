@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useLayoutEffect, useCallback } from 'react';
 import { canonicalizeDepartmentKey } from '../services/departmentThemes';
 
 export type CivicThemeMode = 'light' | 'dark';
@@ -44,10 +44,11 @@ export function useCivicTheme() {
     if (typeof document !== 'undefined') {
       document.documentElement.setAttribute('data-theme', mode);
       document.documentElement.classList.toggle('dark', mode === 'dark');
+      document.body?.setAttribute('data-theme', mode);
     }
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     applyTheme(theme);
     try {
       if (typeof window !== 'undefined') {

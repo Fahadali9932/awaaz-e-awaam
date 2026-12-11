@@ -342,7 +342,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
 
   if (onBackToOfficer && !activeComplaint) return <section className="v19-glass-card complaint-detail-shell"><button type="button" className="complaint-ops-secondary" onClick={onBackToOfficer}><ArrowLeft size={16}/> Back to officer</button><p role="status">{isLoading ? 'Loading complaint…' : 'This complaint is no longer available in your department.'}</p></section>;
   return (
-    <div data-testid="v19-hod-complaints" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+    <div data-testid="v19-hod-complaints" className="staff-complaint-workspace" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
       {/* Lightbox for citizen photo */}
       <ImageLightbox
         imageUrl={lightboxImg}
@@ -353,7 +353,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
 
       {/* Top Filter & Search Bar - only shown when not inside detail/assign view */}
       {!activeComplaint && (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '14px' }}>
+        <div className="staff-complaint-toolbar" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '14px' }}>
           <div>
             <h2 style={{ fontSize: '24px', fontWeight: 600, letterSpacing: '-0.02em', margin: 0, color: 'var(--v20-text-primary)' }}>
               Incoming Complaints
@@ -369,7 +369,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
               <Search size={14} style={{ position: 'absolute', left: '12px', color: 'var(--v20-text-muted)', pointerEvents: 'none' }} />
               <input
                 type="text"
-                placeholder="Search reference, title..."
+                aria-label="Search complaints" placeholder="Search reference, title..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 style={{
@@ -398,7 +398,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
             {/* Area Filter */}
             {areas.length > 0 && (
               <select
-                value={areaFilter}
+                aria-label="Filter by area" value={areaFilter}
                 onChange={(e) => setAreaFilter(e.target.value)}
                 style={{
                   padding: '8px 14px',
@@ -487,7 +487,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                background: 'rgba(0,0,0,0.22)',
+                background: 'var(--staff-subtle, var(--v20-card-subsurface))',
                 padding: '16px 20px',
                 borderRadius: '16px',
                 border: '1px solid var(--v20-glass-border)',
@@ -665,7 +665,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
                     width: '84px',
                     padding: '6px 12px',
                     borderRadius: '10px',
-                    background: 'rgba(0, 0, 0, 0.3)',
+                    background: 'var(--staff-subtle, var(--v20-card-subsurface))',
                     border: '1px solid var(--v20-glass-border)',
                     color: 'var(--v20-text-primary)',
                     fontSize: '13px',
@@ -697,7 +697,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
                   width: '100%',
                   padding: '12px 16px',
                   borderRadius: '14px',
-                  background: 'rgba(0,0,0,0.3)',
+                  background: 'var(--staff-subtle, var(--v20-card-subsurface))',
                   border: '1.5px solid var(--v20-glass-border)',
                   color: 'var(--v20-text-primary)',
                   fontSize: '13.5px',
@@ -855,7 +855,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
                 type="button"
                 className="v19-nav-tab"
                 style={{
-                  color: '#EF5350',
+                  color: 'var(--danger)',
                   background: 'rgba(229,57,53,0.12)',
                   border: '1px solid rgba(229,57,53,0.3)',
                   padding: '10px 22px',
@@ -945,7 +945,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
                 width: '100%',
                 padding: '10px 12px',
                 borderRadius: '12px',
-                background: 'rgba(0,0,0,0.3)',
+                background: 'var(--staff-subtle, var(--v20-card-subsurface))',
                 border: '1.5px solid var(--v20-glass-border)',
                 color: 'var(--v20-text-primary)',
                 fontSize: '13px',
@@ -1011,7 +1011,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#66BB6A',
+                color: 'var(--success)',
                 border: '1.5px solid rgba(67, 160, 71, 0.35)',
               }}
             >
@@ -1023,7 +1023,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
             </h3>
 
             <p style={{ fontSize: '13.5px', color: 'var(--v20-text-secondary)', margin: 0, lineHeight: 1.55 }}>
-              Complaint <strong style={{ color: '#E2DBD0' }}>#{assignedDetails?.refNum}</strong> has been assigned to <strong style={{ color: 'var(--text-primary, #F3EEE4)' }}>{assignedDetails?.officerName}</strong> {assignedDetails?.deadlineHours ? `with a ${assignedDetails.deadlineHours}h resolution deadline.` : 'under the existing job and deadline.'}
+              Complaint <strong style={{ color: 'var(--v20-text-primary)' }}>#{assignedDetails?.refNum}</strong> has been assigned to <strong style={{ color: 'var(--text-primary, #F3EEE4)' }}>{assignedDetails?.officerName}</strong> {assignedDetails?.deadlineHours ? `with a ${assignedDetails.deadlineHours}h resolution deadline.` : 'under the existing job and deadline.'}
             </p>
 
             <button

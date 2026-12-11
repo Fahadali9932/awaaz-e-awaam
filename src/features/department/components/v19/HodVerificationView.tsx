@@ -380,7 +380,7 @@ export const HodVerificationView: React.FC<HodVerificationViewProps> = ({
               placeholder="e.g. Surface patch requires additional seal coat; photo unclear..."
               value={correctionNote}
               onChange={(e) => setCorrectionNote(e.target.value)}
-              style={{ width: '100%', padding: '10px', borderRadius: '12px', background: 'rgba(0,0,0,0.3)', border: '1px solid var(--v20-glass-border)', color: 'var(--v20-text-primary)', fontSize: '13px', boxSizing: 'border-box' }}
+              style={{ width: '100%', padding: '10px', borderRadius: '12px', background: 'var(--v20-card-subsurface)', border: '1px solid var(--v20-glass-border)', color: 'var(--v20-text-primary)', fontSize: '13px', boxSizing: 'border-box' }}
             />
 
             <div>
