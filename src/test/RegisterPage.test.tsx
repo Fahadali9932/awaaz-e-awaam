@@ -115,8 +115,8 @@ describe('RegisterPage Component (Two-Column Reference Redesign & Gate D Policy)
     const nameInput = screen.getByLabelText(/Full Name/i);
     const emailInput = screen.getByLabelText(/Email Address/i);
     const phoneInput = screen.getByLabelText(/Phone Number/i);
-    const passwordInput = container.querySelector('#password') as HTMLInputElement;
-    const confirmInput = container.querySelector('#confirmPassword') as HTMLInputElement;
+    const passwordInput = container.querySelector('#citizen-register-new-password') as HTMLInputElement;
+    const confirmInput = container.querySelector('#citizen-register-confirm-password') as HTMLInputElement;
     const form = container.querySelector('form')!;
 
     fireEvent.change(nameInput, { target: { value: 'Ahmed Khan' } });
@@ -166,8 +166,8 @@ describe('RegisterPage Component (Two-Column Reference Redesign & Gate D Policy)
     const nameInput = screen.getByLabelText(/Full Name/i);
     const emailInput = screen.getByLabelText(/Email Address/i);
     const phoneInput = screen.getByLabelText(/Phone Number/i);
-    const passwordInput = container.querySelector('#password') as HTMLInputElement;
-    const confirmInput = container.querySelector('#confirmPassword') as HTMLInputElement;
+    const passwordInput = container.querySelector('#citizen-register-new-password') as HTMLInputElement;
+    const confirmInput = container.querySelector('#citizen-register-confirm-password') as HTMLInputElement;
     const form = container.querySelector('form')!;
 
     fireEvent.change(nameInput, { target: { value: 'Ahmed Khan' } });
@@ -199,8 +199,8 @@ describe('RegisterPage Component (Two-Column Reference Redesign & Gate D Policy)
     expect(screen.getByLabelText(/پورا نام/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/ای میل ایڈریس/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/فون نمبر/i)).toBeInTheDocument();
-    expect(container.querySelector('#password')).toBeInTheDocument();
-    expect(container.querySelector('#confirmPassword')).toBeInTheDocument();
+    expect(container.querySelector('#citizen-register-new-password')).toBeInTheDocument();
+    expect(container.querySelector('#citizen-register-confirm-password')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /اکاؤنٹ بنائیں/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: /عوامی مسائل کی شکایت کا آسان اور شفاف طریقہ/i })).toBeInTheDocument();
   });
