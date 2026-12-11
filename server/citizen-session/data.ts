@@ -52,7 +52,7 @@ export function createCitizenUpstream(publishableKey: string, fetcher: typeof fe
     } catch { throw new Error('Only public Supabase keys are allowed'); }
   }
   return async (path,token,init={}) => {
-    if (!path.startsWith('/rest/v1/') && !path.startsWith('/functions/v1/')) throw new Error('Invalid upstream route');
+    if (!path.startsWith('/rest/v1/') && !path.startsWith('/functions/v1/') && !path.startsWith('/storage/v1/object/sign/department-work-proof-private/')) throw new Error('Invalid upstream route');
     const headers = new Headers(init.headers);
     headers.set('apikey',publishableKey);
     if (token) headers.set('Authorization','Bearer ' + token);

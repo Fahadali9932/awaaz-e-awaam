@@ -10,6 +10,11 @@ const limits:Record<string,number>={
   '/api/citizen/data/submit':10,
   '/api/citizen/data/claim':8,
   '/api/citizen/data/track':20,
+  '/api/citizen/proxy/functions/v1/submit-classified-complaint':10,
+  '/api/citizen/proxy/functions/v1/upload-complaint-photo':10,
+  '/api/citizen/proxy/functions/v1/guest-approved-evidence':30,
+  '/api/citizen/proxy/rest/v1/rpc/v44_link_tracking_receipt':8,
+  '/api/citizen/proxy/rest/v1/rpc/claim_guest_complaint':8,
 };
 
 export async function allowCitizenRequest(db:SessionDatabase,request:Request,secret:string,now=Date.now()):Promise<boolean> {

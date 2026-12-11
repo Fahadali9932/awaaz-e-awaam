@@ -1,4 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { citizenCookieSessionsEnabled } from './portalSessionBoundary';
+import { createCookieCitizenClient } from './cookieCitizenClient';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -47,5 +49,7 @@ export function staffAuthStorage(scope: NonNullable<ReturnType<typeof staffPorta
 }
 
 export const supabase: SupabaseClient | null = isSupabaseConfigured()
-  ? createClient(supabaseUrl, supabaseAnonKey, initialStaffPortalScope ? { auth: staffAuthStorage(initialStaffPortalScope) } : undefined)
+  ? citizenCookieSessionsEnabled && !initialStaffPortalScope && typeof window !== 'undefined'
+    ? createCookieCitizenClient(supabaseUrl,supabaseAnonKey)
+    : createClient(supabaseUrl, supabaseAnonKey, initialStaffPortalScope ? { auth: staffAuthStorage(initialStaffPortalScope) } : (citizenCookieSessionsEnabled ? {auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}} : undefined))
   : null;

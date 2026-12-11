@@ -1,5 +1,6 @@
 import { createCitizenSessionHandler } from './http';
 import { createCitizenDataHandler, createCitizenUpstream } from './data';
+import { createCitizenProxyHandler } from './proxy';
 import { createCitizenEmailHandler } from './email';
 import { SupabaseCitizenProvider } from './provider';
 import { CitizenSessionService } from './service';
@@ -51,6 +52,7 @@ export async function handleCitizenRequest(request:Request,env:CitizenRuntime):P
     }
     if(path==='/api/citizen/session'||path.startsWith('/api/citizen/session/'))return await createCitizenSessionHandler(service,provider,origin,verifyBot)(request);
     if(path.startsWith('/api/citizen/email/'))return await createCitizenEmailHandler(service,provider,recovery,flows,key,origin,Date.now,verifyBot)(request);
+    if(path.startsWith('/api/citizen/proxy/'))return await createCitizenProxyHandler(service,createCitizenUpstream(env.CITIZEN_SUPABASE_ANON_KEY),origin)(request);
     if(path.startsWith('/api/citizen/data/'))return await createCitizenDataHandler(service,createCitizenUpstream(env.CITIZEN_SUPABASE_ANON_KEY),origin)(request);
     return new Response(null,{status:404,headers:privateResponseHeaders()});
   } catch { return unavailable(); }

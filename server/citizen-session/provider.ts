@@ -115,7 +115,7 @@ export class SupabaseCitizenProvider implements CitizenAuthProvider {
     const response = await this.call('/auth/v1/user', {}, accessToken);
     if ([401,403].includes(response.status)) return null;
     if (!response.ok) throw new SessionUnavailable('Unable to validate session');
-    const user = await response.json() as { id?: unknown; email?: unknown; email_confirmed_at?: unknown };
+    const user = await response.json() as { id?: unknown; email?: unknown; email_confirmed_at?: unknown; user_metadata?: {phone?:unknown} };
     if (typeof user.id !== 'string' || !UUID.test(user.id) || typeof user.email !== 'string' ||
         typeof user.email_confirmed_at !== 'string' || !user.email_confirmed_at) return null;
     const query = new URLSearchParams({ select: 'role', id: 'eq.' + user.id, limit: '1' });
@@ -123,7 +123,7 @@ export class SupabaseCitizenProvider implements CitizenAuthProvider {
     if (!result.ok) throw new SessionUnavailable('Unable to validate citizen role');
     const rows = await result.json() as Array<{ role?: unknown }>;
     if (!Array.isArray(rows) || rows.length !== 1 || rows[0].role !== 'citizen') return null;
-    return { id: user.id, email: user.email };
+    return { id: user.id, email: user.email, ...(typeof user.user_metadata?.phone==='string'?{phone:user.user_metadata.phone.slice(0,40)}:{}) };
   }
 
   async revoke(accessToken: string): Promise<void> {

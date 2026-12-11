@@ -4,7 +4,7 @@ import { citizenCookieSessionsEnabled } from './portalSessionBoundary';
 import { migrateLegacyCitizenSession } from './legacyCitizenSession';
 export { citizenCookieSessionsEnabled };
 
-export type CookieCitizen = { id:string;email:string };
+export type CookieCitizen = { id:string;email:string;phone?:string };
 export type CitizenDevice = {device_id:string;device_label:string;created_at:number;last_seen_at:number;absolute_expires_at:number;remember_me:0|1;current:boolean};
 export type CitizenSecurityEvent={event_id:number;kind:'sign_in'|'session_ended'|'password_changed';device_label:string;occurred_at:number};
 export class CitizenApiError extends Error {
