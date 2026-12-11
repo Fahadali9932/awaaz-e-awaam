@@ -46,6 +46,9 @@ BEGIN
  WHEN 'staff-exchange' THEN global_limit:=120;client_limit:=20;
  ELSE RETURN false; END CASE;
  IF NOT app_private.v56_take_bucket('edge:'||p_kind||':global',global_limit,60) THEN RETURN false; END IF;
+ IF random()<0.05 THEN
+  DELETE FROM app_private.v56_request_limits q WHERE q.bucket IN (SELECT z.bucket FROM app_private.v56_request_limits z WHERE z.updated_at<now()-interval '2 days' ORDER BY z.updated_at LIMIT 200 FOR UPDATE SKIP LOCKED);
+ END IF;
  RETURN app_private.v56_take_bucket('edge:'||p_kind||':'||p_client_hash,client_limit,60);
 END $$;
 REVOKE ALL ON FUNCTION public.v56_edge_request_quota(text,text) FROM PUBLIC,anon,authenticated;
