@@ -421,3 +421,28 @@ describe("AWAAZ-E-AWAM — Phase 3E.2: Privacy & Presentation Engine", () => {
     });
   });
 });
+
+describe('Residential connector regression: intake and HOD recovery',()=>{
+  it.each(['per','par','pe','pr','mein','main','me','mai','mn'])('redacts the residence introduced with %s and preserves the complaint',connector=>{
+    const result=sanitizeComplaint('Main Fictional Orchard Road '+connector+' rehta hoon aur humare area mein 6 din se bijli nahi aa rahi.');
+    expect(result.sanitizedText).not.toContain('Fictional Orchard Road');
+    expect(result.sanitizedText).toContain('[PRIVATE ADDRESS REDACTED]');
+    expect(result.sanitizedText).toContain('6 din se bijli nahi aa rahi');
+    expect(result.flags.hasPrivateAddress).toBe(true);
+    expect(result.flags.uncertainRedaction).toBe(false);
+  });
+  it('does not clear a separate unresolved numeric identifier',()=>{
+    const result=sanitizeComplaint('Main Fictional Orchard Road per rehta hoon aur bijli nahi aa rahi. Reference 12345678.');
+    expect(result.flags.uncertainRedaction).toBe(true);
+    expect(result.sanitizedText).not.toContain('Fictional Orchard Road');
+  });
+  it('still holds an unresolved residence with unknown grammar',()=>{
+    const result=sanitizeComplaint('Main Fictional Orchard Road xyz rehta hoon aur bijli nahi aa rahi.');
+    expect(result.flags.uncertainRedaction).toBe(true);
+  });
+});
+
+it('does not let an earlier redacted address hide a second unresolved residence phrase',()=>{
+ const result=sanitizeComplaint('Main Fictional Orchard Road per rehta hoon. Main Other Place xyz rehta hoon. Bijli nahi aa rahi.');
+ expect(result.flags.uncertainRedaction).toBe(true);
+});

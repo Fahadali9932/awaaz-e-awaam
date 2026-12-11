@@ -84,6 +84,9 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
     const refresh = () => {
       if (!active || running) return;
       if (timer !== undefined) clearTimeout(timer);
+      // Pause expensive complaint/evidence reads when the tab is hidden. Existing
+      // visibility/focus/online handlers resume the refresh when it is visible.
+      if (!isLocalFieldDemo() && document.visibilityState === 'hidden') return;
       running = true;
       void Promise.all([
       fieldOperations.orders(departmentId).then(rows=>{if(active)setOrders(rows);return rows;}),
