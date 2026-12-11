@@ -306,6 +306,7 @@ export class SupabaseComplaintService implements IComplaintService {
 
       if (error) throw error;
 
+      if (data?.rate_limited === true) return { found: false, error: 'Too many tracking requests. Please try again shortly.' };
       if (!data || data.found !== true) {
         return {
           found: false,
