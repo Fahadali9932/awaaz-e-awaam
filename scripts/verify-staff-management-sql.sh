@@ -41,3 +41,7 @@ docker exec "$name" psql -X -U postgres -v ON_ERROR_STOP=1 -c "$close_sql" & sec
 wait "$first"; wait "$second"
 docker exec "$name" psql -X -U postgres -v ON_ERROR_STOP=1 -c "DO \$\$ BEGIN IF (SELECT count(*) FROM public.complaint_audit_logs WHERE complaint_id='55000000-0000-4000-8000-000000000031' AND action='hod_final_closure')<>1 OR (SELECT status FROM public.complaints WHERE id='55000000-0000-4000-8000-000000000031')<>'resolved' THEN RAISE EXCEPTION 'Concurrent closure duplicated or lost transition'; END IF; END \$\$;"
 echo "PASS: V55 simultaneous final closure is idempotent"
+
+# V56A uses synthetic accounts and a disposable PostgreSQL container only.
+{ sed '/^-- MIGRATION_INSERT$/,$d' supabase/tests/v56a_security_foundation.sql; cat supabase/operations/v56a_security_foundation.sql; sed -n '/^-- MIGRATION_INSERT$/,$p' supabase/tests/v56a_security_foundation.sql; } | docker exec -i "$name" psql -X -1 -U postgres -v ON_ERROR_STOP=1
+echo "PASS: V56A live session checks, one-time credential delivery, narrative boundary"

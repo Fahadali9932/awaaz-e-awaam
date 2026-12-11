@@ -26,7 +26,7 @@ export const privacyContent: InfoDocumentContent = {
         id: 'storage-and-privacy',
         title: 'Storage and Privacy',
         paragraphs: [
-          "Submitted records are stored using Supabase with access controls. Signed-in owners may view their submitted complaint text; guest tracking exposes limited status and confirmed department information, not the original text or contact details. Keep tracking codes private. Limited draft data may remain in browser session storage. Essential browser storage supports authentication, language and preferences. Cookie choices are remembered for up to 180 days; advertising and analytics cookies are not used. Review preferences in the footer.",
+          "Submitted records are stored using Supabase with access controls. Signed-in owners may view their submitted complaint text; guest tracking with a private receipt exposes limited status, confirmed department information and a sanitized narrative, not the original text or contact details. Keep tracking codes private. Limited draft data may remain in browser session storage. Essential browser storage supports authentication, language and preferences. Cookie choices are remembered for up to 180 days; advertising and analytics cookies are not used. Review preferences in the footer.",
         ],
       },
       {
@@ -70,7 +70,7 @@ export const privacyContent: InfoDocumentContent = {
         id: 'storage-and-privacy',
         title: 'ڈیٹا کا ذخیرہ اور رازداری',
         paragraphs: [
-          "ریکارڈ Supabase کے رسائی کنٹرول کے تحت محفوظ ہوتے ہیں۔ لاگ ان شدہ مالک اپنی شکایت کا اصل متن دیکھ سکتا ہے؛ مہمان ٹریکنگ پر صرف محدود اسٹیٹس اور تصدیق شدہ محکمہ دکھایا جاتا ہے، اصل متن یا رابطہ معلومات نہیں۔ ٹریکنگ کوڈ نجی رکھیں۔ محدود مسودہ براؤزر سیشن میں رہ سکتا ہے۔ ضروری اسٹوریج تصدیق، زبان اور ترجیحات کے لیے ہے۔ کوکیز کی ترجیحات ۱۸۰ دن تک محفوظ رہتی ہیں؛ اشتہاری یا تجزیاتی کوکیز استعمال نہیں ہوتیں۔ نیچے سے ترتیبات دیکھیں۔",
+          "ریکارڈ Supabase کے رسائی کنٹرول کے تحت محفوظ ہوتے ہیں۔ لاگ ان شدہ مالک اپنی شکایت کا اصل متن دیکھ سکتا ہے؛ نجی ٹریکنگ رسید کے ذریعے مہمان کو محدود اسٹیٹس، تصدیق شدہ محکمہ اور ذاتی معلومات سے صاف شدہ متن دکھایا جاتا ہے، اصل متن یا رابطہ معلومات نہیں۔ ٹریکنگ کوڈ نجی رکھیں۔ محدود مسودہ براؤزر سیشن میں رہ سکتا ہے۔ ضروری اسٹوریج تصدیق، زبان اور ترجیحات کے لیے ہے۔ کوکیز کی ترجیحات ۱۸۰ دن تک محفوظ رہتی ہیں؛ اشتہاری یا تجزیاتی کوکیز استعمال نہیں ہوتیں۔ نیچے سے ترتیبات دیکھیں۔",
         ],
       },
       {
