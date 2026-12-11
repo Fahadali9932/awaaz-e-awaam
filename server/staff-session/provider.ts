@@ -1,6 +1,7 @@
 import { captchaPayload } from '../citizen-session/provider-captcha';
 import type { ProviderTokens } from '../citizen-session/security';
 import { StaffSessionDenied,validScope,type StaffProvider,type StaffScope,type StaffIdentity } from './core';
+import { fetchWithoutRedirects } from '../fetch-without-redirects';
 const BACKEND='https://jvbulmmdwovtgaxojxhn.supabase.co';
 const UUID=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 type Json=Record<string,unknown>;
@@ -22,7 +23,7 @@ export class SupabaseStaffProvider implements StaffProvider{
  async request(path:string,init:RequestInit={},accessToken?:string){
   if(!/^\/(auth|rest|functions|storage)\/v1\//.test(path)||path.includes('\\'))throw Error('Invalid provider path');
   const headers=new Headers(init.headers);headers.set('apikey',this.key);if(accessToken)headers.set('Authorization','Bearer '+accessToken);else if(!this.key.startsWith('sb_publishable_'))headers.set('Authorization','Bearer '+this.key);
-  try{return await this.fetcher(this.origin+path,{...init,headers,redirect:'error',cache:'no-store',signal:AbortSignal.timeout(12000)});}catch{throw new StaffProviderUnavailable();}
+  try{return await fetchWithoutRedirects(this.fetcher,this.origin+path,{...init,headers,cache:'no-store',signal:AbortSignal.timeout(12000)});}catch{throw new StaffProviderUnavailable();}
  }
  private async json(path:string,init:RequestInit={},accessToken?:string):Promise<unknown>{
   const r=await this.request(path,init,accessToken);
