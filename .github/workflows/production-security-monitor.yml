@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: '17 2 * * *'
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/production-security-monitor*'
+      - '.github/workflows/production-security-monitor.yml'
   pull_request:
     paths:
       - 'scripts/production-security-monitor*'
