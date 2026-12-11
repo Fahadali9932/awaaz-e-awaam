@@ -647,7 +647,7 @@ export class CaseOperationsService implements ICaseOperationsService {
       }
 
       const complaintIds = data.map((item) => item.id);
-      const [{ data: issueRows, error: issueError }, { data: orderLinks }] = await Promise.all([
+      const [{ data: issueRows, error: issueError }, { data: orderLinks, error: orderLinkError }] = await Promise.all([
         supabase
           .from('complaint_issues')
           .select('complaint_id,issue_type,department_id,status')
@@ -660,11 +660,12 @@ export class CaseOperationsService implements ICaseOperationsService {
           .in('complaint_id', complaintIds),
       ]);
       if (issueError) throw issueError;
+      if (orderLinkError) throw orderLinkError;
 
       const issueByComplaint = new Map<string, string[]>();
       const issueStatusByComplaint = new Map<string, string>();
       for (const issue of issueRows || []) {
-        if (issue.issue_type) {
+        if (issue.issue_type && !['rejected','duplicate'].includes(issue.status || '')) {
           const list = issueByComplaint.get(issue.complaint_id) || [];
           list.push(issue.issue_type);
           issueByComplaint.set(issue.complaint_id, list);
