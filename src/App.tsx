@@ -36,7 +36,7 @@ const PortalSessionBoundary: React.FC<{ children: React.ReactNode }> = ({ childr
   const { pathname } = useLocation();
   const changed = isSupabaseConfigured() && staffPortalScope(pathname) !== initialStaffPortalScope;
   useLayoutEffect(() => { if (changed) window.location.reload(); }, [changed, pathname]);
-  return changed ? <main role="status">Opening secure workspace…</main> : <>{children}</>;
+  return changed ? <main role="status" aria-label="Opening workspace" className="min-h-screen grid place-items-center"><div className="size-8 rounded-full border-2 border-[#681822] border-t-transparent motion-safe:animate-spin" aria-hidden="true"/></main> : <>{children}</>;
 };
 
 export const App: React.FC = () => {

@@ -602,7 +602,7 @@ export const HodLoginPage: React.FC = () => {
                     gap: '8px',
                   }}
                 >
-                  {isLoading ? <span>Verifying code…</span> : (
+                  {isLoading ? <span>Signing in…</span> : (
                     <>
                       <span>Verify & Enter Head Workspace</span>
                       <ArrowRight size={16} />
@@ -717,10 +717,10 @@ export const HodLoginPage: React.FC = () => {
                     Username or official email
                   </label>
                   <input
-                    id="hod-identifier"
+                    id="hod-identifier" name="head-staff-username" autoCapitalize="none" spellCheck={false}
                     type="text"
                     aria-label="Username"
-                    autoComplete="username"
+                    autoComplete="section-head-staff username"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder="e.g. roads-01 or name@kmc.gos.pk"
@@ -745,10 +745,10 @@ export const HodLoginPage: React.FC = () => {
                   </label>
                   <div style={{ position: 'relative', width: '100%' }}>
                     <input
-                      id="hod-password"
+                      id="hod-password" name="head-staff-password"
                       type={showPassword ? 'text' : 'password'}
                       aria-label="Access key (local demo)"
-                      autoComplete="current-password"
+                      autoComplete="section-head-staff current-password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Enter your password"
@@ -808,7 +808,7 @@ export const HodLoginPage: React.FC = () => {
                   }}
                 >
                   {isLoading ? (
-                    <span>Verifying credentials…</span>
+                    <span>Signing in…</span>
                   ) : (
                     <>
                       <span>Sign in as Department Head</span>

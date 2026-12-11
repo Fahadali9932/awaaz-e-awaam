@@ -154,7 +154,7 @@ export const LoginPage: React.FC = () => {
         </div>
 
         <div className="bg-white border border-[#D9D3CC] rounded-[20px] p-5 sm:p-7 text-start space-y-5 shadow-[0_8px_28px_rgba(20,20,20,0.04)]">
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form id="citizen-sign-in-form" onSubmit={handleSubmit} className="space-y-5">
             {error && (
               <div role="alert" className="rounded-xl border border-red-200 bg-red-50/90 p-4 text-sm text-red-900 flex items-start gap-3">
                 <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
@@ -168,7 +168,7 @@ export const LoginPage: React.FC = () => {
               label={t('authEmail')}
               type="email"
               required
-              id="email"
+              id="citizen-login-email" name="citizen-login-email" autoComplete="section-citizen-login username" autoCapitalize="none" spellCheck={false} inputMode="email"
               placeholder={t('authEmailPlaceholder')}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -178,7 +178,7 @@ export const LoginPage: React.FC = () => {
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <label
-                  htmlFor="password"
+                  htmlFor="citizen-login-password"
                   className="block text-xs sm:text-[13px] font-bold text-[#141414] uppercase tracking-wider"
                 >
                   {t('authPassword')} <span className="text-[#681822]">*</span>
@@ -190,7 +190,7 @@ export const LoginPage: React.FC = () => {
               <Input
                 type={showPassword ? 'text' : 'password'}
                 required
-                id="password"
+                id="citizen-login-password" name="citizen-login-password" autoComplete="section-citizen-login current-password"
                 placeholder={t('authPasswordPlaceholder')}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -232,7 +232,7 @@ export const LoginPage: React.FC = () => {
               disabled={resetting}
               leftIcon={<LogIn className="w-4 h-4 text-[#FFFFFF]" />}
             >
-              Sign in securely
+              {isRTL?'سائن ان':'Sign in securely'}
             </Button>
             <div className="text-center pt-3 border-t border-[#EAE7E2]">
               <Link

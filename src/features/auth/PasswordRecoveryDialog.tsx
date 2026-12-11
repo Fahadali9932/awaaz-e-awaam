@@ -54,7 +54,7 @@ export const PasswordRecoveryDialog: React.FC<Props> = ({
       if (previous?.isConnected && previous !== document.body && previous !== document.documentElement && !previous.matches(':disabled') && !panel.current?.contains(previous)) {
         previous.focus();
       } else {
-        document.getElementById('email')?.focus();
+        document.getElementById(isRegistration ? 'citizen-register-email' : 'citizen-login-email')?.focus();
       }
     };
   }, []);

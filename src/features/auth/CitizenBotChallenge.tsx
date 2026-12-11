@@ -34,12 +34,13 @@ export function useCitizenBotChallenge(isRTL:boolean,mode:'citizen'|'staff'='cit
   const sitekey=mode==='staff'?staffSitekey:citizenSitekey;
   const enabled=mode==='staff'?staffCookieSessionsEnabled:citizenCookieSessionsEnabled;
   const [pending,setPending]=useState<Pending|null>(null);
+  const [interactive,setInteractive]=useState(false);
   const active=useRef<Pending|null>(null);
   const container=useRef<HTMLDivElement>(null);
   const dialogRef=useRef<HTMLDivElement>(null);
   const settle=(token?:string)=>{
     const request=active.current;if(!request)return;
-    active.current=null;setPending(null);
+    active.current=null;setPending(null);setInteractive(false);
     if(token)request.resolve(token);
     else request.reject(new Error(isRTL?'سیکیورٹی تصدیق مکمل نہیں ہوئی۔ دوبارہ کوشش کریں۔':'Security verification was not completed. Please try again.'));
   };
@@ -50,30 +51,34 @@ export function useCitizenBotChallenge(isRTL:boolean,mode:'citizen'|'staff'='cit
   useEffect(()=>{
     if(!pending)return;
     let live=true,widgetId:string|undefined,widget:Widget|undefined;
-    const previous=document.activeElement as HTMLElement|null;
-    dialogRef.current?.focus();
-    const oldOverflow=document.body.style.overflow;document.body.style.overflow='hidden';
-    const onKey=(event:KeyboardEvent)=>{
-      if(event.key==='Escape'){event.preventDefault();event.stopPropagation();settle();}
-    };
-    document.addEventListener('keydown',onKey,true);
     const timeout=window.setTimeout(()=>settle(),120000);
     void loadWidget().then(api=>{
       if(!live||!container.current)return;
       widget=api;
       widgetId=api.render(container.current,{
         sitekey:pending.sitekey,action:pending.action,theme:'light',size:'flexible',appearance:'interaction-only',
+        'before-interactive-callback':()=>{if(live&&active.current===pending)setInteractive(true);},
         callback:(token:string)=>{if(live&&active.current===pending)settle(token);},
         'error-callback':()=>{if(live&&active.current===pending)settle();},
         'expired-callback':()=>{if(live&&active.current===pending)settle();},
         'timeout-callback':()=>{if(live&&active.current===pending)settle();},
       });
     }).catch(()=>{if(live&&active.current===pending)settle();});
-    return()=>{live=false;window.clearTimeout(timeout);document.removeEventListener('keydown',onKey,true);document.body.style.overflow=oldOverflow;if(widget&&widgetId)widget.remove(widgetId);if(previous?.isConnected)previous.focus();};
+    return()=>{live=false;window.clearTimeout(timeout);if(widget&&widgetId)widget.remove(widgetId);};
   },[pending]);
+  // Only a real interactive challenge takes focus or blocks the page.
+  useEffect(()=>{
+    if(!pending||!interactive)return;
+    const previous=document.activeElement as HTMLElement|null;
+    dialogRef.current?.focus();
+    const oldOverflow=document.body.style.overflow;document.body.style.overflow='hidden';
+    const onKey=(event:KeyboardEvent)=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();settle();}};
+    document.addEventListener('keydown',onKey,true);
+    return()=>{document.removeEventListener('keydown',onKey,true);document.body.style.overflow=oldOverflow;if(previous?.isConnected)previous.focus();};
+  },[pending,interactive]);
   const verifyOne=(action:Action,key:string):Promise<string>=>{
     if(active.current)return Promise.reject(new Error('Security verification already in progress.'));
-    return new Promise((resolve,reject)=>{const request={action,sitekey:key,resolve,reject};active.current=request;setPending(request);});
+    return new Promise((resolve,reject)=>{const request={action,sitekey:key,resolve,reject};active.current=request;setInteractive(false);setPending(request);});
   };
   const verify=async(action:Action):Promise<BotProof|undefined>=>{
     if(!enabled)return undefined;
@@ -84,12 +89,14 @@ export function useCitizenBotChallenge(isRTL:boolean,mode:'citizen'|'staff'='cit
     if(edge===provider)throw new Error('Independent security verification required.');
     return {edge,provider};
   };
-  const dialog=pending?createPortal(<div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/50 p-3" dir={isRTL?'rtl':'ltr'}>
-    <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="citizen-verification-title" tabIndex={-1} className="w-full max-w-[420px] rounded-2xl border border-[#E5E1DE] bg-[#FAF9F7] p-4 shadow-xl">
-      <h2 id="citizen-verification-title" className="text-lg font-bold text-[#141414]">{isRTL?'سیکیورٹی تصدیق':'Security verification'}</h2>
-      <p className="mt-2 text-sm text-[#625D58]">{isRTL?'جاری رکھنے کے لیے حفاظتی تصدیق مکمل کریں۔':'Verifying your connection. Complete the security check if prompted.'}</p>
-      <div ref={container} className="mt-4 min-h-[70px]"/>
-      <button type="button" onClick={()=>settle()} className="mt-3 min-h-11 w-full rounded-xl border border-[#D9D5D1] text-sm font-semibold text-[#681822]">{isRTL?'منسوخ کریں':'Cancel'}</button>
+  // Keep the official widget mounted at a normal size. Cloudflare's
+  // interaction-only appearance handles noninteractive visibility; our
+  // surrounding modal appears only when Cloudflare requests interaction.
+  const dialog=pending?createPortal(<div className={interactive?'fixed inset-0 z-[10000] flex items-center justify-center bg-black/45 p-3':'fixed bottom-4 right-4 z-[10000] w-[min(360px,calc(100vw-2rem))] pointer-events-none'} dir={isRTL?'rtl':'ltr'}>
+    <div ref={dialogRef} role={interactive?'dialog':undefined} aria-modal={interactive?true:undefined} aria-labelledby={interactive?'citizen-verification-title':undefined} tabIndex={interactive?-1:undefined} className={interactive?'w-full max-w-[420px] rounded-2xl border border-[#E5E1DE] bg-white p-5 shadow-xl pointer-events-auto':'w-full'}>
+      {interactive&&<h2 id="citizen-verification-title" className="mb-4 text-lg font-bold text-[#141414]">{isRTL?'جاری رکھنے کے لیے تصدیق کریں':'Confirm you’re human'}</h2>}
+      <div ref={container} className={interactive?'min-h-[70px] w-full':'w-full'}/>
+      {interactive&&<button type="button" onClick={()=>settle()} className="mt-4 min-h-11 w-full rounded-xl border border-[#D9D5D1] text-sm font-semibold text-[#681822]">{isRTL?'منسوخ کریں':'Cancel'}</button>}
     </div>
   </div>,document.body):null;
   return {verify,dialog};

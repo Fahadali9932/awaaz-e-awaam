@@ -30,11 +30,11 @@ describe('Citizen registration confirmation notice', () => {
     );
     const fill = (id: string, value: string) =>
       fireEvent.change(container.querySelector('#' + id)!, { target: { value } });
-    fill('fullName', 'Test Citizen');
-    fill('email', 'citizen@example.com');
-    fill('phone', '03001234567');
-    fill('password', 'ExamplePassphrase2026!');
-    fill('confirmPassword', 'ExamplePassphrase2026!');
+    fill('citizen-register-name', 'Test Citizen');
+    fill('citizen-register-email', 'citizen@example.com');
+    fill('citizen-register-phone', '03001234567');
+    fill('citizen-register-new-password', 'ExamplePassphrase2026!');
+    fill('citizen-register-confirm-password', 'ExamplePassphrase2026!');
     fireEvent.submit(container.querySelector('form')!);
   };
 

@@ -25,9 +25,9 @@ export function DepartmentRoleBoundary({ expectedRole }: { expectedRole: StaffPo
     return () => { cancelled = true; };
   }, [isAuthenticated, departmentId, session?.userId]);
 
-  if (isCheckingSession) return <div className="min-h-screen grid place-items-center text-sm text-slate-600" role="status">Verifying your staff session…</div>;
+  if (isCheckingSession) return <div className="min-h-screen grid place-items-center" role="status" aria-label="Loading workspace"><div className="h-8 w-8 rounded-full border-2 border-current border-t-transparent motion-safe:animate-spin" aria-hidden="true"/></div>;
   if (!isAuthenticated || !departmentId || !session?.userId) return <Navigate to={`/department/${expectedRole}/login${departmentId ? `?dept=${departmentId}` : ''}`} replace />;
-  if (!result || result.identity !== `${departmentId}:${session.userId}`) return <div className="min-h-screen grid place-items-center text-sm text-slate-600" role="status">Checking department role…</div>;
+  if (!result || result.identity !== `${departmentId}:${session.userId}`) return <div className="min-h-screen grid place-items-center" role="status" aria-label="Loading workspace"><div className="h-8 w-8 rounded-full border-2 border-current border-t-transparent motion-safe:animate-spin" aria-hidden="true"/></div>;
   if (result.role !== expectedRole) {
     const actual = result.role === 'head' ? 'Department Head' : result.role === 'officer' ? 'Field Officer' : 'unverified staff';
     return (

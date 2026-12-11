@@ -137,12 +137,12 @@ export const RegisterPage: React.FC = () => {
             </p>
 
             {/* Registration Form */}
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form id="citizen-registration-form" onSubmit={handleSubmit} className="space-y-4">
               {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">{error}</p>}
               {/* Full Name */}
               <div className="space-y-1">
                 <label
-                  htmlFor="fullName"
+                  htmlFor="citizen-register-name"
                   className="block text-xs font-semibold text-[#282424] select-none font-ui"
                 >
                   {t('formCitizenName')} <span className="text-[#681822]">*</span>
@@ -152,7 +152,9 @@ export const RegisterPage: React.FC = () => {
                     <User className="w-4 h-4" />
                   </div>
                   <input
-                    id="fullName"
+                    id="citizen-register-name"
+                    name="citizen-full-name"
+                    autoComplete="section-citizen-registration name"
                     type="text"
                     required
                     placeholder={t('formCitizenNamePlaceholder')}
@@ -168,7 +170,7 @@ export const RegisterPage: React.FC = () => {
               {/* Email Address */}
               <div className="space-y-1">
                 <label
-                  htmlFor="email"
+                  htmlFor="citizen-register-email"
                   className="block text-xs font-semibold text-[#282424] select-none font-ui"
                 >
                   {t('authEmail')} <span className="text-[#681822]">*</span>
@@ -178,7 +180,10 @@ export const RegisterPage: React.FC = () => {
                     <Mail className="w-4 h-4" />
                   </div>
                   <input
-                    id="email"
+                    id="citizen-register-email"
+                    autoCapitalize="none" spellCheck={false} inputMode="email"
+                    name="citizen-registration-email"
+                    autoComplete="section-citizen-registration email"
                     type="email"
                     dir="ltr"
                     required
@@ -195,7 +200,7 @@ export const RegisterPage: React.FC = () => {
               {/* Phone Number */}
               <div className="space-y-1">
                 <label
-                  htmlFor="phone"
+                  htmlFor="citizen-register-phone"
                   className="block text-xs font-semibold text-[#282424] select-none font-ui"
                 >
                   {t('formPhone')} <span className="text-[#681822]">*</span>
@@ -205,7 +210,9 @@ export const RegisterPage: React.FC = () => {
                     <Phone className="w-4 h-4" />
                   </div>
                   <input
-                    id="phone"
+                    id="citizen-register-phone"
+                    name="citizen-phone"
+                    autoComplete="section-citizen-registration tel"
                     type="tel"
                     dir="ltr"
                     required
@@ -222,7 +229,7 @@ export const RegisterPage: React.FC = () => {
               {/* Password */}
               <div className="space-y-1">
                 <label
-                  htmlFor="password"
+                  htmlFor="citizen-register-new-password"
                   className="block text-xs font-semibold text-[#282424] select-none font-ui"
                 >
                   {t('authPassword')} <span className="text-[#681822]">*</span>
@@ -232,7 +239,9 @@ export const RegisterPage: React.FC = () => {
                     <Lock className="w-4 h-4" />
                   </div>
                   <input
-                    id="password"
+                    id="citizen-register-new-password"
+                    name="citizen-new-password"
+                    autoComplete="section-citizen-registration new-password"
                     type={showPassword ? 'text' : 'password'}
                     dir="ltr"
                     required
@@ -266,7 +275,7 @@ export const RegisterPage: React.FC = () => {
               {/* Confirm Password */}
               <div className="space-y-1">
                 <label
-                  htmlFor="confirmPassword"
+                  htmlFor="citizen-register-confirm-password"
                   className="block text-xs font-semibold text-[#282424] select-none font-ui"
                 >
                   {t('authConfirmPassword')} <span className="text-[#681822]">*</span>
@@ -276,7 +285,9 @@ export const RegisterPage: React.FC = () => {
                     <Lock className="w-4 h-4" />
                   </div>
                   <input
-                    id="confirmPassword"
+                    id="citizen-register-confirm-password"
+                    name="citizen-confirm-password"
+                    autoComplete="section-citizen-registration new-password"
                     type={showConfirmPassword ? 'text' : 'password'}
                     dir="ltr"
                     required

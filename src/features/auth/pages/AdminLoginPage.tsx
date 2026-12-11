@@ -199,13 +199,13 @@ export const AdminLoginPage: React.FC = () => {
                 {language === 'ur' ? 'دفتری ای میل' : 'Work email'}
               </label>
               <input
-                id="admin-email"
+                id="admin-email" name="admin-email" autoCapitalize="none" spellCheck={false}
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="admin@example.org"
                 className="staff-input"
-                autoComplete="email"
+                autoComplete="section-admin-login username"
               />
             </div>
 
@@ -234,7 +234,7 @@ export const AdminLoginPage: React.FC = () => {
               </div>
               <div className="relative">
                 <input
-                  id="admin-password"
+                  id="admin-password" name="admin-password"
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -242,7 +242,7 @@ export const AdminLoginPage: React.FC = () => {
                     language === 'ur' ? 'اپنا پاس ورڈ درج کریں' : 'Enter your password'
                   }
                   className="staff-input pr-10 rtl:pr-4 rtl:pl-10"
-                  autoComplete="current-password"
+                  autoComplete="section-admin-login current-password"
                 />
                 <button
                   type="button"
