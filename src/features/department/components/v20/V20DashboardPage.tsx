@@ -425,7 +425,7 @@ export const V20DashboardPage: React.FC<V20DashboardPageProps> = ({
             }}
           >
             <span>Target Municipal SLA: 72 Hours</span>
-            <span style={{ color: '#66BB6A', fontWeight: 650 }}>
+            <span style={{ color: 'var(--success)', fontWeight: 650 }}>
               ● {periodTotal > 0 ? Math.round((periodSolvedCases / periodTotal) * 100) : 100}% SLA on-track
             </span>
           </div>
