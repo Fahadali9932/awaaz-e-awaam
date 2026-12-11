@@ -3,6 +3,7 @@
 import { citizenCookieSessionsEnabled } from './portalSessionBoundary';
 import { attachBotProof,type BotProof } from './botProof';
 import { migrateLegacyCitizenSession } from './legacyCitizenSession';
+import { createAuthInFlightRead } from './authInFlight';
 export { citizenCookieSessionsEnabled };
 
 export type CookieCitizen = { id:string;email:string;phone?:string };
@@ -30,28 +31,42 @@ async function request<T>(path:string,init:RequestInit={}):Promise<T> {
   return body as T;
 }
 const post=<T>(path:string,body:unknown,botToken?:BotProof)=>request<T>(path,{method:'POST',headers:attachBotProof(new Headers({'Content-Type':'application/json'}),botToken),body:JSON.stringify(body)});
+const currentRead=createAuthInFlightRead(async (_key:'citizen'):Promise<CookieCitizen|null>=>{
+  try {
+    const citizen=(await request<{citizen:CookieCitizen}>('/session')).citizen;
+    if(citizen?.id)void migrateLegacyCitizenSession(citizen.id);
+    return citizen;
+  } catch(err) { if(err instanceof CitizenApiError&&err.status===401)return null;throw err; }
+});
+const subscribers=new Set<()=>void>();
+let sessionChannel:BroadcastChannel|undefined;
+function notifySessionSubscribers(){for(const callback of subscribers)callback();}
+function remoteSessionChanged(){currentRead.invalidate();notifySessionSubscribers();}
 export function announceCitizenSession():void {
+  currentRead.invalidate();
   window.dispatchEvent(new Event(EVENT));
   try { const channel=new BroadcastChannel(EVENT);channel.postMessage('changed');channel.close(); } catch { /* focus refresh remains available */ }
 }
 export function subscribeCitizenSession(callback:()=>void):()=>void {
-  window.addEventListener(EVENT,callback);
-  window.addEventListener('focus',callback);
-  let channel:BroadcastChannel|undefined;
-  try { channel=new BroadcastChannel(EVENT);channel.onmessage=callback; } catch { /* optional browser feature */ }
-  return ()=>{window.removeEventListener(EVENT,callback);window.removeEventListener('focus',callback);channel?.close();};
-}
-
-export const citizenSessionApi={
-  async current():Promise<CookieCitizen|null> {
-    try {
-      const citizen=(await request<{citizen:CookieCitizen}>('/session')).citizen;
-      if(citizen?.id)void migrateLegacyCitizenSession(citizen.id);
-      return citizen;
+  if(!subscribers.size){
+    window.addEventListener(EVENT,notifySessionSubscribers);
+    window.addEventListener('focus',notifySessionSubscribers);
+    try { sessionChannel=new BroadcastChannel(EVENT);sessionChannel.onmessage=remoteSessionChanged; } catch { /* optional browser feature */ }
+  }
+  subscribers.add(callback);
+  return ()=>{
+    subscribers.delete(callback);
+    if(!subscribers.size){
+      window.removeEventListener(EVENT,notifySessionSubscribers);
+      window.removeEventListener('focus',notifySessionSubscribers);
+      sessionChannel?.close();sessionChannel=undefined;
     }
-    catch(err) { if(err instanceof CitizenApiError&&err.status===401)return null;throw err; }
-  },
+  };
+}
+export const citizenSessionApi={
+  current():Promise<CookieCitizen|null> { return currentRead.get('citizen'); },
   async login(email:string,password:string,remember:boolean,botToken?:BotProof) {
+    currentRead.invalidate();
     const result=await post<{citizen:CookieCitizen}>('/session/login',{email,password,remember},botToken);
     void migrateLegacyCitizenSession(result.citizen.id);
     announceCitizenSession();
@@ -60,6 +75,7 @@ export const citizenSessionApi={
   register:(email:string,password:string,fullName:string,phone:string,botToken?:BotProof)=>post<{state:'verification'}>('/email/register',{email,password,fullName,phone},botToken),
   recover:(email:string,botToken?:BotProof)=>post<{state:'verification'}>('/email/recover',{email},botToken),
   async exchange(code:string,purpose:'signup'|'recovery') {
+    currentRead.invalidate();
     const result=await post<{state:'authenticated'|'recovery';citizen?:CookieCitizen}>('/email/exchange',{code,purpose});
     if(result.state==='authenticated') {
       if(result.citizen?.id)void migrateLegacyCitizenSession(result.citizen.id);
@@ -68,6 +84,7 @@ export const citizenSessionApi={
     return result;
   },
   async confirmSignup(tokenHash:string,email?:string) {
+    currentRead.invalidate();
     const result=await post<{state:'authenticated';citizen:CookieCitizen}>('/email/exchange',{tokenHash,purpose:'signup',...(email?{email}:{})});
     if(result.state!=='authenticated'||!result.citizen?.id)throw new CitizenApiError('Email confirmation did not establish a secure session',503);
     void migrateLegacyCitizenSession(result.citizen.id);
@@ -75,15 +92,16 @@ export const citizenSessionApi={
     return result;
   },
   async updatePassword(password:string) {
+    currentRead.invalidate();
     const result=await post<{state:'password_changed';revocationConfirmed:boolean}>('/email/password',{password});
     announceCitizenSession();
     return result;
   },
-  async logout() { await post('/session/logout',{});announceCitizenSession(); },
+  async logout() { currentRead.invalidate();try{await post('/session/logout',{});}finally{announceCitizenSession();} },
   async activity() { await post('/session/activity',{}); },
   async securityEvents() { return (await request<{events:CitizenSecurityEvent[]}>('/session/security-events')).events; },
   async devices() { return (await request<{devices:CitizenDevice[]}>('/session/devices')).devices; },
-  async revoke(deviceId:string) { await post('/session/devices/revoke',{deviceId});announceCitizenSession(); },
+  async revoke(deviceId:string) { currentRead.invalidate();await post('/session/devices/revoke',{deviceId});announceCitizenSession(); },
 };
 
 export const citizenDataApi={
