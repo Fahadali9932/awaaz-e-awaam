@@ -253,7 +253,7 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({ isDevHarness
               <div className="p-3 text-start">
                 <span className="text-xs sm:text-sm font-bold tracking-wide text-amber-800 block flex items-center gap-1.5">
                   <Clock className="w-3.5 h-3.5 text-amber-600" />
-                  {ur ? 'زیرِ جائزہ' : 'Pending Review'}
+                  {ur ? 'کارروائی کا منتظر' : 'Awaiting action'}
                 </span>
                 <span className="text-2xl sm:text-3xl font-black text-amber-900 mt-2 block">
                   {stats.pending}

@@ -43,15 +43,13 @@ export function getTrackingStage(record: GuestTrackingRecord): TrackingStage {
 }
 
 export function getTrackingCopy(stage: TrackingStage, urdu: boolean): { title: string; explanation: string; next: string } {
+  const received = {
+    en: ['Complaint received', 'Your complaint has been successfully registered.', 'You can follow its progress here. Updates will appear as they become available.'],
+    ur: ['شکایت موصول ہو گئی', 'آپ کی شکایت کامیابی سے درج ہو گئی ہے۔', 'آپ یہاں اپنی شکایت کی پیش رفت دیکھ سکتے ہیں۔ نئی معلومات دستیاب ہوتے ہی ظاہر ہوں گی۔'],
+  } as const;
   const copy = {
-    received: {
-      en: ['Complaint received', 'We have recorded your complaint. Department assignment has not been confirmed yet.', 'We will update this record when the next step is confirmed.'],
-      ur: ['شکایت موصول ہو گئی', 'آپ کی شکایت درج ہو گئی ہے۔ ابھی متعلقہ محکمے کی تصدیق نہیں ہوئی۔', 'اگلی تصدیق شدہ پیش رفت یہاں ظاہر ہوگی۔'],
-    },
-    review: {
-      en: ['Under routing review', 'Your complaint is received. The responsible department has not yet been confirmed.', 'The tracking page will update automatically after routing.'],
-      ur: ['متعلقہ محکمے کا تعین جاری ہے', 'آپ کی شکایت موصول ہو گئی ہے۔ متعلقہ محکمے کی تصدیق ابھی باقی ہے۔', 'محکمے کے تعین کے بعد یہ صفحہ خود بخود اپ ڈیٹ ہوگا۔'],
-    },
+    received,
+    review: received,
     assigned: {
       en: ['Sent to department', 'Your complaint has been routed to the responsible department. Work has not yet been confirmed as started.', 'The next update will show whether work has begun.'],
       ur: ['محکمے کو بھیج دی گئی', 'آپ کی شکایت متعلقہ محکمے کو بھیج دی گئی ہے۔ ابھی کام شروع ہونے کی تصدیق نہیں ہوئی۔', 'اگلی پیش رفت میں کام شروع ہونے کی معلومات ظاہر ہوں گی۔'],
