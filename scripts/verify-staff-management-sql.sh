@@ -29,3 +29,15 @@ echo "PASS: V37 unclassified complaint privacy and atomic administrator routing"
 # Integrated complaint lifecycle: isolate in the same disposable PostgreSQL container.
 { sed '/^-- MIGRATION_INSERT$/,$d' supabase/tests/v38_v40_lifecycle_security.sql; cat supabase/operations/v38_hod_routing_and_transfer.sql supabase/operations/v39_assignment_deadlines_and_citizen_reporting.sql supabase/operations/v40_false_complaint_review_and_service_areas.sql supabase/operations/v41_guest_tracking_work_projection.sql supabase/operations/v42_scoped_active_work_changes.sql supabase/operations/v43_department_scoped_review.sql; sed -n '/^-- MIGRATION_INSERT$/,$p' supabase/tests/v38_v40_lifecycle_security.sql; } | docker exec -i "$name" psql -X -1 -U postgres -v ON_ERROR_STOP=1
 echo "PASS: V38-V42 complaint lifecycle and shared scope authorization"
+
+# V55 real database functions with synthetic actors; never uses a hosted project.
+{ sed '/^-- MIGRATION_INSERT$/,$d' supabase/tests/v55_lifecycle_security.sql; cat supabase/operations/v55_authoritative_lifecycle.sql; sed -n '/^-- MIGRATION_INSERT$/,$p' supabase/tests/v55_lifecycle_security.sql; } | docker exec -i "$name" psql -X -1 -U postgres -v ON_ERROR_STOP=1
+echo "PASS: V55 dual-department dispatch, warning approval, dispute, closure, and scoped rejection"
+
+# Two independent database sessions race to close the same synthetic complaint.
+close_sql="SELECT set_config('request.jwt.claims',public.v31_test_claims('00000000-0000-4000-8000-000000000001',true),false); SELECT public.v55_close_complaint('kmc','55000000-0000-4000-8000-000000000031','Citizen response window elapsed and evidence was verified.');"
+docker exec "$name" psql -X -U postgres -v ON_ERROR_STOP=1 -c "$close_sql" & first=$!
+docker exec "$name" psql -X -U postgres -v ON_ERROR_STOP=1 -c "$close_sql" & second=$!
+wait "$first"; wait "$second"
+docker exec "$name" psql -X -U postgres -v ON_ERROR_STOP=1 -c "DO \$\$ BEGIN IF (SELECT count(*) FROM public.complaint_audit_logs WHERE complaint_id='55000000-0000-4000-8000-000000000031' AND action='hod_final_closure')<>1 OR (SELECT status FROM public.complaints WHERE id='55000000-0000-4000-8000-000000000031')<>'resolved' THEN RAISE EXCEPTION 'Concurrent closure duplicated or lost transition'; END IF; END \$\$;"
+echo "PASS: V55 simultaneous final closure is idempotent"

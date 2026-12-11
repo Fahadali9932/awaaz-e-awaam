@@ -12,7 +12,7 @@ export interface HodVerificationViewProps {
   complaints?: HeadIndependentComplaintRow[];
   officerNames?: Record<string,string>;
   flags?: React.ReactNode;
-  onApproveResolution: (orderId: string) => Promise<void>;
+  onApproveResolution: (orderId: string, note?: string) => Promise<void>;
   onReturnCorrection: (orderId: string, reason: string, correctionHours: number) => Promise<void>;
   isLoading?: boolean;
   requireSignedEvidence?: boolean;
@@ -49,22 +49,25 @@ export const HodVerificationView: React.FC<HodVerificationViewProps> = ({
   const [correctionHours, setCorrectionHours] = useState(48);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [approvalNote, setApprovalNote] = useState('');
 
   // Filter only verification-pending work orders
   const pendingOrders = orders.filter((o) => o.status === 'pending_review');
 
   const activeOrder = orders.find((o) => o.id === selectedOrderId) || null;
   const activeProof = activeOrder ? proofs[activeOrder.id] : null;
+  const needsJustification = !!activeProof && (activeProof.location_result !== 'near' || activeProof.duplicate_warning || activeProof.provisional_location_match);
   const afterUrl = activeProof?.signed_url || (!requireSignedEvidence ? activeProof?.storage_path : undefined);
   const citizenReport = activeOrder ? complaints.find(c=>c.id===activeOrder.anchor_complaint_id) : undefined;
   const beforeUrl = citizenReport?.photoUrl || (!requireSignedEvidence ? activeProof?.before_signed_url || activeProof?.before_storage_path : undefined);
 
   const handleApprove = async () => {
-    if (!activeOrder || !afterUrl) return;
+    if (!activeOrder || !afterUrl || isSubmitting || (needsJustification && approvalNote.trim().length < 20)) return;
     setActionError(null);
     setIsSubmitting(true);
     try {
-      await onApproveResolution(activeOrder.id);
+      await onApproveResolution(activeOrder.id, approvalNote.trim());
+      setApprovalNote('');
       setSelectedOrderId(null);
     } catch (error) { setActionError(error instanceof Error ? error.message : 'Approval failed.'); } finally {
       setIsSubmitting(false);
@@ -263,6 +266,7 @@ export const HodVerificationView: React.FC<HodVerificationViewProps> = ({
             {!afterUrl&&<span role="alert">Completed photo unavailable</span>}
           </div>
 
+          {needsJustification && <label className="complaint-ops-muted" style={{display:'grid',gap:8}}>Approval justification (at least 20 characters)<textarea aria-label="Approval justification" rows={3} maxLength={1200} value={approvalNote} disabled={isSubmitting} onChange={e=>setApprovalNote(e.target.value)} style={{width:'100%',padding:12,borderRadius:10,boxSizing:'border-box'}} placeholder="Document why the evidence is sufficient despite the warning."/></label>}
           {/* Action Controls */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '14px', borderTop: '1px solid var(--v20-glass-border)', paddingTop: '20px' }}>
             <button
@@ -278,7 +282,7 @@ export const HodVerificationView: React.FC<HodVerificationViewProps> = ({
             <button
               type="button"
               className="v19-nav-tab"
-              disabled={isSubmitting || !afterUrl}
+              disabled={isSubmitting || !afterUrl || (needsJustification && approvalNote.trim().length < 20)}
               style={{
                 background: 'var(--button-primary, #F0ECE3)',
                 color: '#101216',
@@ -291,7 +295,7 @@ export const HodVerificationView: React.FC<HodVerificationViewProps> = ({
               onClick={handleApprove}
             >
               <CheckCircle2 size={16} style={{ marginRight: '6px' }} />
-              <span>{isSubmitting ? 'Approving…' : 'Approve Resolution'}</span>
+              <span>{isSubmitting ? 'Approving…' : 'Approve evidence'}</span>
             </button>
           </div>
         </div>
@@ -306,7 +310,7 @@ export const HodVerificationView: React.FC<HodVerificationViewProps> = ({
               <div
                 key={order.id}
                 className={`v19-glass-card v19-parallax-card v20-horizontal-complaint-card ${isSelected ? 'is-selected' : ''}`}
-                onClick={() => setSelectedOrderId(order.id)}
+                onClick={() => {setApprovalNote('');setActionError(null);setSelectedOrderId(order.id);}}
                 style={{ cursor: 'pointer' }}
               >
                 <div className="v20-card-top-row">

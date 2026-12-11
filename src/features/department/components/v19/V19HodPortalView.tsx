@@ -178,9 +178,8 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
 
   // Actions
   const handleRejectComplaint = async (complaintId: string, reason: string) => {
-    await fieldOperations.rejectDepartmentComplaint(complaintId, reason);
-    setComplaints((prev) => prev.filter((c) => c.id !== complaintId));
-    setToastMessage(`Complaint #${complaintId.slice(0, 8)} rejected: ${reason}`);
+    await fieldOperations.rejectDepartmentComplaint(complaintId, reason, departmentId);
+    setToastMessage('Department rejection recorded.');
     setTimeout(() => setToastMessage(null), 4000);
     setReloadKey((k) => k + 1);
   };
@@ -224,14 +223,22 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
     setReloadKey(k => k + 1);
   };
 
-  const handleApproveResolution = async (orderId: string) => {
+  const handleApproveResolution = async (orderId: string, note = '') => {
     if (!isLocalFieldDemo() && !proofs[orderId]?.signed_url) throw new Error('Inspect the actual private evidence before approving.');
-    const result = await fieldOperations.approveResolution(orderId);
+    const result = await fieldOperations.approveResolution(orderId, note);
     if (!result.success) throw new Error('The server did not confirm approval.');
     setOrders(current=>current.map(order=>order.id===orderId?{...order,status:'verified'}:order));
     setToastMessage(`Resolution for Order #${orderId.slice(0, 8)} approved and recorded.`);
     setTimeout(() => setToastMessage(null), 4000);
     setReloadKey((k) => k + 1);
+  };
+
+  const handleCloseComplaint = async (complaintId: string, reason: string) => {
+    await fieldOperations.closeComplaint(departmentId, complaintId, reason);
+    setComplaints(current=>current.map(c=>c.id===complaintId?{...c,status:'resolved'}:c));
+    setToastMessage('Complaint finally resolved.');
+    setTimeout(() => setToastMessage(null), 4000);
+    setReloadKey(k=>k+1);
   };
 
   const handleReturnCorrection = async (orderId: string, reason: string, correctionHours: number) => {
@@ -498,6 +505,7 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
           complaints={complaints}
           officers={officers}
           onRejectComplaint={handleRejectComplaint}
+          onCloseComplaint={handleCloseComplaint}
           onAssignComplaint={handleAssignComplaint}
           onTransferComplaint={handleTransferComplaint}
           onFindCandidates={(_lat, _lng, _types, complaintId) => complaintId ? fieldOperations.findCandidateOrders(departmentId, complaintId) : Promise.resolve([])}

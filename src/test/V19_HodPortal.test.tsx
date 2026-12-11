@@ -20,7 +20,7 @@ const MOCK_COMPLAINTS: HeadIndependentComplaintRow[] = [
     publicPlace: 'University Road near NED',
     district: 'East',
     issueTypes: ['Road cavity'],
-    status: 'submitted',
+    status: 'assigned',
     workOrderStatus: null,
     submittedAt: new Date(Date.now() - 3600000).toISOString(),
     updatedAt: new Date().toISOString(),
@@ -341,12 +341,45 @@ describe('V19 Department Head Portal & Operational Primitives', () => {
       expect(screen.getByText('Complaint text unavailable.')).toBeInTheDocument();
 
       // Approve resolution
-      const approveBtn = screen.getByRole('button', { name: /Approve Resolution/i });
+      const approveBtn = screen.getByRole('button', { name: /Approve evidence/i });
       fireEvent.click(approveBtn);
 
       await waitFor(() => {
-        expect(onApprove).toHaveBeenCalledWith('ord-101');
+        expect(onApprove).toHaveBeenCalledWith('ord-101', '');
       });
+    });
+  });
+
+  describe('V55 lifecycle regressions',()=>{
+    it('keeps verified work active until final complaint closure and invokes per-report closure',async()=>{
+      const onClose=vi.fn().mockResolvedValue(undefined);
+      const row:HeadIndependentComplaintRow={...MOCK_COMPLAINTS[0],status:'in_progress',workOrderId:'ord-101',workOrderStatus:'verified',primaryDepartmentId:'kmc',departmentScopeStatus:'completed',latitude:null,longitude:null};
+      render(<HodComplaintsView departmentId="kmc" departmentCode="KMC" complaints={[row]} officers={MOCK_OFFICERS} onRejectComplaint={vi.fn()} onAssignComplaint={vi.fn()} onCloseComplaint={onClose}/>);
+      fireEvent.click(screen.getByRole('button',{name:/Active/}));
+      fireEvent.click(screen.getByRole('button',{name:/Complaint KHI-2026-9001/}));
+      fireEvent.click(screen.getByRole('button',{name:'Review final closure'}));
+      fireEvent.click(screen.getByRole('button',{name:'Confirm final closure'}));
+      await waitFor(()=>expect(onClose).toHaveBeenCalledWith('c-1',''));
+    });
+    it('requires and forwards evidence exception justification',async()=>{
+      const approve=vi.fn().mockResolvedValue(undefined);
+      render(<HodVerificationView departmentCode="KMC" orders={MOCK_ORDERS} proofs={{'ord-101':{...MOCK_PROOFS['ord-101'],duplicate_warning:true}}} onApproveResolution={approve} onReturnCorrection={vi.fn()}/>);
+      fireEvent.click(screen.getByText('Pothole restoration near NED University'));
+      const button=screen.getByRole('button',{name:'Approve evidence'});
+      expect(button).toBeDisabled();
+      fireEvent.change(screen.getByRole('textbox',{name:'Approval justification'}),{target:{value:'Inspected the distinct location and verified the repair.'}});
+      fireEvent.click(button);
+      await waitFor(()=>expect(approve).toHaveBeenCalledWith('ord-101','Inspected the distinct location and verified the repair.'));
+    });
+    it('keeps rejection dialog and reason after server failure',async()=>{
+      const row:HeadIndependentComplaintRow={...MOCK_COMPLAINTS[0],latitude:null,longitude:null};
+      render(<HodComplaintsView departmentId="kmc" departmentCode="KMC" complaints={[row]} officers={[]} onRejectComplaint={vi.fn().mockRejectedValue(new Error('Scope already dispatched'))} onAssignComplaint={vi.fn()}/>);
+      fireEvent.click(screen.getByRole('button',{name:/Complaint KHI-2026-9001/}));
+      fireEvent.click(screen.getByRole('button',{name:'Reject Complaint'}));
+      fireEvent.change(screen.getByPlaceholderText(/Jurisdiction belongs to/i),{target:{value:'Outside our jurisdiction'}});
+      fireEvent.click(screen.getByRole('button',{name:'Confirm Rejection'}));
+      expect(await screen.findByRole('alert')).toHaveTextContent('Scope already dispatched');
+      expect(screen.getByPlaceholderText(/Jurisdiction belongs to/i)).toHaveValue('Outside our jurisdiction');
     });
   });
 
