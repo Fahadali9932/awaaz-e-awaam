@@ -64,7 +64,7 @@ export interface RecoveryStore {
   create(row:RecoveryRow):Promise<void>;
   consume(idHash:string,now:number):Promise<RecoveryRow|null>;
 }
-type EmailProvider=Pick<SupabaseCitizenProvider,'register'|'requestRecovery'|'exchangeCode'|'validateCitizen'|'updatePassword'|'revokeAllProviderSessions'|'revoke'>;
+type EmailProvider=Pick<SupabaseCitizenProvider,'register'|'requestRecovery'|'exchangeCode'|'validateCitizen'|'updatePassword'|'revokeAllProviderSessions'|'revoke'> & Partial<Pick<SupabaseCitizenProvider,'verifySignupToken'>>;
 import { sealTokens, openTokens } from './security';
 import type { CitizenEmailFlowStore } from './store';
 async function emailHash(email:string):Promise<string> {
@@ -116,16 +116,38 @@ export function createCitizenEmailHandler(service:CitizenSessionService,provider
         try { body=await objectBody(request); } catch { return json({error:'Invalid request'},400); }
         const flow=FLOW_PATTERN.exec(getCookie(request,FLOW_COOKIE));
         const code=body.code;
-        if (!flow || typeof code!=='string'||!/^[A-Za-z0-9_-]{1,200}$/.test(code) || body.purpose!==flow[1]) return json({error:'Open the email link in the browser where you requested it, or request a new link.'},400);
-        const recorded=await flows.consume(await hashIdentifier(flow[2]),flow[1] as 'signup'|'recovery',clock());
-        if(!recorded)return json({error:'Email verification expired. Request a new link.'},400,[cookie(FLOW_COOKIE,'',0)]);
-        const tokens=await provider.exchangeCode(code,flow[2]);
-        const citizen=await provider.validateCitizen(tokens.accessToken);
-        if (!citizen || await emailHash(citizen.email)!==recorded.email_hash) {
-          try { await provider.revoke(tokens.accessToken); } catch { /* do not expose credentials */ }
-          return json({error:'Citizen account required'},403,[cookie(FLOW_COOKIE,'',0)]);
+        const tokenHash=body.tokenHash;
+        let purpose:'signup'|'recovery';
+        let expectedEmailHash:string;
+        let tokens:Awaited<ReturnType<EmailProvider['exchangeCode']>>;
+        let clearFlow=true;
+        if(tokenHash!==undefined) {
+          // A signup token is an email possession factor, not a generic
+          // sign-in or recovery credential. Bind automatic sign-in to the
+          // initiating browser; elsewhere require an explicit email match.
+          if(body.purpose!=='signup'||code!==undefined||typeof tokenHash!=='string'||!/^[A-Za-z0-9_-]{32,256}$/.test(tokenHash)||!provider.verifySignupToken) return json({error:'Invalid confirmation link'},400);
+          purpose='signup';
+          const recorded=flow?.[1]==='signup'?await flows.consume(await hashIdentifier(flow[2]),'signup',clock()):null;
+          const entered=typeof body.email==='string'?body.email.trim().toLowerCase():'';
+          if(!recorded&&(!EMAIL.test(entered)||entered.length>254)) return json({error:'Enter the email address you registered with to continue.',code:'EMAIL_CONTEXT_REQUIRED'},400);
+          expectedEmailHash=recorded?.email_hash??await emailHash(entered);
+          clearFlow=flow?.[1]==='signup';
+          tokens=await provider.verifySignupToken(tokenHash);
+        } else {
+          if (!flow || typeof code!=='string'||!/^[A-Za-z0-9_-]{1,200}$/.test(code) || body.purpose!==flow[1]) return json({error:'Open the email link in the browser where you requested it, or request a new link.'},400);
+          purpose=flow[1] as 'signup'|'recovery';
+          const recorded=await flows.consume(await hashIdentifier(flow[2]),purpose,clock());
+          if(!recorded)return json({error:'Email verification expired. Request a new link.'},400,[cookie(FLOW_COOKIE,'',0)]);
+          expectedEmailHash=recorded.email_hash;
+          tokens=await provider.exchangeCode(code,flow[2]);
         }
-        if (flow[1]==='recovery') {
+        const flowCookies=clearFlow?[cookie(FLOW_COOKIE,'',0)]:[];
+        const citizen=await provider.validateCitizen(tokens.accessToken);
+        if (!citizen || await emailHash(citizen.email)!==expectedEmailHash) {
+          try { await provider.revoke(tokens.accessToken); } catch { /* do not expose credentials */ }
+          return json({error:'The confirmation link does not match this citizen account.'},403,flowCookies);
+        }
+        if (purpose==='recovery') {
           const identifier=randomIdentifier();
           const hash=await hashIdentifier(identifier);
           await recovery.create({id_hash:hash,user_id:citizen.id,encrypted_tokens:await sealTokens(key,hash,tokens),expires_at:clock()+MAX_RECOVERY_SECONDS*1000});
@@ -140,7 +162,7 @@ export function createCitizenEmailHandler(service:CitizenSessionService,provider
             throw new Error('Previous session could not be closed');
           }
         }
-        return json({state:'authenticated',citizen:issued.citizen},200,[cookie(FLOW_COOKIE,'',0),sessionCookie(issued.identifier,false)]);
+        return json({state:'authenticated',citizen:issued.citizen},200,[...flowCookies,sessionCookie(issued.identifier,false)]);
       }
       if (request.method==='POST' && path===ROOT+'/password') {
         let body:Record<string,unknown>;
