@@ -22,6 +22,8 @@ import {
   type DepartmentOfficer,
 } from '../../services/fieldOperations';
 import { type HeadIndependentComplaintRow, caseOperationsService } from '../../../../services/CaseOperationsService';
+import {supabase} from '../../../../lib/supabase';
+import {officerWorkQueue,type OfficerFlagState} from './work/officerWorkQueues';
 
 export interface V19OfficerPortalViewProps {
   departmentId: string;
@@ -58,6 +60,7 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
     return !isLocalFieldDemo()&&initialTab==='complaints'?'work':initialTab;
   });
   const [orders, setOrders] = useState<DepartmentWorkOrder[]>([]);
+  const [flags,setFlags]=useState<OfficerFlagState[]>([]);
   const [complaints, setComplaints] = useState<HeadIndependentComplaintRow[]>([]);
   const [warnings,setWarnings]=useState<Array<{id:string;reason:string;issuedAt:string}>|null>(null);
   const [officerProfile, setOfficerProfile] = useState<DepartmentOfficer | null>(null);
@@ -68,7 +71,10 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
   // Notifications State
   const [notifications, setNotifications] = useState<OfficerNotificationItem[]>([]);
 
-  useEffect(()=>{setOrders([]);setComplaints([]);setOfficerProfile(null);setWarnings(null);setNotifications([]);setDataUnavailable(false);setIsLoading(true);},[departmentId,sessionUserId,username]);
+  useEffect(()=>{setOrders([]);setFlags([]);setComplaints([]);setOfficerProfile(null);setWarnings(null);setNotifications([]);setDataUnavailable(false);setIsLoading(true);},[departmentId,sessionUserId,username]);
+  // Independent lightweight flag refresh: do not wait for photos, warnings or scorecards.
+  useEffect(()=>{if(isLocalFieldDemo()||!supabase||!sessionUserId)return;const client=supabase;let active=true,running=false;const load=async()=>{if(!active||running||document.visibilityState==='hidden')return;running=true;try{const {data,error}=await client.rpc('v40_officer_flags');if(active&&!error&&Array.isArray(data))setFlags(data);}catch{/* Keep last confirmed flags on network failure. */}finally{running=false;}};void load();const timer=setInterval(()=>void load(),3000);const focus=()=>void load();window.addEventListener('focus',focus);window.addEventListener('online',focus);document.addEventListener('visibilitychange',focus);return()=>{active=false;clearInterval(timer);window.removeEventListener('focus',focus);window.removeEventListener('online',focus);document.removeEventListener('visibilitychange',focus);};},[departmentId,sessionUserId,reloadKey]);
+  const handleFlagSubmitted=(orderId:string)=>{setFlags(previous=>[{orderId,status:'pending'},...previous]);setReloadKey(k=>k+1);};
   // Load operational data
   useEffect(() => {
     let active = true;
@@ -184,9 +190,9 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
 
   const activeWorkCount = useMemo(() => {
     return orders.filter(
-      (o) => ['assigned','in_progress','returned'].includes(o.status)
+      (o) => officerWorkQueue(o,flags)==='active'
     ).length;
-  }, [orders]);
+  }, [orders,flags]);
 
   const unreadNotifCount = useMemo(() => {
     return notifications.filter((n) => !n.read).length;
@@ -401,7 +407,7 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
               allowCompletion={allowCompletion} onSubmitCompletion={handleSubmitCompletion}
               onRequestMoreTime={handleRequestMoreTime}
               onStartWork={isLocalFieldDemo() ? handleStartWork : undefined}
-              onFlagSubmitted={() => setReloadKey(k => k + 1)}
+              flags={flags} onFlagSubmitted={handleFlagSubmitted}
               isLoading={isLoading}
             />
           </main>
@@ -483,7 +489,7 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
             onStartWork={handleStartWork}
             isLoading={isLoading}
           />
-        ) : <OfficerWorkView departmentCode={departmentCode} orders={orders} complaints={complaints} allowCompletion={allowCompletion} onSubmitCompletion={handleSubmitCompletion} onRequestMoreTime={handleRequestMoreTime} onFlagSubmitted={() => setReloadKey(k => k + 1)} isLoading={isLoading} />)}
+        ) : <OfficerWorkView departmentCode={departmentCode} orders={orders} complaints={complaints} allowCompletion={allowCompletion} onSubmitCompletion={handleSubmitCompletion} onRequestMoreTime={handleRequestMoreTime} flags={flags} onFlagSubmitted={handleFlagSubmitted} isLoading={isLoading} />)}
 
         {activeTab === 'work' && (
           <OfficerWorkView
@@ -493,7 +499,7 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
             allowCompletion={allowCompletion} onSubmitCompletion={handleSubmitCompletion}
             onRequestMoreTime={handleRequestMoreTime}
             onStartWork={isLocalFieldDemo() ? handleStartWork : undefined}
-            onFlagSubmitted={() => setReloadKey(k => k + 1)}
+            flags={flags} onFlagSubmitted={handleFlagSubmitted}
             isLoading={isLoading}
           />
         )}

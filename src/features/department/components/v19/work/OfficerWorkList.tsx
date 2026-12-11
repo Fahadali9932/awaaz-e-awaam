@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react'
 import { type DepartmentWorkOrder } from '../../../services/fieldOperations';
 import { type HeadIndependentComplaintRow } from '../../../../../services/CaseOperationsService';
 import { trustedTimeService } from '../../../../../services/trustedTimeService';
+import {officerWorkQueue,officerWorkReturned,type OfficerQueue,type OfficerFlagState} from './officerWorkQueues';
 import {
   Clock,
   MapPin,
@@ -17,6 +18,8 @@ export interface OfficerWorkListProps {
   onSelectOrder: (orderId: string) => void;
   onStartWork?: (orderId: string) => void | Promise<void>;
   isLoading?: boolean;
+  flags?: OfficerFlagState[];
+  initialQueue?: OfficerQueue;
 }
 
 export const OfficerWorkList: React.FC<OfficerWorkListProps> = ({
@@ -25,8 +28,10 @@ export const OfficerWorkList: React.FC<OfficerWorkListProps> = ({
   onSelectOrder,
   onStartWork,
   isLoading = false,
+  flags = [],
+  initialQueue = 'active',
 }) => {
-  const [filterTab, setFilterTab] = useState<'all' | 'in_progress' | 'assigned' | 'pending_review' | 'completed' | 'closed'>('all');
+  const [filterTab, setFilterTab] = useState<OfficerQueue>(initialQueue);
   const [nowMs,setNowMs] = useState(() => trustedTimeService.now().getTime());
   useEffect(() => { const timer = setInterval(() => setNowMs(trustedTimeService.now().getTime()), 1000); return () => clearInterval(timer); }, []);
 
@@ -48,7 +53,10 @@ export const OfficerWorkList: React.FC<OfficerWorkListProps> = ({
       let isOverdue = false;
       let urgencyColor = 'var(--v20-text-secondary, #A6AEB8)';
 
-      if (order.status==='verified'){remainingDisplay='Approved by department';}
+      const queue=officerWorkQueue(order,flags);
+      const returned=officerWorkReturned(order,flags);
+      if(queue==='flagged'){remainingDisplay='Flag submitted · awaiting HOD decision';}
+      else if (order.status==='verified'){remainingDisplay='Approved by department';}
       else if (order.status==='rejected'){remainingDisplay='Closed by department';}
       else if (order.status==='pending_review'){remainingDisplay='Submitted · awaiting verification';}
       else if (order.started_at || order.effective_deadline_at) {
@@ -80,42 +88,18 @@ export const OfficerWorkList: React.FC<OfficerWorkListProps> = ({
       return {
         order,
         complaint,
+        queue,
+        returned,
         remainingDisplay,
         isOverdue,
         urgencyColor,
       };
     });
-  }, [orders, complaints, nowMs]);
+  }, [orders, complaints, nowMs, flags]);
 
-  const filteredOrders = useMemo(() => {
-    if(filterTab==='pending_review')return enrichedOrders.filter(item=>item.order.status==='pending_review');
-    if(filterTab==='completed')return enrichedOrders.filter(item=>item.order.status==='verified');
-    if(filterTab==='closed')return enrichedOrders.filter(item=>item.order.status==='rejected');
-    if (filterTab === 'in_progress') {
-      return enrichedOrders.filter(
-        (item) => ['in_progress','returned'].includes(item.order.status)
-      ).sort((a,b)=>Number(b.order.status==='returned')-Number(a.order.status==='returned')||Date.parse(b.order.assigned_at||'')-Date.parse(a.order.assigned_at||''));
-    }
-    if (filterTab === 'assigned') {
-      return enrichedOrders.filter(
-        (item) => item.order.status === 'assigned' && !item.order.started_at
-      );
-    }
-    return enrichedOrders.filter(item=>['assigned','in_progress','returned'].includes(item.order.status)).sort((a,b)=>Number(b.order.status==='returned')-Number(a.order.status==='returned')||Date.parse(b.order.assigned_at||'')-Date.parse(a.order.assigned_at||''));
-  }, [enrichedOrders, filterTab]);
-
-  const inProgressCount = useMemo(
-    () =>
-      enrichedOrders.filter(
-        (item) => ['in_progress','returned'].includes(item.order.status)
-      ).length,
-    [enrichedOrders]
-  );
-
-  const assignedCount = useMemo(
-    () => enrichedOrders.filter((item) => item.order.status === 'assigned' && !item.order.started_at).length,
-    [enrichedOrders]
-  );
+  const filteredOrders = useMemo(() => enrichedOrders.filter(item=>item.queue===filterTab)
+    .sort((a,b)=>Number(b.returned)-Number(a.returned)||(Date.parse(b.order.assigned_at||'')||0)-(Date.parse(a.order.assigned_at||'')||0)), [enrichedOrders,filterTab]);
+  const queueCounts=useMemo(()=>({active:enrichedOrders.filter(x=>x.queue==='active').length,verification:enrichedOrders.filter(x=>x.queue==='verification').length,flagged:enrichedOrders.filter(x=>x.queue==='flagged').length,completed:enrichedOrders.filter(x=>x.queue==='completed').length}),[enrichedOrders]);
 
   // Measure and cache card layout offsets once on mount/resize for Parallax scroll
   const cacheLayoutGeometry = useCallback(() => {
@@ -273,36 +257,10 @@ export const OfficerWorkList: React.FC<OfficerWorkListProps> = ({
           </p>
         </div>
 
-        {/* Filter Tabs */}
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-          <button
-            type="button"
-            onClick={() => setFilterTab('all')}
-            className={`v20-field-btn ${filterTab === 'all' ? 'primary' : 'secondary'}`}
-            style={{ minHeight: '38px', padding: '8px 18px', fontSize: '13px' }}
-          >
-            Active ({inProgressCount+assignedCount})
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilterTab('in_progress')}
-            className={`v20-field-btn ${filterTab === 'in_progress' ? 'primary' : 'secondary'}`}
-            style={{ minHeight: '38px', padding: '8px 18px', fontSize: '13px' }}
-          >
-            In Progress ({inProgressCount})
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilterTab('assigned')}
-            className={`v20-field-btn ${filterTab === 'assigned' ? 'primary' : 'secondary'}`}
-            style={{ minHeight: '38px', padding: '8px 18px', fontSize: '13px' }}
-          >
-            Awaiting Start ({assignedCount})
-          </button>
-          <button type="button" onClick={()=>setFilterTab('pending_review')} className={'v20-field-btn '+(filterTab==='pending_review'?'primary':'secondary')}>Awaiting verification ({orders.filter(o=>o.status==='pending_review').length})</button>
-          <button type="button" onClick={()=>setFilterTab('completed')} className={'v20-field-btn '+(filterTab==='completed'?'primary':'secondary')}>Completed ({orders.filter(o=>o.status==='verified').length})</button>
-          {orders.some(o=>o.status==='rejected')&&<button type="button" onClick={()=>setFilterTab('closed')} className={'v20-field-btn '+(filterTab==='closed'?'primary':'secondary')}>Closed ({orders.filter(o=>o.status==='rejected').length})</button>}
-        </div>
+        <nav aria-label="Work status" style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+          {([{id:'active',label:'Active'},{id:'verification',label:'Awaiting verification'},{id:'flagged',label:'Flagged'},{id:'completed',label:'Completed / closed'}] as const).map(tab=>
+            <button key={tab.id} type="button" aria-pressed={filterTab===tab.id} onClick={()=>setFilterTab(tab.id)} className={'v20-field-btn '+(filterTab===tab.id?'primary':'secondary')} style={{minHeight:38,padding:'8px 18px',fontSize:13}}>{tab.label} ({queueCounts[tab.id]})</button>)}
+        </nav>
       </div>
 
       {/* Orders List Container */}
@@ -351,7 +309,7 @@ export const OfficerWorkList: React.FC<OfficerWorkListProps> = ({
           className="v20-parallax-stack-container"
           style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}
         >
-          {filteredOrders.map(({ order, complaint, remainingDisplay, urgencyColor }, idx) => {
+          {filteredOrders.map(({ order, complaint, remainingDisplay, urgencyColor, queue, returned }, idx) => {
             const refNumber = complaint?.referenceNumber || order.anchor_complaint_id;
             const priority = (complaint?.priority || 'NORMAL').toUpperCase();
             const locationStr = complaint
@@ -363,7 +321,7 @@ export const OfficerWorkList: React.FC<OfficerWorkListProps> = ({
                 : 'Incident address detailed in complaint';
 
             const isStarted = Boolean(order.started_at);
-            const statusLabel = order.status==='verified'?'Completed':order.status==='rejected'?'Closed':order.status==='pending_review'?'Awaiting verification':order.status==='returned'?'Returned for correction':isStarted?'In Progress':'Assigned';
+            const statusLabel = order.status==='verified'?'Completed':order.status==='rejected'?'Closed':queue==='verification'?'Awaiting verification':queue==='flagged'?'Flag awaiting review':returned?'Returned for action':isStarted?'In Progress':'Awaiting start';
 
             return (
               <div
@@ -563,7 +521,7 @@ export const OfficerWorkList: React.FC<OfficerWorkListProps> = ({
                     </div>
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-                      {!isStarted && onStartWork && (
+                      {!isStarted && onStartWork && (queue==='active'||queue==='flagged') && (
                         <button
                           type="button"
                           className="v20-field-btn secondary"
