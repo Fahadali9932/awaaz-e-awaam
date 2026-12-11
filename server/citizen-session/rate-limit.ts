@@ -32,12 +32,6 @@ export async function allowCitizenRequest(db:SessionDatabase,request:Request,sec
   const encoder=new TextEncoder();
   const key=await crypto.subtle.importKey('raw',encoder.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);
   const windowStart=Math.floor(now/WINDOW)*WINDOW;
-  // Coarse authentication-wide ceiling adds a second boundary beyond per-IP limits.
-  // Keep ordinary authenticated operations separate from this shared quota.
-  if(['/api/citizen/session/login','/api/citizen/email/register','/api/citizen/email/recover','/api/citizen/email/exchange','/api/citizen/email/password'].includes(path)){
-    const global=await db.prepare('INSERT INTO citizen_rate_limits(bucket,hits,expires_at) VALUES (?,1,?) ON CONFLICT(bucket) DO UPDATE SET hits=hits+1 WHERE hits<? RETURNING hits').bind('auth-global:'+windowStart,windowStart+WINDOW,300).first<{hits:number}>();
-    if(!global)return false;
-  }
   const digest=new Uint8Array(await crypto.subtle.sign('HMAC',key,encoder.encode('citizen-rate-v1:'+path+':'+windowStart+':'+ip)));
   const bucket=Array.from(digest,b=>b.toString(16).padStart(2,'0')).join('');
   const result=await db.prepare(
@@ -45,5 +39,12 @@ export async function allowCitizenRequest(db:SessionDatabase,request:Request,sec
   ).bind(bucket,windowStart+WINDOW,limit).first<{hits:number}>();
   // Small bounded housekeeping batches; never log the IP or user credentials.
   if(result?.hits===1)await db.prepare('DELETE FROM citizen_rate_limits WHERE bucket IN (SELECT bucket FROM citizen_rate_limits WHERE expires_at<=? LIMIT 100)').bind(now).run();
-  return Boolean(result);
+  if(!result)return false;
+  // Coarse authentication-wide ceiling adds a second boundary beyond per-IP limits.
+  // Keep ordinary authenticated operations separate from this shared quota.
+  if(['/api/citizen/session/login','/api/citizen/email/register','/api/citizen/email/recover','/api/citizen/email/exchange','/api/citizen/email/password'].includes(path)){
+    const global=await db.prepare('INSERT INTO citizen_rate_limits(bucket,hits,expires_at) VALUES (?,1,?) ON CONFLICT(bucket) DO UPDATE SET hits=hits+1 WHERE hits<? RETURNING hits').bind('auth-global:'+windowStart,windowStart+WINDOW,300).first<{hits:number}>();
+    if(!global)return false;
+  }
+  return true;
 }

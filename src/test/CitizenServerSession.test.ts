@@ -288,7 +288,7 @@ describe('Server-side email and password recovery',()=>{
   }
   it('does not disclose duplicate registration through the response or cookie format',async()=>{
     const body={email:USER.email,password:'Example123!',fullName:'Citizen Test',phone:'03001234567'};
-    for(const state of ['duplicate','verification'] as const){const {handler}=await emailFixture(state);const res=await handler(apiRequest('/api/citizen/email/register','POST',[],body));expect(res.status).toBe(200);expect(await res.json()).toEqual({state:'verification'});expect(cookiePairs(res)[0]).toMatch(/^__Host-awaaz-email-flow=signup\\./);}
+    for(const state of ['duplicate','verification'] as const){const {handler}=await emailFixture(state);const res=await handler(apiRequest('/api/citizen/email/register','POST',[],body));expect(res.status).toBe(200);expect(await res.json()).toEqual({state:'verification'});expect(cookiePairs(res)[0]).toMatch(/^__Host-awaaz-email-flow=signup\./);}
   });
   it('rejects compromised passwords before contacting Auth',async()=>{const {handler,provider}=await emailFixture('verification',async()=> 'compromised');const res=await handler(apiRequest('/api/citizen/email/register','POST',[],{email:USER.email,password:'Example123!',fullName:'Citizen Test',phone:'03001234567'}));expect(res.status).toBe(400);expect((await res.json()).code).toBe('COMPROMISED_PASSWORD');expect(provider.register).not.toHaveBeenCalled();});
   it('issues no session until a matching one-time PKCE signup exchange',async()=>{
