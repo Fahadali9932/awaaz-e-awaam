@@ -61,6 +61,7 @@ export const LoginPage: React.FC = () => {
     try {
       if (!isSupabaseConfigured() || !supabase) throw new Error('Live sign-in is not configured.');
       if (citizenCookieSessionsEnabled) {
+        if(returnTo==='/dashboard')void import('../citizen/CitizenDashboard').catch(()=>{/* normal route loading remains available */});
         await citizenSessionApi.login(email.trim().toLowerCase(),password,remember,await verifyBot('login'));
         navigate(returnTo,{replace:true}); return;
       }
