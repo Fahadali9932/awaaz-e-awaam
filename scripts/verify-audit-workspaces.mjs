@@ -74,7 +74,7 @@ createRoot(document.getElementById('root')!).render(<Fixture/>);`,{flag:'wx'});
     const ratio=(fg,bg)=>{const a=luminance(rgb(fg)),b=luminance(rgb(bg));return(Math.max(a,b)+.05)/(Math.min(a,b)+.05);};
     const bg=getComputedStyle(card).backgroundColor;
     const selectors=['.v20-ref-num','.v20-card-title','.v20-card-date','.staff-complaint-status','.v20-priority-badge'];
-    return {bg,border:getComputedStyle(card).borderInlineStartWidth,opacity:getComputedStyle(card).opacity,ratios:selectors.map(selector=>{const el=card.querySelector(selector),cs=getComputedStyle(el);const backdrop=cs.backgroundColor==='rgba(0, 0, 0, 0)'?bg:cs.backgroundColor;return{selector,ratio:ratio(cs.color,backdrop)};})};
+    return {bg,border:getComputedStyle(card).borderInlineStartWidth,opacity:getComputedStyle(card).opacity,ratios:selectors.map(selector=>{const el=card.querySelector(selector),cs=getComputedStyle(el);const backdrop=cs.backgroundColor==='rgba(0, 0, 0, 0)'?bg:cs.backgroundColor;return{selector,foreground:cs.color,background:backdrop,ratio:ratio(cs.color,backdrop)};})};
    });
    for(const metric of measurements.ratios)assert.ok(metric.ratio>=4.5,'Contrast '+mode+' '+JSON.stringify(metric));
    assert.equal(measurements.border,'3px','Review boundary retained');
