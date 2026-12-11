@@ -3,17 +3,17 @@ import { randomIdentifier, hashIdentifier, isSessionIdentifier, sealTokens, open
 import type { SessionDatabase } from '../citizen-session/store';
 export type StaffRole='head'|'officer'|'admin';
 export type StaffScope={role:StaffRole;department:string|null};
-export type StaffIdentity=StaffScope&{id:string;email:string;aal:'aal1'|'aal2'};
+export type StaffIdentity=StaffScope&{id:string;email:string;aal:'aal1'|'aal2';fullName?:string;username?:string;mustChangePassword?:boolean};
 export type StaffRow={id_hash:string;user_id:string;role:StaffRole;department:string|null;encrypted_tokens:string;idle_expires_at:number;absolute_expires_at:number;version:number;lease_until:number};
 const departments=new Set(['kmc','kwsc','kelectric','ssgc','sswmb','sbca']);
 const roles=new Set(['head','officer','admin']);
 const IDLE=20*60*1000,ABSOLUTE=8*60*60*1000,PENDING=10*60*1000,LEASE=30000;
 export function validScope(scope:StaffScope){return roles.has(scope.role)&&(scope.role==='admin'?scope.department===null:typeof scope.department==='string'&&departments.has(scope.department));}
 export function sameScope(a:StaffScope,b:StaffScope){return a.role===b.role&&a.department===b.department;}
-export function staffCookieName(role:StaffRole){if(!roles.has(role))throw Error('Invalid portal');return '__Host-awaaz-staff-'+role;}
-export function staffCookie(role:StaffRole,id:string){if(!isSessionIdentifier(id))throw Error('Invalid session');return staffCookieName(role)+'='+id+'; Path=/; Secure; HttpOnly; SameSite=Strict';}
-export function clearStaffCookie(role:StaffRole){return staffCookieName(role)+'=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0';}
-export function readStaffCookie(role:StaffRole,header:string|null){const prefix=staffCookieName(role)+'=';const found=(header??'').split(';').map(x=>x.trim()).filter(x=>x.startsWith(prefix));if(found.length!==1)return null;const id=found[0].slice(prefix.length);return isSessionIdentifier(id)?id:null;}
+export function staffCookieName(role:StaffRole,tab?:string){if(!roles.has(role)||tab!==undefined&&!/^[a-f0-9]{32}$/.test(tab))throw Error('Invalid portal');return '__Host-awaaz-staff-'+role+(tab?'-'+tab:'');}
+export function staffCookie(role:StaffRole,id:string,tab?:string){if(!isSessionIdentifier(id))throw Error('Invalid session');return staffCookieName(role,tab)+'='+id+'; Path=/; Secure; HttpOnly; SameSite=Strict';}
+export function clearStaffCookie(role:StaffRole,tab?:string){return staffCookieName(role,tab)+'=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0';}
+export function readStaffCookie(role:StaffRole,header:string|null,tab?:string){const prefix=staffCookieName(role,tab)+'=';const found=(header??'').split(';').map(x=>x.trim()).filter(x=>x.startsWith(prefix));if(found.length!==1)return null;const id=found[0].slice(prefix.length);return isSessionIdentifier(id)?id:null;}
 export interface StaffProvider {
  validate(tokens:ProviderTokens,scope:StaffScope):Promise<StaffIdentity|null>;
  refresh(refreshToken:string):Promise<ProviderTokens>;
@@ -30,8 +30,8 @@ export class StaffSessionStore {
  async finish(row:StaffRow,encrypted:string,now:number,idle:number){return (await this.db.prepare('UPDATE staff_sessions SET encrypted_tokens=?,version=version+1,lease_until=0,idle_expires_at=MIN(absolute_expires_at,?) WHERE id_hash=? AND version=? AND lease_until>? AND idle_expires_at>? AND absolute_expires_at>?').bind(encrypted,now+idle,row.id_hash,row.version+1,now,now,now).run()).meta.changes===1;}
  async touch(row:StaffRow,now:number,idle:number){return (await this.db.prepare('UPDATE staff_sessions SET idle_expires_at=MIN(absolute_expires_at,MAX(idle_expires_at,?)) WHERE id_hash=? AND version=? AND lease_until=0 AND idle_expires_at>? AND absolute_expires_at>?').bind(now+idle,row.id_hash,row.version,now,now).run()).meta.changes===1;}
 }
-export type StaffView={id:string;email:string;role:StaffRole;department:string|null;aal:'aal1'|'aal2';ready:boolean};
-function view(i:StaffIdentity):StaffView{return {id:i.id,email:i.email,role:i.role,department:i.department,aal:i.aal,ready:i.role==='officer'||i.aal==='aal2'};}
+export type StaffView={id:string;email:string;role:StaffRole;department:string|null;aal:'aal1'|'aal2';ready:boolean;fullName?:string;username?:string;mustChangePassword?:boolean};
+function view(i:StaffIdentity):StaffView{return {id:i.id,email:i.email,role:i.role,department:i.department,aal:i.aal,ready:i.role==='officer'||i.aal==='aal2',fullName:i.fullName,username:i.username,mustChangePassword:i.mustChangePassword};}
 type Active={row:StaffRow;identity:StaffIdentity;tokens:ProviderTokens};
 export class StaffSessionService{
  constructor(private store:StaffSessionStore,private provider:StaffProvider,private key:CryptoKey,private clock=Date.now){}
@@ -70,6 +70,8 @@ export class StaffSessionService{
   return {row,identity:i,tokens};
  }
  async current(identifier:string,scope:StaffScope){const a=await this.active(identifier,scope);return a?view(a.identity):null;}
+ // Pending AAL1 tokens are for the explicit MFA handler only, never the data proxy.
+ async authorizeMfa(identifier:string,scope:StaffScope){const a=await this.active(identifier,scope);if(!a||scope.role==='officer')throw new StaffSessionDenied();return {identity:view(a.identity),accessToken:a.tokens.accessToken};}
  // Server-internal only: the data gateway must never serialize this result.
  async authorize(identifier:string,scope:StaffScope){const a=await this.active(identifier,scope);if(!a||!view(a.identity).ready)throw new StaffSessionDenied();return {identity:view(a.identity),accessToken:a.tokens.accessToken};}
  // A provider-verified MFA exchange rotates the opaque cookie. The original

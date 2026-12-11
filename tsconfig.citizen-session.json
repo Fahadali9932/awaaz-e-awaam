@@ -10,5 +10,5 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },
-  "include": ["server/citizen-session/**/*.ts", "server/staff-session/**/*.ts", "functions/api/citizen/**/*.ts"]
+  "include": ["server/citizen-session/**/*.ts", "server/staff-session/**/*.ts", "functions/api/citizen/**/*.ts", "functions/api/staff/**/*.ts"]
 }

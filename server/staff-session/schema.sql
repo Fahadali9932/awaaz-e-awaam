@@ -15,3 +15,6 @@ CREATE TABLE IF NOT EXISTS staff_sessions(
 );
 CREATE INDEX IF NOT EXISTS staff_session_expiry ON staff_sessions(absolute_expires_at);
 CREATE INDEX IF NOT EXISTS staff_session_user ON staff_sessions(user_id);
+
+CREATE TABLE IF NOT EXISTS staff_rate_limits(bucket TEXT PRIMARY KEY,hits INTEGER NOT NULL CHECK(hits>0),expires_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS staff_rate_expiry ON staff_rate_limits(expires_at);
