@@ -4,7 +4,15 @@ import { chromium } from 'playwright';
 const origin='https://fix-v57-cookie-sessions.awaaz-e-awam.pages.dev';
 const browser=await chromium.launch({headless:true});
 try {
-  const status=await fetch(origin+'/api/citizen/session',{redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000)});
+  // The PR event can precede Cloudflare's build. Wait only for the isolated preview;
+  // never fall back to production or accept a non-401 response as success.
+  const deadline=Date.now()+180000;
+  let status;
+  while(Date.now()<deadline){
+    try{status=await fetch(origin+'/api/citizen/session',{redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000)});if(status.status===401)break;await status.body?.cancel();}catch{/* preview build not yet available */}
+    await new Promise(resolve=>setTimeout(resolve,5000));
+  }
+  assert.ok(status,'Preview did not respond');
   assert.equal(status.status,401,'Preview runtime must be active and require authentication');
   assert.match(status.headers.get('cache-control')??'',/no-store/);
   assert.equal((await status.json()).error,'Sign in required');
@@ -33,7 +41,11 @@ try {
         return {status:auth.status,csrf:csrf.status,private:auth.headers.get('cache-control')?.includes('no-store'),legacyKeys:Object.keys(localStorage).filter(k=>/^sb-.*-auth-token$/.test(k)).length};
       });
       assert.deepEqual(result,{status:401,csrf:403,private:true,legacyKeys:0});
+      // The actual cookie-mode frontend must consult the gateway, not enter a
+      // locally mocked signed-in state when a direct provider key is absent.
+      const sessionCheck=page.waitForResponse(res=>res.url()===origin+'/api/citizen/session'&&res.status()===401,{timeout:15000});
       await page.goto(origin+'/dashboard',{waitUntil:'domcontentloaded'});
+      await sessionCheck;
       await page.waitForURL(url=>url.origin===origin&&url.pathname==='/login',{timeout:15000});
       console.log('PASS preview '+width+'px: consent, preferences, anonymous session, CSRF, protected dashboard');
     }finally{await context.close();}
