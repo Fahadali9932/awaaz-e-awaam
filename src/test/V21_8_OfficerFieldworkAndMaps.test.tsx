@@ -186,25 +186,16 @@ describe('V21.8 Officer Work List Component', () => {
     expect(handleSelect).toHaveBeenCalledWith('order-kmc-101');
   });
 
-  it('filters between all, in-progress, and awaiting start', () => {
-    render(
-      <OfficerWorkList
-        orders={mockOrders}
-        complaints={mockComplaints}
-        onSelectOrder={vi.fn()}
-      />
-    );
-
-    // Tab buttons
-    const inProgressTab = screen.getByText(/In Progress \(1\)/i);
-    const assignedTab = screen.getByText(/Awaiting Start \(1\)/i);
-
-    fireEvent.click(inProgressTab);
+  it('keeps assigned and in-progress work together in Active', () => {
+    render(<OfficerWorkList orders={mockOrders} complaints={mockComplaints} onSelectOrder={vi.fn()}/>);
+    expect(screen.getByRole('button',{name:'Active (2)'})).toBeInTheDocument();
     expect(screen.getByText('REF #REF-KMC-001')).toBeInTheDocument();
-    expect(screen.queryByText('REF #REF-KMC-002')).not.toBeInTheDocument();
-
-    fireEvent.click(assignedTab);
+    expect(screen.getByText('REF #REF-KMC-002')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button',{name:'Awaiting verification (0)'}));
     expect(screen.queryByText('REF #REF-KMC-001')).not.toBeInTheDocument();
+    expect(screen.queryByText('REF #REF-KMC-002')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button',{name:'Active (2)'}));
+    expect(screen.getByText('REF #REF-KMC-001')).toBeInTheDocument();
     expect(screen.getByText('REF #REF-KMC-002')).toBeInTheDocument();
   });
 
