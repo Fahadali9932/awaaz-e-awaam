@@ -5,12 +5,17 @@ import { useLanguage } from '../../../context/LanguageContext';
 import { supabase } from '../../../lib/supabase';
 import { openCookiePreferences } from '../../../components/layout/CitizenCookieNotice';
 
+import { citizenCookieSessionsEnabled, citizenSessionApi } from '../../../lib/citizenSessionApi';
+import { useCitizenBotChallenge } from '../../auth/CitizenBotChallenge';
+import { CitizenSessionControls } from '../../auth/CitizenSessionControls';
+
 type Account = { id: string; name: string; email: string; phone: string };
 type State = 'checking' | 'guest' | 'citizen' | 'unavailable' | 'restricted';
 type Action = 'reset' | 'local';
 
 export function CitizenAccountPage() {
   const { isRTL: ur, setLanguage } = useLanguage();
+  const {verify:verifyBot,dialog:botDialog}=useCitizenBotChallenge(ur);
   const l = (en: string, translated: string) => ur ? translated : en;
   const mounted = useRef(false);
   const actionLock = useRef(false);
@@ -89,7 +94,7 @@ export function CitizenAccountPage() {
       const { data: verified, error: verificationError } = await supabase.auth.getUser();
       if (verificationError || verified.user?.id !== account.id) throw new Error('Session changed');
       const result = action === 'reset'
-        ? await supabase.auth.resetPasswordForEmail(account.email, { redirectTo: window.location.origin + '/reset-password' })
+        ? (citizenCookieSessionsEnabled ? (await citizenSessionApi.recover(account.email,await verifyBot('recover')), {error:null}) : await supabase.auth.resetPasswordForEmail(account.email, { redirectTo: window.location.origin + '/reset-password' }))
         : await supabase.auth.signOut({ scope: 'local' });
       if (result.error) throw result.error;
       if (!mounted.current) return;
@@ -115,7 +120,9 @@ export function CitizenAccountPage() {
 
   return (
     <div dir={ur ? 'rtl' : 'ltr'} className="mx-auto w-full max-w-[1000px] px-4 pb-10 pt-4 font-ui text-[#141414] sm:px-8 sm:pt-8">
+      {botDialog}
       <h1 className="font-display text-[clamp(1.9rem,4vw,2.8rem)] font-black leading-tight tracking-tight">{l('Your account', 'آپ کا اکاؤنٹ')}</h1>
+      {citizenCookieSessionsEnabled && signedIn && <div className="mt-5"><CitizenSessionControls/></div>}
       <div className="mt-6 overflow-hidden rounded-[22px] border border-[#DEDAD5] bg-white sm:mt-7">
         <section aria-labelledby="account-profile-heading" className="px-5 py-6 sm:px-8 sm:py-7">
           <div className="flex min-w-0 flex-wrap items-center justify-between gap-4">

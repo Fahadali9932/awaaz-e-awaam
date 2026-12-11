@@ -475,6 +475,7 @@ export const SimplifiedComplaintContainer: React.FC = () => {
     try {
       const activeService = (import.meta.env.DEV && isTestMode) ? localV11ComplaintService : complaintService;
       const result = await activeService.submitComplaint({
+        expectedCitizenId:currentUserId,
         citizenName: formData.applicant.citizenName,
         citizenPhone: formData.applicant.citizenPhone,
         citizenEmail: formData.applicant.citizenEmail,

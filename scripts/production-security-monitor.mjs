@@ -12,7 +12,8 @@ export function verifyHeaders(headers,{sensitive=false}={}){
  assert.match(csp,/(?:^|;)\s*object-src\s+'none'(?=\s|;|$)/i,'Missing object-src policy');
  assert.match(csp,/(?:^|;)\s*base-uri\s+'none'(?=\s|;|$)/i,'Missing base-uri policy');
  const scripts=csp.split(';').find(d=>/^\s*script-src\s/i.test(d))||'';
- assert.ok(scripts&&!/unsafe-inline|unsafe-eval|https:|\*/i.test(scripts),'Unexpected broad script permission');
+ const scriptSources=scripts.trim().split(/\s+/).slice(1);
+ assert.ok(scriptSources.length>0&&scriptSources.every(source=>source==="'self'"||/^'sha256-[A-Za-z0-9+/=]+'$/.test(source)||source==='https://challenges.cloudflare.com'),'Unexpected broad script permission');
  assert.match(headers.get('strict-transport-security')||'',/max-age\s*=\s*[1-9]\d{6,}/i,'HSTS missing or too short');
  assert.equal(headers.get('x-content-type-options')?.toLowerCase(),'nosniff');
  assert.equal(headers.get('x-frame-options')?.toUpperCase(),'DENY');

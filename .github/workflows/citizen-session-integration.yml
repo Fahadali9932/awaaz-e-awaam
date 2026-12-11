@@ -1,0 +1,104 @@
+name: Citizen secure session integration
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'server/citizen-session/**'
+      - 'functions/api/citizen/**'
+      - 'src/test/CitizenLocalAuthIntegration.test.ts'
+      - 'scripts/test-citizen-preview.mjs'
+      - '.github/workflows/citizen-session-integration.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: citizen-session-integration-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  local-auth:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.54.11
+      - run: npm ci
+      - name: Initialize disposable Supabase and Mailpit
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/awaaz-local-auth"
+          cd "$RUNNER_TEMP/awaaz-local-auth"
+          supabase init
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('supabase/config.toml')
+          text=p.read_text()
+          def change(section,key,value):
+              global text
+              pattern=r'(?ms)(^\['+re.escape(section)+r'\]\s*\n)(.*?)(?=^\[|\Z)'
+              m=re.search(pattern,text)
+              if not m: raise ValueError(section)
+              body=m.group(2)
+              replacement,n=re.subn(r'(?m)^'+re.escape(key)+r'\s*=.*$',key+' = '+value,body,count=1)
+              if not n: replacement=key+' = '+value+'\n'+body
+              text=text[:m.start(2)]+replacement+text[m.end(2):]
+          change('auth','site_url','"https://citizen.local.invalid"')
+          change('auth','additional_redirect_urls','["https://citizen.local.invalid/dashboard", "https://citizen.local.invalid/reset-password"]')
+          change('auth.email','enable_confirmations','true')
+          change('auth.email','max_frequency','"1s"')
+          p.write_text(text)
+          PY
+          mkdir -p supabase/migrations
+          cat > supabase/migrations/20261130000000_qa_profiles.sql <<'SQL'
+          create table public.profiles (id uuid primary key references auth.users(id) on delete cascade, role text not null default 'citizen' check(role in ('citizen','department_staff')));
+          alter table public.profiles enable row level security;
+          grant select on public.profiles to authenticated;
+          create policy citizen_self on public.profiles for select to authenticated using (auth.uid() = id);
+          create function public.qa_create_profile() returns trigger language plpgsql security definer set search_path='' as $$
+          begin insert into public.profiles(id,role) values(new.id,'citizen'); return new; end;
+          $$;
+          create trigger qa_auth_user_created after insert on auth.users for each row execute function public.qa_create_profile();
+          SQL
+          supabase start
+          supabase status -o env > "$RUNNER_TEMP/awaaz-local-auth-env"
+      - name: Exercise actual Auth API, local verification emails and password reset
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -a
+          source "$RUNNER_TEMP/awaaz-local-auth-env"
+          set +a
+          test "$API_URL" = "http://127.0.0.1:54321"
+          test -n "$ANON_KEY"
+          CITIZEN_LOCAL_AUTH_TEST=1 npx vitest run src/test/CitizenLocalAuthIntegration.test.ts --fileParallelism=false
+      - name: Remove disposable local stack
+        if: always()
+        run: |
+          if [ -d "$RUNNER_TEMP/awaaz-local-auth/supabase" ]; then
+            cd "$RUNNER_TEMP/awaaz-local-auth"
+            supabase stop --no-backup
+          fi
+  deployed-preview:
+    if: github.event_name == 'pull_request' && github.head_ref == 'fix/v57-cookie-sessions'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm install --no-save --package-lock=false playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - name: Browser and HTTP smoke tests against the authorized preview only
+        run: node scripts/test-citizen-preview.mjs

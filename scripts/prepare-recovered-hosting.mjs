@@ -26,20 +26,21 @@ const inline = [...index.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].fi
 assert.equal(inline.length, 1, 'Review unexpected inline scripts before release');
 assert.match(inline[0][2], /awaaz_dept_theme_mode/, 'Only the recovered theme bootstrap is expected inline');
 const themeHash = createHash('sha256').update(inline[0][2]).digest('base64');
+const turnstile = env.VITE_CITIZEN_COOKIE_SESSIONS==='true' && Boolean(env.VITE_CITIZEN_TURNSTILE_SITE_KEY);
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'sha256-" + themeHash + "'",
+  "script-src 'self' 'sha256-" + themeHash + "'"+(turnstile?' https://challenges.cloudflare.com':''),
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' data: blob: https:",
-  "connect-src 'self' " + origin.origin + " wss://" + origin.host,
+  "connect-src 'self' " + origin.origin + " wss://" + origin.host+(turnstile?' https://challenges.cloudflare.com':''),
   "media-src 'self' blob: data:",
   "worker-src 'self' blob:",
   "manifest-src 'self'",
   "object-src 'none'",
   "base-uri 'none'",
   "frame-ancestors 'none'",
-  "frame-src 'none'",
+  turnstile?'frame-src https://challenges.cloudflare.com':"frame-src 'none'",
   "form-action 'self'",
 ].join('; ');
 const headers = [

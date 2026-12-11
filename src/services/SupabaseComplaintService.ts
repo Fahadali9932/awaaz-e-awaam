@@ -213,7 +213,7 @@ export class SupabaseComplaintService implements IComplaintService {
     const form = new FormData();
     form.append('payload', JSON.stringify(payload));
     form.append('photo', photo, 'incident.' + extension);
-    const { data, error } = await supabase.functions.invoke('submit-classified-complaint', { body: form });
+    const { data, error } = await supabase.functions.invoke('submit-classified-complaint', { body: form, headers:{'X-Awaaz-Expected-Citizen':input.expectedCitizenId??'guest'} });
     if (error) {
       const subError = await safeSubmissionError(error);
       throw subError;

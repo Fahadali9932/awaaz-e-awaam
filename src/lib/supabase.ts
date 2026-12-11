@@ -1,7 +1,17 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { citizenCookieSessionsEnabled } from './portalSessionBoundary';
+import { createCookieCitizenClient } from './cookieCitizenClient';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+
+// The cookie client only uses the SDK to encode queries. Its fetch bridge
+// removes Authorization and apikey before the same-origin gateway request.
+// A real provider credential is required only by the direct staff/legacy client.
+const citizenGatewayConfigured = (): boolean =>
+  citizenCookieSessionsEnabled && typeof window !== 'undefined' &&
+  staffPortalScope(window.location.pathname) === null &&
+  supabaseUrl === 'https://jvbulmmdwovtgaxojxhn.supabase.co';
 
 export const isSupabaseConfigured = (): boolean => {
   const isTest = import.meta.env.MODE === 'test';
@@ -9,6 +19,7 @@ export const isSupabaseConfigured = (): boolean => {
   if (isTest && !liveTestRequested) {
     return false;
   }
+  if (citizenGatewayConfigured()) return true;
   const url = import.meta.env.VITE_SUPABASE_URL || supabaseUrl;
   const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || supabaseAnonKey;
   return Boolean(
@@ -47,5 +58,7 @@ export function staffAuthStorage(scope: NonNullable<ReturnType<typeof staffPorta
 }
 
 export const supabase: SupabaseClient | null = isSupabaseConfigured()
-  ? createClient(supabaseUrl, supabaseAnonKey, initialStaffPortalScope ? { auth: staffAuthStorage(initialStaffPortalScope) } : undefined)
+  ? citizenCookieSessionsEnabled && !initialStaffPortalScope && typeof window !== 'undefined'
+    ? createCookieCitizenClient(supabaseUrl,'cookie-gateway-transport-only')
+    : createClient(supabaseUrl, supabaseAnonKey, initialStaffPortalScope ? { auth: staffAuthStorage(initialStaffPortalScope) } : (citizenCookieSessionsEnabled ? {auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}} : undefined))
   : null;
