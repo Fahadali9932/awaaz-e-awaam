@@ -19,6 +19,7 @@ import { complaintService } from '../../services';
 import type { Complaint } from '../../types';
 import { ComplaintFolder } from '../../components/citizen/ComplaintFolder';
 import { ComplaintDetailModal } from '../../components/citizen/ComplaintDetailModal';
+import { citizenCookieSessionsEnabled } from '../../lib/portalSessionBoundary';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 
 export interface CitizenDashboardProps {
@@ -87,7 +88,7 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({ isDevHarness
     loadComplaints();
 
     let channel: any = null;
-    if (isSupabaseConfigured() && supabase) {
+    if (!citizenCookieSessionsEnabled && isSupabaseConfigured() && supabase) {
       channel = supabase
         .channel('citizen-complaints-live')
         .on(
@@ -105,7 +106,7 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({ isDevHarness
 
     const handleFocus = () => loadComplaints(true);
     window.addEventListener('focus', handleFocus);window.addEventListener('online',handleFocus);document.addEventListener('visibilitychange',handleFocus);
-    const intervalId = setInterval(() => {if(document.visibilityState!=='hidden')void loadComplaints(true);}, 3000);
+    const intervalId = setInterval(() => {if(document.visibilityState!=='hidden')void loadComplaints(true);}, citizenCookieSessionsEnabled?10000:3000);
 
     return () => {
       if (channel && supabase) {

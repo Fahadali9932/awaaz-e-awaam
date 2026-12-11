@@ -47,7 +47,9 @@ jobs:
       - name: Officer evidence HTTP contract verification
         run: node --test tests/edge/work_proof_current_policy.mjs
       - name: TypeScript
-        run: npx tsc -b
+        run: |
+          npx tsc -b
+          npx tsc -p tsconfig.citizen-session.json
       - name: Tests
         if: success() || failure()
         run: npx vitest run --fileParallelism=false
