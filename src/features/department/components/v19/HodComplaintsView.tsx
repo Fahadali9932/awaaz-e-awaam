@@ -356,7 +356,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
         <div className="staff-complaint-toolbar" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '14px' }}>
           <div>
             <h2 style={{ fontSize: '24px', fontWeight: 600, letterSpacing: '-0.02em', margin: 0, color: 'var(--v20-text-primary)' }}>
-              Complaints
+              Incoming Complaints
             </h2>
             <p style={{ fontSize: '13px', color: 'var(--v20-text-muted)', margin: '4px 0 0' }}>
               Review new complaints, manage ongoing work and view closed cases.
