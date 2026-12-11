@@ -71,6 +71,7 @@ export interface HodComplaintsViewProps {
   complaints: HeadIndependentComplaintRow[];
   officers: DepartmentOfficer[];
   onRejectComplaint: (complaintId: string, reason: string) => Promise<void>;
+  onCloseComplaint?: (complaintId: string, reason: string) => Promise<void>;
   onAssignComplaint: (
     complaintId: string,
     officerId: string,
@@ -109,6 +110,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
   complaints,
   officers,
   onRejectComplaint,
+  onCloseComplaint,
   onAssignComplaint,
   onTransferComplaint,
   onFindCandidates,
@@ -128,6 +130,12 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
   const [isRejectOpen, setIsRejectOpen] = useState(false);
   const [rejectReason, setRejectReason] = useState('');
   const [isSubmittingReject, setIsSubmittingReject] = useState(false);
+  const [rejectError,setRejectError]=useState('');
+  const [closureOpen,setClosureOpen]=useState(false);
+  const [closureReason,setClosureReason]=useState('');
+  const [closureError,setClosureError]=useState('');
+  const [closureBusy,setClosureBusy]=useState(false);
+  const closureInFlight=useRef(false);
   const [transferOpen, setTransferOpen] = useState(false);
   const [transferTarget, setTransferTarget] = useState('');
   const [transferReason, setTransferReason] = useState('');
@@ -158,7 +166,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
   } | null>(null);
 
   const groups=useMemo(()=>{
-    const closed=complaints.filter(c=>['resolved','rejected'].includes(c.status)||['verified','rejected'].includes(c.workOrderStatus||''));
+    const closed=complaints.filter(c=>['resolved','rejected'].includes(c.status)||c.departmentScopeStatus==='rejected');
     const remaining=complaints.filter(c=>!closed.some(x=>x.id===c.id));
     return {new:remaining.filter(c=>!c.workOrderId),active:remaining.filter(c=>!!c.workOrderId),closed};
   },[complaints]);
@@ -213,7 +221,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
       heading: c.heading,
       publicLocation: `${c.publicPlace || 'Location unspecified'}${c.locality ? `, ${c.locality}` : ''}`,
       priority: c.priority.toLowerCase() as any,
-      status: c.status==='under_review'?'Needs Review':c.status==='resolved'||c.workOrderStatus==='verified'?'Resolved':c.status==='rejected'||c.workOrderStatus==='rejected'?'Closed':c.workOrderStatus==='pending_review'?'Awaiting verification':c.workOrderStatus==='returned'?'Returned for correction':c.workOrderId?'Assigned to officer':'Unassigned',
+      status: c.status==='under_review'?'Needs review':c.status==='resolved'?'Resolved':c.status==='rejected'?'Closed':c.departmentScopeStatus==='rejected'?'Department scope closed':c.workOrderStatus==='verified'?'Work verified · closure pending':c.workOrderStatus==='pending_review'?'Awaiting verification':c.workOrderStatus==='returned'?'Returned for correction':c.workOrderId?'Assigned to officer':'Unassigned',
       submittedAt: new Date(c.submittedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }),
     }));
   }, [filteredItems]);
@@ -260,16 +268,25 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
   };
 
   const handleConfirmReject = async () => {
-    if (!activeComplaint || !rejectReason.trim()) return;
+    if (!activeComplaint || isSubmittingReject || rejectReason.trim().length < 5) return;
+    setRejectError('');
     setIsSubmittingReject(true);
     try {
       await onRejectComplaint(activeComplaint.id, rejectReason.trim());
       setIsRejectOpen(false);
       setRejectReason('');
       setSelectedComplaintId(null);
-    } finally {
+    } catch(error) {setRejectError(error instanceof Error?error.message:'Rejection was not confirmed.');} finally {
       setIsSubmittingReject(false);
     }
+  };
+
+  const handleClose = async () => {
+    if(!activeComplaint||!onCloseComplaint||closureInFlight.current)return;
+    closureInFlight.current=true;setClosureBusy(true);setClosureError('');
+    try{await onCloseComplaint(activeComplaint.id,closureReason);setClosureOpen(false);setSelectedComplaintId(null);setComplaintTab('closed');}
+    catch(error){setClosureError(error instanceof Error?error.message:'Closure was not confirmed.');}
+    finally{closureInFlight.current=false;setClosureBusy(false);}
   };
 
   const areaMatch=(off:DepartmentOfficer)=>{
@@ -793,7 +810,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
               <span className="complaint-detail-eyebrow">Citizen incident report</span>
               <h3>{activeComplaint.heading.replace(/\s+in\s+Not identified$/i, '')}</h3>
               <div className="complaint-detail-meta">
-                <span className="complaint-detail-status">{activeComplaint.workOrderStatus ? activeComplaint.workOrderStatus.replaceAll('_',' ') : activeComplaint.status.replaceAll('_',' ')}</span>
+                <span className="complaint-detail-status">{activeComplaint.status==='resolved'?'Resolved':activeComplaint.departmentScopeStatus==='rejected'?'Department scope closed':activeComplaint.workOrderStatus==='verified'?'Work verified · closure pending':activeComplaint.workOrderStatus ? activeComplaint.workOrderStatus.replaceAll('_',' ') : activeComplaint.status.replaceAll('_',' ')}</span>
                 {activeComplaint.assignedOfficerName && <span>Assigned to {activeComplaint.assignedOfficerName}</span>}
               </div>
             </header>
@@ -831,8 +848,9 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
                 borderTop: '1px solid var(--v20-glass-border)',
               }}
             >
-              {onTransferComplaint && ['submitted','assigned','accepted','in_progress','partly_resolved'].includes(activeComplaint.status) && (!activeComplaint.workOrderId || ['assigned','in_progress','returned'].includes(activeComplaint.workOrderStatus || '')) && <button type="button" className="v19-nav-tab" onClick={() => { setTransferTarget(''); setTransferReason(''); setTransferError(''); setTransferOpen(true); }}>Transfer complaint</button>}
-              {!activeComplaint.workOrderId && !['resolved','rejected'].includes(activeComplaint.status) && <>
+              {onCloseComplaint && activeComplaint.workOrderStatus==='verified' && !['resolved','rejected'].includes(activeComplaint.status) && activeComplaint.primaryDepartmentId===departmentId && <button type="button" className="complaint-ops-primary" onClick={()=>{setClosureReason('');setClosureError('');setClosureOpen(true);}}>Review final closure</button>}
+              {activeComplaint.departmentScopeStatus!=='rejected' && onTransferComplaint && ['submitted','assigned','accepted','in_progress','partly_resolved'].includes(activeComplaint.status) && (!activeComplaint.workOrderId || ['assigned','in_progress','returned'].includes(activeComplaint.workOrderStatus || '')) && <button type="button" className="v19-nav-tab" onClick={() => { setTransferTarget(''); setTransferReason(''); setTransferError(''); setTransferOpen(true); }}>Transfer complaint</button>}
+              {!activeComplaint.workOrderId && activeComplaint.departmentScopeStatus!=='rejected' && !['resolved','rejected','under_review','submitted'].includes(activeComplaint.status) && <>
               <button
                 type="button"
                 className="v19-nav-tab"
@@ -843,7 +861,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
                   padding: '10px 22px',
                   fontWeight: 600,
                 }}
-                onClick={() => setIsRejectOpen(true)}
+                onClick={() => {setRejectError('');setRejectReason('');setIsRejectOpen(true);}}
               >
                 Reject Complaint
               </button>
@@ -892,6 +910,12 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
         </div>
       </div>}
       {transferNotice && <div className="v19-lightbox-backdrop" role="dialog" aria-modal="true" aria-label="Transfer confirmed"><div className="v19-glass-card" style={{ padding: 24 }}><h3>Complaint transferred successfully.</h3><button type="button" onClick={() => setTransferNotice(false)}>Close</button></div></div>}
+      {closureOpen && <div className="v19-lightbox-backdrop" role="dialog" aria-modal="true" aria-label="Final complaint closure"><div className="v19-glass-card complaint-transfer-panel">
+      <h3>Final complaint closure</h3><p>All responsible departments must have verified evidence. Close only after citizen confirmation or the documented 72-hour nonresponse period.</p>
+      <label>Nonresponse reason (only if citizen has not confirmed)<textarea maxLength={1200} rows={4} value={closureReason} disabled={closureBusy} onChange={e=>setClosureReason(e.target.value)} style={{display:'block',width:'100%'}}/></label>
+      {closureError&&<p role="alert">{closureError}</p>}
+      <div className="complaint-ops-actions"><button type="button" className="complaint-ops-secondary" disabled={closureBusy} onClick={()=>setClosureOpen(false)}>Cancel</button><button type="button" className="complaint-ops-primary" disabled={closureBusy} onClick={()=>void handleClose()}>{closureBusy?'Checking…':'Confirm final closure'}</button></div>
+      </div></div>}
       {/* Rejection Reason Modal */}
       {isRejectOpen && (
         <div className="v19-lightbox-backdrop" role="dialog" aria-modal="true" aria-label="Reject complaint">
@@ -906,12 +930,15 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
             </div>
 
             <p style={{ fontSize: '12.5px', color: 'var(--v20-text-secondary)', margin: 0, lineHeight: 1.5 }}>
-              Please specify the operational reason for rejecting this complaint. This reason is logged on the permanent audit trail.
+              Provide a reason for rejecting this department’s scope. Other responsible departments will continue their work. The decision is audited.
             </p>
 
+            {rejectError&&<p role="alert">{rejectError}</p>}
             <textarea
               rows={3}
               placeholder="Jurisdiction belongs to provincial highway authority, duplicate report, out of municipal scope..."
+              maxLength={500}
+              disabled={isSubmittingReject}
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
               style={{
@@ -934,7 +961,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
               <button
                 type="button"
                 className="v19-nav-tab"
-                disabled={!rejectReason.trim() || isSubmittingReject}
+                disabled={rejectReason.trim().length < 5 || isSubmittingReject}
                 style={{ background: '#EF5350', color: '#FFFFFF', fontWeight: 600, border: 'none' }}
                 onClick={handleConfirmReject}
               >

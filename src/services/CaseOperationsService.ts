@@ -21,6 +21,9 @@ import type { ICaseOperationsService } from './ICaseOperationsService';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
 interface StoredCase extends IncidentCaseSummary {
+  primaryDepartmentId?: string | null;
+  departmentScopeStatus?: string;
+  liveWorkOrder?: { orderId: string; officerId: string | null; status: string | null };
   reports: CaseReportRow[];
   activity: CaseActivityEvent[];
 }
@@ -48,6 +51,8 @@ export interface HeadIndependentComplaintRow {
   district: string;
   issueTypes: string[];
   status: ComplaintStatus;
+  primaryDepartmentId?: string | null;
+  departmentScopeStatus?: string;
   workOrderStatus?: 'assigned' | 'in_progress' | 'pending_review' | 'verified' | 'returned' | 'rejected' | null;
   workOrderId?: string | null;
   assignedOfficerId?: string | null;
@@ -710,7 +715,7 @@ export class CaseOperationsService implements ICaseOperationsService {
           referenceNumber: refNumber,
           submittedAt: row.created_at || new Date().toISOString(),
           updatedAt: row.updated_at || row.created_at || new Date().toISOString(),
-          status: issueStatusByComplaint.get(row.id) === 'rejected' ? 'rejected' : row.status || 'assigned',
+          status: row.status || 'assigned',
           sanitizedNarrativePreview: sanitizedText,
           publicLocation: row.incident_public_location || row.incident_locality || 'Karachi',
           linkState: 'linked',
@@ -739,6 +744,9 @@ export class CaseOperationsService implements ICaseOperationsService {
           id: row.id,
           caseNumber: caseNum,
           departmentId: deptId,
+          primaryDepartmentId: row.assigned_department_id,
+          departmentScopeStatus: deptIssueStatus,
+          liveWorkOrder: linkedWork,
           title: row.generated_heading || row.title || 'Citizen Public Report',
           issueFamily: 'Municipal Infrastructure',
           issueSubtype: issueList[0] || 'General',
@@ -1469,7 +1477,7 @@ export class CaseOperationsService implements ICaseOperationsService {
         if (!haystack.includes(query)) continue;
       }
 
-      const wo = orderMetaByComplaint.get(complaintId);
+      const wo = item.liveWorkOrder || orderMetaByComplaint.get(complaintId);
       rows.push({
         id: complaintId,
         referenceNumber: ref,
@@ -1481,6 +1489,8 @@ export class CaseOperationsService implements ICaseOperationsService {
         district: item.district,
         issueTypes: [item.issueSubtype],
         status,
+        primaryDepartmentId: item.primaryDepartmentId,
+        departmentScopeStatus: item.departmentScopeStatus,
         workOrderStatus: (wo?.status as HeadIndependentComplaintRow['workOrderStatus']) ?? null,
         workOrderId: wo?.orderId ?? null,
         assignedOfficerId: wo?.officerId ?? item.assignedStaffId,

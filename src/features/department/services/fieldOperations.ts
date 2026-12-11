@@ -1415,7 +1415,7 @@ class FieldOperationsService {
     };
   }
 
-  async approveResolution(orderId: string): Promise<{ success: boolean; onTime?: boolean }> {
+  async approveResolution(orderId: string, note = ''): Promise<{ success: boolean; onTime?: boolean }> {
     if (isLocalFieldDemo()) {
       const order = devOrders.find((o) => o.id === orderId);
       if (!order) throw new Error(`Work order ${orderId} not found.`);
@@ -1460,7 +1460,7 @@ class FieldOperationsService {
       return { success: true, onTime: isOntime };
     }
 
-    const res = requireSuccess(await requireSupabase().rpc('v19_approve_resolution', { p_order_id: orderId })) as {
+    const res = requireSuccess(await requireSupabase().rpc('v55_approve_resolution', { p_order: orderId, p_note: note.trim() })) as {
       success: boolean;
       onTime?: boolean;
     };
@@ -1603,14 +1603,23 @@ class FieldOperationsService {
     return res;
   }
 
-  async rejectDepartmentComplaint(_complaintId: string, reason: string): Promise<{ success: boolean }> {
-    if (!reason || !reason.trim()) {
-      throw new Error('Rejection reason is required.');
-    }
-    if (isLocalFieldDemo()) {
-      return { success: true };
-    }
-    throw new Error('Department complaint rejection is unavailable in the current hosted database. Contact the administrator.');
+  async rejectDepartmentComplaint(complaintId: string, reason: string, departmentId?: string): Promise<{ success: boolean }> {
+    if (reason.trim().length < 5 || reason.trim().length > 500) throw new Error('Provide a reason of 5–500 characters.');
+    if (isLocalFieldDemo()) return { success: true };
+    if (!departmentId) throw new Error('Department authorization is required.');
+    const data = requireSuccess(await requireSupabase().rpc('v55_reject_scope', {
+      p_department: departmentId, p_complaint: complaintId, p_reason: reason.trim(),
+    })) as { success: boolean };
+    if (data?.success !== true) throw new Error('Rejection was not confirmed.');
+    return data;
+  }
+
+  async closeComplaint(departmentId: string, complaintId: string, reason = ''): Promise<void> {
+    if (isLocalFieldDemo()) return;
+    const data = requireSuccess(await requireSupabase().rpc('v55_close_complaint', {
+      p_department: departmentId, p_complaint: complaintId, p_nonresponse_reason: reason.trim(),
+    })) as { success: boolean };
+    if (data?.success !== true) throw new Error('Final closure was not confirmed.');
   }
 
   async issueWarning(
