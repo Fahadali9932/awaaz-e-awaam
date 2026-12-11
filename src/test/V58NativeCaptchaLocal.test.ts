@@ -10,8 +10,10 @@ const local='http://127.0.0.1:54321';
 const approved='https://jvbulmmdwovtgaxojxhn.supabase.co';
 const dummy='XXXX.DUMMY.TOKEN.XXXX';
 describe.skipIf(process.env.NATIVE_CAPTCHA_LOCAL_TEST!=='1')('Actual native CAPTCHA on disposable Auth',()=>{
- it('requires provider proofs for direct sign-in, signup and recover; adapters forward the independent proof',async()=>{
+ it('requires proof on direct auth requests and verifies the configured provider decision',async()=>{
   if(process.env.API_URL!==local||!process.env.ANON_KEY||!process.env.SERVICE_ROLE_KEY)throw Error('Local fixture required');
+  const mode=process.env.NATIVE_CAPTCHA_TEST_MODE;
+  if(mode!=='accept'&&mode!=='reject')throw Error('Explicit isolated CAPTCHA fixture mode required');
   const key=process.env.ANON_KEY;
   const root=createClient(local,process.env.SERVICE_ROLE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
   const email='qa-'+randomUUID()+'@example.invalid',password='Qa1!'+randomBytes(32).toString('hex');
@@ -29,10 +31,16 @@ describe.skipIf(process.env.NATIVE_CAPTCHA_LOCAL_TEST!=='1')('Actual native CAPT
     ['/auth/v1/signup',{email:signup,password}],
     ['/auth/v1/recover',{email}],
   ] as const){
-   for(const proof of [undefined,'invalid-synthetic-token']){
+   for(const proof of mode==='reject'?[undefined,dummy]:[undefined]){
     const res=await fetch(local+path,{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({...body,...(proof?{gotrue_meta_security:{captcha_token:proof}}:{})})});
-    expect(res.ok).toBe(false);const j=await res.json();expect(JSON.stringify(j)).toMatch(/captcha|security verification/i);
+    expect(res.ok,`${mode}: ${path}, ${proof?'provider rejection':'missing proof'}`).toBe(false);const j=await res.json();expect(JSON.stringify(j),`${mode}: ${path}`).toMatch(/captcha|security verification/i);
    }
+  }
+  if(mode==='reject'){
+   await expect(citizen.signIn(email,password,dummy)).rejects.toThrow();
+   await expect(staff.login({role:'admin',department:null},email,password,dummy)).rejects.toThrow();
+   console.log('PASS native CAPTCHA rejection: missing proof and provider-rejected dummy proof denied by isolated Auth');
+   return;
   }
   const c=await citizen.signIn(email,password,dummy);expect(c.accessToken).toBeTruthy();
   const a=await staff.login({role:'admin',department:null},email,password,dummy);expect(a.accessToken).toBeTruthy();
@@ -41,6 +49,6 @@ describe.skipIf(process.env.NATIVE_CAPTCHA_LOCAL_TEST!=='1')('Actual native CAPT
   const r=await citizen.register(signup,password,'Synthetic Test','03000000000','a'.repeat(43),'http://127.0.0.1:3000',dummy);
   expect(r).toBe('verification');
   await citizen.requestRecovery(email,'a'.repeat(43),'http://127.0.0.1:3000',dummy);
-  console.log('PASS native CAPTCHA: direct missing/invalid proof rejected on login, signup, recovery; provider adapters accepted official dummy proof in isolated Auth');
+  console.log('PASS native CAPTCHA: direct missing proof rejected on login, signup, recovery; provider adapters accepted official dummy proof in isolated Auth');
  },120000);
 });
