@@ -1,3 +1,4 @@
+import type { BotProof } from '../lib/botProof';
 import React, { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
 import { staffAuthService, type AdminSession } from '../services/staffAuthService';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
@@ -16,7 +17,7 @@ export interface AdminAuthContextType {
   isAuthenticated: boolean;
   isCheckingSession?: boolean;
   loginFlowState: StaffLoginState | null;
-  signIn: (email: string, password: string,botToken?:string) => Promise<{
+  signIn: (email: string, password: string,botToken?:BotProof) => Promise<{
     success: boolean;
     status?: 'approved' | 'mfa_required' | 'error';
     error?: string;
@@ -87,7 +88,7 @@ export const AdminAuthProvider: React.FC<{ children: ReactNode }> = ({ children 
     return()=>{active=false;listener.subscription.unsubscribe();};
   },[]);
 
-  const signIn = async (email: string, password: string,botToken?:string) => {
+  const signIn = async (email: string, password: string,botToken?:BotProof) => {
     if (isSupabaseConfigured() && supabase) {
       setAdminSession(null);
       try {

@@ -1,3 +1,4 @@
+import type { BotProof } from '../lib/botProof';
 import React, { createContext, useContext, useState, useEffect, useRef, type ReactNode } from 'react';
 import { type DepartmentId, type Department } from '../types';
 import { KARACHI_DEPARTMENTS } from '../mocks/complaints';
@@ -31,7 +32,7 @@ export interface DepartmentAuthContextType {
     identifier: string,
     passwordAttempt: string,
     expectedDeptId?: DepartmentId,
-    botToken?:string
+    botToken?:BotProof
   ) => Promise<{
     success: boolean;
     status: 'approved' | 'mfa_required' | 'pending' | 'rejected' | 'revoked' | 'not_found' | 'invalid_password' | 'wrong_department' | 'unavailable';
@@ -192,7 +193,7 @@ export const DepartmentAuthProvider: React.FC<{ children: ReactNode }> = ({ chil
     identifier: string,
     passwordAttempt: string,
     expectedDeptId?: DepartmentId,
-    botToken?:string
+    botToken?:BotProof
   ): Promise<{
     success: boolean;
     status: 'approved' | 'mfa_required' | 'pending' | 'rejected' | 'revoked' | 'not_found' | 'invalid_password' | 'wrong_department' | 'unavailable';

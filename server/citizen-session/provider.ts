@@ -1,3 +1,4 @@
+import { captchaPayload } from './provider-captcha';
 import type { ProviderTokens } from './security';
 import { SessionDenied, SessionUnavailable, type CitizenAuthProvider, type CitizenIdentity } from './service';
 
@@ -40,7 +41,7 @@ export class SupabaseCitizenProvider implements CitizenAuthProvider {
     } catch { throw new SessionUnavailable('Authentication service unavailable'); }
   }
 
-  private async exchange(grant: string, body: Record<string,string>): Promise<ProviderTokens> {
+  private async exchange(grant: string, body: Record<string,unknown>): Promise<ProviderTokens> {
     const response = await this.call('/auth/v1/token?grant_type=' + grant, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
     });
@@ -61,10 +62,10 @@ export class SupabaseCitizenProvider implements CitizenAuthProvider {
     return this.exchange('pkce', { auth_code: code, code_verifier: verifier });
   }
 
-  async register(email: string, password: string, fullName: string, phone: string, challenge: string, redirect: string): Promise<'verification' | 'duplicate'> {
+  async register(email: string, password: string, fullName: string, phone: string, challenge: string, redirect: string, captchaToken?:string): Promise<'verification' | 'duplicate'> {
     const res = await this.call('/auth/v1/signup?redirect_to=' + encodeURIComponent(redirect), {
       method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({
-        email,password,data:{full_name:fullName,phone},code_challenge:challenge,code_challenge_method:'s256',
+        email,password,data:{full_name:fullName,phone},code_challenge:challenge,code_challenge_method:'s256',...captchaPayload(captchaToken),
       }),
     });
     if (res.status === 429) throw new AuthRateLimited('Too many authentication requests');
@@ -82,10 +83,10 @@ export class SupabaseCitizenProvider implements CitizenAuthProvider {
     return 'verification';
   }
 
-  async requestRecovery(email: string, challenge: string, redirect: string): Promise<void> {
+  async requestRecovery(email: string, challenge: string, redirect: string, captchaToken?:string): Promise<void> {
     const res = await this.call('/auth/v1/recover?redirect_to=' + encodeURIComponent(redirect),{
       method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({email,code_challenge:challenge,code_challenge_method:'s256'}),
+      body:JSON.stringify({email,code_challenge:challenge,code_challenge_method:'s256',...captchaPayload(captchaToken)}),
     });
     if (res.status === 429) throw new AuthRateLimited('Too many authentication requests');
     if (!res.ok) throw new SessionUnavailable('Recovery request unavailable');
@@ -103,8 +104,8 @@ export class SupabaseCitizenProvider implements CitizenAuthProvider {
     if (!res.ok) throw new SessionUnavailable('Provider session revocation could not be confirmed');
   }
 
-  signIn(email: string, password: string): Promise<ProviderTokens> {
-    return this.exchange('password', { email, password });
+  signIn(email: string, password: string, captchaToken?:string): Promise<ProviderTokens> {
+    return this.exchange('password', { email, password, ...captchaPayload(captchaToken) });
   }
 
   refresh(refreshToken: string): Promise<ProviderTokens> {

@@ -1,3 +1,4 @@
+import type { BotProof } from '../lib/botProof';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { staffCookieSessionsEnabled,staffSessionApi,StaffApiError } from '../lib/staffSessionApi';
 import { resolveDepartmentIdentity } from '../features/department/auth/departmentIdentities';
@@ -320,7 +321,7 @@ class StaffAuthService {
     rawUsername: string,
     accessKey: string,
     expectedDeptId?: string,
-    botToken?:string
+    botToken?:BotProof
   ): Promise<{
     success: boolean;
     status: 'approved' | 'pending' | 'rejected' | 'revoked' | 'not_found' | 'invalid_password' | 'wrong_department' | 'unavailable';

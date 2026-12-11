@@ -1,3 +1,4 @@
+import { readProviderCaptcha } from './provider-captcha';
 import { randomIdentifier, isSessionIdentifier, hashIdentifier, privateResponseHeaders, isTrustedMutation, readSessionCookie, sessionCookie, clearSessionCookie } from './security';
 import { SessionDenied, type CitizenSessionService } from './service';
 import { AuthRateLimited, type SupabaseCitizenProvider } from './provider';
@@ -74,7 +75,7 @@ async function emailHash(email:string):Promise<string> {
 // PKCE callbacks must originate from the initiating browser. If the link is
 // opened elsewhere, signup can be followed by normal sign-in, and recovery
 // must be requested again on the intended device. Do not weaken PKCE.
-export function createCitizenEmailHandler(service:CitizenSessionService,provider:EmailProvider,recovery:RecoveryStore,flows:CitizenEmailFlowStore,key:CryptoKey,origin:string,clock=Date.now,verifyBot?:CitizenBotVerifier,screenPassword?:PasswordScreen) {
+export function createCitizenEmailHandler(service:CitizenSessionService,provider:EmailProvider,recovery:RecoveryStore,flows:CitizenEmailFlowStore,key:CryptoKey,origin:string,clock=Date.now,verifyBot?:CitizenBotVerifier,screenPassword?:PasswordScreen,providerCaptchaRequired=false) {
   return async (request:Request):Promise<Response> => {
     const url=new URL(request.url);
     const path=url.pathname;
@@ -90,6 +91,8 @@ export function createCitizenEmailHandler(service:CitizenSessionService,provider
         const challenge=await pkceChallenge(verifier);
         const signup=path===ROOT+'/register';
         if(verifyBot&&!await verifyBot(request,signup?'register':'recover'))return json({error:'Security verification failed. Please try again.',code:'BOT_VERIFICATION_REQUIRED'},403);
+        let proof:string|undefined;
+        try{proof=readProviderCaptcha(request,providerCaptchaRequired);}catch{return json({error:'Independent security verification required',code:'BOT_VERIFICATION_REQUIRED'},403);}
         if (signup) {
           const {password,fullName,phone}=body;
           if (typeof password!=='string'||password.length<8||password.length>1024||!/[A-Z]/.test(password)||!/\d/.test(password)||!/[^A-Za-z0-9\s]/.test(password)||
@@ -100,8 +103,10 @@ export function createCitizenEmailHandler(service:CitizenSessionService,provider
             if(result!=='allowed')return json({error:'Password safety check temporarily unavailable. Please try again.',code:'PASSWORD_SCREEN_UNAVAILABLE'},503);
           }
           // Match status, body and cookie shape for new and existing accounts.
-          await provider.register(email,password,fullName.trim(),phone.trim(),challenge,origin+'/dashboard');
-        } else await provider.requestRecovery(email,challenge,origin+'/reset-password');
+          if(proof)await provider.register(email,password,fullName.trim(),phone.trim(),challenge,origin+'/dashboard',proof);
+          else await provider.register(email,password,fullName.trim(),phone.trim(),challenge,origin+'/dashboard');
+        } else if(proof)await provider.requestRecovery(email,challenge,origin+'/reset-password',proof);
+        else await provider.requestRecovery(email,challenge,origin+'/reset-password');
         const purpose=signup?'signup':'recovery';
         await flows.create({id_hash:await hashIdentifier(verifier),purpose,email_hash:await emailHash(email),expires_at:clock()+MAX_FLOW_SECONDS*1000});
         return json({state:'verification'},200,[cookie(FLOW_COOKIE,purpose+'.'+verifier,MAX_FLOW_SECONDS)]);

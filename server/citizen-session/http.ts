@@ -1,3 +1,4 @@
+import { readProviderCaptcha } from './provider-captcha';
 import { clearSessionCookie, isTrustedMutation, privateResponseHeaders, readSessionCookie, sessionCookie } from './security';
 import { CitizenSessionService, SessionDenied, SessionUnavailable, type CitizenAuthProvider } from './service';
 import { AuthRateLimited } from './provider';
@@ -5,7 +6,7 @@ import type { ProviderTokens } from './security';
 import { describeDevice } from './device';
 import type { CitizenBotVerifier } from './bot';
 
-type LoginProvider = CitizenAuthProvider & { signIn(email: string, password: string): Promise<ProviderTokens> };
+type LoginProvider = CitizenAuthProvider & { signIn(email: string, password: string, captchaToken?:string): Promise<ProviderTokens> };
 const API = '/api/citizen/session';
 
 function json(body: unknown, status = 200, cookie?: string): Response {
@@ -40,7 +41,7 @@ async function readJson(request: Request): Promise<Record<string,unknown>> {
 // Deliberately not attached to production routing until registration, recovery,
 // complaint APIs, staff isolation and preview-browser checks are completed.
 export function createCitizenSessionHandler(
-  service: CitizenSessionService, provider: LoginProvider, trustedOrigin: string, verifyBot?:CitizenBotVerifier,
+  service: CitizenSessionService, provider: LoginProvider, trustedOrigin: string, verifyBot?:CitizenBotVerifier, providerCaptchaRequired=false,
 ): (request: Request) => Promise<Response> {
   if (new URL(trustedOrigin).origin !== trustedOrigin || !trustedOrigin.startsWith('https://')) throw new Error('Invalid citizen origin');
   return async (request: Request) => {
@@ -60,7 +61,9 @@ export function createCitizenSessionHandler(
             typeof password !== 'string' || password.length === 0 || password.length > 1024 ||
             typeof body.remember !== 'boolean') return json({ error: 'Invalid sign-in request' },400);
         if(verifyBot&&!await verifyBot(request,'login'))return json({error:'Security verification failed. Please try again.',code:'BOT_VERIFICATION_REQUIRED'},403);
-        const tokens = await provider.signIn(email,password);
+        let proof:string|undefined;
+        try{proof=readProviderCaptcha(request,providerCaptchaRequired);}catch{return json({error:'Independent security verification required',code:'BOT_VERIFICATION_REQUIRED'},403);}
+        const tokens = proof?await provider.signIn(email,password,proof):await provider.signIn(email,password);
         let issued: Awaited<ReturnType<CitizenSessionService['issue']>>;
         try { issued = await service.issue(tokens,body.remember,describeDevice(request.headers.get('User-Agent'))); }
         catch (error) {

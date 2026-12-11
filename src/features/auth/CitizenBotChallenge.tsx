@@ -2,12 +2,14 @@ import { useEffect,useRef,useState } from 'react';
 import { createPortal } from 'react-dom';
 import { citizenCookieSessionsEnabled } from '../../lib/portalSessionBoundary';
 import { staffCookieSessionsEnabled } from '../../lib/staffSessionApi';
+import { providerCaptchaEnabled,type BotProof } from '../../lib/botProof';
 
 type Action='login'|'register'|'recover';
 type Widget={render:(container:HTMLElement,options:Record<string,unknown>)=>string;remove:(id:string)=>void};
-type Pending={action:Action;resolve:(token:string)=>void;reject:(error:Error)=>void};
+type Pending={action:Action;sitekey:string;resolve:(token:string)=>void;reject:(error:Error)=>void};
 const citizenSitekey=import.meta.env.VITE_CITIZEN_TURNSTILE_SITE_KEY as string|undefined;
 const staffSitekey=import.meta.env.VITE_STAFF_TURNSTILE_SITE_KEY as string|undefined;
+const providerSitekey=import.meta.env.VITE_PROVIDER_TURNSTILE_SITE_KEY as string|undefined;
 const getWidget=()=> (window as Window&{turnstile?:Widget}).turnstile;
 let loading:Promise<Widget>|undefined;
 function loadWidget():Promise<Widget>{
@@ -39,7 +41,7 @@ export function useCitizenBotChallenge(isRTL:boolean,mode:'citizen'|'staff'='cit
   };
   useEffect(()=>()=>{active.current?.reject(new Error('Verification cancelled.'));active.current=null;},[]);
   useEffect(()=>{
-    if(!pending||!sitekey)return;
+    if(!pending)return;
     let live=true,widgetId:string|undefined,widget:Widget|undefined;
     const previous=document.activeElement as HTMLElement|null;
     dialogRef.current?.focus();
@@ -53,7 +55,7 @@ export function useCitizenBotChallenge(isRTL:boolean,mode:'citizen'|'staff'='cit
       if(!live||!container.current)return;
       widget=api;
       widgetId=api.render(container.current,{
-        sitekey,action:pending.action,theme:'light',size:'flexible',appearance:'always',
+        sitekey:pending.sitekey,action:pending.action,theme:'light',size:'flexible',appearance:'always',
         callback:(token:string)=>{if(live&&active.current===pending)settle(token);},
         'error-callback':()=>{if(live&&active.current===pending)settle();},
         'expired-callback':()=>{if(live&&active.current===pending)settle();},
@@ -62,11 +64,18 @@ export function useCitizenBotChallenge(isRTL:boolean,mode:'citizen'|'staff'='cit
     }).catch(()=>{if(live&&active.current===pending)settle();});
     return()=>{live=false;window.clearTimeout(timeout);document.removeEventListener('keydown',onKey,true);document.body.style.overflow=oldOverflow;if(widget&&widgetId)widget.remove(widgetId);if(previous?.isConnected)previous.focus();};
   },[pending]);
-  const verify=(action:Action):Promise<string|undefined>=>{
-    if(!enabled)return Promise.resolve(undefined);
-    if(!sitekey)return Promise.reject(new Error('Security verification is not configured.'));
+  const verifyOne=(action:Action,key:string):Promise<string>=>{
     if(active.current)return Promise.reject(new Error('Security verification already in progress.'));
-    return new Promise((resolve,reject)=>{const request={action,resolve,reject};active.current=request;setPending(request);});
+    return new Promise((resolve,reject)=>{const request={action,sitekey:key,resolve,reject};active.current=request;setPending(request);});
+  };
+  const verify=async(action:Action):Promise<BotProof|undefined>=>{
+    if(!enabled)return undefined;
+    if(!sitekey||providerCaptchaEnabled&&!providerSitekey)throw new Error('Security verification is not configured.');
+    const edge=await verifyOne(action,sitekey);
+    if(!providerCaptchaEnabled)return edge;
+    const provider=await verifyOne(action,providerSitekey!);
+    if(edge===provider)throw new Error('Independent security verification required.');
+    return {edge,provider};
   };
   const dialog=pending?createPortal(<div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/50 p-3" dir={isRTL?'rtl':'ltr'}>
     <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="citizen-verification-title" tabIndex={-1} className="w-full max-w-[420px] rounded-2xl border border-[#E5E1DE] bg-[#FAF9F7] p-4 shadow-xl">
