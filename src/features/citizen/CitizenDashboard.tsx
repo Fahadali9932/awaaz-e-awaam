@@ -1,7 +1,7 @@
 import { LinkGuestComplaint } from '../../components/citizen/LinkGuestComplaint';
 import { CitizenNotice, retryClass } from '../../components/citizen/CitizenNotice';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Button } from '../../components/common/Button';
 import { useLanguage } from '../../context/LanguageContext';
 import {
@@ -29,6 +29,7 @@ export interface CitizenDashboardProps {
 
 export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({ isDevHarness = false, demoComplaints }) => {
   const { language, isRTL } = useLanguage();
+  const navigate=useNavigate();
   const ur = language === 'ur';
 
   const [complaints, setComplaints] = useState<Complaint[]>(() =>
@@ -209,18 +210,17 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({ isDevHarness
 
         {/* Action Controls */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
-          <Link to="/track" className="w-full sm:w-auto">
             <button
               type="button"
+              onClick={()=>navigate('/track')}
               className="w-full sm:w-auto inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl border-2 border-[#D9D3CC] bg-white px-5 text-sm font-bold text-[#141414] hover:bg-[#FAF9F7] transition cursor-pointer shadow-xs"
             >
               <Search className="w-3.5 h-3.5 text-[#681822]" />
               <span>{ur ? 'شکایت ٹریک کریں' : 'Track Complaint'}</span>
             </button>
-          </Link>
 
-          <Link to="/submit" className="w-full sm:w-auto">
             <Button
+              onClick={()=>navigate('/submit')}
               variant="primary"
               size="md"
               leftIcon={<PenTool className="w-4 h-4 text-white" />}
@@ -228,7 +228,7 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({ isDevHarness
             >
               {ur ? 'شکایت درج کریں' : 'New Complaint'}
             </Button>
-          </Link>
+
         </div>
       </div>
 
@@ -392,8 +392,8 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({ isDevHarness
             </p>
           </div>
           <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
-            <Link to="/submit">
               <Button
+                onClick={()=>navigate('/submit')}
                 variant="primary"
                 size="md"
                 rightIcon={isRTL ? <ArrowLeft className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
@@ -401,16 +401,15 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({ isDevHarness
               >
                 {ur ? 'شکایت درج کریں' : 'Write Complaint'}
               </Button>
-            </Link>
 
-            <Link to="/track">
               <button
                 type="button"
+                onClick={()=>navigate('/track')}
                 className="min-h-10 rounded-xl border border-[#D9D3CC] bg-white px-5 text-xs font-bold text-[#141414] hover:bg-[#FAF9F7] transition cursor-pointer"
               >
                 {ur ? 'شکایت ٹریک کریں' : 'Track Complaint'}
               </button>
-            </Link>
+
           </div>
         </div>
       )}

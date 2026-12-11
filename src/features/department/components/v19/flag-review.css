@@ -1,0 +1,20 @@
+.flag-review-panel{padding:24px;display:grid;gap:16px;border-radius:24px;color:var(--v20-text-primary)}
+.flag-review-header,.flag-review-top,.flag-review-actions,.flag-review-helper,.flag-review-notice{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.flag-review-header h2{font-size:22px;font-weight:750;letter-spacing:-.03em;margin:0;display:flex;align-items:center;gap:10px}
+.flag-review-header p,.flag-review-muted,.flag-review-helper,.flag-review-empty{font-size:13px;color:var(--v20-text-secondary);margin:5px 0 0}
+.flag-review-count,.flag-review-status{font-size:12px;font-weight:650;border:1px solid var(--v20-glass-border);border-radius:999px;padding:5px 10px;white-space:nowrap}
+.flag-review-card{display:grid;gap:18px;padding:20px;border-radius:16px;background:var(--v20-glass-surface);border:1px solid var(--v20-glass-border)}
+.flag-review-reference{font-size:12px;font-weight:650;color:var(--v20-text-secondary)}
+.flag-review-top h3{font-size:18px;font-weight:700;letter-spacing:-.015em;margin:6px 0}
+.flag-review-description{display:grid;gap:6px;background:var(--v20-card-subsurface,rgba(128,128,128,.08));padding:14px;border-radius:10px}
+.flag-review-description p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;font-size:14px}
+.flag-review-actions{justify-content:flex-end}
+.flag-review-actions button{min-height:40px}
+.flag-review-decision{display:grid;gap:12px;border-top:1px solid var(--v20-glass-border);padding-top:18px}
+.flag-review-decision label{font-weight:650;font-size:13px}
+.flag-review-decision textarea{width:100%;box-sizing:border-box;resize:vertical;padding:12px;border:1px solid var(--v20-glass-border);border-radius:10px;color:var(--v20-text-primary);background:var(--v20-card-subsurface,rgba(128,128,128,.08));font:inherit}
+.flag-review-helper{font-size:12px;margin-top:-6px}
+.flag-review-notice,.flag-review-error{padding:12px 14px;border-radius:12px;border:1px solid var(--v20-glass-border);font-size:13px;margin:0}
+.flag-review-notice span{flex:1}.flag-review-error{color:var(--v20-text-primary)}
+.flag-review-empty{padding:12px 0}.flag-review-history{display:grid;gap:12px;border-top:1px solid var(--v20-glass-border);padding-top:16px}
+@media(max-width:600px){.flag-review-panel{padding:16px}.flag-review-card{padding:14px}.flag-review-actions button{flex:1 1 auto}.flag-review-top{align-items:flex-start}}

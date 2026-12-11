@@ -225,13 +225,16 @@ export const V19HodPortalView: React.FC<V19HodPortalViewProps> = ({
     if (!isLocalFieldDemo() && !proofs[orderId]?.signed_url) throw new Error('Inspect the actual private evidence before approving.');
     const result = await fieldOperations.approveResolution(orderId);
     if (!result.success) throw new Error('The server did not confirm approval.');
+    setOrders(current=>current.map(order=>order.id===orderId?{...order,status:'verified'}:order));
     setToastMessage(`Resolution for Order #${orderId.slice(0, 8)} approved and recorded.`);
     setTimeout(() => setToastMessage(null), 4000);
     setReloadKey((k) => k + 1);
   };
 
   const handleReturnCorrection = async (orderId: string, reason: string, correctionHours: number) => {
-    await fieldOperations.returnCorrection(orderId, reason, correctionHours);
+    const result=await fieldOperations.returnCorrection(orderId, reason, correctionHours);
+    if(!result.success)throw new Error('The server did not confirm the correction request.');
+    setOrders(current=>current.map(order=>order.id===orderId?{...order,status:'returned',review_note:reason,effective_deadline_at:result.newDeadline}:order));
     setToastMessage(`Order #${orderId.slice(0, 8)} returned for correction (+${correctionHours}h).`);
     setTimeout(() => setToastMessage(null), 4000);
     setReloadKey((k) => k + 1);
