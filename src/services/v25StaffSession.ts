@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { staffCookieSessionsEnabled,staffSessionApi } from '../lib/staffSessionApi';
 
 export type LiveStaffRole = 'main_admin' | 'head' | 'officer';
 export type StaffLoginState =
@@ -29,6 +30,13 @@ export async function verifyStaffSession(
 ): Promise<StaffLoginState> {
   if (role !== 'main_admin' && (!department || !DEPARTMENTS.has(department))) throw denied();
   if (role === 'main_admin' && department) throw denied();
+  if(staffCookieSessionsEnabled){
+    const view=await staffSessionApi.current();
+    if(!view||view.role!==(role==='main_admin'?'admin':role)||view.department!==(department??null))throw denied();
+    if(!view.ready)return {state:'mfa_required',userId:view.id,role,department};
+    if(role!=='main_admin'&&view.mustChangePassword)return {state:'password_change_required',userId:view.id,role,department:department!};
+    return {state:'ready',userId:view.id,role,department};
+  }
   const { data: identity, error: identityError } = await client.auth.getUser();
   const userId = identity.user?.id;
   if (identityError || !userId) throw denied();
@@ -66,12 +74,13 @@ export async function verifyStaffSession(
 /** Never resolve a username to email in the browser; no offline fallback. */
 export async function beginDepartmentSignIn(
   client: SupabaseClient,
-  input: { identifier: string; password: string; department: string; role: 'head' | 'officer' },
+  input: { identifier: string; password: string; department: string; role: 'head' | 'officer';botToken?:string },
 ): Promise<StaffLoginState> {
   const identifier = input.identifier.trim().toLowerCase();
   if (!identifier || identifier.length > 120 || !input.password || input.password.length > 512
     || !DEPARTMENTS.has(input.department)) throw denied();
   try {
+    if(staffCookieSessionsEnabled){await staffSessionApi.login(identifier,input.password,input.department,input.botToken);return await verifyStaffSession(client,input.role,input.department);}
     const { data, error } = await client.functions.invoke('staff-credential-exchange', {
       body: { identifier, password: input.password, department: input.department },
     });
@@ -87,9 +96,10 @@ export async function beginDepartmentSignIn(
 }
 
 export async function beginAdminSignIn(
-  client: SupabaseClient, email: string, password: string,
+  client: SupabaseClient, email: string, password: string,botToken?:string,
 ): Promise<StaffLoginState> {
   try {
+    if(staffCookieSessionsEnabled){await staffSessionApi.login(email.trim(),password,null,botToken);return await verifyStaffSession(client,'main_admin');}
     const { data, error } = await client.auth.signInWithPassword({ email: email.trim(), password });
     if (error || !data.user || !data.session) throw denied();
     return await verifyStaffSession(client, 'main_admin');

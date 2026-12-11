@@ -2,6 +2,8 @@ import React, { useState, useRef } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { AwaazLogo } from '../../../components/common/AwaazLogo';
 import { Eye, EyeOff, ArrowRight, ArrowLeft, Sun, Moon, ShieldAlert } from 'lucide-react';
+import { useCitizenBotChallenge } from '../../auth/CitizenBotChallenge';
+import { staffCookieSessionsEnabled } from '../../../lib/staffSessionApi';
 import { useDepartmentAuth } from '../../../context/DepartmentAuthContext';
 import { supabase, isSupabaseConfigured } from '../../../lib/supabase';
 import { useCivicTheme, useDepartmentAtmosphereEffect } from '../hooks/useCivicTheme';
@@ -21,6 +23,7 @@ import '../v20-atmospheric.css';
 
 export const HodLoginPage: React.FC = () => {
   const navigate = useNavigate();
+  const {verify:verifyBot,dialog:botDialog}=useCitizenBotChallenge(false,'staff');
   const [searchParams, setSearchParams] = useSearchParams();
   const { signInWithCredentials, signOut, completeMfaSignIn } = useDepartmentAuth();
   const { theme: themeMode, toggleTheme } = useCivicTheme();
@@ -159,11 +162,8 @@ export const HodLoginPage: React.FC = () => {
     setRoleMismatchError(null);
 
     try {
-      const res = await signInWithCredentials(
-        username.trim(),
-        password,
-        selectedDeptKey === 'gas' ? ('ssgc' as any) : selectedDeptKey
-      );
+      const dept=selectedDeptKey==='gas'?('ssgc' as any):selectedDeptKey;
+      const res=staffCookieSessionsEnabled?await signInWithCredentials(username.trim(),password,dept,await verifyBot('login')):await signInWithCredentials(username.trim(),password,dept);
 
       if (!res.success) {
         if (res.status === 'mfa_required') {
@@ -851,6 +851,7 @@ export const HodLoginPage: React.FC = () => {
           )}
         </div>
       </main>
+      {botDialog}
     </div>
   );
 };
