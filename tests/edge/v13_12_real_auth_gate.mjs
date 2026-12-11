@@ -23,7 +23,7 @@ test('requires all five genuine Auth fixture credential pairs before any request
 
 test('never accepts a production or unfamiliar Supabase hostname', () => {
   const env = dummyConfig();
-  env.V1312_STAGING_URL = 'https://different-production.supabase.co';
+  env.V1312_STAGING_URL = 'https://jvbulmmdwovtgaxojxhn.supabase.co';
   assert.throws(() => loadStagingConfig(env), /Staging URL mismatch/);
 });
 
