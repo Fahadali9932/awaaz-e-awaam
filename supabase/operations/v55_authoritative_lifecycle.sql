@@ -41,6 +41,12 @@ BEGIN
   IF next_state IS DISTINCT FROM c.status THEN
    INSERT INTO public.complaint_timeline_events(complaint_id,status,title,title_urdu,description,description_urdu,actor_role,actor_id)
    VALUES(c.id,next_state,'Complaint progress updated','شکایت کی پیش رفت','Department progress has been updated.','محکمانہ کارروائی کی پیش رفت درج کی گئی۔','system',NULL);
+   IF next_state<>'rejected' THEN
+    INSERT INTO public.complaint_notification_outbox(complaint_id,recipient_email,recipient_name,event_type,status,payload)
+    SELECT c.id,trim(x.citizen_email),coalesce(x.citizen_name,'Citizen'),'status_updated',next_state,
+    jsonb_build_object('reference_number',c.reference_number,'status',next_state,'title_en','Complaint progress updated','title_ur','شکایت کی پیش رفت','note_en','Department progress has been updated.','note_ur','محکمانہ کارروائی کی پیش رفت درج کی گئی۔','department_id',next_primary,'timestamp',now())
+    FROM public.complaint_citizen_private x WHERE x.complaint_id=c.id AND nullif(trim(x.citizen_email),'') IS NOT NULL;
+   END IF;
   END IF;
  END IF;
  RETURN next_state;
@@ -326,7 +332,7 @@ BEGIN
  IF c.status='resolved' THEN SELECT coalesce(min(t.created_at),c.updated_at) INTO closed_at FROM public.complaint_timeline_events t WHERE t.complaint_id=c.id AND t.status='resolved'; END IF;
  labels:=CASE WHEN c.status IN ('submitted','under_review') THEN '{}'::text[] WHEN cardinality(coalesce(c.assigned_department_ids,'{}'::text[]))>0 THEN c.assigned_department_ids WHEN c.assigned_department_id IS NOT NULL THEN ARRAY[c.assigned_department_id] ELSE '{}'::text[] END;
  SELECT coalesce(jsonb_agg(jsonb_build_object('department_id',d.id,'department_name',d.name,'status',coalesce(i.status,'assigned'),'display_status',CASE coalesce(i.status,'assigned') WHEN 'in_progress' THEN 'Assigned to field officer' WHEN 'completed' THEN 'Department work verified' WHEN 'resolved' THEN 'Resolved' WHEN 'rejected' THEN 'Closed after review' ELSE 'Sent to department' END) ORDER BY d.id),'[]'::jsonb)
- INTO issues FROM public.departments d LEFT JOIN LATERAL(SELECT status FROM public.complaint_issues i WHERE i.complaint_id=c.id AND i.department_id=d.id ORDER BY (i.status IN ('rejected','duplicate')), i.updated_at DESC NULLS LAST, i.id LIMIT 1)i ON true WHERE d.id=ANY(labels);
+ INTO issues FROM public.departments d LEFT JOIN LATERAL(SELECT status FROM public.complaint_issues i WHERE i.complaint_id=c.id AND i.department_id=d.id ORDER BY CASE WHEN i.status='rejected' THEN 1 WHEN i.status='duplicate' THEN 2 ELSE 0 END, i.updated_at DESC NULLS LAST, i.id LIMIT 1)i ON true WHERE d.id=ANY(labels);
  SELECT coalesce(jsonb_agg(jsonb_build_object('department',o.department_id,'assignedAt',o.assigned_at,'originalDeadline',o.original_due_at,'deadlineHistory',coalesce((SELECT jsonb_agg(jsonb_build_object('previous',h.previous_deadline,'revised',h.extended_deadline,'at',h.authorized_at) ORDER BY h.authorized_at) FROM public.work_order_deadline_history h WHERE h.order_id=o.id),'[]'::jsonb),'deadline',coalesce(o.effective_deadline_at,o.due_at),'status',CASE WHEN c.status='resolved' AND EXISTS(SELECT 1 FROM public.complaint_issues ci WHERE ci.complaint_id=c.id AND ci.department_id=o.department_id AND ci.status='resolved') THEN 'verified' ELSE o.status END,'serverNow',now()) ORDER BY o.assigned_at),'[]'::jsonb)
  INTO work FROM public.department_work_order_reports r JOIN public.department_work_orders o ON o.id=r.order_id WHERE r.complaint_id=c.id AND o.department_id=ANY(labels);
  stage:=CASE WHEN c.status='under_review' THEN 'submitted' ELSE c.status END;
@@ -369,6 +375,10 @@ BEGIN
  IF p_new_status IS NULL OR p_new_status NOT IN ('accepted','in_progress') THEN
   RAISE EXCEPTION 'Use the authorized complaint lifecycle action' USING ERRCODE='42501';
  END IF;
+ IF p_new_status='in_progress' AND NOT EXISTS(SELECT 1 FROM public.department_work_order_reports r JOIN public.department_work_orders o ON o.id=r.order_id WHERE r.complaint_id=p_complaint_id AND o.status IN ('assigned','in_progress','pending_review','returned','verified')) THEN
+  RAISE EXCEPTION 'Field assignment is required before marking work in progress' USING ERRCODE='23514';
+ END IF;
+ IF EXISTS(SELECT 1 FROM public.complaints c WHERE c.id=p_complaint_id AND c.status='partly_resolved') THEN RAISE EXCEPTION 'Use the authorized department lifecycle action for partially resolved complaints'; END IF;
  RETURN app_private.v26_update_complaint_status(p_complaint_id,p_new_status,p_title_en,p_title_ur,p_note_en,p_note_ur);
 END;
 $function$;
@@ -468,7 +478,7 @@ BEGIN
  INSERT INTO public.complaint_notification_outbox(complaint_id,recipient_email,recipient_name,event_type,status,payload)
  SELECT c.id,trim(x.citizen_email),coalesce(x.citizen_name,'Citizen'),'status_updated',next_state,
  jsonb_build_object('reference_number',c.reference_number,'status',next_state,'title_en','Department review decision','note_en','Your complaint status has been updated.','department_id',p_department,'timestamp',now())
- FROM public.complaint_citizen_private x WHERE x.complaint_id=c.id AND nullif(trim(x.citizen_email),'') IS NOT NULL;
+ FROM public.complaint_citizen_private x WHERE x.complaint_id=c.id AND nullif(trim(x.citizen_email),'') IS NOT NULL AND (next_state='rejected' OR next_state=c.status);
  RETURN jsonb_build_object('success',true,'status',next_state);
 END $$;
 REVOKE ALL ON FUNCTION public.v55_reject_scope(text,uuid,text) FROM PUBLIC,anon,authenticated,service_role;
@@ -620,3 +630,84 @@ BEGIN
   RETURN jsonb_build_object('success', true, 'orderId', p_order_id, 'complaintId', p_complaint_id);
 END;
 $function$;
+
+CREATE OR REPLACE FUNCTION public.v1318_my_work_proofs(p_complaint uuid)
+ RETURNS TABLE(order_id uuid, department_id text, storage_path text, submitted_at timestamp with time zone, distance_m numeric, location_result text, feedback text, order_status text, response_expires_at timestamp with time zone, can_respond boolean)
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+BEGIN
+  IF auth.uid() IS NULL OR NOT EXISTS(
+    SELECT 1 FROM public.complaints c WHERE c.id=p_complaint AND c.citizen_id=auth.uid()
+  ) THEN RAISE EXCEPTION 'Complaint ownership required' USING ERRCODE='42501'; END IF;
+  RETURN QUERY SELECT o.id,o.department_id,e.storage_path,e.submitted_at,
+    e.original_distance_m,e.location_result,f.verdict,CASE WHEN c.status='resolved' THEN 'verified' ELSE o.status END,
+    CASE WHEN c.status='resolved' THEN e.decided_at ELSE o.reviewed_at END+interval '72 hours',
+    (o.status='verified' AND now()<=o.reviewed_at+interval '72 hours'
+      AND c.status NOT IN ('resolved','rejected') AND f.verdict IS NULL)
+    FROM public.department_work_order_reports r
+    JOIN public.department_work_orders o ON o.id=r.order_id
+    JOIN public.department_work_evidence e ON e.order_id=o.id AND e.decision='approved'
+    JOIN public.complaints c ON c.id=r.complaint_id
+    LEFT JOIN public.department_work_feedback f ON f.evidence_id=e.id AND f.complaint_id=p_complaint
+    WHERE r.complaint_id=p_complaint AND e.id=(
+      SELECT latest.id FROM public.department_work_evidence latest
+      WHERE latest.order_id=o.id AND latest.decision='approved'
+      AND (c.status<>'resolved' OR coalesce(latest.decided_at,latest.submitted_at)<=coalesce((SELECT min(t.created_at) FROM public.complaint_timeline_events t WHERE t.complaint_id=c.id AND t.status='resolved'),c.updated_at))
+      ORDER BY latest.submitted_at DESC,latest.id LIMIT 1
+    )
+    ORDER BY e.submitted_at DESC;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.v14_my_work_proofs(p_complaint uuid)
+ RETURNS TABLE(order_id uuid, department_id text, storage_path text, before_storage_path text, submitted_at timestamp with time zone, distance_m numeric, location_result text, feedback text, order_status text, response_expires_at timestamp with time zone, can_respond boolean)
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+BEGIN
+  IF auth.uid() IS NULL OR NOT EXISTS(
+    SELECT 1 FROM public.complaints c WHERE c.id = p_complaint AND c.citizen_id = auth.uid()
+  ) THEN
+    RAISE EXCEPTION 'Complaint ownership required' USING ERRCODE = '42501';
+  END IF;
+  RETURN QUERY SELECT
+    o.id, o.department_id, e.storage_path, e.before_storage_path, e.submitted_at,
+    e.original_distance_m, e.location_result, f.verdict,CASE WHEN c.status='resolved' THEN 'verified' ELSE o.status END,
+    CASE WHEN c.status='resolved' THEN e.decided_at ELSE o.reviewed_at END+interval '72 hours',
+    (o.status = 'verified' AND now() <= o.reviewed_at + interval '72 hours'
+      AND c.status NOT IN ('resolved','rejected') AND f.verdict IS NULL)
+    FROM public.department_work_order_reports r
+    JOIN public.department_work_orders o ON o.id = r.order_id
+    JOIN public.department_work_evidence e ON e.order_id = o.id AND e.decision = 'approved'
+    JOIN public.complaints c ON c.id = r.complaint_id
+    LEFT JOIN public.department_work_feedback f ON f.evidence_id = e.id AND f.complaint_id = p_complaint
+    WHERE r.complaint_id = p_complaint AND e.id = (
+      SELECT latest.id FROM public.department_work_evidence latest
+      WHERE latest.order_id=o.id AND latest.decision='approved'
+      AND (c.status<>'resolved' OR coalesce(latest.decided_at,latest.submitted_at)<=coalesce((SELECT min(t.created_at) FROM public.complaint_timeline_events t WHERE t.complaint_id=c.id AND t.status='resolved'),c.updated_at))
+      ORDER BY latest.submitted_at DESC,latest.id LIMIT 1
+    )
+    ORDER BY e.submitted_at DESC;
+END;
+$function$;
+
+-- Receipt capability stays service-role only. A closed report retains its own approved evidence.
+CREATE OR REPLACE FUNCTION public.v51_guest_approved_evidence(p_receipt text)
+RETURNS TABLE(department_name text, reviewed_at timestamptz, storage_path text)
+LANGUAGE sql STABLE SECURITY INVOKER SET search_path='' AS $$
+ SELECT d.name,coalesce(e.decided_at,o.reviewed_at),e.storage_path
+ FROM public.complaints c JOIN public.department_work_order_reports r ON r.complaint_id=c.id
+ JOIN public.department_work_orders o ON o.id=r.order_id AND (o.status='verified' OR c.status='resolved')
+ JOIN public.departments d ON d.id=o.department_id
+ JOIN LATERAL (SELECT x.storage_path,x.decided_at FROM public.department_work_evidence x WHERE x.order_id=o.id AND x.decision='approved'
+ AND (c.status<>'resolved' OR coalesce(x.decided_at,x.submitted_at)<=coalesce((SELECT min(t.created_at) FROM public.complaint_timeline_events t WHERE t.complaint_id=c.id AND t.status='resolved'),c.updated_at))
+ ORDER BY x.submitted_at DESC,x.id LIMIT 1) e ON true
+ WHERE p_receipt ~ '^[0-9]{24}$' AND c.guest_tracking_hash=encode(extensions.digest(p_receipt,'sha256'),'hex')
+ AND NOT c.is_demonstration AND coalesce(e.decided_at,o.reviewed_at) IS NOT NULL
+ ORDER BY coalesce(e.decided_at,o.reviewed_at) DESC LIMIT 20;
+$$;
+REVOKE ALL ON FUNCTION public.v51_guest_approved_evidence(text) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.v51_guest_approved_evidence(text) TO service_role;

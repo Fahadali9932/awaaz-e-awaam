@@ -13,6 +13,9 @@ ALTER TABLE public.department_work_orders ADD COLUMN IF NOT EXISTS extension_req
 ALTER TABLE public.department_work_orders ADD COLUMN IF NOT EXISTS extension_decided_at timestamptz;
 ALTER TABLE public.department_work_order_reports ADD COLUMN IF NOT EXISTS attached_at timestamptz DEFAULT now();
 ALTER TABLE public.department_work_evidence ADD COLUMN IF NOT EXISTS id uuid DEFAULT gen_random_uuid();
+ALTER TABLE public.department_work_evidence ADD COLUMN IF NOT EXISTS storage_path text;
+ALTER TABLE public.department_work_evidence ADD COLUMN IF NOT EXISTS before_storage_path text;
+ALTER TABLE public.department_work_evidence ADD COLUMN IF NOT EXISTS original_distance_m numeric;
 ALTER TABLE public.department_work_evidence ADD COLUMN IF NOT EXISTS location_result text DEFAULT 'near';
 ALTER TABLE public.department_work_evidence ADD COLUMN IF NOT EXISTS provisional_location_match boolean DEFAULT false;
 ALTER TABLE public.department_work_evidence ADD COLUMN IF NOT EXISTS duplicate_warning boolean DEFAULT false;
@@ -196,6 +199,7 @@ BEGIN
  INSERT INTO public.complaint_issues(complaint_id,department_id,status,issue_type) VALUES
  (c,'kmc','assigned','road'),(c,'kwsc','assigned','water'),(c,'sswmb','rejected','historic'),(c,'kwsc','rejected','retired'),
  (rejected_case,'kmc','assigned','road'),(rejected_case,'kwsc','assigned','water');
+ INSERT INTO public.complaint_citizen_private(complaint_id,citizen_email,citizen_name) VALUES(c,'fixture@example.invalid','Fixture citizen');
  INSERT INTO public.complaint_timeline_events(complaint_id,status,title) VALUES(review_case,'under_review','Internal review');
  result:=app_private.v42_citizen_progress(review_case);
  IF result->>'public_status'<>'submitted' OR result::text LIKE '%"status": "under_review"%' THEN RAISE EXCEPTION 'Internal review exposed'; END IF;
@@ -205,6 +209,7 @@ BEGIN
  INSERT INTO public.department_work_order_reports(order_id,complaint_id,department_id) VALUES(w2,c,'kwsc');
  PERFORM public.v16_sync_complaint_to_work_order('kwsc',c,'Dispatch','Dispatch','Dispatch','Dispatch');
  IF (SELECT status FROM public.complaints WHERE id=c)<>'in_progress' THEN RAISE EXCEPTION 'Secondary dispatch did not advance complaint'; END IF;
+ IF NOT EXISTS(SELECT 1 FROM public.complaint_notification_outbox WHERE complaint_id=c AND status='in_progress') THEN RAISE EXCEPTION 'Citizen progress notification was lost'; END IF;
  UPDATE public.department_work_orders SET status='pending_review' WHERE id=w2;
  INSERT INTO public.department_work_evidence(order_id,decision,location_result,duplicate_warning) VALUES(w2,'pending','near',true);
  BEGIN PERFORM public.v55_approve_resolution(w2,''); RAISE EXCEPTION 'Warning bypass'; EXCEPTION WHEN raise_exception THEN IF SQLERRM='Warning bypass' THEN RAISE; END IF; END;
@@ -268,6 +273,8 @@ BEGIN
  PERFORM public.v1318_citizen_feedback(w,c2,'disputed','The second reported issue still remains');
  result:=app_private.v42_citizen_progress(c1);
  IF result->>'public_status'<>'resolved' OR result#>>'{public_work,0,status}'<>'verified' OR (SELECT status FROM public.complaints WHERE id=c2)<>'in_progress' THEN RAISE EXCEPTION 'Shared dispute reopened a resolved report'; END IF;
+ IF NOT EXISTS(SELECT 1 FROM public.v14_my_work_proofs(c1) x WHERE x.order_status='verified' AND NOT x.can_respond) THEN RAISE EXCEPTION 'Closed citizen evidence projection changed'; END IF;
+ IF has_function_privilege('authenticated','public.v51_guest_approved_evidence(text)','execute') THEN RAISE EXCEPTION 'Guest evidence service permission widened'; END IF;
 END $$;
 
 -- Seed a verified complaint with elapsed response window for the concurrent closure test.

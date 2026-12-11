@@ -677,7 +677,7 @@ export class CaseOperationsService implements ICaseOperationsService {
         }
         if (issue.status) {
           const prior = issueStatusByComplaint.get(issue.complaint_id);
-          if (!prior || ['rejected','duplicate'].includes(prior) || !['rejected','duplicate'].includes(issue.status)) issueStatusByComplaint.set(issue.complaint_id, issue.status);
+          if (!prior || (!['rejected','duplicate'].includes(issue.status) && ['rejected','duplicate'].includes(prior)) || (issue.status==='rejected' && prior==='duplicate')) issueStatusByComplaint.set(issue.complaint_id, issue.status);
         }
       }
 
