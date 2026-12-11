@@ -38,3 +38,19 @@ describe('False complaint submission',()=>{
  expect(await screen.findByRole('button',{name:'Review flag'})).toBeInTheDocument();
  });
 });
+it('removes a confirmed flag from pending review and retains its decision in collapsed history',async()=>{
+ const row={id:'f',referenceNumber:'REF-1',officerName:'Officer',reason:'other',note:'Inspection notes',status:'pending'};
+ rpc.mockImplementation(async(name:string)=>({data:name==='v40_hod_false_flags'?[row]:{success:true},error:null}));
+ const onDecision=vi.fn();render(<HodFalseComplaintReview departmentId="kmc" onDecision={onDecision}/>);
+ fireEvent.click(await screen.findByRole('button',{name:'Review flag'}));
+ fireEvent.click(screen.getByRole('button',{name:'Approve flag'}));
+ expect(screen.getByRole('alert')).toHaveTextContent('Enter a decision reason');
+ fireEvent.change(screen.getByLabelText('Decision reason'),{target:{value:'Confirmed after inspection'}});
+ fireEvent.click(screen.getByRole('button',{name:'Approve flag'}));
+ await waitFor(()=>expect(onDecision).toHaveBeenCalledTimes(1));
+ expect(screen.queryByText('REF-1')).not.toBeInTheDocument();
+ expect(screen.getByText('No reported complaints awaiting review.')).toBeInTheDocument();
+ fireEvent.click(screen.getByRole('button',{name:'Decision history (1)'}));
+ expect(screen.getByText('Confirmed after inspection')).toBeInTheDocument();
+ expect(screen.queryByRole('button',{name:'Review flag'})).not.toBeInTheDocument();
+});

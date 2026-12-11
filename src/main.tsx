@@ -3,6 +3,11 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import './features/department/v20-atmospheric.css'
 import App from './App'
+import './styles/press-feedback.css'
+import {installPressFeedback} from './services/pressFeedback'
+
+const disposePressFeedback=installPressFeedback()
+if(import.meta.hot)import.meta.hot.dispose(disposePressFeedback)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
