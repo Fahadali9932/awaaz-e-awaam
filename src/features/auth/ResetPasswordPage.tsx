@@ -28,7 +28,7 @@ export const ResetPasswordPage: React.FC = () => {
     if (password !== confirmPassword) return setError('The passwords do not match.');
     if (!isSupabaseConfigured() || !supabase) return setError('Live password recovery is not configured.');
     setSaving(true);
-    if(citizenCookieSessionsEnabled){try{if(!ready)throw new Error('Recovery link required');await citizenSessionApi.updatePassword(password);navigate('/login',{replace:true});}catch{setError('Password could not be updated. Request a new reset link.');}finally{setSaving(false);}return;}
+    if(citizenCookieSessionsEnabled){try{if(!ready)throw new Error('Recovery link required');await citizenSessionApi.updatePassword(password);navigate('/login',{replace:true});}catch(e){setError(e instanceof Error?e.message:'Password could not be updated. Request a new reset link.');}finally{setSaving(false);}return;}
     const { error: updateError } = await supabase.auth.updateUser({ password });
     setSaving(false);
     if (updateError) return setError('Your recovery link is invalid or has expired. Request a new password reset link.');

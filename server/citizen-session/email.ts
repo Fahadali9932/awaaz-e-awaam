@@ -3,6 +3,7 @@ import { SessionDenied, type CitizenSessionService } from './service';
 import { AuthRateLimited, type SupabaseCitizenProvider } from './provider';
 import { describeDevice } from './device';
 import type { CitizenBotVerifier } from './bot';
+import type { PasswordScreen } from './password-screen';
 
 const ROOT = '/api/citizen/email';
 const FLOW_COOKIE = '__Host-awaaz-email-flow';
@@ -73,7 +74,7 @@ async function emailHash(email:string):Promise<string> {
 // PKCE callbacks must originate from the initiating browser. If the link is
 // opened elsewhere, signup can be followed by normal sign-in, and recovery
 // must be requested again on the intended device. Do not weaken PKCE.
-export function createCitizenEmailHandler(service:CitizenSessionService,provider:EmailProvider,recovery:RecoveryStore,flows:CitizenEmailFlowStore,key:CryptoKey,origin:string,clock=Date.now,verifyBot?:CitizenBotVerifier) {
+export function createCitizenEmailHandler(service:CitizenSessionService,provider:EmailProvider,recovery:RecoveryStore,flows:CitizenEmailFlowStore,key:CryptoKey,origin:string,clock=Date.now,verifyBot?:CitizenBotVerifier,screenPassword?:PasswordScreen) {
   return async (request:Request):Promise<Response> => {
     const url=new URL(request.url);
     const path=url.pathname;
@@ -93,8 +94,13 @@ export function createCitizenEmailHandler(service:CitizenSessionService,provider
           const {password,fullName,phone}=body;
           if (typeof password!=='string'||password.length<8||password.length>1024||!/[A-Z]/.test(password)||!/\d/.test(password)||!/[^A-Za-z0-9\s]/.test(password)||
               typeof fullName!=='string'||!fullName.trim()||fullName.length>200||typeof phone!=='string'||phone.length>40) return json({error:'Invalid registration details'},400);
-          const result=await provider.register(email,password,fullName.trim(),phone.trim(),challenge,origin+'/dashboard');
-          if (result==='duplicate') return json({state:'duplicate'});
+          if(screenPassword){
+            const result=await screenPassword(password);
+            if(result==='compromised')return json({error:'Choose a password that has not appeared in known data breaches.',code:'COMPROMISED_PASSWORD'},400);
+            if(result!=='allowed')return json({error:'Password safety check temporarily unavailable. Please try again.',code:'PASSWORD_SCREEN_UNAVAILABLE'},503);
+          }
+          // Match status, body and cookie shape for new and existing accounts.
+          await provider.register(email,password,fullName.trim(),phone.trim(),challenge,origin+'/dashboard');
         } else await provider.requestRecovery(email,challenge,origin+'/reset-password');
         const purpose=signup?'signup':'recovery';
         await flows.create({id_hash:await hashIdentifier(verifier),purpose,email_hash:await emailHash(email),expires_at:clock()+MAX_FLOW_SECONDS*1000});
@@ -138,6 +144,11 @@ export function createCitizenEmailHandler(service:CitizenSessionService,provider
         if (typeof password!=='string'||password.length<8||password.length>1024||!/[A-Z]/.test(password)||!/\d/.test(password)||!/[^A-Za-z0-9\s]/.test(password)) return json({error:'Use 8 characters, an uppercase letter, a number and a special symbol.'},400);
         const id=getCookie(request,RECOVERY_COOKIE);
         if (!isSessionIdentifier(id)) return json({error:'Request a new password-reset link'},401);
+        if(screenPassword){
+          const result=await screenPassword(password);
+          if(result==='compromised')return json({error:'Choose a password that has not appeared in known data breaches.',code:'COMPROMISED_PASSWORD'},400);
+          if(result!=='allowed')return json({error:'Password safety check temporarily unavailable. Please try again.',code:'PASSWORD_SCREEN_UNAVAILABLE'},503);
+        }
         // Atomically consume the one-use recovery record before calling Auth.
         const hash=await hashIdentifier(id);
         const row=await recovery.consume(hash,clock());

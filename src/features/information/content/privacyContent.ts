@@ -33,7 +33,7 @@ export const privacyContent: InfoDocumentContent = {
         id: 'third-party-services',
         title: 'Third-Party Services',
         paragraphs: [
-          "Cloudflare hosts the website and Supabase provides database, authentication and storage services. If you choose automatic area identification, BigDataCloud receives GPS coordinates and your internet IP to identify the area. You may choose GPS only instead. Google Fonts, where loaded, receive ordinary browser network requests. We do not use advertising or analytics cookies.",
+          "Cloudflare hosts the website and Supabase provides database, authentication and storage services. If you choose automatic area identification, BigDataCloud receives GPS coordinates and your internet IP to identify the area. You may choose GPS only instead. Google Fonts, where loaded, receive ordinary browser network requests. New citizen passwords are screened using Have I Been Pwned Pwned Passwords: only a five-character hash prefix is sent, not the password, email or complete hash. We do not use advertising or analytics cookies.",
         ],
       },
       {
@@ -77,7 +77,7 @@ export const privacyContent: InfoDocumentContent = {
         id: 'third-party-services',
         title: 'بیرونی خدمات',
         paragraphs: [
-          "Cloudflare ویب سائٹ کی ہوسٹنگ اور Supabase ڈیٹا بیس، تصدیق اور اسٹوریج فراہم کرتے ہیں۔ خودکار علاقہ شناخت منتخب کرنے پر BigDataCloud کو GPS مقام اور انٹرنیٹ IP ملتا ہے۔ آپ صرف GPS بھی منتخب کر سکتے ہیں۔ جہاں Google Fonts لوڈ ہوں وہاں براؤزر عام نیٹ ورک درخواست بھیجتا ہے۔ اشتہاری یا تجزیاتی کوکیز استعمال نہیں ہوتیں۔",
+          "Cloudflare ویب سائٹ کی ہوسٹنگ اور Supabase ڈیٹا بیس، تصدیق اور اسٹوریج فراہم کرتے ہیں۔ خودکار علاقہ شناخت منتخب کرنے پر BigDataCloud کو GPS مقام اور انٹرنیٹ IP ملتا ہے۔ آپ صرف GPS بھی منتخب کر سکتے ہیں۔ جہاں Google Fonts لوڈ ہوں وہاں براؤزر عام نیٹ ورک درخواست بھیجتا ہے۔ نئے شہری پاس ورڈ کی جانچ Have I Been Pwned سے ہوتی ہے؛ صرف ہیش کے ابتدائی پانچ حروف بھیجے جاتے ہیں، پاس ورڈ، ای میل یا مکمل ہیش نہیں۔ اشتہاری یا تجزیاتی کوکیز استعمال نہیں ہوتیں۔",
         ],
       },
       {
