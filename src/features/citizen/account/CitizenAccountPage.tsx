@@ -123,7 +123,7 @@ export function CitizenAccountPage() {
   const signedIn=state==='citizen'&&!!account;
   const iconBox='grid size-10 shrink-0 place-items-center rounded-xl bg-[#F7F3F1] text-[#681822]';
   const row='flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between';
-  if(state==='checking')return <CitizenWorkspaceSkeleton label={l('Loading account…','اکاؤنٹ کھل رہا ہے…')}/>;
+  if(state==='checking')return <div dir={ur?'rtl':'ltr'} className="mx-auto w-full max-w-[1080px]"><h1 className="mb-7 font-display text-[clamp(2rem,4vw,2.8rem)] font-black leading-tight tracking-tight">{l('Your account','آپ کا اکاؤنٹ')}</h1><CitizenWorkspaceSkeleton label={l('Loading account…','اکاؤنٹ کھل رہا ہے…')}/></div>;
   return <div dir={ur?'rtl':'ltr'} className="mx-auto w-full max-w-[1080px] font-ui text-[#141414]">
     {botDialog}
     <header className="mb-7 flex flex-wrap items-center justify-between gap-4 sm:mb-9">
