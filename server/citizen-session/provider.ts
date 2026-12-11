@@ -161,12 +161,12 @@ export class SupabaseCitizenProvider implements CitizenAuthProvider {
     }
     if (typeof user.id !== 'string' || !UUID.test(user.id) || typeof user.email !== 'string' ||
         typeof user.email_confirmed_at !== 'string' || !user.email_confirmed_at) return null;
-    const query = new URLSearchParams({ select: 'role', id: 'eq.' + user.id, limit: '1' });
+    const query = new URLSearchParams({ select: 'role,full_name', id: 'eq.' + user.id, limit: '1' });
     const result = await this.call('/rest/v1/profiles?' + query.toString(), {}, accessToken);
     if (!result.ok) throw new SessionUnavailable('Unable to validate citizen role');
-    const rows = await result.json() as Array<{ role?: unknown }>;
+    const rows = await result.json() as Array<{ role?: unknown; full_name?: unknown }>;
     if (!Array.isArray(rows) || rows.length !== 1 || rows[0].role !== 'citizen') return null;
-    const citizen={ id: user.id, email: user.email, ...(typeof user.user_metadata?.phone==='string'?{phone:user.user_metadata.phone.slice(0,40)}:{}) };
+    const citizen={ id: user.id, email: user.email, ...(typeof rows[0].full_name==='string'?{fullName:rows[0].full_name.slice(0,200)}:{}), ...(typeof user.user_metadata?.phone==='string'?{phone:user.user_metadata.phone.slice(0,40)}:{}) };
     if(this.shareExchangeValidation)this.exchangeIdentity={token:accessToken,citizen};
     return citizen;
   }
