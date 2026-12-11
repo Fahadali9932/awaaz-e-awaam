@@ -16,6 +16,7 @@ export function HodRoutingReview({ departmentId,onRouted,onCount,searchQuery='' 
   const [busy, setBusy] = useState(false);
   const routing = useRef(false);
   const revision = useRef(0);
+  const refreshAfterFailure = useRef(false);
   const [routeError, setRouteError] = useState('');
   const [preparing,setPreparing]=useState(false);
   const [prepareNotice,setPrepareNotice]=useState('');
@@ -35,6 +36,7 @@ export function HodRoutingReview({ departmentId,onRouted,onCount,searchQuery='' 
       if (!active) return;
       if (failure || !data || !Array.isArray(data.items) || !Array.isArray(data.departments)) { setError('Unable to load the routing review queue.'); return; }
       setError(''); setQueue(data as Queue);countRef.current?.(Number(data.total)||0);
+      if (refreshAfterFailure.current) { refreshAfterFailure.current = false; setRouteError(''); }
       } catch { if (active && requestRevision === revision.current && !routing.current) setError('Unable to load the routing review queue.'); }
       finally { running = false; }
     };
@@ -46,7 +48,7 @@ export function HodRoutingReview({ departmentId,onRouted,onCount,searchQuery='' 
   }, [departmentId,offset, reload]);
   async function openReview(item:Queue['items'][number]) {
     if(routing.current || preparing)return;
-    setRouteError('');
+    refreshAfterFailure.current = false; setRouteError('');
     if(selected===item.id){setSelected(null);setLabels([]);setPrepareNotice('');return;}
     setSelected(item.id);setLabels([]);setPrepareNotice('');
     if(item.hold!=='privacy'||!supabase)return;
@@ -112,14 +114,14 @@ export function HodRoutingReview({ departmentId,onRouted,onCount,searchQuery='' 
                 })}
               </div>
             </fieldset>
-            {routeError && <div role="alert" className="hod-review-message">{routeError}<button type="button" className="complaint-ops-secondary" onClick={()=>{setRouteError('');setReload(v=>v+1);}}>Refresh</button></div>}
+            {routeError && <div role="alert" className="hod-review-message">{routeError}<button type="button" className="complaint-ops-secondary" onClick={()=>{refreshAfterFailure.current=true;revision.current++;setReload(v=>v+1);}}>Refresh</button></div>}
             <footer className="hod-review-footer"><span role="status" className="hod-review-selection">{labels.length} of 2 selected</span><button type="button" className="complaint-ops-primary hod-review-submit" disabled={busy||labels.length===0||!!routeError} onClick={()=>void route()}>{busy?'Referring…':'Refer complaint'}<ArrowUpRight size={16} aria-hidden="true"/></button></footer>
           </>}
         </div>}
       </article>;
     })}
     {queue && queue.total > PAGE_SIZE && <div style={{ display: 'flex', gap: 8 }}>
-      <button type="button" disabled={busy || preparing || offset === 0} onClick={() => { setSelected(null); setLabels([]); setRouteError(''); setOffset(v => Math.max(0, v - PAGE_SIZE)); }}>Previous</button>
+      <button type="button" disabled={busy || preparing || offset === 0} onClick={() => { setSelected(null); setLabels([]); refreshAfterFailure.current=false; setRouteError(''); setOffset(v => Math.max(0, v - PAGE_SIZE)); }}>Previous</button>
       <button type="button" disabled={busy || offset + PAGE_SIZE >= queue.total} onClick={() => { setSelected(null); setOffset(v => v + PAGE_SIZE); }}>Next</button>
     </div>}
   </section>;
