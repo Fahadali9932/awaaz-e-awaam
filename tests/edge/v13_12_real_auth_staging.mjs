@@ -10,7 +10,9 @@
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 
-export const STAGING_REF = 'jvbulmmdwovtgaxojxhn';
+// This formerly used the now-live production project. Never target it for hosted QA.
+export const STAGING_REF = 'unconfigured-isolated-qa';
+export const PRODUCTION_REF = 'jvbulmmdwovtgaxojxhn';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function isPublicAnonKey(key) {
@@ -57,7 +59,7 @@ export function loadStagingConfig(env = process.env) {
   if (missing.length) {
     throw new Error(`BLOCKED: Missing staging fixture variables: ${missing.join(', ')}`);
   }
-  if (url !== `https://${STAGING_REF}.supabase.co`) {
+  if (url !== `https://${STAGING_REF}.supabase.co` || url.includes(PRODUCTION_REF)) {
     throw new Error('BLOCKED: Staging URL mismatch. Production or an unknown project is forbidden.');
   }
   if (!isPublicAnonKey(anonKey)) {
@@ -131,6 +133,7 @@ async function visibleCount(config, session, table, key, id, columns) {
 }
 
 export async function runHostedMatrix(config) {
+  if(config.url.includes(PRODUCTION_REF)||config.url!==`https://${STAGING_REF}.supabase.co`)throw new Error('BLOCKED: Production is not a QA target');
   const sessions = {};
   for (const [id] of PERSONAS) sessions[id] = await login(config, config.accounts[id]);
   assert.equal(new Set(PERSONAS.map(([id]) => sessions[id].id)).size, 5, 'Distinct Auth users required');
