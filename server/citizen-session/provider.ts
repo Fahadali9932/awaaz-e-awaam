@@ -4,7 +4,8 @@ import { SessionDenied, SessionUnavailable, type CitizenAuthProvider, type Citiz
 import { fetchWithoutRedirects } from '../fetch-without-redirects';
 
 type Fetch = typeof fetch;
-type TokenResponse = { access_token?: unknown; refresh_token?: unknown; expires_at?: unknown; expires_in?: unknown };
+type AuthUser={id?:unknown;email?:unknown;email_confirmed_at?:unknown;user_metadata?:{phone?:unknown}};
+type TokenResponse = { user?:AuthUser; access_token?: unknown; refresh_token?: unknown; expires_at?: unknown; expires_in?: unknown };
 const APPROVED_BACKEND = 'https://jvbulmmdwovtgaxojxhn.supabase.co';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -17,8 +18,9 @@ export class SupabaseCitizenProvider implements CitizenAuthProvider {
   // Explicitly enabled only for one email-exchange HTTP request.
   private readonly shareExchangeValidation:boolean;
   private exchangeIdentity?:{token:string;citizen:CitizenIdentity};
+  private issuedUser?:{token:string;user:AuthUser};
 
-  constructor(origin: string, publishableKey: string, fetcher: Fetch = fetch, shareExchangeValidation=false) {
+  constructor(origin: string, publishableKey: string, fetcher: Fetch = fetch, shareExchangeValidation=false, private readonly reuseIssuedUser=false) {
     if (origin !== APPROVED_BACKEND || !publishableKey || publishableKey.length > 4096) throw new Error('Invalid citizen auth configuration');
     // Only public/legacy anon keys are permitted here. The service role is
     // unnecessary: all profile queries retain the user's own RLS identity.
@@ -63,6 +65,17 @@ export class SupabaseCitizenProvider implements CitizenAuthProvider {
     if (typeof data.access_token !== 'string' || !data.access_token ||
         typeof data.refresh_token !== 'string' || !data.refresh_token ||
         !Number.isSafeInteger(expiresAt) || expiresAt <= Date.now()) throw new SessionUnavailable('Invalid authentication response');
+    this.issuedUser=undefined;
+    // The freshly authenticated user and token were returned together by
+    // the pinned Auth HTTPS endpoint. Corroborate the subject before reuse;
+    // PostgREST still verifies the token and enforces profile RLS.
+    if(this.reuseIssuedUser&&data.user&&typeof data.user.id==='string'&&UUID.test(data.user.id)&&typeof data.user.email==='string'&&typeof data.user.email_confirmed_at==='string'&&data.user.email_confirmed_at){
+      try{
+        const part=data.access_token.split('.')[1];
+        const claims=JSON.parse(atob(part.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(part.length/4)*4,'=')));
+        if(claims.sub===data.user.id)this.issuedUser={token:data.access_token,user:data.user};
+      }catch{/* Older/incomplete responses retain the normal /user validation. */}
+    }
     return { accessToken: data.access_token, refreshToken: data.refresh_token, expiresAt };
   }
 
@@ -136,10 +149,16 @@ export class SupabaseCitizenProvider implements CitizenAuthProvider {
     // provider token in the same request. No sharing across HTTP requests.
     const previous=this.exchangeIdentity;this.exchangeIdentity=undefined;
     if(this.shareExchangeValidation&&previous?.token===accessToken)return previous.citizen;
-    const response = await this.call('/auth/v1/user', {}, accessToken);
-    if ([401,403].includes(response.status)) return null;
-    if (!response.ok) throw new SessionUnavailable('Unable to validate session');
-    const user = await response.json() as { id?: unknown; email?: unknown; email_confirmed_at?: unknown; user_metadata?: {phone?:unknown} };
+    const issued=this.issuedUser;this.issuedUser=undefined;
+    let user:AuthUser;
+    if(this.reuseIssuedUser&&issued?.token===accessToken){
+      user=issued.user;
+    }else{
+      const response = await this.call('/auth/v1/user', {}, accessToken);
+      if ([401,403].includes(response.status)) return null;
+      if (!response.ok) throw new SessionUnavailable('Unable to validate session');
+      user = await response.json() as AuthUser;
+    }
     if (typeof user.id !== 'string' || !UUID.test(user.id) || typeof user.email !== 'string' ||
         typeof user.email_confirmed_at !== 'string' || !user.email_confirmed_at) return null;
     const query = new URLSearchParams({ select: 'role', id: 'eq.' + user.id, limit: '1' });
@@ -153,7 +172,7 @@ export class SupabaseCitizenProvider implements CitizenAuthProvider {
   }
 
   async revoke(accessToken: string): Promise<void> {
-    this.exchangeIdentity=undefined;
+    this.exchangeIdentity=undefined;this.issuedUser=undefined;
     const result = await this.call('/auth/v1/logout?scope=local', { method: 'POST' }, accessToken);
     if (!result.ok) throw new SessionUnavailable('Provider logout could not be confirmed');
   }

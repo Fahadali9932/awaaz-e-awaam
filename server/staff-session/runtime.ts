@@ -61,18 +61,21 @@ export async function handleStaffRequest(req:Request,env:StaffRuntime,fetcher:ty
    await provider.changePassword(active.accessToken,b.password);return response({success:true});
   }
   if(scope.role==='officer')return response({error:'Authenticator operations are not enabled for officers'},403);
+  // rotateAfterMfa already performs fresh scoped authorization before it
+  // claims and rotates the original session. Avoid a duplicate full check.
+  if(action==='verify'){
+   const b=await readBody(req);
+   if(typeof b.factorId!=='string'||typeof b.challengeId!=='string'||typeof b.code!=='string')return response({error:'Invalid authenticator request'},400);
+   const {factorId,challengeId,code}=b as {factorId:string;challengeId:string;code:string};
+   const next=await service.rotateAfterMfa(old,scope,token=>provider.verify(token,factorId,challengeId,code));
+   return response({session:next.session},200,staffCookie(scope.role,next.identifier,tab));
+  }
   const pending=await service.authorizeMfa(old,scope);
   if(action==='factors')return response(await provider.factors(pending.accessToken));
   if(action==='enroll')return response(await provider.enroll(pending.accessToken));
   const b=await readBody(req);
   if(typeof b.factorId!=='string')return response({error:'Invalid authenticator request'},400);
   if(action==='challenge')return response(await provider.challenge(pending.accessToken,b.factorId));
-  if(action==='verify'){
-   if(typeof b.challengeId!=='string'||typeof b.code!=='string')return response({error:'Invalid authenticator request'},400);
-   const {factorId,challengeId,code}=b as {factorId:string;challengeId:string;code:string};
-   const next=await service.rotateAfterMfa(old,scope,token=>provider.verify(token,factorId,challengeId,code));
-   return response({session:next.session},200,staffCookie(scope.role,next.identifier,tab));
-  }
   return response({error:'Not found'},404);
  }catch(e){if(e instanceof StaffProviderRateLimited)return response({error:'Too many requests. Try again later.'},429);if(e instanceof StaffSessionDenied)return response({error:'Authentication or authorization failed'},401);if(e instanceof StaffSessionBusy)return response({error:'Session renewal in progress. Retry shortly.'},503);return response({error:'Staff authentication unavailable'},503);}
 }

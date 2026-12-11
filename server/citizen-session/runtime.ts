@@ -46,7 +46,9 @@ export async function handleCitizenRequest(request:Request,env:CitizenRuntime,de
       return new Response(JSON.stringify({error:'Too many requests. Please try again later.'}),{status:429,headers});
     }
     const path=new URL(request.url).pathname;
-    const provider=new SupabaseCitizenProvider(env.VITE_SUPABASE_URL,anon,fetch,request.method==='POST'&&path==='/api/citizen/email/exchange');
+    const isExchange=request.method==='POST'&&path==='/api/citizen/email/exchange';
+    const isLogin=request.method==='POST'&&path==='/api/citizen/session/login';
+    const provider=new SupabaseCitizenProvider(env.VITE_SUPABASE_URL,anon,fetch,isExchange,isExchange||isLogin);
     const store=new CitizenSessionStore(env.CITIZEN_DB);
     const recovery=new CitizenRecoveryStore(env.CITIZEN_DB);
     const flows=new CitizenEmailFlowStore(env.CITIZEN_DB);
