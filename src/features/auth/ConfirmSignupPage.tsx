@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link,useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { CitizenApiError, citizenCookieSessionsEnabled, confirmCitizenSignup } from '../../lib/citizenSessionApi';
 
@@ -7,6 +7,7 @@ import { CitizenApiError, citizenCookieSessionsEnabled, confirmCitizenSignup } f
 // Cloudflare or included in normal HTTP referrers.
 export function ConfirmSignupPage(){
   const {isRTL}=useLanguage();
+  const navigate=useNavigate();
   const [token]=useState(()=>new URLSearchParams(window.location.hash.slice(1)).get('token_hash')??'');
   const [email,setEmail]=useState('');
   const [state,setState]=useState<'checking'|'email'|'submitting'|'error'>('checking');
@@ -19,8 +20,9 @@ export function ConfirmSignupPage(){
   useEffect(()=>{
     let active=true;
     if(!valid){setState('error');setError(invalidMessage);return;}
+    void import('../citizen/CitizenDashboard').catch(()=>{/* normal route loading remains available */});
     void confirmCitizenSignup(token).then(()=>{
-      if(active)window.location.replace('/dashboard');
+      if(active)navigate('/dashboard',{replace:true});
     }).catch(err=>{
       if(!active)return;
       if(err instanceof CitizenApiError&&err.code==='EMAIL_CONTEXT_REQUIRED'){setState('email');return;}
@@ -36,7 +38,8 @@ export function ConfirmSignupPage(){
     event.preventDefault();
     if(state!=='email'||!email.trim())return;
     setState('submitting');setError('');
-    try{await confirmCitizenSignup(token,email.trim().toLowerCase());window.location.replace('/dashboard');}
+    void import('../citizen/CitizenDashboard').catch(()=>{/* normal route loading remains available */});
+    try{await confirmCitizenSignup(token,email.trim().toLowerCase());navigate('/dashboard',{replace:true});}
     catch{setError(invalidMessage);setState('error');}
   };
   return <main dir={isRTL?'rtl':'ltr'} className="min-h-[55svh] grid place-items-center px-4 py-12">
