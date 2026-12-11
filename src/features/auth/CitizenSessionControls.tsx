@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { ChevronDown, ShieldCheck } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { citizenSessionApi, type CitizenDevice, type CitizenSecurityEvent } from '../../lib/citizenSessionApi';
 
-export const CitizenSessionControls:React.FC=()=>{
+export const CitizenSessionControls:React.FC<{embedded?:boolean}>=({embedded=false})=>{
   const {isRTL}=useLanguage();
   const navigate=useNavigate();
   const [open,setOpen]=useState(false);
@@ -31,10 +32,14 @@ export const CitizenSessionControls:React.FC=()=>{
     catch { setError(isRTL?'سیشن ختم نہیں کیا جا سکا۔':'The session could not be revoked. Please retry.'); }
     finally { setBusy(false); }
   };
-  return <section className="rounded-2xl border border-[#E5E1DE] bg-white p-4" dir={isRTL?'rtl':'ltr'}>
+  return <section className={embedded?'border-t border-[#E9E5E0]':'rounded-2xl border border-[#E5E1DE] bg-white p-4'} dir={isRTL?'rtl':'ltr'}>
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <button type="button" aria-expanded={open} onClick={()=>setOpen(x=>!x)} className="min-h-11 text-sm font-semibold text-[#681822]">{isRTL?'اکاؤنٹ کی سیکیورٹی':'Account security'}</button>
-      <button type="button" disabled={busy} onClick={()=>void signOut()} className="min-h-11 rounded-xl border border-[#E5E1DE] px-4 text-sm font-semibold text-[#681822] disabled:opacity-50">{isRTL?'سائن آؤٹ':'Sign out'}</button>
+      <button type="button" aria-label={isRTL?'اکاؤنٹ کی سیکیورٹی':'Account security'} aria-expanded={open} onClick={()=>setOpen(x=>!x)} className="flex min-h-12 flex-1 items-center gap-3 py-3 text-start rounded-lg focus-visible:outline-2 focus-visible:outline-[#681822]">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#F7F3F1] text-[#681822]"><ShieldCheck size={19} aria-hidden="true"/></span>
+        <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-[#141414]">{isRTL?'سیکیورٹی اور آلات':'Security & devices'}</span><span className="mt-1 block text-xs leading-relaxed text-[#625D58]">{isRTL?'فعال سیشن اور حالیہ سرگرمی':'Active sessions and recent activity'}</span></span>
+        <ChevronDown size={17} className={open?'rotate-180 text-[#681822]':'text-[#625D58]'} aria-hidden="true"/>
+      </button>
+      {!embedded&&<button type="button" disabled={busy} onClick={()=>void signOut()} className="min-h-11 rounded-xl border border-[#E5E1DE] px-4 text-sm font-semibold text-[#681822] disabled:opacity-50">{isRTL?'سائن آؤٹ':'Sign out'}</button>}
     </div>
     {error&&<p role="alert" className="mt-2 text-sm text-[#681822]">{error}</p>}
     {open&&<div className="mt-3 space-y-3 border-t border-[#E5E1DE] pt-3">
@@ -48,7 +53,7 @@ export const CitizenSessionControls:React.FC=()=>{
           <p className="text-xs text-[#625D58]">{isRTL?'آخری سرگرمی:':'Last active:'} {new Date(device.last_seen_at).toLocaleString(isRTL?'ur-PK':'en-PK')}</p>
           <p className="text-xs text-[#625D58]">{isRTL?'میعاد ختم:':'Expires:'} {new Date(device.absolute_expires_at).toLocaleString(isRTL?'ur-PK':'en-PK')}</p>
         </div>
-        <button type="button" disabled={busy} onClick={()=>void revoke(device)} className="min-h-11 rounded-lg px-3 text-sm font-semibold text-[#681822] hover:bg-[#F5EBED] disabled:opacity-50">{isRTL?'سیشن ختم کریں':'Revoke session'}</button>
+        {!(embedded&&device.current)&&<button type="button" disabled={busy} onClick={()=>void revoke(device)} className="min-h-11 rounded-lg px-3 text-sm font-semibold text-[#681822] hover:bg-[#F5EBED] disabled:opacity-50">{isRTL?'سیشن ختم کریں':'Revoke session'}</button>}
       </div>)}
       <div className="border-t border-[#E5E1DE] pt-4">
         <h3 className="text-sm font-semibold">{isRTL?'حالیہ سیکیورٹی سرگرمی':'Recent security activity'}</h3>
