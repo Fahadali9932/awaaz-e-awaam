@@ -120,9 +120,9 @@ export function HodRoutingReview({ departmentId,onRouted,onCount,searchQuery='' 
         </div>}
       </article>;
     })}
-    {queue && queue.total > PAGE_SIZE && <div style={{ display: 'flex', gap: 8 }}>
-      <button type="button" disabled={busy || preparing || offset === 0} onClick={() => { setSelected(null); setLabels([]); refreshAfterFailure.current=false; setRouteError(''); setOffset(v => Math.max(0, v - PAGE_SIZE)); }}>Previous</button>
-      <button type="button" disabled={busy || offset + PAGE_SIZE >= queue.total} onClick={() => { setSelected(null); setOffset(v => v + PAGE_SIZE); }}>Next</button>
+    {queue && queue.total > PAGE_SIZE && <div className="hod-review-pagination">
+      <button type="button" className="complaint-ops-secondary" disabled={busy || preparing || offset === 0} onClick={() => { setSelected(null); setLabels([]); refreshAfterFailure.current=false; setRouteError(''); setOffset(v => Math.max(0, v - PAGE_SIZE)); }}>Previous</button>
+      <button type="button" className="complaint-ops-secondary" disabled={busy || offset + PAGE_SIZE >= queue.total} onClick={() => { setSelected(null); setOffset(v => v + PAGE_SIZE); }}>Next</button>
     </div>}
   </section>;
 }
