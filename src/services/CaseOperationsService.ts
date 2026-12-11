@@ -23,7 +23,7 @@ import { supabase, isSupabaseConfigured } from '../lib/supabase';
 interface StoredCase extends IncidentCaseSummary {
   primaryDepartmentId?: string | null;
   departmentScopeStatus?: string;
-  liveWorkOrder?: { orderId: string; officerId: string | null; status: string | null };
+  liveWorkOrder?: { orderId: string; officerId: string | null; status: string | null } | null;
   reports: CaseReportRow[];
   activity: CaseActivityEvent[];
 }
@@ -746,7 +746,7 @@ export class CaseOperationsService implements ICaseOperationsService {
           departmentId: deptId,
           primaryDepartmentId: row.assigned_department_id,
           departmentScopeStatus: deptIssueStatus,
-          liveWorkOrder: linkedWork,
+          liveWorkOrder: linkedWork ?? null,
           title: row.generated_heading || row.title || 'Citizen Public Report',
           issueFamily: 'Municipal Infrastructure',
           issueSubtype: issueList[0] || 'General',
@@ -1477,7 +1477,7 @@ export class CaseOperationsService implements ICaseOperationsService {
         if (!haystack.includes(query)) continue;
       }
 
-      const wo = item.liveWorkOrder || orderMetaByComplaint.get(complaintId);
+      const wo = item.liveWorkOrder !== undefined ? item.liveWorkOrder : orderMetaByComplaint.get(complaintId);
       rows.push({
         id: complaintId,
         referenceNumber: ref,

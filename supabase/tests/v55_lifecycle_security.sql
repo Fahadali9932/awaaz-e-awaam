@@ -243,3 +243,39 @@ BEGIN
  PERFORM public.v55_reject_scope('kwsc',rejected_case,'Department reviewed and rejected its scope');
  IF (SELECT status FROM public.complaints WHERE id=rejected_case)<>'rejected' THEN RAISE EXCEPTION 'All-scope rejection did not close complaint'; END IF;
 END $$;
+
+-- Shared work: a later dispute must not reopen an already closed citizen report.
+DO $$
+DECLARE head uuid:='00000000-0000-4000-8000-000000000001'; citizen uuid:='00000000-0000-4000-8000-000000000005'; officer uuid:='00000000-0000-4000-8000-000000000002';
+ c1 uuid:='55000000-0000-4000-8000-000000000021'; c2 uuid:='55000000-0000-4000-8000-000000000022'; w uuid:='55000000-0000-4000-8000-000000000023'; proof uuid:='55000000-0000-4000-8000-000000000024'; result jsonb;
+BEGIN
+ INSERT INTO public.complaints(id,reference_number,status,assigned_department_id,assigned_department_ids,sanitized_description,is_demonstration,citizen_id) VALUES
+ (c1,'TEST-55-SHARED-A','in_progress','kmc',ARRAY['kmc'],'Road repair A',false,citizen),
+ (c2,'TEST-55-SHARED-B','in_progress','kmc',ARRAY['kmc'],'Road repair B',false,citizen);
+ INSERT INTO public.complaint_issues(complaint_id,department_id,status) VALUES(c1,'kmc','in_progress'),(c2,'kmc','in_progress');
+ PERFORM set_config('request.jwt.claims',public.v31_test_claims(head,true),true);
+ INSERT INTO public.department_work_orders(id,department_id,officer_id,anchor_complaint_id,status,assigned_at,due_at,effective_deadline_at,submitted_at) VALUES(w,'kmc',officer,c1,'in_progress',now(),now()+interval '48 hours',now()+interval '48 hours',now());
+ INSERT INTO public.department_work_order_reports(order_id,complaint_id,department_id) VALUES(w,c1,'kmc'),(w,c2,'kmc');
+ UPDATE public.department_work_orders SET status='pending_review' WHERE id=w;
+ INSERT INTO public.department_work_evidence(id,order_id,decision,location_result) VALUES(proof,w,'pending','near');
+ PERFORM public.v55_approve_resolution(w,'');
+ PERFORM set_config('request.jwt.claims',public.v31_test_claims(citizen,true),true);
+ PERFORM public.v1318_citizen_feedback(w,c1,'confirmed','');
+ PERFORM set_config('request.jwt.claims',public.v31_test_claims(head,true),true);
+ PERFORM public.v55_close_complaint('kmc',c1,'');
+ IF (SELECT status FROM public.complaints WHERE id=c2)<>'in_progress' THEN RAISE EXCEPTION 'Shared closure affected another report'; END IF;
+ PERFORM set_config('request.jwt.claims',public.v31_test_claims(citizen,true),true);
+ PERFORM public.v1318_citizen_feedback(w,c2,'disputed','The second reported issue still remains');
+ result:=app_private.v42_citizen_progress(c1);
+ IF result->>'public_status'<>'resolved' OR result#>>'{public_work,0,status}'<>'verified' OR (SELECT status FROM public.complaints WHERE id=c2)<>'in_progress' THEN RAISE EXCEPTION 'Shared dispute reopened a resolved report'; END IF;
+END $$;
+
+-- Seed a verified complaint with elapsed response window for the concurrent closure test.
+INSERT INTO public.complaints(id,reference_number,status,assigned_department_id,assigned_department_ids,sanitized_description,is_demonstration,citizen_id) VALUES
+('55000000-0000-4000-8000-000000000031','TEST-55-CONCURRENT','in_progress','kmc',ARRAY['kmc'],'Concurrency test only',false,'00000000-0000-4000-8000-000000000005');
+INSERT INTO public.complaint_issues(complaint_id,department_id,status) VALUES('55000000-0000-4000-8000-000000000031','kmc','in_progress');
+INSERT INTO public.department_work_orders(id,department_id,officer_id,anchor_complaint_id,status,assigned_at,due_at,effective_deadline_at,submitted_at) VALUES
+('55000000-0000-4000-8000-000000000032','kmc','00000000-0000-4000-8000-000000000002','55000000-0000-4000-8000-000000000031','in_progress',now()-interval '5 days',now()-interval '3 days',now()-interval '3 days',now()-interval '4 days');
+INSERT INTO public.department_work_order_reports(order_id,complaint_id,department_id) VALUES('55000000-0000-4000-8000-000000000032','55000000-0000-4000-8000-000000000031','kmc');
+INSERT INTO public.department_work_evidence(order_id,decision,location_result,submitted_at) VALUES('55000000-0000-4000-8000-000000000032','approved','near',now()-interval '4 days');
+UPDATE public.department_work_orders SET status='verified',reviewed_at=now()-interval '73 hours' WHERE id='55000000-0000-4000-8000-000000000032';

@@ -309,7 +309,7 @@ BEGIN
  IF EXISTS(SELECT 1 FROM app_private.v42_released_work_scopes x
  WHERE x.complaint_id=NEW.complaint_id AND x.department_id=NEW.department_id AND x.action='false_complaint')
  THEN RAISE EXCEPTION 'This complaint scope was closed by supervisor review' USING ERRCODE='23514'; END IF;
- IF NOT coalesce(NEW.department_id=ANY(app_private.v55_required_departments(NEW.complaint_id)),false) THEN RAISE EXCEPTION 'Complaint scope is not available for assignment' USING ERRCODE='23514'; END IF;
+ IF NOT coalesce(NEW.department_id=ANY(app_private.v55_required_departments(NEW.complaint_id)),false) OR NOT EXISTS(SELECT 1 FROM public.complaints c WHERE c.id=NEW.complaint_id AND c.status NOT IN ('submitted','under_review','resolved','rejected')) OR NOT EXISTS(SELECT 1 FROM public.department_work_orders o WHERE o.id=NEW.order_id AND o.department_id=NEW.department_id AND o.status IN ('assigned','in_progress','returned')) THEN RAISE EXCEPTION 'Complaint scope or work order is not available for assignment' USING ERRCODE='23514'; END IF;
  RETURN NEW;
 END $function$;
 
@@ -319,14 +319,15 @@ CREATE OR REPLACE FUNCTION app_private.v42_citizen_progress(p_complaint uuid)
  SECURITY DEFINER
  SET search_path TO ''
 AS $function$
-DECLARE c public.complaints%ROWTYPE; labels text[]; issues jsonb; work jsonb; updates jsonb; stage text; display text; category text; routed_at timestamptz;
+DECLARE c public.complaints%ROWTYPE; labels text[]; issues jsonb; work jsonb; updates jsonb; stage text; display text; category text; routed_at timestamptz; closed_at timestamptz;
 BEGIN
  SELECT * INTO c FROM public.complaints WHERE id=p_complaint AND NOT is_demonstration LIMIT 1;
  IF NOT FOUND THEN RETURN jsonb_build_object('found',false); END IF;
+ IF c.status='resolved' THEN SELECT coalesce(min(t.created_at),c.updated_at) INTO closed_at FROM public.complaint_timeline_events t WHERE t.complaint_id=c.id AND t.status='resolved'; END IF;
  labels:=CASE WHEN c.status IN ('submitted','under_review') THEN '{}'::text[] WHEN cardinality(coalesce(c.assigned_department_ids,'{}'::text[]))>0 THEN c.assigned_department_ids WHEN c.assigned_department_id IS NOT NULL THEN ARRAY[c.assigned_department_id] ELSE '{}'::text[] END;
  SELECT coalesce(jsonb_agg(jsonb_build_object('department_id',d.id,'department_name',d.name,'status',coalesce(i.status,'assigned'),'display_status',CASE coalesce(i.status,'assigned') WHEN 'in_progress' THEN 'Assigned to field officer' WHEN 'completed' THEN 'Department work verified' WHEN 'resolved' THEN 'Resolved' WHEN 'rejected' THEN 'Closed after review' ELSE 'Sent to department' END) ORDER BY d.id),'[]'::jsonb)
  INTO issues FROM public.departments d LEFT JOIN LATERAL(SELECT status FROM public.complaint_issues i WHERE i.complaint_id=c.id AND i.department_id=d.id ORDER BY (i.status IN ('rejected','duplicate')), i.updated_at DESC NULLS LAST, i.id LIMIT 1)i ON true WHERE d.id=ANY(labels);
- SELECT coalesce(jsonb_agg(jsonb_build_object('department',o.department_id,'assignedAt',o.assigned_at,'originalDeadline',o.original_due_at,'deadlineHistory',coalesce((SELECT jsonb_agg(jsonb_build_object('previous',h.previous_deadline,'revised',h.extended_deadline,'at',h.authorized_at) ORDER BY h.authorized_at) FROM public.work_order_deadline_history h WHERE h.order_id=o.id),'[]'::jsonb),'deadline',coalesce(o.effective_deadline_at,o.due_at),'status',o.status,'serverNow',now()) ORDER BY o.assigned_at),'[]'::jsonb)
+ SELECT coalesce(jsonb_agg(jsonb_build_object('department',o.department_id,'assignedAt',o.assigned_at,'originalDeadline',o.original_due_at,'deadlineHistory',coalesce((SELECT jsonb_agg(jsonb_build_object('previous',h.previous_deadline,'revised',h.extended_deadline,'at',h.authorized_at) ORDER BY h.authorized_at) FROM public.work_order_deadline_history h WHERE h.order_id=o.id),'[]'::jsonb),'deadline',coalesce(o.effective_deadline_at,o.due_at),'status',CASE WHEN c.status='resolved' AND EXISTS(SELECT 1 FROM public.complaint_issues ci WHERE ci.complaint_id=c.id AND ci.department_id=o.department_id AND ci.status='resolved') THEN 'verified' ELSE o.status END,'serverNow',now()) ORDER BY o.assigned_at),'[]'::jsonb)
  INTO work FROM public.department_work_order_reports r JOIN public.department_work_orders o ON o.id=r.order_id WHERE r.complaint_id=c.id AND o.department_id=ANY(labels);
  stage:=CASE WHEN c.status='under_review' THEN 'submitted' ELSE c.status END;
  display:=CASE stage WHEN 'under_review' THEN 'Under review' WHEN 'submitted' THEN 'Complaint received' WHEN 'assigned' THEN 'Sent to department' WHEN 'accepted' THEN 'Department received complaint' WHEN 'in_progress' THEN 'Assigned to field officer' WHEN 'partly_resolved' THEN 'Partially resolved' WHEN 'resolved' THEN 'Resolved' WHEN 'rejected' THEN 'Closed after review' ELSE 'Complaint received' END;
@@ -352,7 +353,7 @@ BEGIN
  FROM app_private.v42_work_milestones m JOIN public.departments d ON d.id=m.department_id WHERE m.complaint_id=c.id AND m.department_id=ANY(labels)
  UNION ALL
  SELECT 'deadline_extended',h.authorized_at,'Deadline extended',d.name FROM public.work_order_deadline_history h JOIN public.department_work_order_reports r ON r.order_id=h.order_id JOIN public.departments d ON d.id=h.department_id WHERE r.complaint_id=c.id AND h.department_id=ANY(labels) AND h.authorized_at>=r.attached_at
- ) recorded WHERE at IS NOT NULL
+ ) recorded WHERE at IS NOT NULL AND (closed_at IS NULL OR at<=closed_at)
  ) e;
  IF stage IN ('assigned','accepted','in_progress') AND jsonb_array_length(work)>0 AND NOT EXISTS(SELECT 1 FROM jsonb_array_elements(work) w WHERE w->>'status'<>'pending_review') THEN display:='Awaiting department verification'; END IF;
  RETURN jsonb_build_object('found',true,'public_status',stage,'display_status',display,'public_category',coalesce(category,'Municipal Services'),'submitted_at',c.created_at,'updated_at',greatest(c.updated_at,(SELECT max((e->>'at')::timestamptz) FROM jsonb_array_elements(updates) e)),'public_updates',updates,'is_multilabel',cardinality(labels)>1,'public_issues',issues,'public_work',work);
@@ -472,3 +473,150 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION public.v55_reject_scope(text,uuid,text) FROM PUBLIC,anon,authenticated,service_role;
 GRANT EXECUTE ON FUNCTION public.v55_reject_scope(text,uuid,text) TO authenticated;
+
+-- Legacy assignment and detachment must use the same scope rules.
+CREATE OR REPLACE FUNCTION public.v1318_assign_work(p_department text, p_anchor uuid, p_reports uuid[], p_case_label text, p_officer uuid, p_due timestamp with time zone, p_instructions text)
+ RETURNS uuid
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_id uuid;
+  target uuid;
+  v_existing public.department_work_orders%ROWTYPE;
+  v_now timestamptz := now();
+BEGIN
+  IF NOT public.v1318_is_department_head(p_department) THEN
+    RAISE EXCEPTION 'Assignment restricted to department head' USING ERRCODE = '42501';
+  END IF;
+  IF p_anchor IS NULL OR p_reports IS NULL OR array_length(p_reports, 1) IS NULL
+    OR array_length(p_reports, 1) > 100 OR (p_anchor = ANY(p_reports)) IS NOT TRUE
+    OR length(trim(coalesce(p_case_label, ''))) NOT BETWEEN 1 AND 80
+    OR length(trim(coalesce(p_instructions, ''))) NOT BETWEEN 8 AND 1200
+    OR p_due IS NULL OR p_due <= v_now OR p_due > v_now + interval '90 days' THEN
+    RAISE EXCEPTION 'Invalid assignment details';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM public.department_memberships m
+    WHERE m.user_id = p_officer
+      AND m.department_id = p_department
+      AND m.status = 'active'
+      AND m.staff_role = 'officer'
+  ) THEN
+    RAISE EXCEPTION 'Officer is not active for this department' USING ERRCODE = '42501';
+  END IF;
+  -- Lock reports in stable order before checking their current routing.
+  PERFORM c.id FROM public.complaints c WHERE c.id=ANY(p_reports) ORDER BY c.id FOR UPDATE;
+  IF EXISTS (
+    SELECT 1 FROM unnest(p_reports) AS rid(id)
+    LEFT JOIN public.complaints c ON c.id = rid.id
+    WHERE c.id IS NULL OR c.status IN ('under_review','resolved','rejected') OR (
+      c.assigned_department_id = p_department
+      OR p_department = ANY(coalesce(c.assigned_department_ids, ARRAY[]::text[]))
+    ) IS NOT TRUE
+  ) THEN
+    RAISE EXCEPTION 'One or more reports are outside this department' USING ERRCODE = '42501';
+  END IF;
+
+  SELECT * INTO v_existing
+  FROM public.department_work_orders
+  WHERE department_id = p_department AND anchor_complaint_id = p_anchor
+  FOR UPDATE;
+
+  IF FOUND THEN
+    RAISE EXCEPTION 'Work order % already exists for this anchor report. Use append-only attachment instead of resetting links.', v_existing.id
+      USING ERRCODE = '23505';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.department_work_order_reports r
+    WHERE r.department_id = p_department
+      AND r.complaint_id = ANY(p_reports)
+  ) THEN
+    RAISE EXCEPTION 'One or more complaints are already linked to an active work order in this department.'
+      USING ERRCODE = '23505';
+  END IF;
+
+  INSERT INTO public.department_work_orders(
+    department_id, anchor_complaint_id, case_label, officer_id, assigned_by,
+    instructions, assigned_at, original_due_at, due_at
+  )
+  VALUES (
+    p_department, p_anchor, trim(p_case_label), p_officer, auth.uid(),
+    trim(p_instructions), v_now, p_due, p_due
+  )
+  RETURNING id INTO v_id;
+
+  INSERT INTO public.department_work_order_reports(order_id, complaint_id, department_id, attached_by, link_reason)
+  SELECT v_id, x, p_department, auth.uid(), 'initial_assignment'
+  FROM (SELECT DISTINCT unnest(p_reports) AS x) q;
+
+  FOR target IN SELECT DISTINCT unnest(p_reports) ORDER BY 1 LOOP
+    PERFORM public.v16_sync_complaint_to_work_order(p_department,target,'Field crew dispatched','فیلڈ عملہ تعینات','Complaint assigned to field work.','شکایت فیلڈ کارروائی کو تفویض کی گئی۔');
+  END LOOP;
+
+  INSERT INTO public.department_work_events(order_id, actor_id, event_type, detail)
+  VALUES (v_id, auth.uid(), 'assigned', 'Assigned new work order');
+
+  RETURN v_id;
+END;
+$function$;
+CREATE OR REPLACE FUNCTION public.v16_detach_report_from_work_order(p_department text, p_order_id uuid, p_complaint_id uuid, p_reason text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_actor uuid := auth.uid();
+  v_order public.department_work_orders%ROWTYPE;
+  next_state text;
+BEGIN
+  IF NOT public.v1318_is_department_head(p_department) THEN
+    RAISE EXCEPTION 'Department-head authorization required' USING ERRCODE = '42501';
+  END IF;
+  IF length(trim(coalesce(p_reason, ''))) < 12 THEN
+    RAISE EXCEPTION 'Provide an audit reason of at least 12 characters to detach a mistaken link.' USING ERRCODE = '22023';
+  END IF;
+
+  SELECT * INTO v_order FROM public.department_work_orders WHERE id = p_order_id FOR UPDATE;
+  IF NOT FOUND OR v_order.department_id <> p_department THEN
+    RAISE EXCEPTION 'Work order not found in this department.' USING ERRCODE = '42501';
+  END IF;
+  IF v_order.status NOT IN ('assigned','in_progress','returned') THEN
+    RAISE EXCEPTION 'Cannot detach links after evidence submission or verification.' USING ERRCODE = '22023';
+  END IF;
+  IF v_order.anchor_complaint_id = p_complaint_id THEN
+    RAISE EXCEPTION 'Cannot detach the anchor complaint of an existing work order.' USING ERRCODE = '22023';
+  END IF;
+
+  DELETE FROM public.department_work_order_reports
+  WHERE order_id = p_order_id AND complaint_id = p_complaint_id AND department_id = p_department;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Report link not found on this work order.' USING ERRCODE = '22023';
+  END IF;
+
+  UPDATE public.complaint_issues SET status='accepted',updated_at=clock_timestamp()
+  WHERE complaint_id=p_complaint_id AND department_id=p_department AND status='in_progress';
+  next_state:=app_private.v55_recompute(p_complaint_id);
+
+  INSERT INTO public.complaint_timeline_events (
+    complaint_id, status, title, title_urdu, description, description_urdu, actor_role, actor_id
+  ) VALUES (
+    p_complaint_id,
+    next_state,
+    'Complaint Returned to Department Queue',
+    'شکایت محکمہ کی فہرست میں واپس کر دی گئی',
+    'A supervisor unlinked this report for separate field handling.',
+    'سپروائزر نے علیحدہ کارروائی کے لیے اس شکایت کا ربط تبدیل کیا ہے۔',
+    'department_staff',
+    v_actor
+  );
+
+  INSERT INTO public.department_work_events(order_id, actor_id, event_type, detail)
+  VALUES (p_order_id, v_actor, 'report_detached', left(trim(p_reason), 200));
+
+  RETURN jsonb_build_object('success', true, 'orderId', p_order_id, 'complaintId', p_complaint_id);
+END;
+$function$;
