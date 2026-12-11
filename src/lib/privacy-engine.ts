@@ -297,8 +297,9 @@ export function sanitizeComplaint(
 
   // 1. Context phrase: Roman Urdu "main xyz colony mein rehta hoon", "hum log xyz society mein rehte hain"
   const livingContextRegex = /\b(main|mein|ham|hum|hum\s+log)\s+([A-Za-z0-9\s,.'/-]+?)\s+(?:mein|main|me|mai|mn|par|per|pe|pr|ke\s+paas|k\s+paas|near)\s+(?:rehta|rehti|rehte|rahay|rahe)\s+(?:hoon|hun|hain|hen|hu|hon)\b/gi;
-  text = text.replace(livingContextRegex, (match, prefix, span) => {
-    if (isPublicLocation(span, metadata)) return match;
+  text = text.replace(livingContextRegex, (_match, prefix) => {
+    // Explicit first-person residence context takes precedence over public-road keywords.
+    // Incident locations outside this residence phrase remain untouched.
     flags.hasPrivateAddress = true;
     redactedSpansCount++;
     return `${prefix} [PRIVATE ADDRESS REDACTED]`;
@@ -417,7 +418,7 @@ export function sanitizeComplaint(
   if (
     /\b\d{7,8}\b/.test(text) ||
     /\b(?:house\s*no|flat\s*no|makan\s*no|plot\s*no)\b/i.test(text) ||
-    (/\b(?:rehta|rehti|rehte)\b/i.test(text) && !text.includes("[PRIVATE ADDRESS REDACTED]"))
+    /\b(?:rehta|rehti|rehte)\b/i.test(text)
   ) {
     flags.uncertainRedaction = true;
   }

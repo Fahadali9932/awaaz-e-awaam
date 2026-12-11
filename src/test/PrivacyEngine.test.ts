@@ -441,3 +441,8 @@ describe('Residential connector regression: intake and HOD recovery',()=>{
     expect(result.flags.uncertainRedaction).toBe(true);
   });
 });
+
+it('does not let an earlier redacted address hide a second unresolved residence phrase',()=>{
+ const result=sanitizeComplaint('Main Fictional Orchard Road per rehta hoon. Main Other Place xyz rehta hoon. Bijli nahi aa rahi.');
+ expect(result.flags.uncertainRedaction).toBe(true);
+});
