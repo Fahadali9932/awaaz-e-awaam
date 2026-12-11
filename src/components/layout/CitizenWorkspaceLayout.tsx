@@ -1,4 +1,4 @@
-import React,{Suspense} from 'react';
+import {Suspense} from 'react';
 import {Outlet} from 'react-router-dom';
 import {PublicHeader} from './PublicHeader';
 import {CitizenWorkspaceSessionProvider,CitizenWorkspaceSkeleton} from '../../features/auth/CitizenWorkspaceSession';
