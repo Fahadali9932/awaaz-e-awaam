@@ -59,13 +59,10 @@ export async function handleStaffProxy(req:Request,scope:StaffScope,identifier:s
   if(!identifier)return json({message:'Sign in required'},401);
   // Pending head/admin sessions can only query their own small role projection.
   // Never forward arbitrary data or RPC requests before AAL2.
-  const current=await service.current(identifier,scope);
-  if(!current)return json({message:'Sign in required'},401);
-  if(current.ready)accessToken=(await service.authorize(identifier,scope)).accessToken;
-  else{
-   if(!pendingReadAllowed(route,url,current))return json({message:'Authenticator verification required'},403);
-   accessToken=(await service.authorizeMfa(identifier,scope)).accessToken;
-  }
+  const active=await service.authorizeForProxy(identifier,scope);
+  if(!active)return json({message:'Sign in required'},401);
+  if(!active.identity.ready&&!pendingReadAllowed(route,url,active.identity))return json({message:'Authenticator verification required'},403);
+  accessToken=active.accessToken;
  }
  const headers=new Headers();
  for(const name of ['Accept','Content-Type','Prefer','Range','Range-Unit','Accept-Profile','Content-Profile']){const v=req.headers.get(name);if(v)headers.set(name,v);}

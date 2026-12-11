@@ -36,3 +36,9 @@ describe('V58C staff cookie server-session foundation',()=>{
   const f=await fixture(officer);try{const first=await f.service.issue(tokens,officer);expect(first.session.ready).toBe(true);await expect(f.service.authorize(first.identifier,officer)).resolves.toBeDefined();f.advance(21*60000);expect(await f.service.current(first.identifier,officer)).toBeNull();}finally{f.db.close();}
  });
 });
+
+describe('logout during MFA rotation',()=>{
+ it('a just-rotated old cookie can revoke but never authenticate the replacement',async()=>{
+  const f=await fixture();try{const first=await f.service.issue(tokens,head);const next=await f.service.rotateAfterMfa(first.identifier,head,async()=>({...tokens,accessToken:'synthetic-mfa'}));expect(await f.service.current(first.identifier,head)).toBeNull();await f.service.logout(first.identifier,head);expect(await f.service.current(next.identifier,head)).toBeNull();}finally{f.db.close();}
+ });
+});

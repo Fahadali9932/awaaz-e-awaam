@@ -18,7 +18,7 @@ async function readBody(req:Request):Promise<Record<string,unknown>>{
  const out=new Uint8Array(size);let offset=0;for(const c of chunks){out.set(c,offset);offset+=c.byteLength;}
  try{const value=JSON.parse(new TextDecoder().decode(out));if(!value||typeof value!=='object'||Array.isArray(value))throw Error();return value;}catch{throw new StaffSessionDenied();}
 }
-export async function handleStaffRequest(req:Request,env:StaffRuntime):Promise<Response>{
+export async function handleStaffRequest(req:Request,env:StaffRuntime,fetcher:typeof fetch=fetch):Promise<Response>{
  const anon=env.STAFF_SUPABASE_ANON_KEY||env.VITE_SUPABASE_ANON_KEY;
  if(env.STAFF_SESSIONS_ENABLED!=='true'||!env.STAFF_DB||!env.STAFF_SESSION_KEY||!env.STAFF_ORIGIN||!env.STAFF_TURNSTILE_SECRET||!env.VITE_SUPABASE_URL||!anon)return response({error:'Secure staff sessions unavailable'},503);
  try{
@@ -33,13 +33,13 @@ export async function handleStaffRequest(req:Request,env:StaffRuntime):Promise<R
   const method=req.method;
   if(action!=='proxy'&&!((method==='GET'&&['session','factors'].includes(action))||(method==='POST'&&['login','logout','enroll','challenge','verify','password'].includes(action))))return response({error:'Not found'},404);
   if(method==='POST'&&!await allowStaffRequest(env.STAFF_DB,req,env.STAFF_SESSION_KEY,action))return response({error:'Too many requests. Try again later.'},429);
-  const provider=new SupabaseStaffProvider(env.VITE_SUPABASE_URL,anon);
+  const provider=new SupabaseStaffProvider(env.VITE_SUPABASE_URL,anon,fetcher);
   const store=new StaffSessionStore(env.STAFF_DB);
   const service=new StaffSessionService(store,provider,await importSessionKey(env.STAFF_SESSION_KEY));
   const old=readStaffCookie(scope.role,req.headers.get('Cookie'),tab);
   if(action==='proxy')return await handleStaffProxy(req,scope,old,service,provider);
   if(action==='login'){
-   const bot=createBotVerifier(env.STAFF_TURNSTILE_SECRET,new URL(origin).hostname);
+   const bot=createBotVerifier(env.STAFF_TURNSTILE_SECRET,new URL(origin).hostname,fetcher);
    if(!await bot(req,'login'))return response({error:'Security verification required'},403);
    const b=await readBody(req);
    if(typeof b.identifier!=='string'||typeof b.password!=='string')return response({error:'Invalid credentials'},400);
@@ -55,7 +55,7 @@ export async function handleStaffRequest(req:Request,env:StaffRuntime):Promise<R
    const active=await service.authorize(old,scope);
    if(scope.role==='officer')return response({error:'Ask your department head to reset your access key'},403);
    const b=await readBody(req);if(typeof b.password!=='string'||b.password.length<12||b.password.length>512)return response({error:'Use a password of at least 12 characters'},400);
-   const safe=await screenNewPassword(b.password);if(safe!=='allowed')return response({error:safe==='compromised'?'Choose a password not found in known breaches.':'Password safety check unavailable'},safe==='compromised'?400:503);
+   const safe=await screenNewPassword(b.password,fetcher);if(safe!=='allowed')return response({error:safe==='compromised'?'Choose a password not found in known breaches.':'Password safety check unavailable'},safe==='compromised'?400:503);
    await provider.changePassword(active.accessToken,b.password);return response({success:true});
   }
   if(scope.role==='officer')return response({error:'Authenticator operations are not enabled for officers'},403);

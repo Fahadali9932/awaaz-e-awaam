@@ -25,6 +25,8 @@ export class StaffSessionStore {
  constructor(private db:SessionDatabase){}
  async create(row:StaffRow){await this.db.prepare('INSERT INTO staff_sessions(id_hash,user_id,role,department,encrypted_tokens,idle_expires_at,absolute_expires_at,version,lease_until) VALUES(?,?,?,?,?,?,?,?,?)').bind(row.id_hash,row.user_id,row.role,row.department,row.encrypted_tokens,row.idle_expires_at,row.absolute_expires_at,row.version,row.lease_until).run();}
  read(hash:string){return this.db.prepare('SELECT * FROM staff_sessions WHERE id_hash=?').bind(hash).first<StaffRow>();}
+ readForLogout(hash:string,now:number){return this.db.prepare('SELECT * FROM staff_sessions WHERE id_hash=? OR (previous_hash=? AND previous_valid_until>?)').bind(hash,hash,now).first<StaffRow>();}
+ async rotate(row:StaffRow,newHash:string,encrypted:string,now:number,absolute:number){return (await this.db.prepare('UPDATE staff_sessions SET id_hash=?,previous_hash=?,previous_valid_until=?,encrypted_tokens=?,version=version+1,lease_until=0,idle_expires_at=MIN(?,?),absolute_expires_at=? WHERE id_hash=? AND version=? AND lease_until>? AND idle_expires_at>? AND absolute_expires_at>?').bind(newHash,row.id_hash,now+LEASE,encrypted,absolute,now+IDLE,absolute,row.id_hash,row.version+1,now,now,now).run()).meta.changes===1;}
  async delete(hash:string,version:number){return (await this.db.prepare('DELETE FROM staff_sessions WHERE id_hash=? AND version=?').bind(hash,version).run()).meta.changes===1;}
  async claim(row:StaffRow,now:number){return (await this.db.prepare('UPDATE staff_sessions SET version=version+1,lease_until=? WHERE id_hash=? AND version=? AND lease_until=0 AND idle_expires_at>? AND absolute_expires_at>?').bind(now+LEASE,row.id_hash,row.version,now,now).run()).meta.changes===1;}
  async finish(row:StaffRow,encrypted:string,now:number,idle:number){return (await this.db.prepare('UPDATE staff_sessions SET encrypted_tokens=?,version=version+1,lease_until=0,idle_expires_at=MIN(absolute_expires_at,?) WHERE id_hash=? AND version=? AND lease_until>? AND idle_expires_at>? AND absolute_expires_at>?').bind(encrypted,now+idle,row.id_hash,row.version+1,now,now,now).run()).meta.changes===1;}
@@ -72,6 +74,8 @@ export class StaffSessionService{
  async current(identifier:string,scope:StaffScope){const a=await this.active(identifier,scope);return a?view(a.identity):null;}
  // Pending AAL1 tokens are for the explicit MFA handler only, never the data proxy.
  async authorizeMfa(identifier:string,scope:StaffScope){const a=await this.active(identifier,scope);if(!a||scope.role==='officer')throw new StaffSessionDenied();return {identity:view(a.identity),accessToken:a.tokens.accessToken};}
+ // Server-internal metadata and token; proxy applies a strict pending-session projection.
+ async authorizeForProxy(identifier:string,scope:StaffScope){const a=await this.active(identifier,scope);return a?{identity:view(a.identity),accessToken:a.tokens.accessToken}:null;}
  // Server-internal only: the data gateway must never serialize this result.
  async authorize(identifier:string,scope:StaffScope){const a=await this.active(identifier,scope);if(!a||!view(a.identity).ready)throw new StaffSessionDenied();return {identity:view(a.identity),accessToken:a.tokens.accessToken};}
  // A provider-verified MFA exchange rotates the opaque cookie. The original
@@ -84,8 +88,9 @@ export class StaffSessionService{
    next=await exchange(a.tokens.accessToken);
    const i=await this.provider.validate(next,scope);
    if(!i||i.id!==a.identity.id||!sameScope(i,scope)||i.aal!=='aal2'||next.expiresAt<=this.clock())throw new StaffSessionDenied();
-   if(!await this.store.delete(a.row.id_hash,a.row.version+1))throw new StaffSessionDenied();
-   return await this.create(next,i);
+   const id=randomIdentifier(),hash=await hashIdentifier(id),now=this.clock();
+   if(!await this.store.rotate(a.row,hash,await sealTokens(this.key,hash,next),now,now+ABSOLUTE))throw new StaffSessionDenied();
+   return {identifier:id,session:view(i)};
   }catch(e){
    await this.store.delete(a.row.id_hash,a.row.version+1);
    try{await this.provider.revoke((next??a.tokens).accessToken);}catch{/* local state remains revoked */}
@@ -94,12 +99,12 @@ export class StaffSessionService{
  }
  async logout(identifier:string,scope:StaffScope){
   if(!validScope(scope)||!isSessionIdentifier(identifier))return;
-  const hash=await hashIdentifier(identifier),row=await this.store.read(hash);if(!row||!sameScope(row,scope))return;
+  const hash=await hashIdentifier(identifier),row=await this.store.readForLogout(hash,this.clock());if(!row||!sameScope(row,scope))return;
   // Delete regardless of concurrent refresh lease/version, with an owner-bound
   // reread. A racing refresh cannot recreate this identifier.
   for(let n=0;n<3;n++){
-   const latest=await this.store.read(hash);if(!latest||!sameScope(latest,scope))return;
-   if(await this.store.delete(hash,latest.version)){const t=await openTokens(this.key,hash,latest.encrypted_tokens);await this.provider.revoke(t.accessToken);return;}
+   const latest=await this.store.readForLogout(hash,this.clock());if(!latest||!sameScope(latest,scope))return;
+   if(await this.store.delete(latest.id_hash,latest.version)){const t=await openTokens(this.key,latest.id_hash,latest.encrypted_tokens);await this.provider.revoke(t.accessToken);return;}
   }
   throw new StaffSessionBusy();
  }
