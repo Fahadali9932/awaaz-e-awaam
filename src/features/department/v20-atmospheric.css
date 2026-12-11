@@ -1963,13 +1963,13 @@ input.v20-auth-input:-webkit-autofill:active {
 
 .v20-horizontal-complaint-card:hover,
 .v19-parallax-card:hover {
-  border-color: rgba(255, 255, 255, 0.25);
+  border-color: var(--v20-glass-border-highlight);
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.36);
 }
 
 .v20-horizontal-complaint-card.is-selected,
 .v19-parallax-card.is-selected {
-  border-color: rgba(255, 255, 255, 0.45);
+  border-color: var(--v20-text-secondary);
   box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.15), 0 14px 44px rgba(0, 0, 0, 0.42);
 }
 
@@ -1991,7 +1991,7 @@ input.v20-auth-input:-webkit-autofill:active {
   font-family: var(--v20-font-number, monospace);
   font-weight: 650;
   font-size: 13px;
-  color: #E2DBD0;
+  color: var(--v20-text-secondary);
   letter-spacing: 0.04em;
 }
 
@@ -2165,14 +2165,14 @@ input.v20-auth-input:-webkit-autofill:active {
 .v19-priority-square.critical,
 .v19-priority-square.urgent {
   background: rgba(229, 57, 53, 0.16);
-  color: #EF5350;
+  color: var(--danger);
   border: 1px solid rgba(229, 57, 53, 0.36);
 }
 
 .v20-priority-badge.high,
 .v19-priority-square.high {
   background: rgba(245, 158, 11, 0.16);
-  color: #F59E0B;
+  color: var(--warning);
   border: 1px solid rgba(245, 158, 11, 0.36);
 }
 
@@ -2181,14 +2181,14 @@ input.v20-auth-input:-webkit-autofill:active {
 .v19-priority-square.normal,
 .v19-priority-square.medium {
   background: rgba(2, 136, 209, 0.16);
-  color: #29B6F6;
+  color: var(--info);
   border: 1px solid rgba(2, 136, 209, 0.32);
 }
 
 .v20-priority-badge.routine,
 .v19-priority-square.routine {
   background: rgba(67, 160, 71, 0.16);
-  color: #66BB6A;
+  color: var(--success);
   border: 1px solid rgba(67, 160, 71, 0.32);
 }
 
