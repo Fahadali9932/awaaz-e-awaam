@@ -42,8 +42,8 @@ export const ResetPasswordPage: React.FC = () => {
         <p className="mt-2 text-sm sm:text-base text-[#323232]">Choose a new password for your citizen account.</p>
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-          <Input id="new-password" label="New password" type="password" minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} />
-          <Input id="confirm-password" label="Confirm new password" type="password" minLength={8} required value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} />
+          <Input id="new-password" name="citizen-reset-new-password" autoComplete="section-citizen-reset new-password" label="New password" type="password" minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} />
+          <Input id="confirm-password" name="citizen-reset-confirm-password" autoComplete="section-citizen-reset new-password" label="Confirm new password" type="password" minLength={8} required value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} />
           <Button type="submit" variant="primary" className="w-full" isLoading={saving} disabled={!ready}>Save new password</Button>
         </form>
         <Link to="/login" className="mt-5 inline-block text-sm font-semibold text-[#681822] hover:underline">Back to sign in</Link>
