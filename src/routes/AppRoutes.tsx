@@ -34,6 +34,7 @@ const CitizenAccountPage = React.lazy(() => import('../features/citizen/account/
 const CitizenDashboard = React.lazy(() => import('../features/citizen/CitizenDashboard').then(module => ({ default: module.CitizenDashboard })));
 const LoginPage = React.lazy(() => import('../features/auth/LoginPage').then(module => ({ default: module.LoginPage })));
 const RegisterPage = React.lazy(() => import('../features/auth/RegisterPage').then(module => ({ default: module.RegisterPage })));
+const ConfirmSignupPage = React.lazy(() => import('../features/auth/ConfirmSignupPage').then(module => ({ default: module.ConfirmSignupPage })));
 const ResetPasswordPage = React.lazy(() => import('../features/auth/ResetPasswordPage').then(module => ({ default: module.ResetPasswordPage })));
 const DepartmentPortalLayout = React.lazy(() => import('../features/department/DepartmentPortalLayout').then(module => ({ default: module.DepartmentPortalLayout })));
 const DepartmentDashboardPage = React.lazy(() => import('../features/department/DepartmentDashboardPage').then(module => ({ default: module.DepartmentDashboardPage })));
@@ -86,6 +87,7 @@ export const AppRoutes: React.FC = () => {
         <Route path="/account" element={<CitizenAccountPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/auth/confirm" element={<ConfirmSignupPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
       </Route>
 
