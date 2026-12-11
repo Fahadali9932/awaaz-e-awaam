@@ -271,3 +271,15 @@
 :is(.v20-portal-root,.v20-mobile-officer-root,.v20-dept-root)[data-theme] :is(.staff-complaint-card[data-review=true],.hod-review-card){border-inline-start-color:var(--staff-review-edge)!important}
 :is(.v20-portal-root,.v20-mobile-officer-root,.v20-dept-root)[data-theme] :is(.staff-complaint-card:hover,.staff-complaint-card.is-selected,.hod-review-card[data-expanded=true],.v20-work-list .v20-work-card:hover){border-color:var(--staff-edge-strong)!important}
 :is(.v20-portal-root,.v20-mobile-officer-root,.v20-dept-root)[data-theme] :is(.staff-complaint-card[data-review=true],.hod-review-card):is(:hover,[data-expanded=true]){border-inline-start-color:var(--staff-review-edge)!important}
+
+/* Theme changes are atomic: never interpolate the new text against the old
+   surface. Keep motion on geometry only, not operational content contrast. */
+:is(.v20-portal-root,.v20-mobile-officer-root,.v20-dept-root)[data-theme] :is(.staff-complaint-card,.hod-review-card,.v20-work-card,.complaint-detail-shell,.complaint-assignment-panel,.v20-complaint-detail,.v20-work-document,.work-resolution-card) {
+ transition:none!important;
+}
+:is(.v20-portal-root,.v20-mobile-officer-root,.v20-dept-root)[data-theme] :is(.staff-complaint-card,.hod-review-card,.v20-work-card,.complaint-detail-shell,.complaint-assignment-panel,.v20-complaint-detail,.v20-work-document,.work-resolution-card) :is(span,h1,h2,h3,h4,h5,p,button,input,select,textarea,label,time,div) {
+ transition-property:transform,opacity!important;
+}
+:is(.v20-portal-root,.v20-mobile-officer-root,.v20-dept-root)[data-theme] :is(.staff-complaint-card,.hod-review-card) :is(.v20-ref-num,.v20-card-date,.v20-card-location) {
+ color:var(--staff-muted)!important;
+}
