@@ -1,3 +1,4 @@
+import type { BotProof } from '../lib/botProof';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { staffCookieSessionsEnabled,staffSessionApi } from '../lib/staffSessionApi';
 
@@ -74,7 +75,7 @@ export async function verifyStaffSession(
 /** Never resolve a username to email in the browser; no offline fallback. */
 export async function beginDepartmentSignIn(
   client: SupabaseClient,
-  input: { identifier: string; password: string; department: string; role: 'head' | 'officer';botToken?:string },
+  input: { identifier: string; password: string; department: string; role: 'head' | 'officer';botToken?:BotProof },
 ): Promise<StaffLoginState> {
   const identifier = input.identifier.trim().toLowerCase();
   if (!identifier || identifier.length > 120 || !input.password || input.password.length > 512
@@ -96,7 +97,7 @@ export async function beginDepartmentSignIn(
 }
 
 export async function beginAdminSignIn(
-  client: SupabaseClient, email: string, password: string,botToken?:string,
+  client: SupabaseClient, email: string, password: string,botToken?:BotProof,
 ): Promise<StaffLoginState> {
   try {
     if(staffCookieSessionsEnabled){await staffSessionApi.login(email.trim(),password,null,botToken);return await verifyStaffSession(client,'main_admin');}

@@ -1,0 +1,87 @@
+name: Native provider CAPTCHA isolated verification
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'server/citizen-session/provider-captcha.ts'
+      - 'server/citizen-session/provider.ts'
+      - 'server/staff-session/provider.ts'
+      - 'supabase/functions/staff-credential-exchange/**'
+      - 'src/test/V58NativeCaptchaLocal.test.ts'
+      - '.github/workflows/native-provider-captcha.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: native-captcha-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        captcha: [accept, reject]
+    env:
+      NATIVE_CAPTCHA_TEST_MODE: ${{ matrix.captcha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.54.11
+      - run: npm ci
+      - name: Start disposable Auth with official Cloudflare test CAPTCHA only
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/native-captcha"
+          cd "$RUNNER_TEMP/native-captcha"
+          supabase init
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('supabase/config.toml')
+          s=p.read_text()
+          m=re.search(r'(?ms)(^\[auth\.email\]\s*\n)(.*?)(?=^\[|\Z)',s)
+          if not m: raise ValueError('auth.email section missing')
+          body=re.sub(r'(?m)^enable_confirmations\s*=.*$','enable_confirmations = true',m.group(2),count=1)
+          if 'enable_confirmations = true' not in body: body='enable_confirmations = true\n'+body
+          p.write_text(s[:m.start(2)]+body+s[m.end(2):])
+          PY
+          case "$NATIVE_CAPTCHA_TEST_MODE" in
+            accept) captcha_secret='1x0000000000000000000000000000000AA' ;;
+            reject) captcha_secret='2x0000000000000000000000000000000AA' ;;
+            *) exit 1 ;;
+          esac
+          cat >> supabase/config.toml <<TOML
+
+          [auth.captcha]
+          enabled = true
+          provider = "turnstile"
+          # Public documented dummy secret; never a production setting.
+          secret = "$captcha_secret"
+          TOML
+          supabase start
+          supabase status -o env > "$RUNNER_TEMP/native-captcha-env"
+      - name: Actual local Auth verifies missing proof and provider acceptance or rejection
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -a
+          source "$RUNNER_TEMP/native-captcha-env"
+          set +a
+          test "$API_URL" = "http://127.0.0.1:54321"
+          NATIVE_CAPTCHA_LOCAL_TEST=1 npx vitest run src/test/V58NativeCaptchaLocal.test.ts --fileParallelism=false
+      - name: Remove isolated stack
+        if: always()
+        run: |
+          if [ -d "$RUNNER_TEMP/native-captcha/supabase" ]; then
+            cd "$RUNNER_TEMP/native-captcha"
+            supabase stop --no-backup
+          fi

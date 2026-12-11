@@ -1,3 +1,4 @@
+import { attachBotProof,type BotProof } from './botProof';
 // Browser metadata only; opaque bearer cookie is HttpOnly and managed by the server.
 export const staffCookieSessionsEnabled=import.meta.env.VITE_STAFF_COOKIE_SESSIONS==='true';
 export type StaffCookieRole='head'|'officer'|'admin';
@@ -40,9 +41,9 @@ export function staffRequestHeaders(headers:Headers,selected=department){
  if(selected)headers.set('X-Awaaz-Department',selected);else headers.delete('X-Awaaz-Department');return headers;
 }
 function endpoint(path:string,role=initialStaffCookieRole){if(!role)throw new StaffApiError('Choose your assigned staff portal.',403);return '/api/staff/'+role+'/'+path;}
-async function request<T>(path:string,method:'GET'|'POST'='GET',body?:unknown,selected=department,botToken?:string):Promise<T>{
+async function request<T>(path:string,method:'GET'|'POST'='GET',body?:unknown,selected=department,botToken?:BotProof):Promise<T>{
  const headers=staffRequestHeaders(new Headers({'Content-Type':'application/json'}),selected);
- if(botToken)headers.set('X-Awaaz-Bot-Token',botToken);
+ attachBotProof(headers,botToken);
  let response:Response;try{response=await fetch(endpoint(path),{method,headers,credentials:'same-origin',cache:'no-store',redirect:'error',...(method==='POST'?{body:JSON.stringify(body??{})}:{})});}catch{throw new StaffApiError('Staff authentication service unavailable.',503);}
  let data;try{data=await response.json();}catch{throw new StaffApiError('Staff authentication service unavailable.',503);}
  if(!response.ok)throw new StaffApiError(typeof data.error==='string'?data.error:'Staff authentication failed.',response.status);
@@ -53,7 +54,7 @@ export const staffSessionApi={
   if(!initialStaffCookieRole||initialStaffCookieRole!=='admin'&&!department)return null;
   try{return view((await request<{session:unknown}>('session')).session,department);}catch(e){if(e instanceof StaffApiError&&e.status===401)return null;throw e;}
  },
- async login(identifier:string,password:string,selected:string|null,botToken?:string){
+ async login(identifier:string,password:string,selected:string|null,botToken?:BotProof){
   if(!initialStaffCookieRole||initialStaffCookieRole==='admin'&&selected!==null||initialStaffCookieRole!=='admin'&&(!selected||!departments.has(selected)))throw new StaffApiError('Choose your assigned staff portal and department.',400);
   const result=view((await request<{session:unknown}>('login','POST',{identifier,password},selected,botToken)).session,selected);
   department=selected;set(scopeKey,selected);emit('SIGNED_IN');return result;

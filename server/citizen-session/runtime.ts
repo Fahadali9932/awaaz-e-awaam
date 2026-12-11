@@ -12,6 +12,7 @@ import { screenNewPassword } from './password-screen';
 
 export type CitizenRuntime = {
   CITIZEN_SESSIONS_ENABLED?: string;
+  PROVIDER_CAPTCHA_REQUIRED?:string;
   CITIZEN_TURNSTILE_REQUIRED?:string;
   CITIZEN_TURNSTILE_SECRET?:string;
   CITIZEN_ORIGIN?: string;
@@ -53,8 +54,8 @@ export async function handleCitizenRequest(request:Request,env:CitizenRuntime):P
     if(request.method==='POST'&&['/api/citizen/session/login','/api/citizen/email/register','/api/citizen/email/recover'].includes(path)) {
       const now=Date.now();await Promise.all([store.purgeExpired(now),recovery.purgeExpired(now),flows.purgeExpired(now),store.purgeSecurityHistory(now)]);
     }
-    if(path==='/api/citizen/session'||path.startsWith('/api/citizen/session/'))return await createCitizenSessionHandler(service,provider,origin,verifyBot)(request);
-    if(path.startsWith('/api/citizen/email/'))return await createCitizenEmailHandler(service,provider,recovery,flows,key,origin,Date.now,verifyBot,screenNewPassword)(request);
+    if(path==='/api/citizen/session'||path.startsWith('/api/citizen/session/'))return await createCitizenSessionHandler(service,provider,origin,verifyBot,env.PROVIDER_CAPTCHA_REQUIRED==='true')(request);
+    if(path.startsWith('/api/citizen/email/'))return await createCitizenEmailHandler(service,provider,recovery,flows,key,origin,Date.now,verifyBot,screenNewPassword,env.PROVIDER_CAPTCHA_REQUIRED==='true')(request);
     if(path.startsWith('/api/citizen/proxy/'))return await createCitizenProxyHandler(service,createCitizenUpstream(anon),origin)(request);
     if(path.startsWith('/api/citizen/data/'))return await createCitizenDataHandler(service,createCitizenUpstream(anon),origin)(request);
     return new Response(null,{status:404,headers:privateResponseHeaders()});

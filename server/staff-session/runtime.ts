@@ -1,3 +1,4 @@
+import { readProviderCaptcha } from '../citizen-session/provider-captcha';
 import { importSessionKey,isTrustedMutation,privateResponseHeaders } from '../citizen-session/security';
 import type { SessionDatabase } from '../citizen-session/store';
 import { createBotVerifier } from '../citizen-session/bot';
@@ -7,7 +8,7 @@ import { SupabaseStaffProvider,StaffProviderRateLimited } from './provider';
 import { allowStaffRequest } from './rate';
 import { handleStaffProxy } from './proxy';
 export type StaffRuntime={
- STAFF_SESSIONS_ENABLED?:string;STAFF_ORIGIN?:string;STAFF_SESSION_KEY?:string;STAFF_DB?:SessionDatabase;STAFF_TURNSTILE_SECRET?:string;STAFF_SUPABASE_ANON_KEY?:string;CITIZEN_SUPABASE_ANON_KEY?:string;VITE_SUPABASE_URL?:string;VITE_SUPABASE_ANON_KEY?:string;
+ PROVIDER_CAPTCHA_REQUIRED?:string;STAFF_SESSIONS_ENABLED?:string;STAFF_ORIGIN?:string;STAFF_SESSION_KEY?:string;STAFF_DB?:SessionDatabase;STAFF_TURNSTILE_SECRET?:string;STAFF_SUPABASE_ANON_KEY?:string;CITIZEN_SUPABASE_ANON_KEY?:string;VITE_SUPABASE_URL?:string;VITE_SUPABASE_ANON_KEY?:string;
 };
 const ROOT='/api/staff/';
 function response(body:unknown,status=200,cookie?:string){const headers=privateResponseHeaders();headers.set('Content-Type','application/json; charset=utf-8');if(cookie)headers.set('Set-Cookie',cookie);if(status===429)headers.set('Retry-After','300');return new Response(JSON.stringify(body),{status,headers});}
@@ -43,7 +44,8 @@ export async function handleStaffRequest(req:Request,env:StaffRuntime,fetcher:ty
    if(!await bot(req,'login'))return response({error:'Security verification required'},403);
    const b=await readBody(req);
    if(typeof b.identifier!=='string'||typeof b.password!=='string')return response({error:'Invalid credentials'},400);
-   const t=await provider.login(scope,b.identifier,b.password);
+   let proof:string|undefined;try{proof=readProviderCaptcha(req,env.PROVIDER_CAPTCHA_REQUIRED==='true');}catch{return response({error:'Independent security verification required'},403);}
+   const t=await provider.login(scope,b.identifier,b.password,proof);
    let issued;try{issued=await service.issue(t,scope);}catch(e){try{await provider.revoke(t.accessToken);}catch{}throw e;}
    if(old){try{await service.logout(old,scope);}catch{/* newly issued session remains independently authorized */}}
    return response({session:issued.session},200,staffCookie(scope.role,issued.identifier,tab));

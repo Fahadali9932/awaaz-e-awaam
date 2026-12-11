@@ -1,3 +1,4 @@
+import { captchaPayload } from '../citizen-session/provider-captcha';
 import type { ProviderTokens } from '../citizen-session/security';
 import { StaffSessionDenied,validScope,type StaffProvider,type StaffScope,type StaffIdentity } from './core';
 const BACKEND='https://jvbulmmdwovtgaxojxhn.supabase.co';
@@ -32,14 +33,14 @@ export class SupabaseStaffProvider implements StaffProvider{
   try{return await r.json();}catch{throw new StaffProviderUnavailable();}
  }
  private post(path:string,body:Json,accessToken?:string){return this.json(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)},accessToken);}
- async login(scope:StaffScope,identifier:string,password:string){
+ async login(scope:StaffScope,identifier:string,password:string,captchaToken?:string){
   if(!validScope(scope)||!identifier.trim()||identifier.length>120||!password||password.length>512)throw new StaffSessionDenied();
   const id=identifier.trim().toLowerCase();
   // Reuse the permanent staff credential exchange server-side, including its
   // account quotas. Raw provider tokens never reach the browser.
   const raw=scope.role==='admin'
-   ? await this.post('/auth/v1/token?grant_type=password',{email:id,password})
-   : await this.post('/functions/v1/staff-credential-exchange',{identifier:id,password,department:scope.department});
+   ? await this.post('/auth/v1/token?grant_type=password',{email:id,password,...captchaPayload(captchaToken)})
+   : await this.post('/functions/v1/staff-credential-exchange',{identifier:id,password,department:scope.department,...(captchaToken?{captchaToken}:{})});
   return tokens(raw as Json);
  }
  async refresh(refreshToken:string){return tokens(await this.post('/auth/v1/token?grant_type=refresh_token',{refresh_token:refreshToken}) as Json);}
