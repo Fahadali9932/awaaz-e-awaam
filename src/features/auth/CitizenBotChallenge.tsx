@@ -21,6 +21,10 @@ function loadWidget():Promise<Widget>{
     const timer=window.setTimeout(()=>{script.remove();reject(new Error('Security verification unavailable. Please try again.'));},15000);
     script.onload=()=>{window.clearTimeout(timer);const widget=getWidget();if(widget)resolve(widget);else{script.remove();reject(new Error('Security verification unavailable.'));}};
     script.onerror=()=>{window.clearTimeout(timer);script.remove();reject(new Error('Security verification unavailable.'));};
+    // Warm the DNS/TLS connection on authentication pages, without a challenge token.
+    if(!document.head.querySelector('link[data-awaaz-turnstile]')){
+      const hint=document.createElement('link');hint.rel='preconnect';hint.href='https://challenges.cloudflare.com';hint.crossOrigin='anonymous';hint.dataset.awaazTurnstile='';document.head.append(hint);
+    }
     document.head.append(script);
   }).catch(error=>{loading=undefined;throw error;});
   return loading;
