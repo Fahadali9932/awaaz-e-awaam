@@ -1,0 +1,32 @@
+name: Production security monitoring
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/production-security-monitor*'
+      - '.github/workflows/production-security-monitor.yml'
+permissions:
+  contents: read
+concurrency:
+  group: production-security-monitor-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  monitor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Monitor contract tests
+        run: node --test scripts/production-security-monitor.test.mjs
+      - name: Dependency advisory audit
+        run: npm audit --audit-level=high
+      - name: Read-only production security checks
+        if: github.event_name != 'pull_request'
+        run: node scripts/production-security-monitor.mjs
