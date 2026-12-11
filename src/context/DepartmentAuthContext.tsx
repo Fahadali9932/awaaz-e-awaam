@@ -3,6 +3,7 @@ import { type DepartmentId, type Department } from '../types';
 import { KARACHI_DEPARTMENTS } from '../mocks/complaints';
 import { staffAuthService } from '../services/staffAuthService';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import { staffCookieSessionsEnabled,staffSessionApi } from '../lib/staffSessionApi';
 
 export interface DepartmentAuthSession {
   userId?: string;
@@ -29,7 +30,8 @@ export interface DepartmentAuthContextType {
   signInWithCredentials: (
     identifier: string,
     passwordAttempt: string,
-    expectedDeptId?: DepartmentId
+    expectedDeptId?: DepartmentId,
+    botToken?:string
   ) => Promise<{
     success: boolean;
     status: 'approved' | 'mfa_required' | 'pending' | 'rejected' | 'revoked' | 'not_found' | 'invalid_password' | 'wrong_department' | 'unavailable';
@@ -115,6 +117,7 @@ export const DepartmentAuthProvider: React.FC<{ children: ReactNode }> = ({ chil
     setIsCheckingSession(true);
     (async () => {
       try {
+      if(staffCookieSessionsEnabled){const active=await staffSessionApi.current();if(stale())return;setLiveVerified(Boolean(active?.ready&&active.id===session.userId&&active.department===session.departmentId));setIsCheckingSession(false);return;}
       let auth = await supabase.auth.getUser();
       if (auth.error && (auth.error.name === 'AuthRetryableFetchError' || auth.error.status === 0 || (auth.error.status ?? 0) >= 500) && !stale()) {
         auth = await supabase.auth.getUser();
@@ -188,7 +191,8 @@ export const DepartmentAuthProvider: React.FC<{ children: ReactNode }> = ({ chil
   const signInWithCredentials = async (
     identifier: string,
     passwordAttempt: string,
-    expectedDeptId?: DepartmentId
+    expectedDeptId?: DepartmentId,
+    botToken?:string
   ): Promise<{
     success: boolean;
     status: 'approved' | 'mfa_required' | 'pending' | 'rejected' | 'revoked' | 'not_found' | 'invalid_password' | 'wrong_department' | 'unavailable';
@@ -206,7 +210,9 @@ export const DepartmentAuthProvider: React.FC<{ children: ReactNode }> = ({ chil
     // Live staff sign in with their unique invited email. Legacy demo usernames
     // are permitted only in the explicitly unconfigured local demonstration.
     let res =
-      isSupabaseConfigured() && identifier.includes('@')
+      staffCookieSessionsEnabled&&isSupabaseConfigured()
+        ? await staffAuthService.signInDepartmentStaffWithUsername(identifier,passwordAttempt,expectedDeptId,botToken)
+        : isSupabaseConfigured() && identifier.includes('@')
         ? await staffAuthService.signInDepartmentStaff(identifier, passwordAttempt)
         : await staffAuthService.signInDepartmentStaffWithUsername(identifier, passwordAttempt, expectedDeptId);
 

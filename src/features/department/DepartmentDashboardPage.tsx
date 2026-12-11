@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { staffCookieSessionsEnabled } from '../../lib/staffSessionApi';
 import { useDepartmentAuth } from '../../context/DepartmentAuthContext';
 import { complaintService } from '../../services';
 import { caseOperationsService } from '../../services/CaseOperationsService';
@@ -302,7 +303,7 @@ export const DepartmentDashboardPage: React.FC = () => {
   // Gracefully redirect any direct ?view=settings navigation to overview
   useEffect(() => {
     if (searchParams.get('view') === 'settings') {
-      navigate('/department?view=overview', { replace: true });
+      navigate(staffCookieSessionsEnabled&&staffPosition?'/department/'+staffPosition+'?view=overview':'/department?view=overview', { replace: true });
     }
   }, [searchParams, navigate]);
 
@@ -459,7 +460,7 @@ export const DepartmentDashboardPage: React.FC = () => {
 
     // Supabase Realtime channel subscription
     let channel: any = null;
-    if (isSupabaseConfigured() && supabase) {
+    if (!staffCookieSessionsEnabled&&isSupabaseConfigured() && supabase) {
       channel = supabase
         .channel(`dept-complaints-${departmentId}`)
         .on(

@@ -1,11 +1,13 @@
 import { useEffect,useRef,useState } from 'react';
 import { createPortal } from 'react-dom';
 import { citizenCookieSessionsEnabled } from '../../lib/portalSessionBoundary';
+import { staffCookieSessionsEnabled } from '../../lib/staffSessionApi';
 
 type Action='login'|'register'|'recover';
 type Widget={render:(container:HTMLElement,options:Record<string,unknown>)=>string;remove:(id:string)=>void};
 type Pending={action:Action;resolve:(token:string)=>void;reject:(error:Error)=>void};
-const sitekey=import.meta.env.VITE_CITIZEN_TURNSTILE_SITE_KEY as string|undefined;
+const citizenSitekey=import.meta.env.VITE_CITIZEN_TURNSTILE_SITE_KEY as string|undefined;
+const staffSitekey=import.meta.env.VITE_STAFF_TURNSTILE_SITE_KEY as string|undefined;
 const getWidget=()=> (window as Window&{turnstile?:Widget}).turnstile;
 let loading:Promise<Widget>|undefined;
 function loadWidget():Promise<Widget>{
@@ -22,7 +24,9 @@ function loadWidget():Promise<Widget>{
   return loading;
 }
 
-export function useCitizenBotChallenge(isRTL:boolean){
+export function useCitizenBotChallenge(isRTL:boolean,mode:'citizen'|'staff'='citizen'){
+  const sitekey=mode==='staff'?staffSitekey:citizenSitekey;
+  const enabled=mode==='staff'?staffCookieSessionsEnabled:citizenCookieSessionsEnabled;
   const [pending,setPending]=useState<Pending|null>(null);
   const active=useRef<Pending|null>(null);
   const container=useRef<HTMLDivElement>(null);
@@ -59,7 +63,8 @@ export function useCitizenBotChallenge(isRTL:boolean){
     return()=>{live=false;window.clearTimeout(timeout);document.removeEventListener('keydown',onKey,true);document.body.style.overflow=oldOverflow;if(widget&&widgetId)widget.remove(widgetId);if(previous?.isConnected)previous.focus();};
   },[pending]);
   const verify=(action:Action):Promise<string|undefined>=>{
-    if(!citizenCookieSessionsEnabled||!sitekey)return Promise.resolve(undefined);
+    if(!enabled)return Promise.resolve(undefined);
+    if(!sitekey)return Promise.reject(new Error('Security verification is not configured.'));
     if(active.current)return Promise.reject(new Error('Security verification already in progress.'));
     return new Promise((resolve,reject)=>{const request={action,resolve,reject};active.current=request;setPending(request);});
   };

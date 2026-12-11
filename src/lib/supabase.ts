@@ -1,6 +1,8 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { citizenCookieSessionsEnabled } from './portalSessionBoundary';
 import { createCookieCitizenClient } from './cookieCitizenClient';
+import { createCookieStaffClient } from './cookieStaffClient';
+import { staffCookieSessionsEnabled } from './staffSessionApi';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -20,6 +22,7 @@ export const isSupabaseConfigured = (): boolean => {
     return false;
   }
   if (citizenGatewayConfigured()) return true;
+  if(staffCookieSessionsEnabled&&typeof window!=='undefined'&&staffPortalScope(window.location.pathname)!==null&&supabaseUrl==='https://jvbulmmdwovtgaxojxhn.supabase.co')return true;
   const url = import.meta.env.VITE_SUPABASE_URL || supabaseUrl;
   const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || supabaseAnonKey;
   return Boolean(
@@ -60,5 +63,7 @@ export function staffAuthStorage(scope: NonNullable<ReturnType<typeof staffPorta
 export const supabase: SupabaseClient | null = isSupabaseConfigured()
   ? citizenCookieSessionsEnabled && !initialStaffPortalScope && typeof window !== 'undefined'
     ? createCookieCitizenClient(supabaseUrl,'cookie-gateway-transport-only')
-    : createClient(supabaseUrl, supabaseAnonKey, initialStaffPortalScope ? { auth: staffAuthStorage(initialStaffPortalScope) } : (citizenCookieSessionsEnabled ? {auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}} : undefined))
+    : staffCookieSessionsEnabled&&initialStaffPortalScope&&typeof window!=='undefined'
+      ? createCookieStaffClient(supabaseUrl)
+      : createClient(supabaseUrl, supabaseAnonKey, initialStaffPortalScope ? { auth: staffAuthStorage(initialStaffPortalScope) } : (citizenCookieSessionsEnabled ? {auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}} : undefined))
   : null;

@@ -16,7 +16,7 @@ export interface AdminAuthContextType {
   isAuthenticated: boolean;
   isCheckingSession?: boolean;
   loginFlowState: StaffLoginState | null;
-  signIn: (email: string, password: string) => Promise<{
+  signIn: (email: string, password: string,botToken?:string) => Promise<{
     success: boolean;
     status?: 'approved' | 'mfa_required' | 'error';
     error?: string;
@@ -87,11 +87,11 @@ export const AdminAuthProvider: React.FC<{ children: ReactNode }> = ({ children 
     return()=>{active=false;listener.subscription.unsubscribe();};
   },[]);
 
-  const signIn = async (email: string, password: string) => {
+  const signIn = async (email: string, password: string,botToken?:string) => {
     if (isSupabaseConfigured() && supabase) {
       setAdminSession(null);
       try {
-        const state = await beginAdminSignIn(supabase, email, password);
+        const state = await beginAdminSignIn(supabase, email, password,botToken);
         setLoginFlowState(state);
 
         if (state.state === 'ready') {

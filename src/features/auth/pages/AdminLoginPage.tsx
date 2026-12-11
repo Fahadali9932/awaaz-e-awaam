@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useLanguage } from '../../../context/LanguageContext';
+import { useCitizenBotChallenge } from '../CitizenBotChallenge';
+import { staffCookieSessionsEnabled } from '../../../lib/staffSessionApi';
 import { useAdminAuth } from '../../../context/AdminAuthContext';
 import { StaffAuthLayout } from '../components/StaffAuthLayout';
 import { Eye, EyeOff, ArrowRight, ArrowLeft, Shield, AlertCircle, Info, QrCode } from 'lucide-react';
@@ -8,6 +10,7 @@ import { Eye, EyeOff, ArrowRight, ArrowLeft, Shield, AlertCircle, Info, QrCode }
 export const AdminLoginPage: React.FC = () => {
   const { language, isRTL } = useLanguage();
   const { signIn, submitMfaCode, enrollMfa, getMfaFactors, cancelLoginFlow } = useAdminAuth();
+  const {verify:verifyBot,dialog:botDialog}=useCitizenBotChallenge(false,'staff');
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const next = searchParams.get('next');
@@ -53,7 +56,7 @@ export const AdminLoginPage: React.FC = () => {
 
     setIsSubmitting(true);
     try {
-      const res = await signIn(email.trim(), password);
+      const res=staffCookieSessionsEnabled?await signIn(email.trim(),password,await verifyBot('login')):await signIn(email.trim(),password);
       if (res.success) {
         setPassword('');
         navigate(destination);
@@ -125,6 +128,7 @@ export const AdminLoginPage: React.FC = () => {
 
   return (
     <StaffAuthLayout activeRole="admin">
+      {botDialog}
       <div className="space-y-6">
         {/* Header Block (Figma Frame 35:1299 - 35:1301) */}
         <div className="space-y-2">

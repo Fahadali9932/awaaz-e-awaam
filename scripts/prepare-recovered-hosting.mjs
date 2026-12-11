@@ -26,7 +26,7 @@ const inline = [...index.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].fi
 assert.equal(inline.length, 1, 'Review unexpected inline scripts before release');
 assert.match(inline[0][2], /awaaz_dept_theme_mode/, 'Only the recovered theme bootstrap is expected inline');
 const themeHash = createHash('sha256').update(inline[0][2]).digest('base64');
-const turnstile = env.VITE_CITIZEN_COOKIE_SESSIONS==='true' && Boolean(env.VITE_CITIZEN_TURNSTILE_SITE_KEY);
+const turnstile = (env.VITE_CITIZEN_COOKIE_SESSIONS==='true' && Boolean(env.VITE_CITIZEN_TURNSTILE_SITE_KEY))||(env.VITE_STAFF_COOKIE_SESSIONS==='true'&&Boolean(env.VITE_STAFF_TURNSTILE_SITE_KEY));
 const csp = [
   "default-src 'self'",
   "script-src 'self' 'sha256-" + themeHash + "'"+(turnstile?' https://challenges.cloudflare.com':''),

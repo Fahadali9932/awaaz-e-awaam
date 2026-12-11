@@ -1,4 +1,5 @@
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import { staffCookieSessionsEnabled,staffSessionApi,StaffApiError } from '../lib/staffSessionApi';
 import { resolveDepartmentIdentity } from '../features/department/auth/departmentIdentities';
 import {
   localSupabaseAdapter,
@@ -82,6 +83,7 @@ class StaffAuthService {
     workEmail: string;
     password: string;
   }): Promise<{ success: boolean; requestId?: string; error?: string }> {
+    if(staffCookieSessionsEnabled)return {success:false,error:'Staff access is provisioned by authorized administrators. Contact your department head or main administrator.'};
     if (isSupabaseConfigured() && supabase) {
       try {
         // Sign up with Supabase Auth
@@ -317,7 +319,8 @@ class StaffAuthService {
   public async signInDepartmentStaffWithUsername(
     rawUsername: string,
     accessKey: string,
-    expectedDeptId?: string
+    expectedDeptId?: string,
+    botToken?:string
   ): Promise<{
     success: boolean;
     status: 'approved' | 'pending' | 'rejected' | 'revoked' | 'not_found' | 'invalid_password' | 'wrong_department' | 'unavailable';
@@ -325,6 +328,18 @@ class StaffAuthService {
     rejectionReason?: string | null;
     error?: string;
   }> {
+    if(staffCookieSessionsEnabled&&isSupabaseConfigured()){
+      try{
+        const v=await staffSessionApi.login(rawUsername,accessKey,expectedDeptId??null,botToken);
+        if(v.role==='admin'||!v.department)return {success:false,status:'not_found',error:'Choose your assigned staff portal.'};
+        const session:StaffSession={userId:v.id,email:v.email,username:v.username,fullName:v.fullName??'Department Staff',role:'department_staff',departmentId:v.department,mustChangePassword:v.mustChangePassword,authenticatedAt:new Date().toISOString()};
+        this.setStoredStaffSession(session);return {success:true,status:'approved',session};
+      }catch(e){
+        const rate=e instanceof StaffApiError&&e.status===429;
+        const invalid=e instanceof StaffApiError&&[400,401,403].includes(e.status);
+        return {success:false,status:invalid?'invalid_password':'unavailable',error:rate?'Too many attempts. Try again later.':invalid?'Invalid credentials or unauthorized staff portal.':'Authentication service unavailable. Please try again.'};
+      }
+    }
     const identity = isSupabaseConfigured() ? null : resolveDepartmentIdentity(rawUsername);
     // Never authenticate against browser-only demonstration records when a
     // real backend is configured, or when serving a production build.

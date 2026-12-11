@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, ArrowLeft } from 'lucide-react';
 import { type DepartmentId } from '../../types';
+import { staffCookieSessionsEnabled } from '../../lib/staffSessionApi';
 import { staffAuthService } from '../../services/staffAuthService';
 import { DEPARTMENT_THEMES } from './design-system/tokens';
 import { useCivicTheme } from './hooks/useCivicTheme';
@@ -81,6 +82,7 @@ export const StaffAccessRequestPage: React.FC = () => {
     }
   };
 
+  if(staffCookieSessionsEnabled)return <main className="v3-portal-shell min-h-screen grid place-items-center p-5"><section className="v3-card max-w-md p-6"><h1 className="text-xl font-semibold">Staff access is invitation-only</h1><p className="mt-3 text-sm">Contact your department head or the main administrator to obtain your credentials.</p><Link to={backPath} className="v3-quiet-action mt-5">Back to sign in</Link></section></main>;
   return (
     <div className="v3-portal-shell min-h-screen px-5 py-9 sm:px-8" data-theme={theme}>
       <div className="mx-auto w-full max-w-[560px]">
