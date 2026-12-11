@@ -94,6 +94,15 @@ describe.skipIf(!enabled)('V58C real local staff cookie gateway',()=>{
    const adm=await login('admin',people.admin.email,people.admin.password);expect(adm.view.ready).toBe(false);
    expect((await api('admin',dataPath,undefined,adm.cookie)).status).toBe(403);
    const ac=await mfa('admin',adm.cookie);await visible('admin',ac,[a,b]);
+   // Moderate isolated infrastructure concurrency: real local Auth and PostgREST,
+   // synthetic data and in-memory D1 adapter only. No hosted service is contacted.
+   const latencies=await Promise.all(Array.from({length:60},async(_,i)=>{
+    const start=performance.now();
+    if(i%3===0)await visible('head',hc,[a]);else if(i%3===1)await visible('officer',o.cookie,[a]);else await visible('admin',ac,[a,b]);
+    return performance.now()-start;
+   }));
+   latencies.sort((x,y)=>x-y);
+   console.log('PASS V58C isolated infrastructure: 60/60 authorized concurrent reads, p95 '+Math.round(latencies[Math.ceil(latencies.length*.95)-1])+' ms');
    expect((await api('head','logout',{},hc)).status).toBe(200);expect((await api('head',dataPath,undefined,hc)).status).toBe(401);
    expect((await api('officer','logout',{},o.cookie)).status).toBe(200);
    expect((await api('admin','logout',{},ac)).status).toBe(200);

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
-const ORIGIN='https://fix-v58c-staff-cookie-foundation.awaaz-e-awam.pages.dev';
+const ORIGIN='https://fix-v58c-staff-cookie-founda.awaaz-e-awam.pages.dev';
 const headers={'X-Awaaz-CSRF':'1','X-Awaaz-Tab':'a'.repeat(32),'X-Awaaz-Department':'kmc'};
 const deadline=Date.now()+180000;
 let status=0;

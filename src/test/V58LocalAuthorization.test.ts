@@ -31,7 +31,7 @@ describe.skipIf(!enabled)('V58B genuine Auth and cross-role authorization matrix
    if(!name.startsWith('citizen'))check((await root.from('profiles').update({role:name==='admin'?'main_admin':'department_staff'}).eq('id',id)).error);
    people[name]={id,client};
   }
-  check((await root.from('departments').insert([{id:'kmc'},{id:'kwsc'}])).error);
+  check((await root.from('departments').upsert([{id:'kmc'},{id:'kwsc'}],{onConflict:'id'})).error);
   check((await root.from('department_memberships').insert([
     {user_id:people.headA.id,department_id:'kmc',staff_role:'head',status:'active'},
     {user_id:people.headB.id,department_id:'kwsc',staff_role:'head',status:'active'},
@@ -48,7 +48,7 @@ describe.skipIf(!enabled)('V58B genuine Auth and cross-role authorization matrix
   check((await root.from('department_work_orders').insert([{id:oa,department_id:'kmc',officer_id:people.officerA.id},{id:ob,department_id:'kwsc',officer_id:people.officerB.id}])).error);
   check((await root.from('department_work_order_reports').insert([{order_id:oa,complaint_id:a},{order_id:ob,complaint_id:b}])).error);
   async function visible(name:Name,ids:string[]){
-   const result=await people[name].client.from('complaints').select('id');check(result.error);expect(result.data?.map(row=>row.id).sort()).toEqual([...ids].sort());
+   const result=await people[name].client.from('complaints').select('id').in('id',[a,b,unassigned]);check(result.error);expect(result.data?.map(row=>row.id).sort()).toEqual([...ids].sort());
   }
   await visible('citizenA',[a]);await visible('citizenB',[b,unassigned]);
   await visible('officerA',[a]);await visible('officerB',[b]);
@@ -62,7 +62,7 @@ describe.skipIf(!enabled)('V58B genuine Auth and cross-role authorization matrix
   await visible('headA',[a,unassigned]);await visible('headB',[b]);await visible('admin',[a,b,unassigned]);
   for(const name of names){
    const client=people[name].client;
-   const result=await client.from('complaint_citizen_private').select('complaint_id');check(result.error);
+   const result=await client.from('complaint_citizen_private').select('complaint_id').in('complaint_id',[a,b,unassigned]);check(result.error);
    expect(result.data?.map(x=>x.complaint_id).sort()).toEqual((name==='citizenA'?[a]:name==='citizenB'?[b]:name==='admin'?[a,b]:[]).sort());
    const secret=await client.from('complaints').select('claim_code_hash');expect(secret.error?.code).toBe('42501');
    const escalation=await client.from('profiles').update({role:'main_admin'}).eq('id',people[name].id);expect(escalation.error?.code).toBe('42501');

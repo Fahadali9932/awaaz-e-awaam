@@ -10,6 +10,7 @@ import { LandingPage } from '../features/landing/LandingPage';
 import { localSupabaseAdapter } from '../services/LocalSupabaseAdapter';
 import fs from 'fs';
 import path from 'path';
+import { runInNewContext } from 'node:vm';
 
 describe('AWAAZ-E-AWAM — Phase 4B: Department Portal Design System & PWA Foundation', () => {
   beforeEach(() => {
@@ -301,18 +302,35 @@ describe('AWAAZ-E-AWAM — Phase 4B: Department Portal Design System & PWA Found
       expect(manifestContent.icons.length).toBeGreaterThanOrEqual(2);
     });
 
-    it('ensures service worker code strictly bypasses auth, Supabase APIs, and complaints data', () => {
-      const swPath = path.resolve(process.cwd(), 'public/sw.js');
-      expect(fs.existsSync(swPath)).toBe(true);
-
-      const swContent = fs.readFileSync(swPath, 'utf8');
-
-      // Verify strict exclusion patterns
-      expect(swContent).toContain('/supabase\\.co/');
-      expect(swContent).toContain('/\\/auth\\/v1\\//');
-      expect(swContent).toContain('/\\/rest\\/v1\\//');
-      expect(swContent).toContain('STRICT PRIVACY GUARD');
-      expect(swContent).toContain('CITIZEN WEBSITE PROTECTION');
+    it('bypasses API requests and never caches sensitive portal HTML', async () => {
+      const source=fs.readFileSync(path.resolve(process.cwd(),'public/sw.js'),'utf8');
+      const handlers:Record<string,(event:any)=>void>={};
+      let cacheWrites=0,cacheReads=0,network=0,offline=false;
+      const cache={match:async()=>{cacheReads++;return undefined;},put:async()=>{cacheWrites++;}};
+      runInNewContext(source,{
+        self:{location:{origin:'https://staff.example.invalid'},addEventListener:(name:string,fn:(event:any)=>void)=>{handlers[name]=fn;},skipWaiting:async()=>{},clients:{claim:async()=>{}}},
+        caches:{keys:async()=>[],open:async()=>cache,delete:async()=>true},
+        URL,Response,
+        fetch:async()=>{network++;if(offline)throw Error('offline');return new Response('synthetic',{status:200,headers:{'Cache-Control':'public,max-age=60'}});},
+      });
+      async function exercise(url:string,mode='cors',method='GET'){
+        let result:Promise<Response>|undefined;
+        handlers.fetch({request:{url,mode,method,headers:new Headers()},respondWith:(r:Promise<Response>)=>{result=r;}});
+        return result?await result:null;
+      }
+      for(const url of ['https://provider.supabase.co/auth/v1/user','https://provider.supabase.co/rest/v1/complaints','https://staff.example.invalid/api/staff/head/session','https://staff.example.invalid/api/citizen/proxy/rest/v1/complaints','https://staff.example.invalid/track']){
+        expect(await exercise(url)).toBeNull();
+      }
+      expect(cacheWrites).toBe(0);expect(cacheReads).toBe(0);expect(network).toBe(0);
+      expect((await exercise('https://staff.example.invalid/department/head','navigate'))?.status).toBe(200);
+      expect(cacheWrites).toBe(0);expect(cacheReads).toBe(0);
+      offline=true;
+      const fallback=await exercise('https://staff.example.invalid/department/head','navigate');
+      expect(fallback?.status).toBe(503);expect(fallback?.headers.get('cache-control')).toBe('no-store');
+      expect(cacheWrites).toBe(0);expect(cacheReads).toBe(0);
+      offline=false;
+      expect((await exercise('https://staff.example.invalid/assets/app-hashed.js'))?.status).toBe(200);
+      expect(cacheWrites).toBe(1);
     });
 
     it('preserves Citizen Website routing without interference', () => {
