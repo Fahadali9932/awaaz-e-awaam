@@ -1,0 +1,68 @@
+name: Citizen signup confirmation verification
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'server/citizen-session/**'
+      - 'src/lib/citizenSessionApi.ts'
+      - 'src/features/auth/ConfirmSignupPage.tsx'
+      - 'src/routes/AppRoutes.tsx'
+      - 'src/test/V59SignupConfirmation*.test.ts'
+      - '.github/workflows/citizen-signup-confirmation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: signup-confirmation-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  confirmation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.54.11
+      - run: npm ci
+      - name: Start disposable local Auth
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/signup-confirmation"
+          cd "$RUNNER_TEMP/signup-confirmation"
+          supabase init
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('supabase/config.toml')
+          s=p.read_text()
+          m=re.search(r'(?ms)(^\[auth\.email\]\s*\n)(.*?)(?=^\[|\Z)',s)
+          if not m: raise ValueError('auth.email section missing')
+          body=re.sub(r'(?m)^enable_confirmations\s*=.*$','enable_confirmations = true',m.group(2),count=1)
+          if 'enable_confirmations = true' not in body: body='enable_confirmations = true\n'+body
+          p.write_text(s[:m.start(2)]+body+s[m.end(2):])
+          PY
+          supabase start
+          supabase status -o env > "$RUNNER_TEMP/signup-confirmation-env"
+      - name: Verify signup link security with real local Auth and gateway tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -a
+          source "$RUNNER_TEMP/signup-confirmation-env"
+          set +a
+          test "$API_URL" = "http://127.0.0.1:54321"
+          SIGNUP_CONFIRMATION_LOCAL_TEST=1 npx vitest run src/test/V59SignupConfirmation.test.ts src/test/V59SignupConfirmationLocal.test.ts --fileParallelism=false
+      - name: Remove isolated stack
+        if: always()
+        run: |
+          if [ -d "$RUNNER_TEMP/signup-confirmation/supabase" ]; then
+            cd "$RUNNER_TEMP/signup-confirmation"
+            supabase stop --no-backup
+          fi
