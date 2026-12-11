@@ -1,3 +1,4 @@
+import { prefetchCitizenRoute } from '../../lib/prefetchCitizenRoute';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
@@ -378,6 +379,7 @@ export const PublicHeader: React.FC = () => {
                   key={item.id}
                   aria-current={active ? 'page' : undefined}
                   to={item.path}
+                  onPointerEnter={()=>prefetchCitizenRoute(item.path)} onFocus={()=>prefetchCitizenRoute(item.path)}
                   className={`flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 rounded-full text-[13px] font-ui transition-all duration-200 whitespace-nowrap cursor-pointer select-none ${
                     active
                       ? 'bg-[#681822] text-[#FFFFFF] font-medium shadow-sm'
@@ -401,6 +403,7 @@ export const PublicHeader: React.FC = () => {
 
             <Link
               to="/account"
+              onPointerEnter={()=>prefetchCitizenRoute("/account")} onFocus={()=>prefetchCitizenRoute("/account")}
               aria-current={location.pathname === '/account' ? 'page' : undefined}
               className={`hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[13px] font-ui font-normal transition-colors select-none cursor-pointer ${
                 isDarkHeader
@@ -507,6 +510,7 @@ export const PublicHeader: React.FC = () => {
                     key={item.id}
                     aria-current={active ? 'page' : undefined}
                     to={item.path}
+                  onPointerEnter={()=>prefetchCitizenRoute(item.path)} onFocus={()=>prefetchCitizenRoute(item.path)}
                     onClick={() => setMobileMenuOpen(false)}
                     className={`flex min-h-11 min-w-0 items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-ui transition-colors ${
                       active
@@ -536,6 +540,7 @@ export const PublicHeader: React.FC = () => {
               <div className="pt-2 mt-1 border-t border-[#E5E3E0]/70">
                 <Link
                   to="/account"
+              onPointerEnter={()=>prefetchCitizenRoute("/account")} onFocus={()=>prefetchCitizenRoute("/account")}
                   onClick={() => setMobileMenuOpen(false)}
                   aria-current={location.pathname === '/account' ? 'page' : undefined}
                   className="flex min-h-11 min-w-0 items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-ui text-[#141414] bg-[#E5E3E0]/40 hover:bg-[#E5E3E0]/70 transition-colors"
