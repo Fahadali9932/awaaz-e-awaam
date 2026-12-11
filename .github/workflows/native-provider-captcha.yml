@@ -44,33 +44,7 @@ jobs:
           s=p.read_text()
           m=re.search(r'(?ms)(^\[auth\.email\]\s*\n)(.*?)(?=^\[|\Z)',s)
           if not m: raise ValueError('auth.email section missing')
-          body=re.sub(r'(?m)^enable_confirmations\s*=.*
-
-          [auth.captcha]
-          enabled = true
-          provider = "turnstile"
-          # Public documented dummy secret; never a production setting.
-          secret = "1x0000000000000000000000000000000AA"
-          TOML
-          supabase start
-          supabase status -o env > "$RUNNER_TEMP/native-captcha-env"
-      - name: Actual local Auth denies missing/invalid proofs and accepts independent test proof
-        shell: bash
-        run: |
-          set -euo pipefail
-          set -a
-          source "$RUNNER_TEMP/native-captcha-env"
-          set +a
-          test "$API_URL" = "http://127.0.0.1:54321"
-          NATIVE_CAPTCHA_LOCAL_TEST=1 npx vitest run src/test/V58NativeCaptchaLocal.test.ts --fileParallelism=false
-      - name: Remove isolated stack
-        if: always()
-        run: |
-          if [ -d "$RUNNER_TEMP/native-captcha/supabase" ]; then
-            cd "$RUNNER_TEMP/native-captcha"
-            supabase stop --no-backup
-          fi
-,'enable_confirmations = true',m.group(2),count=1)
+          body=re.sub(r'(?m)^enable_confirmations\s*=.*$','enable_confirmations = true',m.group(2),count=1)
           if 'enable_confirmations = true' not in body: body='enable_confirmations = true\n'+body
           p.write_text(s[:m.start(2)]+body+s[m.end(2):])
           PY
