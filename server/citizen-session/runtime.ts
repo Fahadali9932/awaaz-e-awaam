@@ -45,12 +45,12 @@ export async function handleCitizenRequest(request:Request,env:CitizenRuntime):P
       const headers=privateResponseHeaders();headers.set('Content-Type','application/json; charset=utf-8');headers.set('Retry-After','300');
       return new Response(JSON.stringify({error:'Too many requests. Please try again later.'}),{status:429,headers});
     }
-    const provider=new SupabaseCitizenProvider(env.VITE_SUPABASE_URL,anon);
+    const path=new URL(request.url).pathname;
+    const provider=new SupabaseCitizenProvider(env.VITE_SUPABASE_URL,anon,fetch,request.method==='POST'&&path==='/api/citizen/email/exchange');
     const store=new CitizenSessionStore(env.CITIZEN_DB);
     const recovery=new CitizenRecoveryStore(env.CITIZEN_DB);
     const flows=new CitizenEmailFlowStore(env.CITIZEN_DB);
     const service=new CitizenSessionService(store,provider,key);
-    const path=new URL(request.url).pathname;
     if(request.method==='POST'&&['/api/citizen/session/login','/api/citizen/email/register','/api/citizen/email/recover'].includes(path)) {
       const now=Date.now();await Promise.all([store.purgeExpired(now),recovery.purgeExpired(now),flows.purgeExpired(now),store.purgeSecurityHistory(now)]);
     }
