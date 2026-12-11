@@ -4,6 +4,9 @@ on:
     branches: [main]
     paths:
       - 'server/citizen-session/**'
+      - 'server/staff-session/**'
+      - 'functions/api/staff/**'
+      - 'src/test/V58StaffGatewayLocal.test.ts'
       - 'functions/api/citizen/**'
       - 'src/test/CitizenLocalAuthIntegration.test.ts'
       - 'src/test/V58LocalAuthorization.test.ts'
@@ -72,6 +75,7 @@ jobs:
           create trigger qa_auth_user_created after insert on auth.users for each row execute function public.qa_create_profile();
           SQL
           cp "$GITHUB_WORKSPACE/supabase/tests/v58b_local_auth_matrix.sql" supabase/migrations/20261130000001_qa_authorization.sql
+          printf '%s\n' 'ALTER TABLE public.department_memberships ADD COLUMN IF NOT EXISTS staff_username text;' > supabase/migrations/20261130000002_qa_staff_gateway.sql
           supabase start
           supabase status -o env > "$RUNNER_TEMP/awaaz-local-auth-env"
       - name: Exercise actual Auth API, local verification emails and password reset
@@ -83,7 +87,7 @@ jobs:
           set +a
           test "$API_URL" = "http://127.0.0.1:54321"
           test -n "$ANON_KEY"
-          CITIZEN_LOCAL_AUTH_TEST=1 npx vitest run src/test/CitizenLocalAuthIntegration.test.ts src/test/V58LocalAuthorization.test.ts --fileParallelism=false
+          CITIZEN_LOCAL_AUTH_TEST=1 npx vitest run src/test/CitizenLocalAuthIntegration.test.ts src/test/V58LocalAuthorization.test.ts src/test/V58StaffGatewayLocal.test.ts --fileParallelism=false
       - name: Remove disposable local stack
         if: always()
         run: |
