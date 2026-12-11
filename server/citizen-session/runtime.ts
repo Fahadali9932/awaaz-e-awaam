@@ -31,7 +31,7 @@ function unavailable(): Response {
 
 // This function cannot activate itself. Both server and client flags and
 // deployment-specific bindings must be explicitly configured.
-export async function handleCitizenRequest(request:Request,env:CitizenRuntime):Promise<Response> {
+export async function handleCitizenRequest(request:Request,env:CitizenRuntime,defer?:(work:Promise<unknown>)=>void):Promise<Response> {
   const anon=env.CITIZEN_SUPABASE_ANON_KEY||env.VITE_SUPABASE_ANON_KEY;
   if(env.CITIZEN_SESSIONS_ENABLED!=='true'||!env.CITIZEN_DB||!env.CITIZEN_ORIGIN||
      !env.CITIZEN_SESSION_KEY||!anon||!env.VITE_SUPABASE_URL) return unavailable();
@@ -51,11 +51,27 @@ export async function handleCitizenRequest(request:Request,env:CitizenRuntime):P
     const recovery=new CitizenRecoveryStore(env.CITIZEN_DB);
     const flows=new CitizenEmailFlowStore(env.CITIZEN_DB);
     const service=new CitizenSessionService(store,provider,key);
-    if(request.method==='POST'&&['/api/citizen/session/login','/api/citizen/email/register','/api/citizen/email/recover'].includes(path)) {
-      const now=Date.now();await Promise.all([store.purgeExpired(now),recovery.purgeExpired(now),flows.purgeExpired(now),store.purgeSecurityHistory(now)]);
+    const shouldClean=request.method==='POST'&&['/api/citizen/session/login','/api/citizen/email/register','/api/citizen/email/recover'].includes(path);
+    const clean=()=>{
+      const now=Date.now();
+      // Only expired rows and old security history are collected. All live
+      // session authorization and flow consumption still enforce their own TTL.
+      return Promise.all([store.purgeExpired(now),recovery.purgeExpired(now),flows.purgeExpired(now),store.purgeSecurityHistory(now)])
+        .catch(()=>{console.warn('Citizen auth housekeeping did not complete');});
+    };
+    let response:Response|undefined;
+    const started=performance.now();
+    if(path==='/api/citizen/session'||path.startsWith('/api/citizen/session/'))response=await createCitizenSessionHandler(service,provider,origin,verifyBot,env.PROVIDER_CAPTCHA_REQUIRED==='true')(request);
+    else if(path.startsWith('/api/citizen/email/'))response=await createCitizenEmailHandler(service,provider,recovery,flows,key,origin,Date.now,verifyBot,screenNewPassword,env.PROVIDER_CAPTCHA_REQUIRED==='true')(request);
+    if(response){
+      if(response.ok&&request.method==='POST'&&['/api/citizen/session/login','/api/citizen/email/exchange'].includes(path)){
+        response.headers.set('Server-Timing','auth-handler;dur='+Math.round(performance.now()-started));
+      }
+      if(shouldClean){
+        if(defer){defer(clean());}else await clean();
+      }
+      return response;
     }
-    if(path==='/api/citizen/session'||path.startsWith('/api/citizen/session/'))return await createCitizenSessionHandler(service,provider,origin,verifyBot,env.PROVIDER_CAPTCHA_REQUIRED==='true')(request);
-    if(path.startsWith('/api/citizen/email/'))return await createCitizenEmailHandler(service,provider,recovery,flows,key,origin,Date.now,verifyBot,screenNewPassword,env.PROVIDER_CAPTCHA_REQUIRED==='true')(request);
     if(path.startsWith('/api/citizen/proxy/'))return await createCitizenProxyHandler(service,createCitizenUpstream(anon),origin)(request);
     if(path.startsWith('/api/citizen/data/'))return await createCitizenDataHandler(service,createCitizenUpstream(anon),origin)(request);
     return new Response(null,{status:404,headers:privateResponseHeaders()});
