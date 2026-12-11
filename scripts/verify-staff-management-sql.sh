@@ -49,3 +49,7 @@ echo "PASS: V56A live session checks, one-time credential delivery, narrative bo
 # Test quota helper implementation and privilege boundaries; hosted RPCs are verified after deploy.
 { sed '/^CREATE OR REPLACE FUNCTION public.get_guest_complaint_status/,$d' supabase/operations/v56b_api_abuse_limits.sql; cat supabase/tests/v56b_api_abuse_limits.sql; } | docker exec -i "$name" psql -X -1 -U postgres -v ON_ERROR_STOP=1
 echo "PASS: V56B bounded quota, expiry, and private grants"
+
+# Isolated V56C helper/RLS suite; full deployed owner RPC bodies verified post-migration.
+{ sed '/^-- OWNER_RPC_DEFINITIONS$/,$d' supabase/operations/v56c_session_and_edge_boundaries.sql; cat supabase/tests/v56c_session_boundaries.sql; } | docker exec -i "$name" psql -X -1 -U postgres -v ON_ERROR_STOP=1
+echo "PASS: V56C restrictive session policy and service-only quota"
