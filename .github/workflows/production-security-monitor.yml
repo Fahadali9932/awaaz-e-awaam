@@ -29,7 +29,7 @@ jobs:
         with:
           node-version: '24'
       - name: Monitor contract tests
-        run: node --test scripts/production-security-monitor.test.mjs
+        run: node --test scripts/production-security-monitor.contract.mjs
       - name: Dependency advisory audit
         run: npm audit --audit-level=high
       - name: Read-only production security checks

@@ -25,8 +25,9 @@ export const isSupabaseConfigured = (): boolean => {
   );
 };
 
-/** Staff sessions are scoped to their portal and browser tab. Citizen persistence is unchanged. */
-export function staffPortalScope(pathname: string): 'head' | 'officer' | 'department' | null {
+/** Staff and administrator sessions are scoped to their portal and browser tab. Citizen persistence is unchanged. */
+export function staffPortalScope(pathname: string): 'head' | 'officer' | 'department' | 'admin' | null {
+  if (/^\/admin(?:\/|$)/.test(pathname)) return 'admin';
   if (/^\/department\/head(?:\/|$)/.test(pathname)) return 'head';
   if (/^\/department\/officer(?:\/|$)/.test(pathname)) return 'officer';
   if (/^\/department(?:\/|$)/.test(pathname)) return 'department';
