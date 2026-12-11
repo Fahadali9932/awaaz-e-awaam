@@ -67,6 +67,13 @@ export const citizenSessionApi={
     }
     return result;
   },
+  async confirmSignup(tokenHash:string,email?:string) {
+    const result=await post<{state:'authenticated';citizen:CookieCitizen}>('/email/exchange',{tokenHash,purpose:'signup',...(email?{email}:{})});
+    if(result.state!=='authenticated'||!result.citizen?.id)throw new CitizenApiError('Email confirmation did not establish a secure session',503);
+    void migrateLegacyCitizenSession(result.citizen.id);
+    announceCitizenSession();
+    return result;
+  },
   async updatePassword(password:string) {
     const result=await post<{state:'password_changed';revocationConfirmed:boolean}>('/email/password',{password});
     announceCitizenSession();
@@ -93,6 +100,16 @@ export function exchangeCitizenLink(code:string,purpose:'signup'|'recovery') {
   if(inFlightExchange?.code===code&&inFlightExchange.purpose===purpose)return inFlightExchange.promise;
   const promise=citizenSessionApi.exchange(code,purpose);
   inFlightExchange={code,purpose,promise};
+  return promise;
+}
+
+// Deduplicate StrictMode mounts without retaining a failed confirmation indefinitely.
+let signupConfirmation:{tokenHash:string;email:string;promise:ReturnType<typeof citizenSessionApi.confirmSignup>}|undefined;
+export function confirmCitizenSignup(tokenHash:string,email=''){
+  if(signupConfirmation?.tokenHash===tokenHash&&signupConfirmation.email===email)return signupConfirmation.promise;
+  const promise=citizenSessionApi.confirmSignup(tokenHash,email||undefined);
+  signupConfirmation={tokenHash,email,promise};
+  void promise.catch(()=>{if(signupConfirmation?.promise===promise)signupConfirmation=undefined;});
   return promise;
 }
 
