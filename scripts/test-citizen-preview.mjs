@@ -1,10 +1,10 @@
 // This smoke test is hard-pinned to the isolated preview, never production.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
-const origin='https://feature-citizen-secure-sessi.awaaz-e-awam.pages.dev';
+const origin='https://fix-v57-cookie-sessions.awaaz-e-awam.pages.dev';
 const browser=await chromium.launch({headless:true});
 try {
-  const status=await fetch(origin+'/api/citizen/session',{redirect:'error'});
+  const status=await fetch(origin+'/api/citizen/session',{redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000)});
   assert.equal(status.status,401,'Preview runtime must be active and require authentication');
   assert.match(status.headers.get('cache-control')??'',/no-store/);
   assert.equal((await status.json()).error,'Sign in required');
