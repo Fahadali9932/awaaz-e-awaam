@@ -20,7 +20,7 @@ export class SupabaseStaffProvider implements StaffProvider{
  }
  async request(path:string,init:RequestInit={},accessToken?:string){
   if(!/^\/(auth|rest|functions|storage)\/v1\//.test(path)||path.includes('\\'))throw Error('Invalid provider path');
-  const headers=new Headers(init.headers);headers.set('apikey',this.key);headers.set('Authorization','Bearer '+(accessToken??this.key));
+  const headers=new Headers(init.headers);headers.set('apikey',this.key);if(accessToken)headers.set('Authorization','Bearer '+accessToken);else if(!this.key.startsWith('sb_publishable_'))headers.set('Authorization','Bearer '+this.key);
   try{return await this.fetcher(this.origin+path,{...init,headers,redirect:'error',cache:'no-store',signal:AbortSignal.timeout(12000)});}catch{throw new StaffProviderUnavailable();}
  }
  private async json(path:string,init:RequestInit={},accessToken?:string):Promise<unknown>{
@@ -85,7 +85,7 @@ export class SupabaseStaffProvider implements StaffProvider{
   const t=data.totp as Json|undefined;
   if(typeof data.id!=='string'||!UUID.test(data.id)||typeof t?.qr_code!=='string'||typeof t.secret!=='string')throw new StaffProviderUnavailable();
   // An enrollment QR and secret are needed by the owner for setup, unlike JWTs.
-  return {id:data.id,type:'totp',totp:{qr_code:t.qr_code,secret:t.secret,uri:typeof t.uri==='string'?t.uri:''}};
+  return {id:data.id,type:'totp',totp:{qr_code:t.qr_code.startsWith('<svg')?'data:image/svg+xml;utf-8,'+encodeURIComponent(t.qr_code):t.qr_code,secret:t.secret,uri:typeof t.uri==='string'?t.uri:''}};
  }
  async challenge(accessToken:string,factorId:string){
   if(!UUID.test(factorId))throw new StaffSessionDenied();

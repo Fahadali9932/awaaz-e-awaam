@@ -5,6 +5,7 @@ import { screenNewPassword } from '../citizen-session/password-screen';
 import { StaffSessionStore,StaffSessionService,StaffSessionDenied,StaffSessionBusy,readStaffCookie,staffCookie,clearStaffCookie,validScope,type StaffScope,type StaffRole } from './core';
 import { SupabaseStaffProvider,StaffProviderRateLimited } from './provider';
 import { allowStaffRequest } from './rate';
+import { handleStaffProxy } from './proxy';
 export type StaffRuntime={
  STAFF_SESSIONS_ENABLED?:string;STAFF_ORIGIN?:string;STAFF_SESSION_KEY?:string;STAFF_DB?:SessionDatabase;STAFF_TURNSTILE_SECRET?:string;STAFF_SUPABASE_ANON_KEY?:string;VITE_SUPABASE_URL?:string;VITE_SUPABASE_ANON_KEY?:string;
 };
@@ -23,19 +24,20 @@ export async function handleStaffRequest(req:Request,env:StaffRuntime):Promise<R
  try{
   const url=new URL(req.url),origin=env.STAFF_ORIGIN;
   if(url.origin!==origin||new URL(origin).origin!==origin||!origin.startsWith('https://')||req.headers.get('X-Awaaz-CSRF')!=='1'||!url.pathname.startsWith(ROOT))return response({error:'Invalid request origin'},403);
-  if(req.method!=='GET'&&!isTrustedMutation(req,origin))return response({error:'Invalid request origin'},403);
+  if(req.method!=='GET'&&req.method!=='HEAD'&&!isTrustedMutation(req,origin))return response({error:'Invalid request origin'},403);
   const [role,action,...rest]=url.pathname.slice(ROOT.length).split('/');
-  if(rest.length||!['head','officer','admin'].includes(role))return response({error:'Not found'},404);
+  if((rest.length&&action!=='proxy')||!['head','officer','admin'].includes(role))return response({error:'Not found'},404);
   const scope:StaffScope={role:role as StaffRole,department:role==='admin'?null:req.headers.get('X-Awaaz-Department')};
   const tab=req.headers.get('X-Awaaz-Tab')??'';
   if(!validScope(scope)||!/^[a-f0-9]{32}$/.test(tab))return response({error:'Invalid portal scope'},400);
   const method=req.method;
-  if(!((method==='GET'&&['session','factors'].includes(action))||(method==='POST'&&['login','logout','enroll','challenge','verify','password'].includes(action))))return response({error:'Not found'},404);
+  if(action!=='proxy'&&!((method==='GET'&&['session','factors'].includes(action))||(method==='POST'&&['login','logout','enroll','challenge','verify','password'].includes(action))))return response({error:'Not found'},404);
   if(method==='POST'&&!await allowStaffRequest(env.STAFF_DB,req,env.STAFF_SESSION_KEY,action))return response({error:'Too many requests. Try again later.'},429);
   const provider=new SupabaseStaffProvider(env.VITE_SUPABASE_URL,anon);
   const store=new StaffSessionStore(env.STAFF_DB);
   const service=new StaffSessionService(store,provider,await importSessionKey(env.STAFF_SESSION_KEY));
   const old=readStaffCookie(scope.role,req.headers.get('Cookie'),tab);
+  if(action==='proxy')return await handleStaffProxy(req,scope,old,service,provider);
   if(action==='login'){
    const bot=createBotVerifier(env.STAFF_TURNSTILE_SECRET,new URL(origin).hostname);
    if(!await bot(req,'login'))return response({error:'Security verification required'},403);
