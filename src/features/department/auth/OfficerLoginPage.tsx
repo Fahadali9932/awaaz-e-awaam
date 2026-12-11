@@ -358,10 +358,10 @@ export const OfficerLoginPage: React.FC = () => {
                 Staff username or email
               </label>
               <input
-                id="officer-identifier"
+                id="officer-identifier" name="officer-staff-username" autoCapitalize="none" spellCheck={false}
                 type="text"
                 aria-label="Username"
-                autoComplete="username"
+                autoComplete="section-officer-staff username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="e.g. roads-02 or officer@kmc.gos.pk"
@@ -395,10 +395,10 @@ export const OfficerLoginPage: React.FC = () => {
               </label>
               <div style={{ position: 'relative', width: '100%' }}>
                 <input
-                  id="officer-password"
+                  id="officer-password" name="officer-staff-password"
                   type={showPassword ? 'text' : 'password'}
                   aria-label="Access key (local demo)"
-                  autoComplete="current-password"
+                  autoComplete="section-officer-staff current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter your password"
@@ -457,7 +457,7 @@ export const OfficerLoginPage: React.FC = () => {
               }}
             >
               {isLoading ? (
-                <span>Verifying credentials…</span>
+                <span>Signing in…</span>
               ) : (
                 <>
                   <span>Sign in as Field Officer</span>
