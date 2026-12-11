@@ -97,7 +97,7 @@ export const OfficerComplaintsView: React.FC<OfficerComplaintsViewProps> = ({
   };
 
   return (
-    <div data-testid="v19-officer-complaints" style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+    <div data-testid="v19-officer-complaints" className="staff-complaint-workspace" style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
       {/* Lightbox for citizen evidence */}
       <ImageLightbox
         imageUrl={lightboxImg}
@@ -186,7 +186,7 @@ export const OfficerComplaintsView: React.FC<OfficerComplaintsViewProps> = ({
                   padding: '4px 10px',
                   borderRadius: '9999px',
                   background: 'rgba(245, 158, 11, 0.15)',
-                  color: '#F59E0B',
+                  color: 'var(--warning)',
                   border: '1px solid rgba(245, 158, 11, 0.3)',
                 }}
               >
@@ -220,7 +220,7 @@ export const OfficerComplaintsView: React.FC<OfficerComplaintsViewProps> = ({
               display: 'flex',
               alignItems: 'flex-start',
               gap: '12px',
-              background: 'rgba(0,0,0,0.25)',
+              background: 'var(--staff-subtle, var(--v20-card-subsurface))',
               padding: '16px 20px',
               borderRadius: '16px',
               border: '1px solid var(--v20-glass-border)',
@@ -303,7 +303,7 @@ export const OfficerComplaintsView: React.FC<OfficerComplaintsViewProps> = ({
                   fontSize: '14px',
                   lineHeight: 1.6,
                   color: 'var(--v20-text-secondary)',
-                  background: 'rgba(0,0,0,0.2)',
+                  background: 'var(--staff-subtle, var(--v20-card-subsurface))',
                   padding: '16px 20px',
                   borderRadius: '14px',
                   border: '1px solid var(--v20-glass-border)',
