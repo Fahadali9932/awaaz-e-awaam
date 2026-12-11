@@ -1,5 +1,6 @@
 import { privateResponseHeaders, readSessionCookie, isTrustedMutation, clearSessionCookie } from './security';
 import type { ActiveCitizenSession, CitizenSessionService } from './service';
+import { fetchWithoutRedirects } from '../fetch-without-redirects';
 
 const ROOT = '/api/citizen/data';
 const BACKEND = 'https://jvbulmmdwovtgaxojxhn.supabase.co';
@@ -57,7 +58,7 @@ export function createCitizenUpstream(publishableKey: string, fetcher: typeof fe
     headers.set('apikey',publishableKey);
     if (token) headers.set('Authorization','Bearer ' + token);
     else if (!publishableKey.startsWith('sb_publishable_')) headers.set('Authorization','Bearer ' + publishableKey);
-    return fetcher(BACKEND + path, {...init,headers,redirect:'error',cache:'no-store',signal:AbortSignal.timeout(25000)});
+    return fetchWithoutRedirects(fetcher,BACKEND + path, {...init,headers,cache:'no-store',signal:AbortSignal.timeout(25000)});
   };
 }
 

@@ -1,6 +1,7 @@
 import { captchaPayload } from './provider-captcha';
 import type { ProviderTokens } from './security';
 import { SessionDenied, SessionUnavailable, type CitizenAuthProvider, type CitizenIdentity } from './service';
+import { fetchWithoutRedirects } from '../fetch-without-redirects';
 
 type Fetch = typeof fetch;
 type TokenResponse = { access_token?: unknown; refresh_token?: unknown; expires_at?: unknown; expires_in?: unknown };
@@ -35,8 +36,8 @@ export class SupabaseCitizenProvider implements CitizenAuthProvider {
     headers.set('apikey', this.publishableKey);
     if (token) headers.set('Authorization', 'Bearer ' + token);
     try {
-      return await this.fetcher(this.origin + path, {
-        ...options, headers, redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(8000),
+      return await fetchWithoutRedirects(this.fetcher, this.origin + path, {
+        ...options, headers, cache: 'no-store', signal: AbortSignal.timeout(8000),
       });
     } catch { throw new SessionUnavailable('Authentication service unavailable'); }
   }
