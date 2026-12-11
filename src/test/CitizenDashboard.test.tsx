@@ -32,7 +32,7 @@ describe('CitizenDashboard Component', () => {
     expect(screen.queryByText(/KHI-2026-/i)).not.toBeInTheDocument();
   });
 
-  it('renders live citizen complaints list, metrics bar, and opens detail modal', async () => {
+  it('renders live citizen complaints list, consolidated status counts, and opens detail modal', async () => {
     const mockComplaints: Complaint[] = [
       {
         id: 'c-101',
@@ -103,11 +103,14 @@ describe('CitizenDashboard Component', () => {
       expect(screen.getByText('#KHI-2026-CIT-002')).toBeInTheDocument();
     });
 
-    // Verify quick metrics bar
-    expect(screen.getByText('Total Complaints')).toBeInTheDocument();
-    expect(screen.getByText('2')).toBeInTheDocument(); // total count
+    // Counts appear once, in the interactive status filters.
+    expect(screen.getByRole('button',{name:'All'})).toHaveTextContent('2');
+    expect(screen.getByRole('button',{name:'All'})).toHaveAttribute('aria-pressed','true');
+    expect(screen.getByRole('button',{name:'In Progress'})).toHaveTextContent('1');
+    expect(screen.getByRole('button',{name:'Resolved'})).toHaveTextContent('1');
+    expect(screen.queryByText('Total Complaints')).not.toBeInTheDocument();
     expect(screen.getByText('Accepted')).toBeInTheDocument(); // status badge
-    expect(screen.getAllByText('Resolved').length).toBeGreaterThanOrEqual(1); // metrics & badge
+    expect(screen.getAllByText('Resolved').length).toBeGreaterThanOrEqual(1); // filter & badge
 
     // Click to open detail modal
     const openCaseBtn = screen.getAllByText('Open Case')[0];

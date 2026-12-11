@@ -76,7 +76,7 @@ export const ComplaintFolder: React.FC<ComplaintFolderProps> = ({
 
   // Determine friendly department display
   const getDepartmentLabel = (): string => {
-    if (['submitted','under_review'].includes(complaint.status)) return ur ? 'تفصیلات بعد میں' : 'Details to follow';
+    if (['submitted','under_review'].includes(complaint.status)) return '';
     if (complaint.assignedDepartmentIds && complaint.assignedDepartmentIds.length > 0) {
       return complaint.assignedDepartmentIds
         .map((id) => {
@@ -95,10 +95,11 @@ export const ComplaintFolder: React.FC<ComplaintFolderProps> = ({
         ? d?.nameUrdu || complaint.assignedDepartmentName || d?.code || complaint.assignedDepartmentId.toUpperCase()
         : d?.code || complaint.assignedDepartmentName || d?.name || complaint.assignedDepartmentId.toUpperCase();
     }
-    return ur ? 'تفصیلات بعد میں' : 'Awaiting Department';
+    return '';
   };
 
   const departmentLabel = getDepartmentLabel();
+  const locationLabel=Array.from(new Set([complaint.locality,complaint.district].map(x=>String(x??'').trim()).filter(x=>x&&!/^(not identified|unknown|unidentified|not available|n\/a|undefined|null)$/i.test(x)))).join(', ');
 
   return (
     <div
@@ -111,21 +112,19 @@ export const ComplaintFolder: React.FC<ComplaintFolderProps> = ({
           onClick();
         }
       }}
-      data-scroll-depth
-      className={`civic-depth-card group cursor-pointer select-none text-start rounded-xl bg-white border-2 border-[#E5E3E0] p-4 sm:p-5 transition-all duration-200 hover:border-[#681822]/40 hover:shadow-md outline-none focus-visible:ring-2 focus-visible:ring-[#681822] ${className}`}
+      className={`group cursor-pointer text-start rounded-[18px] bg-white border border-[#DEDAD5] p-4 sm:p-6 transition-colors hover:border-[#681822]/50 outline-none focus-visible:ring-2 focus-visible:ring-[#681822] ${className}`}
       aria-label={`Complaint ${complaint.referenceNumber}: ${complaint.title}`}
     >
       {/* Top Meta Line: Reference, Dept & Status */}
-      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#F2EFEA]">
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
-          <span className="min-w-0 max-w-full break-all font-mono text-sm font-bold text-[#681822] sm:break-normal">
+          <span className="min-w-0 max-w-full break-all font-mono text-xs font-medium text-[#681822] sm:break-normal">
             #{complaint.referenceNumber}
           </span>
-          <span className="text-[#D9D3CC]">•</span>
-          <span className="inline-flex min-w-0 items-center gap-1 text-sm font-semibold text-[#5A554E]">
+          {departmentLabel&&<span className="inline-flex min-w-0 items-center gap-1.5 rounded-md bg-[#F5F2EF] px-2 py-1 text-xs font-medium text-[#5A554E]">
             <Building2 className="w-3.5 h-3.5 text-[#88827A]" />
             <span className="min-w-0 break-words">{departmentLabel}</span>
-          </span>
+          </span>}
         </div>
 
         {awaitingReview&&['assigned','accepted','in_progress'].includes(complaint.status)?<span className="inline-flex rounded-full border border-[#D9D3CC] px-3 py-1 text-xs font-bold text-[#514A45]">{ur?'تصدیق کا انتظار':'Awaiting verification'}</span>:getStatusBadge(complaint.status)}
@@ -133,7 +132,7 @@ export const ComplaintFolder: React.FC<ComplaintFolderProps> = ({
 
       {/* Main Content: Title & Preview */}
       <div className="py-4 space-y-2">
-        <h3 className="font-display font-black text-lg sm:text-xl leading-tight text-[#141414] tracking-tight group-hover:text-[#681822] transition-colors">
+        <h3 className="font-ui font-bold text-lg sm:text-[20px] leading-snug text-[#141414] tracking-tight group-hover:text-[#681822] transition-colors">
           {complaint.title}
         </h3>
         <p className="text-sm text-[#5A554E] line-clamp-2 leading-relaxed">
@@ -143,20 +142,20 @@ export const ComplaintFolder: React.FC<ComplaintFolderProps> = ({
 
       {/* Footer Meta & Call-To-Action */}
       <div className="pt-3 border-t border-[#F2EFEA] flex flex-wrap items-center justify-between gap-4 text-sm text-[#645C55]">
-        <div className="flex items-center gap-3">
-          <span className="inline-flex items-center gap-1 text-[#5A554E] font-medium">
+        <div className="flex min-w-0 flex-wrap items-center gap-3">
+          {locationLabel&&<span className="inline-flex min-w-0 items-center gap-1 text-[#5A554E] font-medium">
             <MapPin className="w-3.5 h-3.5 text-[#681822] shrink-0" />
             <span className="truncate max-w-[150px] sm:max-w-[220px]">
-              {complaint.locality}, {complaint.district}
+              {locationLabel}
             </span>
-          </span>
-          <span className="hidden sm:inline-flex items-center gap-1">
+          </span>}
+          <span className="inline-flex items-center gap-1 text-xs">
             <Clock className="w-3.5 h-3.5 text-[#88827A]" />
             <span>{formattedDate}</span>
           </span>
         </div>
 
-        <div className="inline-flex items-center gap-1 font-black text-sm sm:text-base text-[#681822] group-hover:underline">
+        <div className="inline-flex items-center gap-1 font-semibold text-sm text-[#681822] group-hover:underline">
           <span>{ur ? 'تفصیلات دیکھیں' : 'View Details'}</span>
           <span className="sr-only">Open Case</span>
           {isRTL ? (

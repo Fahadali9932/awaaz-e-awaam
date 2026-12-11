@@ -1,17 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { CitizenNotice, retryClass } from '../../components/citizen/CitizenNotice';
 import { useLanguage } from '../../context/LanguageContext';
-import { Navigate, useLocation } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 
 import { citizenCookieSessionsEnabled, exchangeCitizenLink } from '../../lib/citizenSessionApi';
+import {useCitizenWorkspaceSession,CitizenWorkspaceSkeleton} from './CitizenWorkspaceSession';
 
 type CitizenRequiredRouteProps = {
   children: React.ReactElement;
 };
 
 /** Prevents a public route from opening a live citizen workflow without a verified citizen role. */
-export const CitizenRequiredRoute: React.FC<CitizenRequiredRouteProps> = ({ children }) => {
+const LegacyCitizenRequiredRoute: React.FC<CitizenRequiredRouteProps> = ({ children }) => {
   const location = useLocation();
   const { isRTL } = useLanguage();
   const [retry, setRetry] = useState(0);
@@ -104,11 +105,7 @@ export const CitizenRequiredRoute: React.FC<CitizenRequiredRouteProps> = ({ chil
   }, [retry, isRTL]);
 
   if (state === 'checking') {
-    return (
-      <div className="p-8 text-center text-sm text-[#625D58]" role="status">
-        Checking secure session…
-      </div>
-    );
+    return <CitizenWorkspaceSkeleton label={isRTL?'صفحہ کھل رہا ہے…':'Loading page…'}/>;
   }
   if (state === 'unavailable') return <CitizenNotice action={<button type="button" className={retryClass} onClick={() => setRetry(n => n + 1)}>{isRTL ? 'دوبارہ کوشش کریں' : 'Try again'}</button>}>{isRTL ? 'اکاؤنٹ کی تصدیق فی الحال دستیاب نہیں۔ دوبارہ کوشش کریں۔' : 'The account service is temporarily unavailable. Please try again.'}</CitizenNotice>;
   if (state === 'wrong_portal') {
@@ -133,4 +130,15 @@ export const CitizenRequiredRoute: React.FC<CitizenRequiredRouteProps> = ({ chil
     );
   }
   return children;
+};
+
+export const CitizenRequiredRoute: React.FC<CitizenRequiredRouteProps>=({children})=>{
+ const workspace=useCitizenWorkspaceSession();
+ const location=useLocation();
+ const {isRTL}=useLanguage();
+ if(!workspace)return <LegacyCitizenRequiredRoute>{children}</LegacyCitizenRequiredRoute>;
+ if(workspace.status==='checking')return <CitizenWorkspaceSkeleton label={isRTL?'صفحہ کھل رہا ہے…':'Loading page…'}/>;
+ if(workspace.status==='unavailable')return <CitizenNotice action={<div className="flex flex-wrap gap-3"><button type="button" className={retryClass} onClick={workspace.retry}>{isRTL?'دوبارہ کوشش کریں':'Try again'}</button><Link to="/login" state={{from:location.pathname}} className={retryClass}>{isRTL?'سائن ان':'Sign in'}</Link></div>}>{isRTL?'اکاؤنٹ کی معلومات دستیاب نہیں۔':'Account information is temporarily unavailable.'}</CitizenNotice>;
+ if(workspace.status!=='authenticated'||!workspace.citizen)return <Navigate to="/login" replace state={{from:location.pathname,error:workspace.message}}/>;
+ return <React.Fragment key={workspace.citizen.id}>{children}</React.Fragment>;
 };

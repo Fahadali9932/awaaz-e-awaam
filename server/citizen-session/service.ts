@@ -4,7 +4,7 @@ import {
   hashIdentifier, randomIdentifier, sealTokens, openTokens, type ProviderTokens, isSessionIdentifier,
 } from './security';
 
-export type CitizenIdentity = { id: string; email: string; phone?:string };
+export type CitizenIdentity = { id: string; email: string; phone?:string; fullName?:string };
 export interface CitizenAuthProvider {
   // Implementations must use the real provider and validate the returned tokens.
   validateCitizen(accessToken: string): Promise<CitizenIdentity | null>;

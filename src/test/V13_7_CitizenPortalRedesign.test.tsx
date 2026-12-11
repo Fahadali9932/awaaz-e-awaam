@@ -79,7 +79,7 @@ describe('V13.7 Citizen Portal Redesign & Secure Tracking', () => {
       },
     ];
 
-    it('renders clean header, actions, metrics bar, and filter pills', async () => {
+    it('renders clean header, single primary action, and consolidated status filters', async () => {
       vi.spyOn(complaintService, 'getCitizenComplaints').mockResolvedValue(mockComplaints);
 
       render(
@@ -94,15 +94,19 @@ describe('V13.7 Citizen Portal Redesign & Secure Tracking', () => {
         // Clean heading "My Complaints"
         expect(screen.getByRole('heading', { name: /my complaints/i })).toBeInTheDocument();
         // Action buttons
-        expect(screen.getAllByRole('button', { name: /track complaint/i }).length).toBeGreaterThan(0);
+        expect(screen.queryByRole('button', { name: /track complaint/i })).not.toBeInTheDocument(); // tracking remains in global navigation
         expect(screen.queryByRole('button', { name: /claim guest complaint/i })).not.toBeInTheDocument();
         expect(screen.getByRole('button', { name: /new complaint/i })).toBeInTheDocument();
       });
 
-      // Metrics bar
-      expect(screen.getByText('Total Complaints')).toBeInTheDocument();
-      expect(screen.getByText('3')).toBeInTheDocument();
-      expect(screen.getByText('Awaiting action')).toBeInTheDocument();
+      // Each status count is integrated into the corresponding filter.
+      expect(screen.getByRole('button',{name:'All'})).toHaveTextContent('3');
+      expect(screen.getByRole('button',{name:'Pending'})).toHaveTextContent('1');
+      expect(screen.getByRole('button',{name:'In Progress'})).toHaveTextContent('1');
+      expect(screen.getByRole('button',{name:'Resolved'})).toHaveTextContent('1');
+      expect(screen.queryByText('Total Complaints')).not.toBeInTheDocument();
+      expect(screen.queryByText('Awaiting action')).not.toBeInTheDocument();
+      expect(screen.getByRole('searchbox',{name:'Search complaints'})).toBeInTheDocument();
       expect(screen.getAllByText('In Progress').length).toBeGreaterThanOrEqual(1);
       expect(screen.getAllByText('Resolved').length).toBeGreaterThanOrEqual(1);
 

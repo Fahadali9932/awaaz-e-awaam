@@ -7,13 +7,10 @@ import { useLanguage } from '../../context/LanguageContext';
 import {
   PenTool,
   FolderOpen,
-  ArrowRight,
-  ArrowLeft,
-  RefreshCw,
-  CheckCircle2,
-  Clock,
   AlertCircle,
   Search,
+  ChevronDown,
+  Link2,
 } from 'lucide-react';
 import { complaintService } from '../../services';
 import type { Complaint } from '../../types';
@@ -104,7 +101,8 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({ isDevHarness
         .subscribe();
     }
 
-    const handleFocus = () => loadComplaints(true);
+    let lastFocusRefresh=0;
+    const handleFocus=()=>{if(document.visibilityState==='hidden'||Date.now()-lastFocusRefresh<1500)return;lastFocusRefresh=Date.now();void loadComplaints(true);};
     window.addEventListener('focus', handleFocus);window.addEventListener('online',handleFocus);document.addEventListener('visibilitychange',handleFocus);
     const intervalId = setInterval(() => {if(document.visibilityState!=='hidden')void loadComplaints(true);}, citizenCookieSessionsEnabled?10000:3000);
 
@@ -165,268 +163,35 @@ export const CitizenDashboard: React.FC<CitizenDashboardProps> = ({ isDevHarness
       });
   }, [complaints, statusFilter, searchQuery, sortOrder]);
 
-  return (
-    <div className="w-full text-start space-y-5 sm:space-y-6 font-ui civic-kinetic-page">
-      {/* Isolated Development & Academic Demonstration Notice */}
-      {isDevHarness && (
-        <div
-          role="status"
-          aria-label="Demonstration mode notice"
-          className="rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 sm:p-5 text-amber-950 flex items-start gap-3 shadow-xs"
-        >
-          <AlertCircle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
-          <div className="space-y-1 text-start">
-            <p className="text-xs sm:text-sm font-black uppercase tracking-wider text-amber-900">
-              {ur ? 'آزمائشی نمائش — فرضی ڈیٹا' : 'Demonstration Harness — Fictional / Test Data Only'}
-            </p>
-            <p className="text-xs sm:text-sm text-amber-800 leading-relaxed">
-              {ur
-                ? 'یہ اسکرین صرف تعلیمی نمائش کے لیے ہے۔ یہ کوئی تصدیق شدہ سیشن نہیں ہے اور نہ ہی حقیقی شہری کا ڈیٹا ہے۔'
-                : 'This workspace is isolated for university academic demonstration. It does not represent an authenticated Supabase user session and displays local fictional test data only.'}
-            </p>
-          </div>
+  const filters=[
+    {id:'all',label:ur?'تمام':'All',count:stats.total},
+    {id:'under_review',label:ur?'زیر التوا':'Pending',count:stats.pending},
+    {id:'in_progress',label:ur?'زیرِ کارروائی':'In Progress',count:stats.inProgress},
+    {id:'partly_resolved',label:ur?'جزوی حل':'Partially resolved',count:stats.partial},
+    {id:'resolved',label:ur?'حل شدہ':'Resolved',count:stats.resolved},
+    {id:'rejected',label:ur?'مسترد':'Rejected',count:stats.rejected},
+  ] as const;
+  const resetFilters=()=>{setSearchQuery('');setStatusFilter('all');};
+  return <div dir={isRTL?'rtl':'ltr'} className="mx-auto w-full max-w-[1080px] space-y-6 text-start font-ui">
+    {isDevHarness&&<div role="status" aria-label="Demonstration mode notice" className="flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950"><AlertCircle className="mt-0.5 size-5 shrink-0"/><div><p className="text-sm font-bold">{ur?'آزمائشی نمائش — فرضی ڈیٹا':'Demonstration Harness — Fictional / Test Data Only'}</p><p className="mt-1 text-xs leading-relaxed">{ur?'یہ اسکرین صرف تعلیمی نمائش کے لیے ہے۔ یہ کوئی تصدیق شدہ سیشن نہیں ہے اور نہ ہی حقیقی شہری کا ڈیٹا ہے۔':'This workspace is isolated for university academic demonstration. It does not represent an authenticated Supabase user session and displays local fictional test data only.'}</p></div></div>}
+    <header className="flex flex-wrap items-center justify-between gap-4">
+      <div className="min-w-0"><h1 aria-label={ur?'آپ کی شکایات':'My Complaints - Your Complaints'} className="font-display text-[clamp(2rem,4vw,2.8rem)] font-black leading-[1.1] tracking-tight text-[#141414]">{ur?'میری شکایات':'My Complaints'}</h1><p className="mt-2 text-sm text-[#625D58] sm:text-base">{ur?'اپنی شکایات کی پیش رفت دیکھیں۔':'Follow the progress of your submitted complaints.'}</p></div>
+      <Button onClick={()=>navigate('/submit')} variant="primary" size="md" leftIcon={<PenTool className="size-4"/>} className="min-h-12 shrink-0 whitespace-nowrap px-5 text-sm font-bold">{ur?'شکایت درج کریں':!isLoading&&!complaints.length?'Write Complaint':'New Complaint'}</Button>
+    </header>
+    {loadError&&<CitizenNotice action={<button type="button" className={retryClass} onClick={()=>void loadComplaints()}>{ur?'دوبارہ کوشش کریں':'Try again'}</button>}>{ur?'شکایات کی تازہ معلومات دستیاب نہیں۔':'Could not retrieve the latest complaints. Please try again.'}</CitizenNotice>}
+    {isLoading&&!complaints.length?<div role="status" aria-label={ur?'شکایات لوڈ ہو رہی ہیں…':'Loading complaints…'} aria-busy="true" className="space-y-4 motion-safe:animate-pulse"><div className="h-20 rounded-[18px] border border-[#E8E4DF] bg-white"/><div className="space-y-4 rounded-[18px] border border-[#E8E4DF] bg-white p-5"><div className="h-3 w-36 max-w-full rounded bg-[#E8E4DF]"/><div className="h-5 w-2/3 rounded bg-[#E8E4DF]"/><div className="h-3 w-4/5 rounded bg-[#F0EDE9]"/></div></div>:complaints.length>0?<div className="space-y-4">
+      <section aria-label={ur?'شکایات کے فلٹرز':'Complaint filters'} className="rounded-[20px] border border-[#DEDAD5] bg-white px-4 sm:px-6">
+        <div className="flex flex-wrap gap-1 border-b border-[#E9E5E0] py-2.5">
+          {filters.map(f=><button key={f.id} type="button" aria-label={f.label} aria-pressed={statusFilter===f.id} onClick={()=>setStatusFilter(f.id)} className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-[#681822] sm:text-sm ${statusFilter===f.id?'bg-[#681822] text-white':'text-[#514A43] hover:bg-[#F6F3F0]'}`}><span>{f.label}</span><span aria-hidden="true" className={`tabular-nums text-[11px] ${statusFilter===f.id?'text-white/85':'text-[#77716B]'}`}>{f.count}</span></button>)}
         </div>
-      )}
-
-      {/* Page Header */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-[#D9D3CC]">
-        <div className="space-y-1.5">
-          <h1
-            aria-label={ur ? 'آپ کی شکایات' : 'My Complaints - Your Complaints'}
-            className="font-display font-black text-[clamp(1.8rem,3vw,2.6rem)] leading-[1.08] text-[#141414] tracking-tight break-words"
-          >
-            {ur ? 'میری شکایات' : 'My Complaints'}
-            {complaints.length > 0 && (
-              <span className="inline-block ml-2 sm:ml-3 font-mono font-normal text-base sm:text-xl text-[#681822]">
-                ({complaints.length})
-              </span>
-            )}
-          </h1>
-          <p className="text-base sm:text-lg text-[#514A43] leading-relaxed break-words">
-            {ur
-              ? 'اپنی درج شدہ تمام شکایات اور ان کی پیش رفت دیکھیں۔'
-              : 'View your submitted complaints and follow their progress.'}
-          </p>
+        <div className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center">
+          <div className="relative min-w-0 flex-1"><Search aria-hidden="true" className={`absolute top-1/2 size-4 -translate-y-1/2 text-[#77716B] ${isRTL?'right-4':'left-4'}`}/><input type="search" aria-label={ur?'شکایات تلاش کریں':'Search complaints'} value={searchQuery} onChange={e=>setSearchQuery(e.target.value)} placeholder={ur?'حوالہ نمبر یا عنوان سے تلاش کریں…':'Search by reference or title…'} className={`min-h-12 w-full rounded-xl border border-[#DEDAD5] bg-[#FAF9F7] py-3 text-sm placeholder:text-[#77716B] focus:border-[#681822] focus:outline-none focus:ring-1 focus:ring-[#681822] ${isRTL?'pr-11 pl-4':'pl-11 pr-4'}`}/></div>
+          <select value={sortOrder} onChange={e=>setSortOrder(e.target.value as 'newest'|'oldest')} aria-label={ur?'ترتیب دیں':'Sort complaints'} className="min-h-12 w-full rounded-xl border border-[#DEDAD5] bg-white px-4 text-sm font-medium text-[#141414] focus:border-[#681822] focus:outline-none sm:w-40"><option value="newest">{ur?'تازہ ترین پہلے':'Newest First'}</option><option value="oldest">{ur?'پرانی پہلے':'Oldest First'}</option></select>
         </div>
-
-        {/* Action Controls */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
-            <button
-              type="button"
-              onClick={()=>navigate('/track')}
-              className="w-full sm:w-auto inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl border-2 border-[#D9D3CC] bg-white px-5 text-sm font-bold text-[#141414] hover:bg-[#FAF9F7] transition cursor-pointer shadow-xs"
-            >
-              <Search className="w-3.5 h-3.5 text-[#681822]" />
-              <span>{ur ? 'شکایت ٹریک کریں' : 'Track Complaint'}</span>
-            </button>
-
-            <Button
-              onClick={()=>navigate('/submit')}
-              variant="primary"
-              size="md"
-              leftIcon={<PenTool className="w-4 h-4 text-white" />}
-              className="w-full tracking-wide text-sm font-bold min-h-[52px] px-6"
-            >
-              {ur ? 'شکایت درج کریں' : 'New Complaint'}
-            </Button>
-
-        </div>
-      </div>
-
-      {!isDevHarness&&isSupabaseConfigured()&&<details open={complaints.length===0} className="rounded-xl border border-[#E5E3E0] bg-white p-3"><summary className="cursor-pointer px-2 py-2 font-bold text-sm">{ur?'پہلے سے درج شکایت منسلک کریں':'Link a previously submitted complaint'}</summary><LinkGuestComplaint ur={ur} onLinked={()=>void loadComplaints()}/></details>}
-      {loadError && <CitizenNotice action={<button type="button" className={retryClass} onClick={() => void loadComplaints()}>{ur ? 'دوبارہ کوشش کریں' : 'Try again'}</button>}>{ur ? 'شکایات کی تازہ معلومات دستیاب نہیں۔' : 'Could not retrieve the latest complaints. Please try again.'}</CitizenNotice>}
-      {isLoading && complaints.length === 0 ? (
-        <div role="status" className="py-12 text-center text-sm text-[#625D58]">{ur ? 'شکایات لوڈ ہو رہی ہیں…' : 'Loading complaints…'}</div>
-      ) : complaints.length > 0 ? (
-        <div className="space-y-6">
-          {/* Compact Overview Metrics Bar */}
-          <div data-scroll-depth className="rounded-xl bg-white border border-[#E5E3E0] p-3 sm:p-4 shadow-sm">
-            <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#E5E3E0] rtl:divide-x-reverse">
-              <div className="p-3 text-start">
-                <span className="text-xs sm:text-sm font-bold tracking-wide text-[#645C55] block">
-                  {ur ? 'کل شکایات' : 'Total Complaints'}
-                </span>
-                <span className="text-2xl sm:text-3xl font-black text-[#141414] mt-2 block">
-                  {stats.total}
-                </span>
-              </div>
-
-              <div className="p-3 text-start">
-                <span className="text-xs sm:text-sm font-bold tracking-wide text-amber-800 block flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-amber-600" />
-                  {ur ? 'کارروائی کا منتظر' : 'Awaiting action'}
-                </span>
-                <span className="text-2xl sm:text-3xl font-black text-amber-900 mt-2 block">
-                  {stats.pending}
-                </span>
-              </div>
-
-              <div className="p-3 text-start">
-                <span className="text-xs sm:text-sm font-bold tracking-wide text-blue-800 block flex items-center gap-1.5">
-                  <RefreshCw className="w-3.5 h-3.5 text-blue-600" />
-                  {ur ? 'زیرِ کارروائی' : 'In Progress'}
-                </span>
-                <span className="text-2xl sm:text-3xl font-black text-blue-900 mt-2 block">
-                  {stats.inProgress}
-                </span>
-              </div>
-
-              <div className="p-3 text-start">
-                <span className="text-xs sm:text-sm font-bold tracking-wide text-emerald-800 block flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                  {ur ? 'حل شدہ' : 'Resolved'}
-                </span>
-                <span className="text-2xl sm:text-3xl font-black text-emerald-900 mt-2 block">
-                  {stats.resolved}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Search, Filter & Sort Controls */}
-          <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 pt-1">
-            {/* Search Input */}
-            <div className="relative flex-1 max-w-xl">
-              <Search className={`w-4 h-4 text-[#88827A] absolute top-1/2 -translate-y-1/2 ${isRTL ? 'right-3.5' : 'left-3.5'}`} />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={ur ? 'حوالہ نمبر یا عنوان سے تلاش کریں…' : 'Search by reference or title…'}
-                className={`w-full min-h-[52px] rounded-xl border-2 border-[#D9D3CC] bg-white py-3 text-base placeholder:text-[#88827A] focus:border-[#681822] focus:outline-none focus:ring-1 focus:ring-[#681822] shadow-xs ${
-                  isRTL ? 'pr-11 pl-4' : 'pl-11 pr-4'
-                }`}
-              />
-            </div>
-
-            <p className="text-sm text-[#625D58]">{ur?'جزوی حل':'Partially resolved'}: {stats.partial} · {ur?'مسترد':'Rejected'}: {stats.rejected}</p>
-            {/* Filter Pills & Sort Selector */}
-            <div className="flex min-w-0 flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 w-full sm:w-auto">
-              <div className="grid w-full min-w-0 grid-cols-2 gap-1 rounded-xl bg-white border border-[#D9D3CC] p-1 shadow-xs sm:inline-flex sm:w-auto">
-                {(['all', 'under_review', 'in_progress', 'partly_resolved', 'resolved', 'rejected'] as const).map((status) => (
-                  <button
-                    key={status}
-                    type="button"
-                    onClick={() => setStatusFilter(status)}
-                    className={`min-w-0 rounded-lg px-2 py-2.5 text-xs leading-snug font-bold transition cursor-pointer select-none sm:px-4 sm:text-sm ${
-                      statusFilter === status
-                        ? 'bg-[#681822] text-white shadow-xs'
-                        : 'text-[#5A554E] hover:text-[#141414] hover:bg-[#FAF9F7]'
-                    }`}
-                  >
-                    {status === 'all'
-                      ? ur ? 'تمام' : 'All'
-                      : status === 'under_review'
-                      ? ur ? 'زیر التوا' : 'Pending'
-                      : status === 'in_progress'
-                      ? ur ? 'زیرِ کارروائی' : 'In Progress'
-                      : status === 'partly_resolved' ? (ur ? 'جزوی حل' : 'Partially resolved') : status === 'rejected' ? (ur ? 'مسترد' : 'Rejected') : ur ? 'حل شدہ' : 'Resolved'}
-                  </button>
-                ))}
-              </div>
-
-              {/* Sort Dropdown */}
-              <select
-                value={sortOrder}
-                onChange={(e) => setSortOrder(e.target.value as 'newest' | 'oldest')}
-                className="w-full sm:w-auto min-h-[46px] rounded-xl border-2 border-[#D9D3CC] bg-white px-3 py-2 text-sm font-bold text-[#141414] focus:border-[#681822] focus:outline-none shadow-xs cursor-pointer"
-                aria-label={ur ? 'ترتیب دیں' : 'Sort complaints'}
-              >
-                <option value="newest">{ur ? 'تازہ ترین پہلے' : 'Newest First'}</option>
-                <option value="oldest">{ur ? 'پرانی پہلے' : 'Oldest First'}</option>
-              </select>
-            </div>
-          </div>
-
-          {/* Complaints List Grid */}
-          {filteredComplaints.length > 0 ? (
-            <div className={`grid grid-cols-1 ${filteredComplaints.length > 1 ? 'lg:grid-cols-2' : ''} gap-5 sm:gap-7 pt-1`}>
-              {filteredComplaints.map((c) => (
-                <ComplaintFolder
-                  key={c.id}
-                  complaint={c}
-                  awaitingReview={awaitingReview.has(c.id)}
-                  onClick={() => {
-                    setSelectedComplaint(c);
-                    setIsDetailOpen(true);
-                  }}
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="p-12 rounded-3xl bg-white border border-[#E5E3E0] text-center space-y-3">
-              <p className="text-sm font-bold text-[#141414]">
-                {ur ? 'کوئی شکایت نہیں ملی' : 'No matching complaints found'}
-              </p>
-              <p className="text-xs text-[#88827A]">
-                {ur
-                  ? 'آپ کی تلاش یا فلٹر کے مطابق کوئی شکایت موجود نہیں ہے۔'
-                  : 'Try clearing your search query or selecting a different filter.'}
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchQuery('');
-                  setStatusFilter('all');
-                }}
-                className="text-xs font-bold text-[#681822] underline cursor-pointer"
-              >
-                {ur ? 'فلٹرز ختم کریں' : 'Reset filters'}
-              </button>
-            </div>
-          )}
-        </div>
-      ) : loadError ? null : (
-        /* Honest Civic Empty State (Preserves Test Assertions) */
-        <div className="p-8 sm:p-16 rounded-3xl bg-white border border-[#E5E3E0] text-center max-w-xl mx-auto my-8 space-y-6 shadow-sm">
-          <div className="w-16 h-16 rounded-2xl bg-[#FAF9F7] border border-[#E5E3E0] flex items-center justify-center mx-auto text-[#681822]">
-            <FolderOpen className="w-8 h-8 stroke-[1.5]" />
-          </div>
-          <div className="space-y-2">
-            <h2 className="font-display font-black text-2xl sm:text-3xl text-[#141414] tracking-tight">
-              {ur ? 'ابھی کوئی شکایت نہیں۔' : 'No complaints yet.'}
-            </h2>
-            <p className="text-xs sm:text-sm text-[#5A554E] max-w-md mx-auto leading-relaxed">
-              {ur
-                ? 'ابھی آپ کے اکاؤنٹ سے کوئی شکایت منسلک نہیں ہے۔ آپ نئی شکایت درج کروا سکتے ہیں یا مہمان شکایت منسلک کر سکتے ہیں۔'
-                : 'No complaint is linked to this account yet. You can submit a new complaint or claim a guest complaint.'}
-            </p>
-          </div>
-          <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
-              <Button
-                onClick={()=>navigate('/submit')}
-                variant="primary"
-                size="md"
-                rightIcon={isRTL ? <ArrowLeft className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
-                className="text-xs font-bold px-6"
-              >
-                {ur ? 'شکایت درج کریں' : 'Write Complaint'}
-              </Button>
-
-              <button
-                type="button"
-                onClick={()=>navigate('/track')}
-                className="min-h-10 rounded-xl border border-[#D9D3CC] bg-white px-5 text-xs font-bold text-[#141414] hover:bg-[#FAF9F7] transition cursor-pointer"
-              >
-                {ur ? 'شکایت ٹریک کریں' : 'Track Complaint'}
-              </button>
-
-          </div>
-        </div>
-      )}
-
-      {/* Case Details Dialog */}
-      {selectedComplaint && (
-        <ComplaintDetailModal
-          isOpen={isDetailOpen}
-          complaint={complaints.find(c=>c.id===selectedComplaint.id)||selectedComplaint}
-          onClose={() => {
-            setIsDetailOpen(false);
-            setSelectedComplaint(null);
-          }}
-        />
-      )}
-
-    </div>
-  );
+      </section>
+      {filteredComplaints.length>0?<div className="grid grid-cols-1 gap-3 sm:gap-4">{filteredComplaints.map(c=><ComplaintFolder key={c.id} complaint={c} awaitingReview={awaitingReview.has(c.id)} onClick={()=>{setSelectedComplaint(c);setIsDetailOpen(true);}}/>)}</div>:<div className="rounded-[20px] border border-[#DEDAD5] bg-white p-9 text-center"><FolderOpen className="mx-auto mb-3 size-7 text-[#681822]"/><h2 className="text-lg font-bold">{ur?'کوئی شکایت نہیں ملی':'No matching complaints found'}</h2><p className="mt-2 text-sm text-[#625D58]">{ur?'تلاش یا فلٹر تبدیل کریں۔':'Try a different search or filter.'}</p><button type="button" onClick={resetFilters} className="mt-3 min-h-11 rounded-lg px-4 text-sm font-semibold text-[#681822] hover:bg-[#F6EEEC] focus-visible:outline-2">{ur?'فلٹرز ختم کریں':'Reset filters'}</button></div>}
+    </div>:loadError?null:<div className="rounded-[20px] border border-[#DEDAD5] bg-white px-6 py-12 text-center sm:py-16"><div className="mx-auto mb-4 grid size-14 place-items-center rounded-2xl bg-[#F7F3F1] text-[#681822]"><FolderOpen className="size-7 stroke-[1.5]"/></div><h2 className="text-xl font-bold tracking-tight sm:text-2xl">{ur?'ابھی کوئی شکایت نہیں۔':'No complaints yet.'}</h2><p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[#625D58]">{ur?'ابھی آپ کے اکاؤنٹ سے کوئی شکایت منسلک نہیں ہے۔':'No complaint is linked to this account yet.'}</p></div>}
+    {!isDevHarness&&isSupabaseConfigured()&&<details open={!isLoading&&!complaints.length&&!loadError} className="group rounded-xl border border-[#DEDAD5] bg-white px-4 py-2"><summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 rounded-lg text-sm font-semibold text-[#681822] focus-visible:outline-2 focus-visible:outline-[#681822] [&::-webkit-details-marker]:hidden"><Link2 className="size-4 shrink-0" aria-hidden="true"/><span className="min-w-0 flex-1">{ur?'پہلے سے درج شکایت منسلک کریں':'Link a previously submitted complaint'}</span><ChevronDown className="size-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true"/></summary><div className="border-t border-[#E9E5E0] py-3"><LinkGuestComplaint ur={ur} onLinked={()=>void loadComplaints()}/></div></details>}
+    {selectedComplaint&&<ComplaintDetailModal isOpen={isDetailOpen} complaint={complaints.find(c=>c.id===selectedComplaint.id)||selectedComplaint} onClose={()=>{setIsDetailOpen(false);setSelectedComplaint(null);}}/>}
+  </div>;
 };
