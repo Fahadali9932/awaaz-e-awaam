@@ -45,3 +45,7 @@ echo "PASS: V55 simultaneous final closure is idempotent"
 # V56A uses synthetic accounts and a disposable PostgreSQL container only.
 { sed '/^-- MIGRATION_INSERT$/,$d' supabase/tests/v56a_security_foundation.sql; cat supabase/operations/v56a_security_foundation.sql; sed -n '/^-- MIGRATION_INSERT$/,$p' supabase/tests/v56a_security_foundation.sql; } | docker exec -i "$name" psql -X -1 -U postgres -v ON_ERROR_STOP=1
 echo "PASS: V56A live session checks, one-time credential delivery, narrative boundary"
+
+# Test quota helper implementation and privilege boundaries; hosted RPCs are verified after deploy.
+{ sed '/^CREATE OR REPLACE FUNCTION public.get_guest_complaint_status/,$d' supabase/operations/v56b_api_abuse_limits.sql; cat supabase/tests/v56b_api_abuse_limits.sql; } | docker exec -i "$name" psql -X -1 -U postgres -v ON_ERROR_STOP=1
+echo "PASS: V56B bounded quota, expiry, and private grants"
