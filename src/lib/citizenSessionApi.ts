@@ -6,7 +6,7 @@ import { migrateLegacyCitizenSession } from './legacyCitizenSession';
 import { createAuthInFlightRead } from './authInFlight';
 export { citizenCookieSessionsEnabled };
 
-export type CookieCitizen = { id:string;email:string;phone?:string };
+export type CookieCitizen = { id:string;email:string;phone?:string;fullName?:string };
 export type CitizenDevice = {device_id:string;device_label:string;created_at:number;last_seen_at:number;absolute_expires_at:number;remember_me:0|1;current:boolean};
 export type CitizenSecurityEvent={event_id:number;kind:'sign_in'|'session_ended'|'password_changed';device_label:string;occurred_at:number};
 export class CitizenApiError extends Error {
@@ -38,16 +38,17 @@ const currentRead=createAuthInFlightRead(async (_key:'citizen'):Promise<CookieCi
     return citizen;
   } catch(err) { if(err instanceof CitizenApiError&&err.status===401)return null;throw err; }
 });
-const subscribers=new Set<()=>void>();
+type CitizenSessionChange='changed'|'focus';
+const subscribers=new Set<(reason:CitizenSessionChange)=>void>();
 let sessionChannel:BroadcastChannel|undefined;
-function notifySessionSubscribers(){for(const callback of subscribers)callback();}
+function notifySessionSubscribers(event?:Event){const reason=event?.type==='focus'?'focus':'changed';for(const callback of subscribers)callback(reason);}
 function remoteSessionChanged(){currentRead.invalidate();notifySessionSubscribers();}
 export function announceCitizenSession():void {
   currentRead.invalidate();
   window.dispatchEvent(new Event(EVENT));
   try { const channel=new BroadcastChannel(EVENT);channel.postMessage('changed');channel.close(); } catch { /* focus refresh remains available */ }
 }
-export function subscribeCitizenSession(callback:()=>void):()=>void {
+export function subscribeCitizenSession(callback:(reason:CitizenSessionChange)=>void):()=>void {
   if(!subscribers.size){
     window.addEventListener(EVENT,notifySessionSubscribers);
     window.addEventListener('focus',notifySessionSubscribers);
