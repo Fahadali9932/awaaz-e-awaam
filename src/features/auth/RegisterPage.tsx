@@ -71,9 +71,9 @@ export const RegisterPage: React.FC = () => {
     try {
       if (!isSupabaseConfigured() || !supabase) throw new Error('Live registration is not configured.');
       if(citizenCookieSessionsEnabled){
-        const result=await citizenSessionApi.register(normalizedEmail,password,fullName.trim(),phone.trim(),await verifyBot('register'));
+        await citizenSessionApi.register(normalizedEmail,password,fullName.trim(),phone.trim(),await verifyBot('register'));
         setPassword('');setConfirmPassword('');setShowPassword(false);setShowConfirmPassword(false);
-        if(result.state==='duplicate')setDuplicateEmail(normalizedEmail);else setVerificationEmail(normalizedEmail);
+        setVerificationEmail(normalizedEmail);
         return;
       }
       const { data, error: authError } = await supabase.auth.signUp({

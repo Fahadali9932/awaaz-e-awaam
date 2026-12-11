@@ -56,7 +56,7 @@ export const citizenSessionApi={
     announceCitizenSession();
     return result.citizen;
   },
-  register:(email:string,password:string,fullName:string,phone:string,botToken?:string)=>post<{state:'verification'|'duplicate'}>('/email/register',{email,password,fullName,phone},botToken),
+  register:(email:string,password:string,fullName:string,phone:string,botToken?:string)=>post<{state:'verification'}>('/email/register',{email,password,fullName,phone},botToken),
   recover:(email:string,botToken?:string)=>post<{state:'verification'}>('/email/recover',{email},botToken),
   async exchange(code:string,purpose:'signup'|'recovery') {
     const result=await post<{state:'authenticated'|'recovery';citizen?:CookieCitizen}>('/email/exchange',{code,purpose});

@@ -8,6 +8,7 @@ import { CitizenRecoveryStore, CitizenSessionStore, CitizenEmailFlowStore, type 
 import { importSessionKey, privateResponseHeaders, isTrustedMutation } from './security';
 import { allowCitizenRequest } from './rate-limit';
 import { createBotVerifier } from './bot';
+import { screenNewPassword } from './password-screen';
 
 export type CitizenRuntime = {
   CITIZEN_SESSIONS_ENABLED?: string;
@@ -53,7 +54,7 @@ export async function handleCitizenRequest(request:Request,env:CitizenRuntime):P
       const now=Date.now();await Promise.all([store.purgeExpired(now),recovery.purgeExpired(now),flows.purgeExpired(now),store.purgeSecurityHistory(now)]);
     }
     if(path==='/api/citizen/session'||path.startsWith('/api/citizen/session/'))return await createCitizenSessionHandler(service,provider,origin,verifyBot)(request);
-    if(path.startsWith('/api/citizen/email/'))return await createCitizenEmailHandler(service,provider,recovery,flows,key,origin,Date.now,verifyBot)(request);
+    if(path.startsWith('/api/citizen/email/'))return await createCitizenEmailHandler(service,provider,recovery,flows,key,origin,Date.now,verifyBot,screenNewPassword)(request);
     if(path.startsWith('/api/citizen/proxy/'))return await createCitizenProxyHandler(service,createCitizenUpstream(anon),origin)(request);
     if(path.startsWith('/api/citizen/data/'))return await createCitizenDataHandler(service,createCitizenUpstream(anon),origin)(request);
     return new Response(null,{status:404,headers:privateResponseHeaders()});

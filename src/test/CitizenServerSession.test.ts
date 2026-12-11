@@ -273,19 +273,24 @@ describe('Citizen data API boundary',()=>{
   });
 });
 describe('Server-side email and password recovery',()=>{
-  async function emailFixture(){
+  async function emailFixture(registration:'verification'|'duplicate'='verification',screen?:import('../../server/citizen-session/password-screen').PasswordScreen){
     const f=await fixture();
     const provider={
       ...f.provider,
-      register:vi.fn(async()=> 'verification' as const),
+      register:vi.fn(async()=> registration),
       requestRecovery:vi.fn(async()=>{}),
       exchangeCode:vi.fn(async()=>tokens()),
       updatePassword:vi.fn(async()=>{}),
       revokeAllProviderSessions:vi.fn(async()=>{}),
     };
-    const handler=createCitizenEmailHandler(f.service,provider,new CitizenRecoveryStore(f.db),new CitizenEmailFlowStore(f.db),f.key,ORIGIN,f.now);
+    const handler=createCitizenEmailHandler(f.service,provider,new CitizenRecoveryStore(f.db),new CitizenEmailFlowStore(f.db),f.key,ORIGIN,f.now,undefined,screen);
     return {...f,handler,provider};
   }
+  it('does not disclose duplicate registration through the response or cookie format',async()=>{
+    const body={email:USER.email,password:'Example123!',fullName:'Citizen Test',phone:'03001234567'};
+    for(const state of ['duplicate','verification'] as const){const {handler}=await emailFixture(state);const res=await handler(apiRequest('/api/citizen/email/register','POST',[],body));expect(res.status).toBe(200);expect(await res.json()).toEqual({state:'verification'});expect(cookiePairs(res)[0]).toMatch(/^__Host-awaaz-email-flow=signup\\./);}
+  });
+  it('rejects compromised passwords before contacting Auth',async()=>{const {handler,provider}=await emailFixture('verification',async()=> 'compromised');const res=await handler(apiRequest('/api/citizen/email/register','POST',[],{email:USER.email,password:'Example123!',fullName:'Citizen Test',phone:'03001234567'}));expect(res.status).toBe(400);expect((await res.json()).code).toBe('COMPROMISED_PASSWORD');expect(provider.register).not.toHaveBeenCalled();});
   it('issues no session until a matching one-time PKCE signup exchange',async()=>{
     const {handler,provider}=await emailFixture();
     const res=await handler(apiRequest('/api/citizen/email/register','POST',[],{email:USER.email,password:'Example123!',fullName:'Citizen Test',phone:'03001234567'}));
