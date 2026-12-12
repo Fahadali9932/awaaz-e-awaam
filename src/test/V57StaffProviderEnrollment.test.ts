@@ -42,6 +42,16 @@ describe('V57 staff provider TOTP enrollment recovery',()=>{
   ]);
   for(const call of f.calls)expect(new Headers(call.init.headers).get('Authorization')).toBe('Bearer '+accessToken);
  });
+ it('re-encodes SVG even when Auth already supplied an unescaped data URL prefix',async()=>{
+  const prefixed='data:image/svg+xml;utf-8,'+svg;
+  const f=makeProvider((path,init)=>{
+   if(path==='/auth/v1/user')return user([]);
+   if(path==='/auth/v1/factors'&&init.method==='POST')return Response.json({id:'523e4567-e89b-42d3-a456-426614174000',totp:{qr_code:prefixed,secret:'synthetic-test-secret',uri:'otpauth://totp/test'}});
+   return new Response('{}',{status:404});
+  });
+  const result=await f.provider.enroll(accessToken);
+  expect(result.totp.qr_code).toBe('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg));
+ });
  it('keeps verified factors untouched even when stale unverified factors also exist',async()=>{
   const f=makeProvider((path,init)=>{
    if(path==='/auth/v1/user')return user([factor(factorId,'verified'),factor('323e4567-e89b-42d3-a456-426614174000','unverified')]);
