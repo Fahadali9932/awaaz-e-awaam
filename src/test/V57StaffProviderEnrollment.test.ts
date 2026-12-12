@@ -52,6 +52,16 @@ describe('V57 staff provider TOTP enrollment recovery',()=>{
   const result=await f.provider.enroll(accessToken);
   expect(result.totp.qr_code).toBe('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg));
  });
+ it('strips XML and doctype prologues before encoding the SVG image',async()=>{
+  const document='<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">'+svg;
+  const f=makeProvider((path,init)=>{
+   if(path==='/auth/v1/user')return user([]);
+   if(path==='/auth/v1/factors'&&init.method==='POST')return Response.json({id:'623e4567-e89b-42d3-a456-426614174000',totp:{qr_code:document,secret:'synthetic-test-secret',uri:'otpauth://totp/test'}});
+   return new Response('{}',{status:404});
+  });
+  const result=await f.provider.enroll(accessToken);
+  expect(result.totp.qr_code).toBe('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg));
+ });
  it('keeps verified factors untouched even when stale unverified factors also exist',async()=>{
   const f=makeProvider((path,init)=>{
    if(path==='/auth/v1/user')return user([factor(factorId,'verified'),factor('323e4567-e89b-42d3-a456-426614174000','unverified')]);
