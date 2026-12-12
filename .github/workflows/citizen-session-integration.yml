@@ -13,7 +13,6 @@ on:
       - 'src/test/CitizenLocalAuthIntegration.test.ts'
       - 'src/test/V58LocalAuthorization.test.ts'
       - 'supabase/tests/v58b_local_auth_matrix.sql'
-      - 'supabase/migrations/20261212114819_v57_single_roundtrip_staff_auth.sql'
       - 'supabase/tests/v57_single_roundtrip_staff_auth.sql'
       - 'supabase/tests/v57_local_staff_auth_dependencies.sql'
       - 'src/test/V57StaffProviderIdentity.test.ts'
