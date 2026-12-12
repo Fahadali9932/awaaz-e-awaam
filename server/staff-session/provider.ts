@@ -16,6 +16,42 @@ function tokens(data:Json):ProviderTokens{
 }
 export class StaffProviderUnavailable extends Error{}
 export class StaffProviderRateLimited extends Error{}
+
+// Supabase Auth returns the QR payload as SVG text. Some SDK/API paths prepend
+// a data: prefix without URI-encoding the SVG. Characters such as # then become
+// URL fragments and silently truncate the image in browsers. Normalize both
+// raw SVG and already-prefixed SVG data URLs into one fully encoded form.
+function normalizeTotpQrCode(value:string):string{
+ let raw=value.trim();
+ if(!raw||raw.length>120_000)throw new StaffProviderUnavailable();
+ if(/^data:image\/svg\+xml[^,]*,/i.test(raw)){
+  const comma=raw.indexOf(',');
+  const metadata=raw.slice(0,comma);
+  let payload=raw.slice(comma+1);
+  if(/;base64(?:;|$)/i.test(metadata)){
+   try{
+    const binary=atob(payload);
+    payload=new TextDecoder().decode(Uint8Array.from(binary,char=>char.charCodeAt(0)));
+   }catch{throw new StaffProviderUnavailable();}
+  }else{
+   try{payload=decodeURIComponent(payload);}catch{/* Supabase may prefix raw, unescaped SVG. */}
+  }
+  raw=payload.trim();
+ }
+ const svgStart=raw.search(/<svg(?:\s|>)/i);
+ if(svgStart<0){
+  console.error('staff_totp_qr_format_unrecognized',{isDataUrl:/^data:/i.test(raw),mime:raw.match(/^data:([^;,]+)/i)?.[1]??null,length:raw.length});
+  throw new StaffProviderUnavailable();
+ }
+ raw=raw.slice(svgStart);
+ const svgEnd=raw.toLowerCase().lastIndexOf('</svg>');
+ if(svgEnd<0){
+  console.error('staff_totp_qr_svg_unclosed',{length:raw.length});
+  throw new StaffProviderUnavailable();
+ }
+ raw=raw.slice(0,svgEnd+6);
+ return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(raw);
+}
 export class SupabaseStaffProvider implements StaffProvider{
  constructor(private origin:string,private key:string,private fetcher:typeof fetch=fetch){
   if(origin!==BACKEND||!key||key.length>4096||(!key.startsWith('sb_publishable_')&&claims(key).role!=='anon'))throw Error('Invalid staff provider configuration');
@@ -96,16 +132,16 @@ export class SupabaseStaffProvider implements StaffProvider{
   if(response.status===401||response.status===403)throw new StaffSessionDenied();
   // A factor-name conflict or other non-auth enrollment error is recoverable;
   // do not turn it into an invalid-credentials response or revoke the session.
-  if(!response.ok)throw new StaffProviderUnavailable();
+  if(!response.ok){console.error('staff_totp_enroll_upstream_rejected',{status:response.status});throw new StaffProviderUnavailable();}
 
   let data:Json;
-  try{data=await response.json() as Json;}catch{throw new StaffProviderUnavailable();}
+  try{data=await response.json() as Json;}catch{console.error('staff_totp_enroll_invalid_json');throw new StaffProviderUnavailable();}
   const t=data.totp as Json|undefined;
-  if(typeof data.id!=='string'||!UUID.test(data.id)||typeof t?.qr_code!=='string'||typeof t.secret!=='string')throw new StaffProviderUnavailable();
-  const rawQr=t.qr_code.trim();
-  const qrCode=/^data:image\//i.test(rawQr)?rawQr:
-   /^(?:<\?xml[\s\S]*?\?>\s*)?<svg[\s>]/i.test(rawQr)
-    ?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(rawQr):t.qr_code;
+  if(typeof data.id!=='string'||!UUID.test(data.id)||typeof t?.qr_code!=='string'||typeof t.secret!=='string'){
+   console.error('staff_totp_enroll_response_incomplete',{hasFactorId:typeof data.id==='string',qrType:typeof t?.qr_code,qrLength:typeof t?.qr_code==='string'?t.qr_code.length:0,hasSecret:typeof t?.secret==='string'});
+   throw new StaffProviderUnavailable();
+  }
+  const qrCode=normalizeTotpQrCode(t.qr_code);
   return {id:data.id,type:'totp',totp:{qr_code:qrCode,secret:t.secret,uri:typeof t.uri==='string'?t.uri:''}};
  }
  async challenge(accessToken:string,factorId:string){

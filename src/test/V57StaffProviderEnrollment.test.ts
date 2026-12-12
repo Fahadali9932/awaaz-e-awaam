@@ -7,7 +7,7 @@ const userId='123e4567-e89b-42d3-a456-426614174000';
 const factorId='223e4567-e89b-42d3-a456-426614174000';
 const anonKey='header.'+Buffer.from(JSON.stringify({role:'anon'})).toString('base64url')+'.signature';
 const accessToken='header.'+Buffer.from(JSON.stringify({sub:userId,exp:Math.floor(Date.now()/1000)+3600,aal:'aal1'})).toString('base64url')+'.signature';
-const svg='<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0"/></svg>';
+const svg='<svg xmlns="http://www.w3.org/2000/svg"><path fill="#111111" d="M0 0"/></svg>';
 const user=(factors:unknown[])=>new Response(JSON.stringify({id:userId,email:'head@example.invalid',email_confirmed_at:'2026-01-01T00:00:00Z',factors}),{status:200});
 const factor=(id:string,status:string,factor_type='totp')=>({id,status,factor_type,friendly_name:'Awaaz-e-Awam'});
 function makeProvider(handler:(path:string,init:RequestInit)=>Response|Promise<Response>){
@@ -41,6 +41,26 @@ describe('V57 staff provider TOTP enrollment recovery',()=>{
    ['/auth/v1/user','GET'],['/auth/v1/factors/'+factorId,'DELETE'],['/auth/v1/factors','POST']
   ]);
   for(const call of f.calls)expect(new Headers(call.init.headers).get('Authorization')).toBe('Bearer '+accessToken);
+ });
+ it('re-encodes SVG even when Auth already supplied an unescaped data URL prefix',async()=>{
+  const prefixed='data:image/svg+xml;utf-8,'+svg;
+  const f=makeProvider((path,init)=>{
+   if(path==='/auth/v1/user')return user([]);
+   if(path==='/auth/v1/factors'&&init.method==='POST')return Response.json({id:'523e4567-e89b-42d3-a456-426614174000',totp:{qr_code:prefixed,secret:'synthetic-test-secret',uri:'otpauth://totp/test'}});
+   return new Response('{}',{status:404});
+  });
+  const result=await f.provider.enroll(accessToken);
+  expect(result.totp.qr_code).toBe('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg));
+ });
+ it('strips XML and doctype prologues before encoding the SVG image',async()=>{
+  const document='<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">'+svg;
+  const f=makeProvider((path,init)=>{
+   if(path==='/auth/v1/user')return user([]);
+   if(path==='/auth/v1/factors'&&init.method==='POST')return Response.json({id:'623e4567-e89b-42d3-a456-426614174000',totp:{qr_code:document,secret:'synthetic-test-secret',uri:'otpauth://totp/test'}});
+   return new Response('{}',{status:404});
+  });
+  const result=await f.provider.enroll(accessToken);
+  expect(result.totp.qr_code).toBe('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg));
  });
  it('keeps verified factors untouched even when stale unverified factors also exist',async()=>{
   const f=makeProvider((path,init)=>{

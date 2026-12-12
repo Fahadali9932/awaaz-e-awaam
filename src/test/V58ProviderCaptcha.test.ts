@@ -21,7 +21,7 @@ describe('Provider CAPTCHA readiness: independent proofs',()=>{
   await p.requestRecovery('test@example.invalid','pkce','https://example.invalid/reset-password','provider-test');
   expect(f).toHaveBeenCalledTimes(3);
  });
- it('forwards provider proof to both staff routes, never returns a token from the browser',async()=>{
+ it('provider adapter forwards an explicitly supplied proof without returning provider tokens to the browser',async()=>{
   const f=vi.fn(async(input:RequestInfo|URL,init?:RequestInit)=>{const u=new URL(String(input));const b=JSON.parse(String(init?.body));if(u.pathname.endsWith('/token'))expect(b.gotrue_meta_security).toEqual({captcha_token:'provider-test'});else expect(b.captchaToken).toBe('provider-test');return Response.json({access_token:'x.'+btoa(JSON.stringify({exp:Math.floor(Date.now()/1000)+3600}))+'.x',refresh_token:'synthetic-refresh'});});
   const p=new SupabaseStaffProvider(backend,key,f as typeof fetch);
   await p.login({role:'admin',department:null},'test@example.invalid','synthetic','provider-test');

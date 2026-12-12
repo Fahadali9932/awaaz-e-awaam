@@ -2,7 +2,6 @@ import React, { useState, useRef } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { AwaazLogo } from '../../../components/common/AwaazLogo';
 import { Eye, EyeOff, ArrowRight, ArrowLeft, Sun, Moon, ShieldAlert } from 'lucide-react';
-import { useCitizenBotChallenge } from '../../auth/CitizenBotChallenge';
 import { staffCookieSessionsEnabled, initialStaffCookieRole } from '../../../lib/staffSessionApi';
 import { useDepartmentAuth } from '../../../context/DepartmentAuthContext';
 import { supabase, isSupabaseConfigured } from '../../../lib/supabase';
@@ -23,7 +22,6 @@ import '../v20-atmospheric.css';
 
 export const HodLoginPage: React.FC = () => {
   const navigate = useNavigate();
-  const {verify:verifyBot,dialog:botDialog}=useCitizenBotChallenge(false,'staff');
   const [searchParams, setSearchParams] = useSearchParams();
   const { signInWithCredentials, signOut, completeMfaSignIn } = useDepartmentAuth();
   const { theme: themeMode, toggleTheme } = useCivicTheme();
@@ -168,7 +166,7 @@ export const HodLoginPage: React.FC = () => {
 
     try {
       const dept=selectedDeptKey==='gas'?('ssgc' as any):selectedDeptKey;
-      const res=staffCookieSessionsEnabled?await signInWithCredentials(username.trim(),password,dept,await verifyBot('login')):await signInWithCredentials(username.trim(),password,dept);
+      const res=await signInWithCredentials(username.trim(),password,dept);
 
       if (!res.success) {
         if (res.status === 'mfa_required') {
@@ -272,7 +270,7 @@ export const HodLoginPage: React.FC = () => {
         flexDirection: 'column',
         boxSizing: 'border-box',
         overflowX: 'hidden',
-        padding: '24px 20px 48px',
+        padding: '24px clamp(20px, 4vw, 56px) 40px',
       }}
     >
       {/* 1. Exact Department Atmospheric Gradient Background */}
@@ -284,8 +282,8 @@ export const HodLoginPage: React.FC = () => {
           position: 'relative',
           zIndex: 10,
           width: '100%',
-          maxWidth: '1120px',
-          margin: '0 auto 36px',
+          maxWidth: '1200px',
+          margin: '0 auto 28px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -357,20 +355,21 @@ export const HodLoginPage: React.FC = () => {
 
       {/* 3. Balanced Asymmetric 2-Column Composition */}
       <main
+        className="v20-staff-auth-layout"
         style={{
           position: 'relative',
           zIndex: 1,
           width: '100%',
-          maxWidth: '1120px',
+          maxWidth: '1200px',
           margin: 'auto',
           display: 'grid',
-          gridTemplateColumns: 'minmax(340px, 1.15fr) minmax(360px, 440px)',
-          gap: '64px',
+          gridTemplateColumns: 'minmax(0, 1.12fr) minmax(400px, 480px)',
+          gap: 'clamp(36px, 5vw, 84px)',
           alignItems: 'center',
         }}
       >
         {/* Left Column: Monumental Heading & Department Context */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+        <div className="v20-staff-auth-intro" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           <div>
             <div
               style={{
@@ -406,7 +405,7 @@ export const HodLoginPage: React.FC = () => {
               id="hod-login-heading"
               style={{
                 fontFamily: 'var(--v20-font-display, "Inter Display", "Inter", sans-serif)',
-                fontSize: 'clamp(52px, 7vw, 114px)',
+                fontSize: 'clamp(50px, 6.2vw, 96px)',
                 fontWeight: 750,
                 letterSpacing: '-0.04em',
                 lineHeight: 1.02,
@@ -464,9 +463,11 @@ export const HodLoginPage: React.FC = () => {
 
         {/* Right Column: Spacious Glass Sign-In Form */}
         <div
-          className="v20-glass-card"
+          className="v20-glass-card v20-staff-auth-card"
           style={{
-            padding: '38px 34px',
+            padding: 'clamp(28px, 3vw, 38px)',
+            width: '100%',
+            maxWidth: '480px',
             borderRadius: '24px',
             background: isLight ? 'rgba(250, 250, 248, 0.94)' : 'rgba(16, 20, 28, 0.84)',
             border: isLight ? '1px solid rgba(0, 0, 0, 0.12)' : '1px solid rgba(255, 255, 255, 0.14)',
@@ -531,8 +532,11 @@ export const HodLoginPage: React.FC = () => {
               {mfaStage === 'enroll' && (
                 <div
                   style={{
-                    padding: '16px',
-                    borderRadius: '14px',
+                    padding: '18px',
+                    width: '100%',
+                    minHeight: '212px',
+                    boxSizing: 'border-box',
+                    borderRadius: '16px',
                     background: isLight ? 'rgba(0, 0, 0, 0.04)' : 'rgba(255, 255, 255, 0.05)',
                     border: isLight ? '1px solid rgba(0, 0, 0, 0.08)' : '1px solid rgba(255, 255, 255, 0.1)',
                     display: 'flex',
@@ -545,7 +549,7 @@ export const HodLoginPage: React.FC = () => {
                     <img
                       src={mfaQr}
                       alt="Authenticator QR Code"
-                      style={{ width: '150px', height: '150px', borderRadius: '8px', background: '#FFFFFF', padding: '6px' }}
+                      style={{ width: '184px', height: '184px', maxWidth: '100%', objectFit: 'contain', display: 'block', borderRadius: '10px', background: '#FFFFFF', padding: '8px', boxSizing: 'border-box' }}
                     />
                   )}
                 </div>
@@ -856,7 +860,6 @@ export const HodLoginPage: React.FC = () => {
           )}
         </div>
       </main>
-      {botDialog}
     </div>
   );
 };

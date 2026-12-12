@@ -2694,3 +2694,63 @@ input.v20-auth-input:-webkit-autofill:active {
     min-height: 44px !important;
   }
 }
+
+/* Refined HOD sign-in composition and MFA enrollment layout. */
+.v20-staff-auth-layout {
+  width: 100%;
+  grid-template-columns: minmax(0, 1.12fr) minmax(400px, 480px);
+  gap: clamp(36px, 5vw, 84px);
+}
+
+.v20-staff-auth-intro,
+.v20-staff-auth-card {
+  min-width: 0;
+}
+
+.v20-staff-auth-card {
+  justify-self: stretch;
+}
+
+.v20-staff-auth-card [data-testid="hod-mfa-container"],
+.v20-staff-auth-card [data-testid="hod-mfa-container"] form {
+  width: 100%;
+  min-width: 0;
+}
+
+.v20-staff-auth-card [data-testid="hod-mfa-container"] input {
+  max-width: 100%;
+}
+
+@media (max-width: 1120px) {
+  .v20-staff-auth-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(360px, 440px) !important;
+    gap: 32px !important;
+  }
+}
+
+@media (max-width: 1024px) {
+  .v20-staff-auth-layout {
+    grid-template-columns: minmax(0, 1fr) !important;
+    max-width: 560px !important;
+    margin: 24px auto !important;
+    gap: 28px !important;
+  }
+
+  .v20-staff-auth-intro {
+    align-items: center;
+    text-align: center;
+  }
+
+  .v20-staff-auth-intro > div:first-child {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .v20-staff-auth-card {
+    width: 100%;
+    max-width: 480px !important;
+    justify-self: center;
+  }
+}
