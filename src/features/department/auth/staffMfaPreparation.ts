@@ -12,7 +12,17 @@ const usesServerCookieMfa = staffCookieSessionsEnabled && initialStaffCookieRole
 /** Normalize the SVG data URI returned by Supabase so browsers can render it reliably. */
 export function normalizeAuthenticatorQrImage(value: string): string {
   const raw = value.trim();
-  const isSvg = (source: string) => /^(?:<\?xml[\s\S]*?\?>\s*)?<svg[\s>]/i.test(source.trim());
+  const isSvg = (source: string) => {
+    const clean = source.replace(/^\uFEFF/,'').trimStart();
+    const svgIndex = clean.search(/<svg[\s>]/i);
+    if (svgIndex < 0 || svgIndex > 8192) return false;
+    const prefix = clean.slice(0, svgIndex)
+      .replace(/^\s*<\?xml\b[\s\S]*?\?>/i, '')
+      .replace(/<!DOCTYPE[^>]*>/i, '')
+      .replace(/<!--[\s\S]*?-->/g, '')
+      .trim();
+    return prefix === '';
+  };
 
   if (isSvg(raw)) {
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(raw);
