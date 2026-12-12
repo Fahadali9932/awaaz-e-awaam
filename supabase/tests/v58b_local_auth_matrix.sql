@@ -68,6 +68,7 @@ AS $function$
   )
  ),false);
 $function$;
+-- Mirrors the V57 public invoker wrapper and dedicated, non-exposed identity schema.
 CREATE SCHEMA app_auth_private;
 CREATE OR REPLACE FUNCTION app_auth_private.v57_staff_session_identity(p_expected_role text,p_expected_department text)
  RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=''
