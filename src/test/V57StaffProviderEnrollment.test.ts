@@ -83,6 +83,16 @@ describe('V57 staff provider TOTP enrollment recovery',()=>{
    expect(result.totp.qr_code).toBe('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg));
   }
  });
+ it('normalizes bare base64 SVG QR payloads returned by GoTrue',async()=>{
+  const encoded=Buffer.from(svg).toString('base64');
+  const f=makeProvider((path,init)=>{
+   if(path==='/auth/v1/user')return user([]);
+   if(path==='/auth/v1/factors'&&init.method==='POST')return Response.json({id:'723e4567-e89b-42d3-a456-426614174000',totp:{qr_code:encoded,secret:'synthetic-test-secret',uri:'otpauth://totp/test'}});
+   return new Response('{}',{status:404});
+  });
+  const result=await f.provider.enroll(accessToken);
+  expect(result.totp.qr_code).toBe('data:image/svg+xml;base64,'+encoded);
+ });
  it('rejects an unsupported QR payload instead of returning a broken image source',async()=>{
   const f=makeProvider((path,init)=>{
    if(path==='/auth/v1/user')return user([]);
