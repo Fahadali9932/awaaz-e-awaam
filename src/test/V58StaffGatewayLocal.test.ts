@@ -1,6 +1,6 @@
 // @vitest-environment node
 // Real JWTs and TOTP from disposable local Auth; local SQLite for the D1 contract.
-// The only mocked provider pieces are Turnstile and staff username resolution.
+// Real local Auth, TOTP, V57 Edge Function and PostgREST; only Cloudflare Turnstile verification is stubbed.
 import { describe,it,expect } from 'vitest';
 import { createClient } from '@supabase/supabase-js';
 import { randomUUID,randomBytes,createHmac } from 'node:crypto';
