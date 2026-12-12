@@ -12,7 +12,7 @@ const usesServerCookieMfa = staffCookieSessionsEnabled && initialStaffCookieRole
 /** Normalize the SVG data URI returned by Supabase so browsers can render it reliably. */
 export function normalizeAuthenticatorQrImage(value: string): string {
   const raw = value.trim();
-  const isSvg = (source: string) => /^(?:<\\?xml[\\s\\S]*?\\?>\\s*)?<svg[\\s>]/i.test(source.trim());
+  const isSvg = (source: string) => /^(?:<\?xml[\s\S]*?\?>\s*)?<svg[\s>]/i.test(source.trim());
 
   if (isSvg(raw)) {
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(raw);
@@ -23,7 +23,7 @@ export function normalizeAuthenticatorQrImage(value: string): string {
     const metadata = raw.slice(0, comma);
     const payload = raw.slice(comma + 1);
 
-    if (/^data:image\\/svg\\+xml(?:;[^,]*)?$/i.test(metadata)) {
+    if (/^data:image\/svg\+xml(?:;[^,]*)?$/i.test(metadata)) {
       if (/;base64(?:;|$)/i.test(metadata)) return raw;
       let decoded = payload;
       try { decoded = decodeURIComponent(payload); } catch { /* Supabase may return unescaped SVG. */ }
@@ -33,7 +33,7 @@ export function normalizeAuthenticatorQrImage(value: string): string {
       }
     }
 
-    if (/^data:image\\/(?:png|jpe?g|webp|gif);base64$/i.test(metadata)) return raw;
+    if (/^data:image\/(?:png|jpe?g|webp|gif);base64$/i.test(metadata)) return raw;
   }
 
   throw new Error('The authenticator returned an invalid QR image. Please generate a fresh code.');
