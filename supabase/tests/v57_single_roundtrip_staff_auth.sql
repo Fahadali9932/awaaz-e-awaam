@@ -1,6 +1,15 @@
 -- Disposable V57 fixture compatibility only; never applied to hosted schema.
-ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS email text;
-ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS full_name text;
+-- Avoid ALTER TABLE on Supabase-owned auth.users when the column already exists.
+DO $fixture$
+BEGIN
+ IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='auth' AND table_name='users' AND column_name='email') THEN
+  ALTER TABLE auth.users ADD COLUMN email text;
+ END IF;
+ IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='profiles' AND column_name='full_name') THEN
+  ALTER TABLE public.profiles ADD COLUMN full_name text;
+ END IF;
+END
+$fixture$;
 UPDATE auth.users u SET email=p.email FROM public.profiles p WHERE p.id=u.id AND p.email IS NOT NULL;
 UPDATE public.profiles SET full_name=coalesce(full_name,email,'Synthetic staff') WHERE full_name IS NULL;
 INSERT INTO auth.users(id,email)
@@ -10,7 +19,7 @@ INSERT INTO public.profiles(id,role,email,full_name)
  VALUES('00000000-0000-4000-8000-000000000006','main_admin','admin@example.invalid','Synthetic admin')
  ON CONFLICT(id) DO UPDATE SET role=EXCLUDED.role,email=EXCLUDED.email,full_name=EXCLUDED.full_name;
 -- MIGRATION_INSERT
--- V57 transactional regression. All fixture writes are rolled back.
+-- V57 transactional regression. Test quota/session/membership mutations are rolled back; preamble rows exist only in the disposable DB.
 BEGIN;
 DO $test$
 DECLARE v_result jsonb;v_head record;v_admin uuid;v_session uuid;v_claims jsonb;v_identity jsonb;i integer;
