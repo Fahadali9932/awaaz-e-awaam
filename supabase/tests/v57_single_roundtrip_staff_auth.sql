@@ -25,6 +25,8 @@ BEGIN
   OR has_function_privilege('service_role','app_auth_private.v57_staff_session_identity(text,text)','EXECUTE')
   OR NOT has_function_privilege('authenticated','app_auth_private.v57_staff_session_identity(text,text)','EXECUTE')
   OR NOT has_schema_privilege('authenticated','app_auth_private','USAGE')
+  OR has_schema_privilege('authenticated','app_private','USAGE')
+  OR to_regprocedure('app_private.v57_staff_session_identity(text,text)') IS NOT NULL
   OR (SELECT prosecdef FROM pg_proc WHERE oid='public.v57_staff_session_identity(text,text)'::regprocedure)
   OR NOT (SELECT prosecdef FROM pg_proc WHERE oid='app_auth_private.v57_staff_session_identity(text,text)'::regprocedure)
  THEN RAISE EXCEPTION 'V57 identity RPC grants or invoker boundary are incorrect'; END IF;
