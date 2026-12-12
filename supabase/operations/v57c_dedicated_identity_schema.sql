@@ -37,7 +37,6 @@ BEGIN
 END
 $function$;
 REVOKE ALL ON FUNCTION app_auth_private.v57_staff_session_identity(text,text) FROM PUBLIC,anon,service_role;
-GRANT USAGE ON SCHEMA app_private TO authenticated;
 GRANT EXECUTE ON FUNCTION app_auth_private.v57_staff_session_identity(text,text) TO authenticated;
 COMMENT ON FUNCTION app_auth_private.v57_staff_session_identity(text,text)
  IS 'Private SECURITY DEFINER identity gate; only callable by authenticated sessions and invoked through the public invoker wrapper.';
