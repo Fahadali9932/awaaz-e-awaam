@@ -5,6 +5,25 @@ import { fetchWithoutRedirects } from '../fetch-without-redirects';
 const BACKEND='https://jvbulmmdwovtgaxojxhn.supabase.co';
 const UUID=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 type Json=Record<string,unknown>;
+function normalizeTotpQrCode(value:string):string{
+ const raw=value.trim();
+ const isSvg=(source:string)=>/^(?:<\?xml[\s\S]*?\?>\s*)?<svg[\s>]/i.test(source.trim());
+ if(isSvg(raw))return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(raw);
+ const comma=raw.indexOf(',');
+ if(comma>0){
+  const metadata=raw.slice(0,comma),payload=raw.slice(comma+1);
+  if(/^data:image\/svg\+xml(?:;[^,]*)?$/i.test(metadata)){
+   if(/;base64(?:;|$)/i.test(metadata))return raw;
+   let decoded=payload;
+   try{decoded=decodeURIComponent(payload);}catch{/* unescaped SVG is normalized below */}
+   const svg=decoded.trim();
+   if(!isSvg(svg))throw new StaffProviderUnavailable();
+   return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  }
+  if(/^data:image\/(?:png|jpe?g|webp|gif);base64$/i.test(metadata))return raw;
+ }
+ throw new StaffProviderUnavailable();
+}
 function claims(jwt:string):Json{
  try{const part=jwt.split('.')[1];return JSON.parse(atob(part.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(part.length/4)*4,'=')));}catch{throw new StaffSessionDenied();}
 }
@@ -102,10 +121,7 @@ export class SupabaseStaffProvider implements StaffProvider{
   try{data=await response.json() as Json;}catch{throw new StaffProviderUnavailable();}
   const t=data.totp as Json|undefined;
   if(typeof data.id!=='string'||!UUID.test(data.id)||typeof t?.qr_code!=='string'||typeof t.secret!=='string')throw new StaffProviderUnavailable();
-  const rawQr=t.qr_code.trim();
-  const qrCode=/^data:image\//i.test(rawQr)?rawQr:
-   /^(?:<\?xml[\s\S]*?\?>\s*)?<svg[\s>]/i.test(rawQr)
-    ?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(rawQr):t.qr_code;
+  const qrCode=normalizeTotpQrCode(t.qr_code);
   return {id:data.id,type:'totp',totp:{qr_code:qrCode,secret:t.secret,uri:typeof t.uri==='string'?t.uri:''}};
  }
  async challenge(accessToken:string,factorId:string){
