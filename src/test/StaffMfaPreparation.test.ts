@@ -39,8 +39,9 @@ describe('Staff MFA portal boundary', () => {
   it('requires explicit setup for first enrollment and does not return the raw seed', async () => {
     expect(await prepareStaffMfa('kmc','officer')).toEqual({stage:'setup'});
     expect(mocks.enroll).not.toHaveBeenCalled();
-    mocks.enroll.mockResolvedValue({data:{id:'new-factor',totp:{qr_code:'data:qr',secret:'test-only-secret'}},error:null});
-    expect(await enrollStaffAuthenticator('kmc','officer')).toEqual({stage:'enroll',factorId:'new-factor',qr:'data:qr'});
+    const svg='<svg xmlns="http://www.w3.org/2000/svg"><path fill="#111111" d="M0 0"/></svg>';
+    mocks.enroll.mockResolvedValue({data:{id:'new-factor',totp:{qr_code:svg,secret:'test-only-secret'}},error:null});
+    expect(await enrollStaffAuthenticator('kmc','officer')).toEqual({stage:'enroll',factorId:'new-factor',qr:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
   });
   it('does not permit enrollment after a role change or a factor lookup failure', async () => {
     mocks.getMyRole.mockResolvedValueOnce('head');
