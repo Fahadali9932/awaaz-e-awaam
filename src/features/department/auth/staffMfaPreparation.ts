@@ -13,7 +13,7 @@ export class StaffPortalRoleMismatch extends Error {
 function normalizeAuthenticatorQr(value: string): string {
   let raw = value.trim();
   if (!raw || raw.length > 120_000) throw new Error('Authenticator QR code could not be prepared. Please retry setup.');
-  if (/^data:image\\/svg\\+xml[^,]*,/i.test(raw)) {
+  if (/^data:image\/svg\+xml[^,]*,/i.test(raw)) {
     const comma = raw.indexOf(',');
     const metadata = raw.slice(0, comma);
     let payload = raw.slice(comma + 1);
@@ -29,7 +29,7 @@ function normalizeAuthenticatorQr(value: string): string {
     }
     raw = payload.trim();
   }
-  if (!/^(?:<\\?xml[\\s\\S]*?\\?>\\s*)?<svg[\\s>]/i.test(raw)) {
+  if (!/^(?:<\?xml[\s\S]*?\?>\s*)?<svg[\s>]/i.test(raw)) {
     throw new Error('Authenticator QR code could not be prepared. Please retry setup.');
   }
   return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(raw);
