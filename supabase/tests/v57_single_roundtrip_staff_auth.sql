@@ -25,6 +25,8 @@ BEGIN
  INTO v_head FROM public.department_memberships m JOIN auth.users a ON a.id=m.user_id
  WHERE m.staff_role='head' AND m.status='active' ORDER BY m.department_id LIMIT 1;
  IF NOT FOUND THEN RAISE EXCEPTION 'No active HOD fixture available'; END IF;
+ -- Isolate the synthetic account quota from any real sign-in attempts; rollback restores it.
+ DELETE FROM app_private.v24_staff_login_quota WHERE key_hash=pg_catalog.encode(pg_catalog.sha256(pg_catalog.convert_to('v25-account:'||v_head.user_id::text,'UTF8')),'hex');
  FOR i IN 1..11 LOOP
   v_result:=public.v57_staff_login_prepare(v_head.identifier,v_head.department_id,lpad(to_hex(i),64,'0'),repeat('a',64),true);
   IF i<=10 AND (v_result->>'allowed'<>'true' OR v_result->>'user_id'<>v_head.user_id::text) THEN RAISE EXCEPTION 'Account quota rejected valid fixture early at %',i; END IF;
