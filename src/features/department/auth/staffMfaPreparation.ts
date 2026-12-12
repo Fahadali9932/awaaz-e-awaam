@@ -1,4 +1,5 @@
 import { supabase } from '../../../lib/supabase';
+import { staffCookieSessionsEnabled, initialStaffCookieRole, staffSessionApi } from '../../../lib/staffSessionApi';
 import { staffAuthService } from '../../../services/staffAuthService';
 import { fieldOperations, type StaffPosition } from '../services/fieldOperations';
 
@@ -11,6 +12,12 @@ export async function assertStaffPortalIdentity(departmentId: string, expectedRo
   const expectedUser = staffAuthService.getCurrentStaffSession();
   if (!supabase || !expectedUser?.userId || expectedUser.departmentId !== departmentId) {
     throw new StaffPortalRoleMismatch();
+  }
+  if (staffCookieSessionsEnabled && initialStaffCookieRole === 'head') {
+    const active = await staffSessionApi.current();
+    if (!active || active.id !== expectedUser.userId) throw new Error('Your sign-in session could not be verified. Sign in again.');
+    if (active.department !== departmentId || active.role !== expectedRole) throw new StaffPortalRoleMismatch();
+    return supabase;
   }
   const { data, error } = await supabase.auth.getUser();
   if (error || data.user?.id !== expectedUser.userId) throw new Error('Your sign-in session could not be verified. Sign in again.');
