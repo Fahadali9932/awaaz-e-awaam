@@ -63,7 +63,7 @@ DECLARE v_user uuid:=auth.uid(); v_claims jsonb:=auth.jwt(); v_aal text; v_profi
 BEGIN
  v_aal:=v_claims->>'aal';
  IF v_user IS NULL OR v_claims->>'role' IS DISTINCT FROM 'authenticated'
-    OR v_aal NOT IN ('aal1','aal2') OR p_expected_role IS NULL
+    OR v_aal IS NULL OR v_aal NOT IN ('aal1','aal2') OR p_expected_role IS NULL
     OR p_expected_role NOT IN ('head','officer','admin') THEN RETURN NULL; END IF;
  IF NOT app_private.v56_live_session(v_user,NULL) THEN RETURN NULL; END IF;
  IF p_expected_role='admin' THEN
