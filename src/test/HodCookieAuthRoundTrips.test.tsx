@@ -66,8 +66,9 @@ describe('HOD cookie authentication round trips',()=>{
  it('prepares and enrolls via one scoped read each, preserving explicit enrollment and factor checks',async()=>{
   expect(await prepareStaffMfa('kmc','head')).toEqual({stage:'setup'});
   expect(m.current).toHaveBeenCalledTimes(1);expect(m.enroll).not.toHaveBeenCalled();
-  m.enroll.mockResolvedValue({data:{id:'new-factor',totp:{qr_code:'data:qr',secret:'never-return'}},error:null});
-  expect(await enrollStaffAuthenticator('kmc','head')).toEqual({stage:'enroll',factorId:'new-factor',qr:'data:qr'});
+  const svg='<svg xmlns="http://www.w3.org/2000/svg"><path fill="#111111" d="M0 0"/></svg>';
+  m.enroll.mockResolvedValue({data:{id:'new-factor',totp:{qr_code:svg,secret:'never-return'}},error:null});
+  expect(await enrollStaffAuthenticator('kmc','head')).toEqual({stage:'enroll',factorId:'new-factor',qr:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
   expect(m.current).toHaveBeenCalledTimes(2);expect(m.getUser).not.toHaveBeenCalled();expect(m.getMyRole).not.toHaveBeenCalled();
   m.listFactors.mockResolvedValue({data:{totp:[{id:'existing',status:'verified'}]},error:null});
   expect(await enrollStaffAuthenticator('kmc','head')).toEqual({stage:'challenge',factorId:'existing'});
