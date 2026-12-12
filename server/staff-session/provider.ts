@@ -41,10 +41,6 @@ function normalizeTotpQrCode(value:string):string{
  }
  throw new StaffProviderUnavailable();
 }
-  if(/^data:image\/(?:png|jpe?g|webp|gif);base64$/i.test(metadata))return raw;
- }
- throw new StaffProviderUnavailable();
-}
 function claims(jwt:string):Json{
  try{const part=jwt.split('.')[1];return JSON.parse(atob(part.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(part.length/4)*4,'=')));}catch{throw new StaffSessionDenied();}
 }
