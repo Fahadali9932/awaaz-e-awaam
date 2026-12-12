@@ -1,23 +1,8 @@
--- Disposable V57 fixture compatibility only; never applied to hosted schema.
--- Avoid ALTER TABLE on Supabase-owned auth.users when the column already exists.
-DO $fixture$
-BEGIN
- IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='auth' AND table_name='users' AND column_name='email') THEN
-  ALTER TABLE auth.users ADD COLUMN email text;
- END IF;
- IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='profiles' AND column_name='full_name') THEN
-  ALTER TABLE public.profiles ADD COLUMN full_name text;
- END IF;
-END
-$fixture$;
-UPDATE auth.users u SET email=p.email FROM public.profiles p WHERE p.id=u.id AND p.email IS NOT NULL;
+-- Local V57 test fixture: Supabase Auth owns auth.users; do not alter or seed it here.
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS full_name text;
 UPDATE public.profiles SET full_name=coalesce(full_name,email,'Synthetic staff') WHERE full_name IS NULL;
-INSERT INTO auth.users(id,email)
- VALUES('00000000-0000-4000-8000-000000000006','admin@example.invalid')
- ON CONFLICT(id) DO UPDATE SET email=EXCLUDED.email;
-INSERT INTO public.profiles(id,role,email,full_name)
- VALUES('00000000-0000-4000-8000-000000000006','main_admin','admin@example.invalid','Synthetic admin')
- ON CONFLICT(id) DO UPDATE SET role=EXCLUDED.role,email=EXCLUDED.email,full_name=EXCLUDED.full_name;
+ALTER TABLE public.profiles DROP CONSTRAINT IF EXISTS profiles_role_check;
+ALTER TABLE public.profiles ADD CONSTRAINT profiles_role_check CHECK(role IN ('citizen','department_staff','main_admin'));
 -- MIGRATION_INSERT
 -- V57 transactional regression. Test quota/session/membership mutations are rolled back; preamble rows exist only in the disposable DB.
 BEGIN;
