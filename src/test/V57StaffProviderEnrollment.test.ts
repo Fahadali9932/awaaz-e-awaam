@@ -84,7 +84,7 @@ describe('V57 staff provider TOTP enrollment recovery',()=>{
   }
  });
  it('normalizes raw XML SVG QR payloads with a doctype',async()=>{
-  const xml='<?xml version="1.0" encoding="UTF-8"?>\\n<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">\\n'+svg;
+  const xml='<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">\n'+svg;
   const f=makeProvider((path,init)=>{
    if(path==='/auth/v1/user')return user([]);
    if(path==='/auth/v1/factors'&&init.method==='POST')return Response.json({id:'823e4567-e89b-42d3-a456-426614174000',totp:{qr_code:xml,secret:'synthetic-test-secret',uri:'otpauth://totp/test'}});
