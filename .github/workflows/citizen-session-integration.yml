@@ -5,6 +5,7 @@ on:
     paths:
       - 'server/citizen-session/**'
       - 'server/staff-session/**'
+      - 'supabase/functions/staff-credential-exchange/index.ts'
       - 'functions/api/staff/**'
       - 'src/test/V58StaffGatewayLocal.test.ts'
       - 'src/test/V58StaffCookieClient.test.ts'
