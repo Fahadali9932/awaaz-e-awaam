@@ -73,12 +73,40 @@ export class SupabaseStaffProvider implements StaffProvider{
   return {all,totp:all.filter(f=>f.status==='verified'),phone:[],webauthn:[]};
  }
  async enroll(accessToken:string){
-  const f=await this.factors(accessToken);if(f.totp.length)throw new StaffSessionDenied();
-  const data=await this.post('/auth/v1/factors',{factor_type:'totp',issuer:'Awaaz-e-Awam',friendly_name:'Awaaz-e-Awam'},accessToken) as Json;
+  const f=await this.factors(accessToken);
+  if(f.totp.length)throw new StaffSessionDenied();
+
+  // An abandoned setup leaves an unverified factor in Auth. It cannot be used
+  // to sign in, but Auth will reject a second factor with the same friendly
+  // name. Remove only those incomplete TOTP enrollments, never a verified one.
+  for(const factor of f.all.filter(item=>item.status==='unverified')){
+   const removed=await this.request('/auth/v1/factors/'+factor.id,{method:'DELETE'},accessToken);
+   if(removed.status===404)continue;
+   if(removed.status===429)throw new StaffProviderRateLimited();
+   if(removed.status===401||removed.status===403)throw new StaffSessionDenied();
+   if(!removed.ok)throw new StaffProviderUnavailable();
+  }
+
+  const response=await this.request('/auth/v1/factors',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({factor_type:'totp',issuer:'Awaaz-e-Awam',friendly_name:'Awaaz-e-Awam'}),
+  },accessToken);
+  if(response.status===429)throw new StaffProviderRateLimited();
+  if(response.status===401||response.status===403)throw new StaffSessionDenied();
+  // A factor-name conflict or other non-auth enrollment error is recoverable;
+  // do not turn it into an invalid-credentials response or revoke the session.
+  if(!response.ok)throw new StaffProviderUnavailable();
+
+  let data:Json;
+  try{data=await response.json() as Json;}catch{throw new StaffProviderUnavailable();}
   const t=data.totp as Json|undefined;
   if(typeof data.id!=='string'||!UUID.test(data.id)||typeof t?.qr_code!=='string'||typeof t.secret!=='string')throw new StaffProviderUnavailable();
-  // An enrollment QR and secret are needed by the owner for setup, unlike JWTs.
-  return {id:data.id,type:'totp',totp:{qr_code:t.qr_code.startsWith('<svg')?'data:image/svg+xml;utf-8,'+encodeURIComponent(t.qr_code):t.qr_code,secret:t.secret,uri:typeof t.uri==='string'?t.uri:''}};
+  const rawQr=t.qr_code.trim();
+  const qrCode=/^data:image\//i.test(rawQr)?rawQr:
+   /^(?:<\?xml[\s\S]*?\?>\s*)?<svg[\s>]/i.test(rawQr)
+    ?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(rawQr):t.qr_code;
+  return {id:data.id,type:'totp',totp:{qr_code:qrCode,secret:t.secret,uri:typeof t.uri==='string'?t.uri:''}};
  }
  async challenge(accessToken:string,factorId:string){
   if(!UUID.test(factorId))throw new StaffSessionDenied();
