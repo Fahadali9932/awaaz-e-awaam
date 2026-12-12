@@ -1,3 +1,15 @@
+-- Disposable V57 fixture compatibility only; never applied to hosted schema.
+ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS email text;
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS full_name text;
+UPDATE auth.users u SET email=p.email FROM public.profiles p WHERE p.id=u.id;
+UPDATE public.profiles SET full_name=coalesce(full_name,email,'Synthetic staff') WHERE full_name IS NULL;
+INSERT INTO public.profiles(id,role,email,full_name)
+ VALUES('00000000-0000-4000-8000-000000000006','main_admin','admin@example.invalid','Synthetic admin')
+ ON CONFLICT(id) DO UPDATE SET role=EXCLUDED.role,email=EXCLUDED.email,full_name=EXCLUDED.full_name;
+INSERT INTO auth.users(id,email)
+ VALUES('00000000-0000-4000-8000-000000000006','admin@example.invalid')
+ ON CONFLICT(id) DO UPDATE SET email=EXCLUDED.email;
+-- MIGRATION_INSERT
 -- V57 transactional regression. All fixture writes are rolled back.
 BEGIN;
 DO $test$
