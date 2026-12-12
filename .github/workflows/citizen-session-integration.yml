@@ -81,7 +81,6 @@ jobs:
           create trigger qa_auth_user_created after insert on auth.users for each row execute function public.qa_create_profile();
           SQL
           cp "$GITHUB_WORKSPACE/supabase/tests/v58b_local_auth_matrix.sql" supabase/migrations/20261130000001_qa_authorization.sql
-          cp "$GITHUB_WORKSPACE/supabase/migrations/20261212114819_v57_single_roundtrip_staff_auth.sql" supabase/migrations/20261212114819_v57_single_roundtrip_staff_auth.sql
           printf '%s\n' 'ALTER TABLE public.department_memberships ADD COLUMN IF NOT EXISTS staff_username text;' > supabase/migrations/20261130000002_qa_staff_gateway.sql
           supabase start
           supabase status -o env > "$RUNNER_TEMP/awaaz-local-auth-env"
