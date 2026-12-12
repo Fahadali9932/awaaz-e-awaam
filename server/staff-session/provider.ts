@@ -53,6 +53,18 @@ export class SupabaseStaffProvider implements StaffProvider{
    const user=await this.json('/auth/v1/user',{},t.accessToken) as Json;
    const c=claims(t.accessToken);
    if(typeof user.id!=='string'||!UUID.test(user.id)||c.sub!==user.id||typeof user.email!=='string'||typeof user.email_confirmed_at!=='string'||!user.email_confirmed_at||(c.aal!=='aal1'&&c.aal!=='aal2'))return null;
+   // HOD checks retain the provider-verified identity and fresh RLS/role
+   // checks on every request, but use one database round trip.
+   if(scope.role==='head'){
+    const raw=await this.post('/rest/v1/rpc/v59_head_session_projection',{p_department:scope.department},t.accessToken);
+    if(!raw||typeof raw!=='object'||Array.isArray(raw))return null;
+    const projection=raw as Json;
+    if(projection.id!==user.id||projection.department!==scope.department||projection.role!=='head'||projection.aal!==c.aal)return null;
+    return {...scope,id:user.id,email:user.email,aal:c.aal,
+     fullName:typeof projection.full_name==='string'?projection.full_name.slice(0,150):undefined,
+     username:typeof projection.staff_username==='string'?projection.staff_username.slice(0,120):undefined,
+     mustChangePassword:projection.must_change_password===true};
+   }
    // The provider has authenticated the user and matched the JWT subject.
    // Run the independent server-side authorization checks concurrently,
    // but require every applicable result before issuing or using a session.
@@ -63,7 +75,7 @@ export class SupabaseStaffProvider implements StaffProvider{
     this.json('/rest/v1/profiles?'+query,{},t.accessToken) as Promise<Json[]>,
     scope.role==='admin'?Promise.resolve(null):this.json('/rest/v1/department_memberships?'+membershipQuery,{},t.accessToken) as Promise<Json[]>,
     scope.role==='admin'?(c.aal==='aal2'?this.post('/rest/v1/rpc/is_main_admin',{p_user_id:user.id},t.accessToken):Promise.resolve(true)):
-     (scope.role==='officer'||c.aal==='aal2'?this.post('/rest/v1/rpc/v16_staff_operational_access',{p_user:user.id,p_department:scope.department,p_required_role:scope.role},t.accessToken):Promise.resolve(true)),
+     this.post('/rest/v1/rpc/v16_staff_operational_access',{p_user:user.id,p_department:scope.department,p_required_role:scope.role},t.accessToken),
    ]);
    if(active!==true||allowed!==true)return null;
    const profile=Array.isArray(rows)&&rows.length===1?rows[0]:null;

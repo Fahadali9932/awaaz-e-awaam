@@ -57,3 +57,8 @@ echo "PASS: V56C restrictive session policy and service-only quota"
 # V56E exact function definitions and negative tests in the disposable database.
 { sed '/^-- MIGRATION_INSERT$/,$d' supabase/tests/v56e_legacy_rpc_guards.sql; cat supabase/operations/v56e_legacy_rpc_guards.sql; sed -n '/^-- MIGRATION_INSERT$/,$p' supabase/tests/v56e_legacy_rpc_guards.sql; } | docker exec -i "$name" psql -X -1 -U postgres -v ON_ERROR_STOP=1
 echo "PASS: V56E revoked-session and legacy RPC guards"
+
+# V59: real existing quota and authorization functions, disposable database only.
+{ sed -n '/^CREATE OR REPLACE FUNCTION public.v24_staff_login_prepare/,$p' supabase/operations/v56b_api_abuse_limits.sql; cat supabase/operations/v59a_staff_exchange_roundtrip.sql supabase/operations/v59b_head_session_projection.sql supabase/tests/v59_staff_auth_roundtrips.sql; } | docker exec -i "$name" psql -X -1 -U postgres -v ON_ERROR_STOP=1
+echo "PASS: V59 staff quota equivalence, HOD projection and scope"
+node --test tests/edge/staff_auth_roundtrips.mjs
