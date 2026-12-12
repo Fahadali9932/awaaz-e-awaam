@@ -6,20 +6,41 @@ const BACKEND='https://jvbulmmdwovtgaxojxhn.supabase.co';
 const UUID=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 type Json=Record<string,unknown>;
 function normalizeTotpQrCode(value:string):string{
- const raw=value.trim();
- const isSvg=(source:string)=>/^(?:<\?xml[\s\S]*?\?>\s*)?<svg[\s>]/i.test(source.trim());
- if(isSvg(raw))return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(raw);
+ const raw=value.replace(/^\uFEFF/,'').trim();
+ const isSvg=(source:string)=>/^(?:<\?xml[\s\S]*?\?>\s*)?<svg\b/i.test(source.replace(/^\uFEFF/,'').trim());
+ const svgData=(svg:string)=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+ if(isSvg(raw))return svgData(raw);
  const comma=raw.indexOf(',');
  if(comma>0){
   const metadata=raw.slice(0,comma),payload=raw.slice(comma+1);
   if(/^data:image\/svg\+xml(?:;[^,]*)?$/i.test(metadata)){
-   if(/;base64(?:;|$)/i.test(metadata))return raw;
+   if(/;base64(?:;|$)/i.test(metadata)){
+    const decoded=atob(payload);
+    if(!isSvg(decoded))throw new StaffProviderUnavailable();
+    return 'data:image/svg+xml;base64,'+payload;
+   }
    let decoded=payload;
-   try{decoded=decodeURIComponent(payload);}catch{/* unescaped SVG is normalized below */}
-   const svg=decoded.trim();
+   try{decoded=decodeURIComponent(payload);}catch{/* Supabase may return unescaped SVG. */}
+   const svg=decoded.replace(/^\uFEFF/,'').trim();
    if(!isSvg(svg))throw new StaffProviderUnavailable();
-   return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+   return svgData(svg);
   }
+  if(/^data:image\/(?:png|jpe?g|webp|gif);base64$/i.test(metadata))return raw;
+ }
+ // Some GoTrue builds return the QR image as bare base64 rather than a data URI.
+ if(/^[A-Za-z0-9+/=\r\n]+$/.test(raw)&&raw.length>100&&raw.length%4===0){
+  let decoded='';
+  try{decoded=atob(raw.replace(/\s/g,''));}catch{/* Not valid base64. */}
+  const normalized=decoded.replace(/^\uFEFF/,'').trimStart();
+  if(isSvg(normalized))return 'data:image/svg+xml;base64,'+raw.replace(/\s/g,'');
+  const bytes=Array.from(normalized.slice(0,12),c=>c.charCodeAt(0));
+  if(bytes[0]===0x89&&bytes[1]===0x50&&bytes[2]===0x4e&&bytes[3]===0x47)return 'data:image/png;base64,'+raw.replace(/\s/g,'');
+  if(bytes[0]===0xff&&bytes[1]===0xd8&&bytes[2]===0xff)return 'data:image/jpeg;base64,'+raw.replace(/\s/g,'');
+  if(normalized.startsWith('RIFF')&&normalized.slice(8,12)==='WEBP')return 'data:image/webp;base64,'+raw.replace(/\s/g,'');
+  if(normalized.startsWith('GIF87a')||normalized.startsWith('GIF89a'))return 'data:image/gif;base64,'+raw.replace(/\s/g,'');
+ }
+ throw new StaffProviderUnavailable();
+}
   if(/^data:image\/(?:png|jpe?g|webp|gif);base64$/i.test(metadata))return raw;
  }
  throw new StaffProviderUnavailable();
