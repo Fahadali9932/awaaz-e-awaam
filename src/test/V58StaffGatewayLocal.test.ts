@@ -70,7 +70,7 @@ describe.skipIf(!enabled)('V58C real local staff cookie gateway',()=>{
    return {cookie:cookies(res),view:data.session};
   }
   async function mfa(role:'head'|'admin',pending:string){
-   const en=await api(role,'enroll',{},pending);expect(en.status).toBe(200);const factor=await en.json();
+   const en=await api(role,'enroll',{},pending);const enrollmentBody=await en.clone().text();expect(en.status,enrollmentBody).toBe(200);const factor=await en.json();
    const ch=await api(role,'challenge',{factorId:factor.id},pending);expect(ch.status).toBe(200);const challenge=await ch.json();
    const ver=await api(role,'verify',{factorId:factor.id,challengeId:challenge.id,code:totp(factor.totp.secret)},pending);expect(ver.status).toBe(200);
    const data=await ver.json();expect(data.session.ready).toBe(true);expect(data.session.aal).toBe('aal2');expect(data).not.toHaveProperty('access_token');
