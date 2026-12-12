@@ -5,6 +5,7 @@ on:
     paths:
       - 'server/citizen-session/**'
       - 'server/staff-session/**'
+      - 'supabase/functions/staff-credential-exchange/index.ts'
       - 'functions/api/staff/**'
       - 'src/test/V58StaffGatewayLocal.test.ts'
       - 'src/test/V58StaffCookieClient.test.ts'
@@ -13,6 +14,14 @@ on:
       - 'src/test/CitizenLocalAuthIntegration.test.ts'
       - 'src/test/V58LocalAuthorization.test.ts'
       - 'supabase/tests/v58b_local_auth_matrix.sql'
+      - 'supabase/tests/v57_single_roundtrip_staff_auth.sql'
+      - 'supabase/tests/v57_local_staff_auth_dependencies.sql'
+      - 'supabase/operations/v57_single_roundtrip_staff_auth.sql'
+      - 'supabase/operations/v57b_staff_identity_invoker_wrapper.sql'
+      - 'supabase/operations/v57c_dedicated_identity_schema.sql'
+      - 'scripts/verify-staff-management-sql.sh'
+      - 'src/test/V57StaffProviderIdentity.test.ts'
+      - 'src/test/V61AuthLatency.test.ts'
       - 'scripts/test-citizen-preview.mjs'
       - '.github/workflows/citizen-session-integration.yml'
   workflow_dispatch:
@@ -77,9 +86,38 @@ jobs:
           create trigger qa_auth_user_created after insert on auth.users for each row execute function public.qa_create_profile();
           SQL
           cp "$GITHUB_WORKSPACE/supabase/tests/v58b_local_auth_matrix.sql" supabase/migrations/20261130000001_qa_authorization.sql
+          mkdir -p supabase/functions/staff-credential-exchange
+          cp "$GITHUB_WORKSPACE/supabase/functions/staff-credential-exchange/index.ts" supabase/functions/staff-credential-exchange/index.ts
+          cp "$GITHUB_WORKSPACE/supabase/tests/v57_local_staff_auth_dependencies.sql" supabase/migrations/20261130000003_qa_v57_dependencies.sql
+          cp "$GITHUB_WORKSPACE/supabase/operations/v57_single_roundtrip_staff_auth.sql" supabase/migrations/20261212000000_v57_staff_login_prepare.sql
+          cp "$GITHUB_WORKSPACE/supabase/operations/v57b_staff_identity_invoker_wrapper.sql" supabase/migrations/20261212000001_v57b_identity_invoker_wrapper.sql
+          cp "$GITHUB_WORKSPACE/supabase/operations/v57c_dedicated_identity_schema.sql" supabase/migrations/20261212000002_v57c_private_identity_schema.sql
           printf '%s\n' 'ALTER TABLE public.department_memberships ADD COLUMN IF NOT EXISTS staff_username text;' > supabase/migrations/20261130000002_qa_staff_gateway.sql
           supabase start
           supabase status -o env > "$RUNNER_TEMP/awaaz-local-auth-env"
+      - name: Serve the production staff credential exchange source against disposable local Auth
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/awaaz-local-auth"
+          set -a
+          source "$RUNNER_TEMP/awaaz-local-auth-env"
+          set +a
+          cat > "$RUNNER_TEMP/staff-edge.env" <<EOF
+          SUPABASE_URL=$API_URL
+          SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY
+          SUPABASE_ANON_KEY=$ANON_KEY
+          EOF
+          supabase functions serve staff-credential-exchange --env-file "$RUNNER_TEMP/staff-edge.env" --no-verify-jwt > "$RUNNER_TEMP/staff-edge.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/staff-edge.pid"
+          for i in $(seq 1 60); do
+            code="$(curl -sS -o /dev/null -w '%{http_code}' -X OPTIONS -H "apikey: $ANON_KEY" -H "Authorization: Bearer $ANON_KEY" "$API_URL/functions/v1/staff-credential-exchange" || true)"
+            if [ "$code" = "204" ]; then exit 0; fi
+            if ! kill -0 "$(cat "$RUNNER_TEMP/staff-edge.pid")" 2>/dev/null; then cat "$RUNNER_TEMP/staff-edge.log"; exit 1; fi
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/staff-edge.log"
+          exit 1
       - name: Exercise actual Auth API, local verification emails and password reset
         shell: bash
         run: |
@@ -90,9 +128,17 @@ jobs:
           test "$API_URL" = "http://127.0.0.1:54321"
           test -n "$ANON_KEY"
           CITIZEN_LOCAL_AUTH_TEST=1 npx vitest run src/test/CitizenLocalAuthIntegration.test.ts src/test/V58LocalAuthorization.test.ts src/test/V58StaffGatewayLocal.test.ts --fileParallelism=false
+      - name: Run V57 staff identity, role-boundary and login-quota SQL regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          db_container="$(docker ps --format '{{.Names}}' | grep '^supabase_db_' | head -n 1)"
+          test -n "$db_container"
+          docker exec -i "$db_container" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < "$GITHUB_WORKSPACE/supabase/tests/v57_single_roundtrip_staff_auth.sql"
       - name: Remove disposable local stack
         if: always()
         run: |
+          if [ -f "$RUNNER_TEMP/staff-edge.pid" ]; then kill "$(cat "$RUNNER_TEMP/staff-edge.pid")" 2>/dev/null || true; fi
           if [ -d "$RUNNER_TEMP/awaaz-local-auth/supabase" ]; then
             cd "$RUNNER_TEMP/awaaz-local-auth"
             supabase stop --no-backup

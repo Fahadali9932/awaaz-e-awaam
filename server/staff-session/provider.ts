@@ -49,32 +49,21 @@ export class SupabaseStaffProvider implements StaffProvider{
  async validate(t:ProviderTokens,scope:StaffScope):Promise<StaffIdentity|null>{
   if(!validScope(scope)||t.expiresAt<=Date.now())return null;
   try{
-   // Provider validates the signed JWT before any decoded claims are trusted.
+   // Auth verifies the signed token and returns the provider-confirmed email.
+   // One authenticated RPC checks the live session, profile, scoped membership,
+   // active department and existing role-specific access gate.
    const user=await this.json('/auth/v1/user',{},t.accessToken) as Json;
    const c=claims(t.accessToken);
    if(typeof user.id!=='string'||!UUID.test(user.id)||c.sub!==user.id||typeof user.email!=='string'||typeof user.email_confirmed_at!=='string'||!user.email_confirmed_at||(c.aal!=='aal1'&&c.aal!=='aal2'))return null;
-   // The provider has authenticated the user and matched the JWT subject.
-   // Run the independent server-side authorization checks concurrently,
-   // but require every applicable result before issuing or using a session.
-   const query=new URLSearchParams({select:'role,full_name',id:'eq.'+user.id,limit:'1'});
-   const membershipQuery=new URLSearchParams({select:'staff_role,status,must_change_password,staff_username,department_id',user_id:'eq.'+user.id,department_id:'eq.'+scope.department,limit:'2'});
-   const [active,rows,ms,allowed]=await Promise.all([
-    this.post('/rest/v1/rpc/v56_session_active',{},t.accessToken),
-    this.json('/rest/v1/profiles?'+query,{},t.accessToken) as Promise<Json[]>,
-    scope.role==='admin'?Promise.resolve(null):this.json('/rest/v1/department_memberships?'+membershipQuery,{},t.accessToken) as Promise<Json[]>,
-    scope.role==='admin'?(c.aal==='aal2'?this.post('/rest/v1/rpc/is_main_admin',{p_user_id:user.id},t.accessToken):Promise.resolve(true)):
-     (scope.role==='officer'||c.aal==='aal2'?this.post('/rest/v1/rpc/v16_staff_operational_access',{p_user:user.id,p_department:scope.department,p_required_role:scope.role},t.accessToken):Promise.resolve(true)),
-   ]);
-   if(active!==true||allowed!==true)return null;
-   const profile=Array.isArray(rows)&&rows.length===1?rows[0]:null;
-   if(!profile||profile.role!==(scope.role==='admin'?'main_admin':'department_staff'))return null;
-   const identity:StaffIdentity={...scope,id:user.id,email:user.email,aal:c.aal,fullName:typeof profile.full_name==='string'?profile.full_name.slice(0,150):undefined};
-   if(scope.role==='admin')return identity;
-   const m=Array.isArray(ms)&&ms.length===1?ms[0]:null;
-   if(!m||m.staff_role!==scope.role||m.status!=='active'||m.department_id!==scope.department)return null;
-   identity.username=typeof m.staff_username==='string'?m.staff_username.slice(0,120):undefined;
-   identity.mustChangePassword=m.must_change_password===true;
-   return identity;
+   const projection=await this.post('/rest/v1/rpc/v57_staff_session_identity',{p_expected_role:scope.role,p_expected_department:scope.department},t.accessToken) as Json|null;
+   if(!projection||projection.role!==scope.role||projection.department!==scope.department)return null;
+   return {...scope,id:user.id,email:user.email,aal:c.aal,
+    fullName:typeof projection.full_name==='string'?projection.full_name.slice(0,150):undefined,
+    ...(scope.role==='admin'?{}:{
+     username:typeof projection.username==='string'?projection.username.slice(0,120):undefined,
+     mustChangePassword:projection.must_change_password===true,
+    }),
+   };
   }catch(e){if(e instanceof StaffSessionDenied)return null;throw e;}
  }
  async factors(accessToken:string){
