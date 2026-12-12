@@ -85,8 +85,11 @@ describe.skipIf(!enabled)('V58C real local staff cookie gateway',()=>{
    expect((await api('head','login',{identifier:'head-qa',password:people.head.password},'',{Origin:'https://other.invalid'})).status).toBe(403);
    expect((await api('head','login',{identifier:'head-qa',password:people.head.password},'',{'X-Awaaz-Bot-Token':'invalid'})).status).toBe(403);
    expect((await api('officer','login',{identifier:'head-qa',password:people.head.password})).status).toBe(401);
-   expect((await api('head','login',{identifier:'missing-qa',password:'wrong-password'})).status).toBe(401);
-   expect((await api('head','login',{identifier:'head-qa',password:'wrong-password'})).status).toBe(401);
+   // HOD/officer sign-in must not depend on Turnstile configuration or tokens.
+   env.STAFF_TURNSTILE_SECRET=undefined;
+   expect((await api('head','login',{identifier:'missing-qa',password:'wrong-password'},'',{'X-Awaaz-Bot-Token':'invalid'})).status).toBe(401);
+   expect((await api('officer','login',{identifier:'missing-qa',password:'wrong-password'},'',{'X-Awaaz-Bot-Token':'invalid'})).status).toBe(401);
+   expect((await api('head','login',{identifier:'head-qa',password:'wrong-password'},'',{'X-Awaaz-Bot-Token':'invalid'})).status).toBe(401);
    const h=await login('head','head-qa',people.head.password);expect(h.view.ready).toBe(false);
    expect((await api('head',dataPath,undefined,h.cookie)).status).toBe(403);
    expect((await api('head','session',undefined,h.cookie,{'X-Awaaz-Department':'kwsc'})).status).toBe(401);
@@ -94,6 +97,9 @@ describe.skipIf(!enabled)('V58C real local staff cookie gateway',()=>{
    const o=await login('officer','officer-qa',people.officer.password);expect(o.view.ready).toBe(true);expect(o.view.aal).toBe('aal1');await visible('officer',o.cookie,[a]);
    expect((await api('officer','enroll',{},o.cookie)).status).toBe(403);
    expect((await api('head','session',undefined,o.cookie)).status).toBe(401);
+   // Administrator verification remains protected by Turnstile.
+   env.STAFF_TURNSTILE_SECRET='synthetic';
+   expect((await api('admin','login',{identifier:'missing-admin@example.invalid',password:'wrong-password'},'',{'X-Awaaz-Bot-Token':'invalid'})).status).toBe(403);
    const adm=await login('admin',people.admin.email,people.admin.password);expect(adm.view.ready).toBe(false);
    expect((await api('admin',dataPath,undefined,adm.cookie)).status).toBe(403);
    const ac=await mfa('admin',adm.cookie);await visible('admin',ac,[a,b]);
