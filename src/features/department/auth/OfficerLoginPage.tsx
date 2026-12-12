@@ -1,7 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Eye, EyeOff, ArrowRight, ShieldAlert } from 'lucide-react';
-import { useCitizenBotChallenge } from '../../auth/CitizenBotChallenge';
 import { staffCookieSessionsEnabled } from '../../../lib/staffSessionApi';
 import { useDepartmentAuth } from '../../../context/DepartmentAuthContext';
 import { isSupabaseConfigured } from '../../../lib/supabase';
@@ -20,7 +19,6 @@ import '../v20-atmospheric.css';
 
 export const OfficerLoginPage: React.FC = () => {
   const navigate = useNavigate();
-  const {verify:verifyBot,dialog:botDialog}=useCitizenBotChallenge(false,'staff');
   const [searchParams, setSearchParams] = useSearchParams();
   const { signInWithCredentials, signOut } = useDepartmentAuth();
   const { theme: themeMode, toggleTheme } = useCivicTheme();
@@ -82,7 +80,7 @@ export const OfficerLoginPage: React.FC = () => {
 
     try {
       const dept=selectedDeptKey==='gas'?('ssgc' as any):selectedDeptKey;
-      const res=staffCookieSessionsEnabled?await signInWithCredentials(username.trim(),password,dept,await verifyBot('login')):await signInWithCredentials(username.trim(),password,dept);
+      const res=await signInWithCredentials(username.trim(),password,dept);
 
       if (!res.success) {
         if (res.status === 'mfa_required') {
@@ -503,7 +501,6 @@ export const OfficerLoginPage: React.FC = () => {
           </div>
         </div>
       </main>
-      {botDialog}
     </div>
   );
 };
