@@ -89,8 +89,11 @@ export const HodLoginPage: React.FC = () => {
       setMfaQr(next.stage === 'enroll' ? next.qr : '');
       setMfaStage(next.stage);
     } catch (err) {
-      signOut(); setMfaStage('none'); setMfaQr(''); setMfaFactorId(''); setTotpCode(''); setPassword('');
-      setErrorMessage(err instanceof Error ? err.message : 'Authenticator setup could not be completed.');
+      // A setup failure is not a password failure. Keep the authenticated,
+      // pending HOD session and allow the owner to retry enrollment.
+      setMfaQr(''); setMfaFactorId(''); setTotpCode('');
+      setMfaStage('setup');
+      setErrorMessage(err instanceof Error ? err.message : 'Authenticator setup could not be completed. Please retry.');
     } finally { setIsLoading(false); }
   };
 
