@@ -1,7 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Eye, EyeOff, ArrowRight, ShieldAlert } from 'lucide-react';
-import { staffCookieSessionsEnabled } from '../../../lib/staffSessionApi';
 import { useDepartmentAuth } from '../../../context/DepartmentAuthContext';
 import { isSupabaseConfigured } from '../../../lib/supabase';
 import { useCivicTheme, useDepartmentAtmosphereEffect } from '../hooks/useCivicTheme';
