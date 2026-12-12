@@ -28,7 +28,7 @@ function normalizeTotpQrCode(value:string):string{
   if(/^data:image\/(?:png|jpe?g|webp|gif);base64$/i.test(metadata))return raw;
  }
  // Some GoTrue builds return the QR image as bare base64 rather than a data URI.
- if(/^[A-Za-z0-9+/=\r\n]+$/.test(raw)&&raw.length>100&&raw.length%4===0){
+ if(/^[A-Za-z0-9+/=\r\n]+$/.test(raw)&&raw.length>=16&&raw.length%4===0){
   let decoded='';
   try{decoded=atob(raw.replace(/\s/g,''));}catch{/* Not valid base64. */}
   const normalized=decoded.replace(/^\uFEFF/,'').trimStart();
