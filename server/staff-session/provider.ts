@@ -106,7 +106,6 @@ export class SupabaseStaffProvider implements StaffProvider{
   const qrCode=/^data:image\//i.test(rawQr)?rawQr:
    /^(?:<\?xml[\s\S]*?\?>\s*)?<svg[\s>]/i.test(rawQr)
     ?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(rawQr):t.qr_code;
-    ?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(rawQr):t.qr_code;
   return {id:data.id,type:'totp',totp:{qr_code:qrCode,secret:t.secret,uri:typeof t.uri==='string'?t.uri:''}};
  }
  async challenge(accessToken:string,factorId:string){
