@@ -7,7 +7,7 @@ const userId='123e4567-e89b-42d3-a456-426614174000';
 const factorId='223e4567-e89b-42d3-a456-426614174000';
 const anonKey='header.'+Buffer.from(JSON.stringify({role:'anon'})).toString('base64url')+'.signature';
 const accessToken='header.'+Buffer.from(JSON.stringify({sub:userId,exp:Math.floor(Date.now()/1000)+3600,aal:'aal1'})).toString('base64url')+'.signature';
-const svg='<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0"/></svg>';
+const svg='<svg xmlns="http://www.w3.org/2000/svg"><path fill="#111111" d="M0 0"/></svg>';
 const user=(factors:unknown[])=>new Response(JSON.stringify({id:userId,email:'head@example.invalid',email_confirmed_at:'2026-01-01T00:00:00Z',factors}),{status:200});
 const factor=(id:string,status:string,factor_type='totp')=>({id,status,factor_type,friendly_name:'Awaaz-e-Awam'});
 function makeProvider(handler:(path:string,init:RequestInit)=>Response|Promise<Response>){
