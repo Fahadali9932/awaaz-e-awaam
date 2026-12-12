@@ -111,7 +111,7 @@ jobs:
           supabase functions serve staff-credential-exchange --env-file "$RUNNER_TEMP/staff-edge.env" --no-verify-jwt > "$RUNNER_TEMP/staff-edge.log" 2>&1 &
           echo $! > "$RUNNER_TEMP/staff-edge.pid"
           for i in $(seq 1 60); do
-            code="$(curl -sS -o /dev/null -w '%{http_code}' -X OPTIONS "$API_URL/functions/v1/staff-credential-exchange" || true)"
+            code="$(curl -sS -o /dev/null -w '%{http_code}' -X OPTIONS -H "apikey: $ANON_KEY" -H "Authorization: Bearer $ANON_KEY" "$API_URL/functions/v1/staff-credential-exchange" || true)"
             if [ "$code" = "204" ]; then exit 0; fi
             if ! kill -0 "$(cat "$RUNNER_TEMP/staff-edge.pid")" 2>/dev/null; then cat "$RUNNER_TEMP/staff-edge.log"; exit 1; fi
             sleep 1
