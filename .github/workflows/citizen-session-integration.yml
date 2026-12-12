@@ -78,6 +78,7 @@ jobs:
           SQL
           cp "$GITHUB_WORKSPACE/supabase/tests/v58b_local_auth_matrix.sql" supabase/migrations/20261130000001_qa_authorization.sql
           printf '%s\n' 'ALTER TABLE public.department_memberships ADD COLUMN IF NOT EXISTS staff_username text;' > supabase/migrations/20261130000002_qa_staff_gateway.sql
+          cp "$GITHUB_WORKSPACE/supabase/operations/v59b_head_session_projection.sql" supabase/migrations/20261130000003_qa_head_projection.sql
           supabase start
           supabase status -o env > "$RUNNER_TEMP/awaaz-local-auth-env"
       - name: Exercise actual Auth API, local verification emails and password reset
