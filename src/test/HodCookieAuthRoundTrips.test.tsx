@@ -4,14 +4,14 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const m=vi.hoisted(()=>({
- current:vi.fn(), challenge:vi.fn(), verify:vi.fn(), signIn:vi.fn(), signOutStaff:vi.fn(),
+ current:vi.fn(), factors:vi.fn(), serverEnroll:vi.fn(), challenge:vi.fn(), verify:vi.fn(), signIn:vi.fn(), signOutStaff:vi.fn(),
  getCurrentStaffSession:vi.fn(), checkCurrentStaffAccess:vi.fn(),
  getUser:vi.fn(), getSession:vi.fn(), assurance:vi.fn(), listFactors:vi.fn(), enroll:vi.fn(),
  getMyRole:vi.fn(), from:vi.fn(), signOut:vi.fn(),
 }));
 vi.mock('../lib/staffSessionApi',()=>({
  staffCookieSessionsEnabled:true,initialStaffCookieRole:'head',
- staffSessionApi:{current:m.current,challenge:m.challenge,verify:m.verify},
+ staffSessionApi:{current:m.current,factors:m.factors,enroll:m.serverEnroll,challenge:m.challenge,verify:m.verify},
  StaffApiError:class extends Error { constructor(message:string,public status:number){super(message);} },
 }));
 vi.mock('../lib/supabase',()=>({
@@ -39,6 +39,7 @@ describe('HOD cookie authentication round trips',()=>{
   m.checkCurrentStaffAccess.mockReturnValue({authorized:true});
   m.signIn.mockResolvedValue({success:true,status:'approved',session:staff});
   m.current.mockResolvedValue(pending);
+  m.factors.mockResolvedValue({all:[],totp:[],phone:[],webauthn:[]});
   m.listFactors.mockResolvedValue({data:{totp:[]},error:null});
   m.signOut.mockResolvedValue({error:null});
   m.challenge.mockResolvedValue({id:'fixture-challenge'});
@@ -65,20 +66,20 @@ describe('HOD cookie authentication round trips',()=>{
  });
  it('prepares and enrolls via one scoped read each, preserving explicit enrollment and factor checks',async()=>{
   expect(await prepareStaffMfa('kmc','head')).toEqual({stage:'setup'});
-  expect(m.current).toHaveBeenCalledTimes(1);expect(m.enroll).not.toHaveBeenCalled();
-  m.enroll.mockResolvedValue({data:{id:'new-factor',totp:{qr_code:'data:qr',secret:'never-return'}},error:null});
-  expect(await enrollStaffAuthenticator('kmc','head')).toEqual({stage:'enroll',factorId:'new-factor',qr:'data:qr'});
+  expect(m.current).toHaveBeenCalledTimes(1);expect(m.serverEnroll).not.toHaveBeenCalled();
+  m.serverEnroll.mockResolvedValue({id:'new-factor',type:'totp',totp:{qr_code:'data:image/svg+xml;utf8,'+"<svg xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M0 0\"/></svg>" ,secret:'never-return'}});
+  expect(await enrollStaffAuthenticator('kmc','head')).toEqual({stage:'enroll',factorId:'new-factor',qr:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent("<svg xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M0 0\"/></svg>")});
   expect(m.current).toHaveBeenCalledTimes(2);expect(m.getUser).not.toHaveBeenCalled();expect(m.getMyRole).not.toHaveBeenCalled();
-  m.listFactors.mockResolvedValue({data:{totp:[{id:'existing',status:'verified'}]},error:null});
+  m.factors.mockResolvedValue({all:[{id:'existing',status:'verified'}],totp:[{id:'existing',status:'verified'}],phone:[],webauthn:[]});
   expect(await enrollStaffAuthenticator('kmc','head')).toEqual({stage:'challenge',factorId:'existing'});
-  expect(m.enroll).toHaveBeenCalledTimes(1);
+  expect(m.serverEnroll).toHaveBeenCalledTimes(1);expect(m.listFactors).not.toHaveBeenCalled();
  });
  it('never lists factors for a stale identity or wrong department',async()=>{
   m.current.mockResolvedValue({...pending,id:'other'});
-  await expect(prepareStaffMfa('kmc','head')).rejects.toThrow(/session/);
+  await expect(prepareStaffMfa('kmc','head')).rejects.toBeInstanceOf(StaffPortalRoleMismatch);
   m.current.mockResolvedValue({...pending,department:'kwsc'});
   await expect(prepareStaffMfa('kmc','head')).rejects.toBeInstanceOf(StaffPortalRoleMismatch);
-  expect(m.listFactors).not.toHaveBeenCalled();
+  expect(m.factors).not.toHaveBeenCalled();expect(m.listFactors).not.toHaveBeenCalled();
  });
  it('uses one fresh scoped read and the verified rotation response for MFA',async()=>{
   await verifyStaffAuthenticator('fixture-factor','123456');

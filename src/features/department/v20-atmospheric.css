@@ -2694,3 +2694,116 @@ input.v20-auth-input:-webkit-autofill:active {
     min-height: 44px !important;
   }
 }
+
+
+/* ==========================================================================
+   HOD AUTHENTICATOR SETUP — BALANCED DESKTOP GRID + RESPONSIVE STACK
+   ========================================================================== */
+.v20-hod-login-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(360px, 440px);
+  gap: clamp(32px, 5vw, 64px);
+  align-items: center;
+  width: 100%;
+  max-width: 1120px;
+  margin: auto;
+}
+
+.v20-hod-login-copy {
+  min-width: 0;
+}
+
+.v20-hod-login-heading {
+  font-size: clamp(52px, 6.8vw, 108px);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.v20-hod-login-card {
+  width: 100%;
+  max-width: 440px;
+  min-width: 0;
+  justify-self: end;
+}
+
+.v20-hod-qr-shell {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 220px;
+  box-sizing: border-box;
+}
+
+.v20-hod-qr-image {
+  display: block;
+  width: 184px;
+  height: 184px;
+  max-width: 100%;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #FFFFFF;
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+@media (max-width: 960px) {
+  .v20-hod-login-header {
+    margin-bottom: 24px !important;
+  }
+
+  .v20-hod-login-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    max-width: 560px;
+  }
+
+  .v20-hod-login-copy {
+    align-items: center;
+    text-align: center;
+  }
+
+  .v20-hod-login-heading {
+    font-size: clamp(48px, 8vw, 76px);
+  }
+
+  .v20-hod-login-card {
+    justify-self: center;
+  }
+}
+
+@media (max-width: 600px) {
+  .v20-hod-login-root {
+    padding: 16px 14px 30px !important;
+  }
+
+  .v20-hod-login-header {
+    gap: 12px;
+    margin-bottom: 20px !important;
+  }
+
+  .v20-hod-login-heading {
+    font-size: clamp(40px, 11vw, 60px);
+  }
+
+  .v20-hod-login-card {
+    padding: 26px 20px !important;
+    border-radius: 20px !important;
+  }
+
+  .v20-hod-qr-shell {
+    min-height: 196px;
+    padding: 14px !important;
+  }
+
+  .v20-hod-qr-image {
+    width: 168px;
+    height: 168px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v20-hod-login-card {
+    transition: none;
+  }
+}

@@ -67,6 +67,50 @@ describe('V57 staff provider TOTP enrollment recovery',()=>{
   });
   await expect(f.provider.enroll(accessToken)).rejects.toBeInstanceOf(StaffProviderUnavailable);
  });
+ it('normalizes Supabase SVG data URIs with unescaped and percent-encoded payloads',async()=>{
+  const svg='<svg xmlns="http://www.w3.org/2000/svg"><path fill="#fff"/></svg>';
+  const inputs=[
+   'data:image/svg+xml;utf8,'+svg,
+   'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg),
+  ];
+  for(const qr of inputs){
+   const f=makeProvider((path,init)=>{
+    if(path==='/auth/v1/user')return user([]);
+    if(path==='/auth/v1/factors'&&init.method==='POST')return Response.json({id:'523e4567-e89b-42d3-a456-426614174000',totp:{qr_code:qr,secret:'synthetic-test-secret',uri:'otpauth://totp/test'}});
+    return new Response('{}',{status:404});
+   });
+   const result=await f.provider.enroll(accessToken);
+   expect(result.totp.qr_code).toBe('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg));
+  }
+ });
+ it('normalizes raw XML SVG QR payloads with a doctype',async()=>{
+  const xml='<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">\n'+svg;
+  const f=makeProvider((path,init)=>{
+   if(path==='/auth/v1/user')return user([]);
+   if(path==='/auth/v1/factors'&&init.method==='POST')return Response.json({id:'823e4567-e89b-42d3-a456-426614174000',totp:{qr_code:xml,secret:'synthetic-test-secret',uri:'otpauth://totp/test'}});
+   return new Response('{}',{status:404});
+  });
+  const result=await f.provider.enroll(accessToken);
+  expect(result.totp.qr_code).toBe('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml));
+ });
+ it('normalizes bare base64 SVG QR payloads returned by GoTrue',async()=>{
+  const encoded=Buffer.from(svg).toString('base64');
+  const f=makeProvider((path,init)=>{
+   if(path==='/auth/v1/user')return user([]);
+   if(path==='/auth/v1/factors'&&init.method==='POST')return Response.json({id:'723e4567-e89b-42d3-a456-426614174000',totp:{qr_code:encoded,secret:'synthetic-test-secret',uri:'otpauth://totp/test'}});
+   return new Response('{}',{status:404});
+  });
+  const result=await f.provider.enroll(accessToken);
+  expect(result.totp.qr_code).toBe('data:image/svg+xml;base64,'+encoded);
+ });
+ it('rejects an unsupported QR payload instead of returning a broken image source',async()=>{
+  const f=makeProvider((path,init)=>{
+   if(path==='/auth/v1/user')return user([]);
+   if(path==='/auth/v1/factors'&&init.method==='POST')return Response.json({id:'623e4567-e89b-42d3-a456-426614174000',totp:{qr_code:'not-an-image',secret:'synthetic-test-secret',uri:'otpauth://totp/test'}});
+   return new Response('{}',{status:404});
+  });
+  await expect(f.provider.enroll(accessToken)).rejects.toBeInstanceOf(StaffProviderUnavailable);
+ });
  it('preserves explicit rate-limit semantics during enrollment cleanup',async()=>{
   const f=makeProvider((path,init)=>{
    if(path==='/auth/v1/user')return user([factor(factorId,'unverified')]);
