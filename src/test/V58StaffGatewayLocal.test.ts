@@ -1,6 +1,6 @@
 // @vitest-environment node
 // Real JWTs and TOTP from disposable local Auth; local SQLite for the D1 contract.
-// Real local Auth, TOTP, V57 Edge Function and PostgREST; only Cloudflare Turnstile verification is stubbed.
+// Real local Auth, TOTP, V57 Edge Function and PostgREST; Turnstile is exercised only for admin.
 import { describe,it,expect } from 'vitest';
 import { createClient } from '@supabase/supabase-js';
 import { randomUUID,randomBytes,createHmac } from 'node:crypto';
