@@ -59,5 +59,5 @@ echo "PASS: V56C restrictive session policy and service-only quota"
 echo "PASS: V56E revoked-session and legacy RPC guards"
 
 # V57 one-roundtrip staff authentication functions and transactional regression.
-{ sed '/^-- MIGRATION_INSERT$/,$d' supabase/tests/v57_single_roundtrip_staff_auth.sql; cat supabase/tests/v57_local_staff_auth_dependencies.sql; cat supabase/operations/v57_single_roundtrip_staff_auth.sql; cat supabase/operations/v57b_staff_identity_invoker_wrapper.sql; sed -n '/^-- MIGRATION_INSERT$/,$p' supabase/tests/v57_single_roundtrip_staff_auth.sql; } | docker exec -i "$name" psql -X -U postgres -v ON_ERROR_STOP=1
+{ sed '/^-- MIGRATION_INSERT$/,$d' supabase/tests/v57_single_roundtrip_staff_auth.sql; cat supabase/tests/v57_local_staff_auth_dependencies.sql; cat supabase/operations/v57_single_roundtrip_staff_auth.sql; cat supabase/operations/v57b_staff_identity_invoker_wrapper.sql; cat supabase/operations/v57c_dedicated_identity_schema.sql; sed -n '/^-- MIGRATION_INSERT$/,$p' supabase/tests/v57_single_roundtrip_staff_auth.sql; } | docker exec -i "$name" psql -X -U postgres -v ON_ERROR_STOP=1
 echo "PASS: V57 consolidated staff login quotas and live-session identity gates"
