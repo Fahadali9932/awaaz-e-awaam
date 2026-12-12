@@ -37,10 +37,12 @@ describe.skipIf(!enabled)('V58C real local staff cookie gateway',()=>{
   check((await root.from('department_work_order_reports').insert({order_id:order,complaint_id:a})).error);
   const db=new DatabaseSync(':memory:');db.exec(readFileSync(new URL('../../server/staff-session/schema.sql',import.meta.url),'utf8'));
   const adapter:SessionDatabase={prepare(sql){const stmt=db.prepare(sql);const wrap=(values:(string|number|null)[]):SessionStatement=>({bind:(...v)=>wrap(v),first:async<T>()=>(stmt.get(...values)??null) as T|null,all:async<T>()=>({results:stmt.all(...values) as T[]}),run:async()=>({meta:{changes:Number(stmt.run(...values).changes)}})});return wrap([]);}};
-  const env:StaffRuntime={STAFF_SESSIONS_ENABLED:'true',STAFF_ORIGIN:ORIGIN,STAFF_SESSION_KEY:randomBytes(32).toString('hex'),STAFF_DB:adapter,STAFF_TURNSTILE_SECRET:'synthetic',STAFF_SUPABASE_ANON_KEY:process.env.ANON_KEY,VITE_SUPABASE_URL:BACKEND};
+  const env:StaffRuntime={STAFF_SESSIONS_ENABLED:'true',STAFF_ORIGIN:ORIGIN,STAFF_SESSION_KEY:randomBytes(32).toString('hex'),STAFF_DB:adapter,STAFF_SUPABASE_ANON_KEY:process.env.ANON_KEY,VITE_SUPABASE_URL:BACKEND};
+  let turnstileChecks=0;
   const transport:typeof fetch=async(input,init)=>{
    const req=new Request(input,init),u=new URL(req.url);
    if(u.origin==='https://challenges.cloudflare.com'){
+    turnstileChecks++;
     expect(u.pathname).toBe('/turnstile/v0/siteverify');const b=await req.json();return Response.json({success:b.response==='synthetic-pass',hostname:'staff.local.invalid',action:'login'});
    }
    if(u.origin!==BACKEND)throw Error('Unexpected external request');
@@ -55,8 +57,9 @@ describe.skipIf(!enabled)('V58C real local staff cookie gateway',()=>{
   type Role='head'|'officer'|'admin';const tab:Record<Role,string>={head:'a'.repeat(32),officer:'b'.repeat(32),admin:'c'.repeat(32)};
   const cookies=(r:Response)=>r.headers.get('set-cookie')?.split(';')[0]??'';
   async function api(role:Role,path:string,body?:unknown,cookie='',extra:Record<string,string>={}){
-   const req=new Request(ORIGIN+'/api/staff/'+role+'/'+path,{method:body===undefined?'GET':'POST',headers:{'Content-Type':'application/json','X-Awaaz-CSRF':'1','X-Awaaz-Tab':tab[role],'CF-Connecting-IP':'192.0.2.'+(role==='head'?11:role==='officer'?12:13),'X-Awaaz-Bot-Token':'synthetic-pass',...(role==='admin'?{}:{'X-Awaaz-Department':'kmc'}),...(body===undefined?{}:{Origin:ORIGIN}),...(cookie?{Cookie:cookie}:{}),...extra},...(body===undefined?{}:{body:JSON.stringify(body)})});
-   const res=await handleStaffRequest(req,env,transport);
+   const req=new Request(ORIGIN+'/api/staff/'+role+'/'+path,{method:body===undefined?'GET':'POST',headers:{'Content-Type':'application/json','X-Awaaz-CSRF':'1','X-Awaaz-Tab':tab[role],'CF-Connecting-IP':'192.0.2.'+(role==='head'?11:role==='officer'?12:13),...(role==='admin'?{'X-Awaaz-Bot-Token':'synthetic-pass'}:{'X-Awaaz-Department':'kmc'}),...(body===undefined?{}:{Origin:ORIGIN}),...(cookie?{Cookie:cookie}:{}),...extra},...(body===undefined?{}:{body:JSON.stringify(body)})});
+   const runtimeEnv=role==='admin'?{...env,STAFF_TURNSTILE_SECRET:'synthetic'}:env;
+   const res=await handleStaffRequest(req,runtimeEnv,transport);
    expect(res.headers.get('cache-control')).toContain('no-store');
    return res;
   }
@@ -83,18 +86,22 @@ describe.skipIf(!enabled)('V58C real local staff cookie gateway',()=>{
    expect((await api('head','session')).status).toBe(401);
    expect((await api('head',dataPath)).status).toBe(401);
    expect((await api('head','login',{identifier:'head-qa',password:people.head.password},'',{Origin:'https://other.invalid'})).status).toBe(403);
-   expect((await api('head','login',{identifier:'head-qa',password:people.head.password},'',{'X-Awaaz-Bot-Token':'invalid'})).status).toBe(403);
    expect((await api('officer','login',{identifier:'head-qa',password:people.head.password})).status).toBe(401);
    expect((await api('head','login',{identifier:'missing-qa',password:'wrong-password'})).status).toBe(401);
    expect((await api('head','login',{identifier:'head-qa',password:'wrong-password'})).status).toBe(401);
    const h=await login('head','head-qa',people.head.password);expect(h.view.ready).toBe(false);
+   expect(turnstileChecks).toBe(0);
    expect((await api('head',dataPath,undefined,h.cookie)).status).toBe(403);
    expect((await api('head','session',undefined,h.cookie,{'X-Awaaz-Department':'kwsc'})).status).toBe(401);
    const hc=await mfa('head',h.cookie);await visible('head',hc,[a]);
    const o=await login('officer','officer-qa',people.officer.password);expect(o.view.ready).toBe(true);expect(o.view.aal).toBe('aal1');await visible('officer',o.cookie,[a]);
+   expect(turnstileChecks).toBe(0);
    expect((await api('officer','enroll',{},o.cookie)).status).toBe(403);
    expect((await api('head','session',undefined,o.cookie)).status).toBe(401);
+   expect((await api('admin','login',{identifier:people.admin.email,password:people.admin.password},'',{'X-Awaaz-Bot-Token':''})).status).toBe(403);
+   expect(turnstileChecks).toBe(0);
    const adm=await login('admin',people.admin.email,people.admin.password);expect(adm.view.ready).toBe(false);
+   expect(turnstileChecks).toBe(1);
    expect((await api('admin',dataPath,undefined,adm.cookie)).status).toBe(403);
    const ac=await mfa('admin',adm.cookie);await visible('admin',ac,[a,b]);
    // Moderate isolated infrastructure concurrency: real local Auth and PostgREST,
