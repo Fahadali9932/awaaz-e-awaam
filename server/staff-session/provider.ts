@@ -7,7 +7,17 @@ const UUID=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 type Json=Record<string,unknown>;
 function normalizeTotpQrCode(value:string):string{
  const raw=value.replace(/^\uFEFF/,'').trim();
- const isSvg=(source:string)=>/^(?:<\?xml[\s\S]*?\?>\s*)?<svg\b/i.test(source.replace(/^\uFEFF/,'').trim());
+ const isSvg=(source:string)=>{
+  const clean=source.replace(/^\uFEFF/,'').trimStart();
+  const svgIndex=clean.search(/<svg\b/i);
+  if(svgIndex<0||svgIndex>8192)return false;
+  const prefix=clean.slice(0,svgIndex)
+   .replace(/^<\?xml\b[\s\S]*?\?>/i,'')
+   .replace(/<!DOCTYPE[^>]*>/i,'')
+   .replace(/<!--[\s\S]*?-->/g,'')
+   .trim();
+  return prefix==='';
+ };
  const svgData=(svg:string)=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
  if(isSvg(raw))return svgData(raw);
  const comma=raw.indexOf(',');
