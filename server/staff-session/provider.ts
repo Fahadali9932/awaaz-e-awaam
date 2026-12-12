@@ -38,7 +38,7 @@ function normalizeTotpQrCode(value:string):string{
   }
   raw=payload.trim();
  }
- const svgStart=raw.search(/<svg(?:\\s|>)/i);
+ const svgStart=raw.search(/<svg(?:\s|>)/i);
  if(svgStart<0)throw new StaffProviderUnavailable();
  raw=raw.slice(svgStart);
  const svgEnd=raw.toLowerCase().lastIndexOf('</svg>');
