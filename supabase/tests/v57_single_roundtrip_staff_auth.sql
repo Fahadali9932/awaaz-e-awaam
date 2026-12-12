@@ -20,7 +20,11 @@ BEGIN
   OR NOT has_function_privilege('service_role','public.v57_staff_login_prepare(text,text,text,text,boolean)','EXECUTE') THEN RAISE EXCEPTION 'V57 login RPC grants are incorrect'; END IF;
  IF has_function_privilege('anon','public.v57_staff_session_identity(text,text)','EXECUTE')
   OR has_function_privilege('service_role','public.v57_staff_session_identity(text,text)','EXECUTE')
-  OR NOT has_function_privilege('authenticated','public.v57_staff_session_identity(text,text)','EXECUTE') THEN RAISE EXCEPTION 'V57 identity RPC grants are incorrect'; END IF;
+  OR NOT has_function_privilege('authenticated','public.v57_staff_session_identity(text,text)','EXECUTE')
+  OR has_function_privilege('anon','app_private.v57_staff_session_identity(text,text)','EXECUTE')
+  OR has_function_privilege('service_role','app_private.v57_staff_session_identity(text,text)','EXECUTE')
+  OR NOT has_function_privilege('authenticated','app_private.v57_staff_session_identity(text,text)','EXECUTE')
+  OR NOT has_schema_privilege('authenticated','app_private','USAGE') THEN RAISE EXCEPTION 'V57 identity RPC grants are incorrect'; END IF;
  PERFORM set_config('request.jwt.claims','{"role":"service_role"}',true);
  v_result:=public.v57_staff_login_prepare('fixture','kmc',repeat('a',64),'invalid',true);
  IF v_result->>'allowed'<>'false' OR v_result->>'reason'<>'invalid' THEN RAISE EXCEPTION 'Invalid network hash accepted'; END IF;
