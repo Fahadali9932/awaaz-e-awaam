@@ -4,7 +4,7 @@ import { type DepartmentId, type Department } from '../types';
 import { KARACHI_DEPARTMENTS } from '../mocks/complaints';
 import { staffAuthService } from '../services/staffAuthService';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
-import { staffCookieSessionsEnabled,staffSessionApi } from '../lib/staffSessionApi';
+import { staffCookieSessionsEnabled,staffSessionApi,initialStaffCookieRole } from '../lib/staffSessionApi';
 
 export interface DepartmentAuthSession {
   userId?: string;
@@ -261,7 +261,26 @@ export const DepartmentAuthProvider: React.FC<{ children: ReactNode }> = ({ chil
         authenticatedAt: res.session.authenticatedAt,
       };
 
-      if (isSupabaseConfigured() && supabase) {
+      if (staffCookieSessionsEnabled && initialStaffCookieRole === 'head' && isSupabaseConfigured()) {
+        // The cookie gateway already checks the authenticated user, active
+        // membership, scoped role, session validity and (when ready) AAL2.
+        // Read that authoritative projection once, not via separate legacy
+        // membership, assurance and factor-list requests.
+        const epoch = verificationEpoch.current;
+        const active = await staffSessionApi.current().catch(() => null);
+        if (verificationEpoch.current !== epoch) return {success:false,status:'unavailable',error:'Sign-in session changed. Sign in again.'};
+        if (!active || active.id !== newSession.userId || active.department !== deptId || active.role !== 'head') {
+          staffAuthService.signOutStaff();
+          await supabase?.auth.signOut();
+          return {success:false,status:'unavailable',error:'Unable to verify staff authorization.'};
+        }
+        newSession.mustChangePassword = active.mustChangePassword === true;
+        if (!active.ready || active.aal !== 'aal2') {
+          setPendingMfa(newSession);
+          setLiveVerified(false);
+          return {success:false,status:'mfa_required',error:'Complete your authenticator verification to enter the department workspace.'};
+        }
+      } else if (isSupabaseConfigured() && supabase) {
         const membership = await supabase.from('department_memberships').select('staff_role').eq('user_id',newSession.userId).eq('department_id',deptId).eq('status','active').maybeSingle();
         if (membership.error || !membership.data || !['head','officer'].includes(membership.data.staff_role)) {
           await supabase.auth.signOut(); staffAuthService.signOutStaff();
@@ -310,6 +329,22 @@ export const DepartmentAuthProvider: React.FC<{ children: ReactNode }> = ({ chil
 
   const completeMfaSignIn = async () => {
     if (!pendingMfa || !supabase) return { success:false,error:'Start staff sign-in again.' };
+    if (staffCookieSessionsEnabled && initialStaffCookieRole === 'head' && isSupabaseConfigured()) {
+      const epoch = verificationEpoch.current;
+      const active = await staffSessionApi.current().catch(() => null);
+      if (verificationEpoch.current !== epoch || !active || active.id !== pendingMfa.userId ||
+          active.department !== pendingMfa.departmentId || active.role !== 'head' ||
+          !active.ready || active.aal !== 'aal2') {
+        return {success:false,error:'Authenticator verification is still required.'};
+      }
+      const updated = {...pendingMfa,mustChangePassword:active.mustChangePassword === true};
+      verificationEpoch.current++;
+      setSession(updated); setLiveVerified(true);
+      try { sessionStorage.setItem(SESSION_STORAGE_KEY,JSON.stringify(updated)); } catch { /* in-memory session remains valid */ }
+      setPendingMfa(null);
+      setIsCheckingSession(false);
+      return {success:true};
+    }
     const assurance = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
     const user = await supabase.auth.getUser();
     if (assurance.error || assurance.data?.currentLevel !== 'aal2' || user.data.user?.id !== pendingMfa.userId) {

@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { AwaazLogo } from '../../../components/common/AwaazLogo';
 import { Eye, EyeOff, ArrowRight, ArrowLeft, Sun, Moon, ShieldAlert } from 'lucide-react';
 import { useCitizenBotChallenge } from '../../auth/CitizenBotChallenge';
-import { staffCookieSessionsEnabled } from '../../../lib/staffSessionApi';
+import { staffCookieSessionsEnabled, initialStaffCookieRole } from '../../../lib/staffSessionApi';
 import { useDepartmentAuth } from '../../../context/DepartmentAuthContext';
 import { supabase, isSupabaseConfigured } from '../../../lib/supabase';
 import { useCivicTheme, useDepartmentAtmosphereEffect } from '../hooks/useCivicTheme';
@@ -117,10 +117,12 @@ export const HodLoginPage: React.FC = () => {
         throw new StaffMfaSessionExpired();
       }
 
-      // Verify Role Separation at Boundary
-      const authSession = (await import('../../../services/staffAuthService')).staffAuthService.getCurrentStaffSession();
-      if (!authSession?.userId) { signOut(); throw new Error('Unable to verify staff identity.'); }
-      {
+      // The cookie-mode completion above already performed a fresh scoped
+      // server check of identity, role, membership and AAL2. Keep the explicit
+      // legacy role check for all other flows.
+      if (!(staffCookieSessionsEnabled && initialStaffCookieRole === 'head' && isSupabaseConfigured())) {
+        const authSession = (await import('../../../services/staffAuthService')).staffAuthService.getCurrentStaffSession();
+        if (!authSession?.userId) { signOut(); throw new Error('Unable to verify staff identity.'); }
         const verifiedRole = await fieldOperations.getMyRole(
           selectedDeptKey === 'gas' ? 'ssgc' : selectedDeptKey,
           authSession.userId
