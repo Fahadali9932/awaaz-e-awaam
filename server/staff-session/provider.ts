@@ -38,7 +38,12 @@ function normalizeTotpQrCode(value:string):string{
   }
   raw=payload.trim();
  }
- if(!/^(?:<\?xml[\s\S]*?\?>\s*)?<svg[\s>]/i.test(raw))throw new StaffProviderUnavailable();
+ const svgStart=raw.search(/<svg(?:\\s|>)/i);
+ if(svgStart<0)throw new StaffProviderUnavailable();
+ raw=raw.slice(svgStart);
+ const svgEnd=raw.toLowerCase().lastIndexOf('</svg>');
+ if(svgEnd<0)throw new StaffProviderUnavailable();
+ raw=raw.slice(0,svgEnd+6);
  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(raw);
 }
 export class SupabaseStaffProvider implements StaffProvider{
