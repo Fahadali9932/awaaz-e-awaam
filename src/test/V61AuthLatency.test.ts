@@ -40,25 +40,18 @@ describe('V61 citizen fresh provider response optimization',()=>{
   }
  });
 });
-describe('V61 concurrent staff authorization',()=>{
- it('starts independent checks together but denies access unless every check passes',async()=>{
-  let release!:()=>void;
-  const gate=new Promise<void>(resolve=>{release=resolve;});
-  const observed:string[]=[];
+describe('V57 consolidated staff authorization',()=>{
+ it('uses one scoped authorization RPC and denies access when the projection rejects it',async()=>{
   const transport=vi.fn(async(input:RequestInfo|URL)=>{
    const path=new URL(typeof input==='string'?input:input instanceof URL?input.href:input.url).pathname;
    if(path==='/auth/v1/user')return json(user);
-   observed.push(path);
-   await gate;
-   if(path.endsWith('v56_session_active'))return json(true);
-   if(path.endsWith('/profiles'))return json([{role:'department_staff'}]);
-   if(path.endsWith('/department_memberships'))return json([{staff_role:'officer',status:'active',department_id:'kmc'}]);
-   if(path.endsWith('v16_staff_operational_access'))return json(false);
-   throw Error('unexpected path');
+   if(path==='/rest/v1/rpc/v57_staff_session_identity')return json(null);
+   throw Error('unexpected path: '+path);
   });
   const p=new SupabaseStaffProvider(origin,'sb_publishable_fixture',transport as typeof fetch);
-  const result=p.validate({accessToken:jwt(),refreshToken:'fixture',expiresAt:Date.now()+600000},{role:'officer',department:'kmc'});
-  try{await vi.waitFor(()=>expect(observed).toHaveLength(4));}finally{release();}
-  expect(await result).toBeNull();
+  const result=await p.validate({accessToken:jwt(),refreshToken:'fixture',expiresAt:Date.now()+600000},{role:'officer',department:'kmc'});
+  expect(result).toBeNull();
+  expect(transport.mock.calls.map(c=>new URL(String(c[0])).pathname)).toEqual(['/auth/v1/user','/rest/v1/rpc/v57_staff_session_identity']);
+  expect(JSON.parse(String(transport.mock.calls[1][1]?.body))).toEqual({p_expected_role:'officer',p_expected_department:'kmc'});
  });
 });
