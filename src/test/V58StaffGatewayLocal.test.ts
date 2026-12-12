@@ -45,9 +45,10 @@ describe.skipIf(!enabled)('V58C real local staff cookie gateway',()=>{
    }
    if(u.origin!==BACKEND)throw Error('Unexpected external request');
    if(u.pathname==='/functions/v1/staff-credential-exchange'){
-    const b=await req.json();const person=b.identifier==='head-qa'?people.head:b.identifier==='officer-qa'?people.officer:undefined;
-    if(!person||b.department!=='kmc')return Response.json({error:'invalid'}, {status:401});
-    return fetch(LOCAL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:process.env.ANON_KEY!,'Content-Type':'application/json'},body:JSON.stringify({email:person.email,password:b.password})});
+    const b=await req.json();
+    return fetch(LOCAL+'/functions/v1/staff-credential-exchange',{method:'POST',
+     headers:{apikey:process.env.ANON_KEY!,'Content-Type':'application/json','CF-Connecting-IP':'192.0.2.44'},
+     body:JSON.stringify(b)});
    }
    return fetch(LOCAL+u.pathname+u.search,{method:req.method,headers:req.headers,body:['GET','HEAD'].includes(req.method)?undefined:await req.arrayBuffer()});
   };
@@ -84,6 +85,8 @@ describe.skipIf(!enabled)('V58C real local staff cookie gateway',()=>{
    expect((await api('head','login',{identifier:'head-qa',password:people.head.password},'',{Origin:'https://other.invalid'})).status).toBe(403);
    expect((await api('head','login',{identifier:'head-qa',password:people.head.password},'',{'X-Awaaz-Bot-Token':'invalid'})).status).toBe(403);
    expect((await api('officer','login',{identifier:'head-qa',password:people.head.password})).status).toBe(401);
+   expect((await api('head','login',{identifier:'missing-qa',password:'wrong-password'})).status).toBe(401);
+   expect((await api('head','login',{identifier:'head-qa',password:'wrong-password'})).status).toBe(401);
    const h=await login('head','head-qa',people.head.password);expect(h.view.ready).toBe(false);
    expect((await api('head',dataPath,undefined,h.cookie)).status).toBe(403);
    expect((await api('head','session',undefined,h.cookie,{'X-Awaaz-Department':'kwsc'})).status).toBe(401);
