@@ -2,7 +2,7 @@
 -- Minimal equivalents of the V24/V32/V56 private quota dependencies required by V57.
 ALTER TABLE public.department_memberships ADD COLUMN IF NOT EXISTS employee_id text;
 
-CREATE TABLE app_private.v56_request_limits(
+CREATE TABLE IF NOT EXISTS app_private.v56_request_limits(
  bucket text PRIMARY KEY,
  window_slot bigint NOT NULL,
  hits integer NOT NULL CHECK(hits>=0),
@@ -28,7 +28,7 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION app_private.v56_take_bucket(text,integer,integer) FROM PUBLIC,anon,authenticated,service_role;
 
-CREATE TABLE app_private.v24_staff_login_quota(
+CREATE TABLE IF NOT EXISTS app_private.v24_staff_login_quota(
  key_hash text PRIMARY KEY CHECK(key_hash ~ '^[0-9a-f]{64}$'),
  window_started timestamptz NOT NULL,
  attempts integer NOT NULL CHECK(attempts BETWEEN 1 AND 11)
@@ -36,7 +36,7 @@ CREATE TABLE app_private.v24_staff_login_quota(
 ALTER TABLE app_private.v24_staff_login_quota ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON app_private.v24_staff_login_quota FROM PUBLIC,anon,authenticated,service_role;
 
-CREATE TABLE app_private.v32_staff_login_aliases(
+CREATE TABLE IF NOT EXISTS app_private.v32_staff_login_aliases(
  department_id text NOT NULL,
  alias text NOT NULL,
  membership_id uuid NOT NULL REFERENCES public.department_memberships(id) ON DELETE CASCADE,
