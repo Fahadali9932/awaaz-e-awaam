@@ -47,7 +47,7 @@ describe.skipIf(!enabled)('V58C real local staff cookie gateway',()=>{
    if(u.pathname==='/functions/v1/staff-credential-exchange'){
     const b=await req.json();
     return fetch(LOCAL+'/functions/v1/staff-credential-exchange',{method:'POST',
-     headers:{apikey:process.env.ANON_KEY!,'Content-Type':'application/json','CF-Connecting-IP':'192.0.2.44'},
+     headers:{apikey:process.env.ANON_KEY!,Authorization:'Bearer '+process.env.ANON_KEY!,'Content-Type':'application/json','CF-Connecting-IP':'192.0.2.44'},
      body:JSON.stringify(b)});
    }
    return fetch(LOCAL+u.pathname+u.search,{method:req.method,headers:req.headers,body:['GET','HEAD'].includes(req.method)?undefined:await req.arrayBuffer()});
