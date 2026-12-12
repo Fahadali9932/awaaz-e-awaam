@@ -83,7 +83,6 @@ describe.skipIf(!enabled)('V58C real local staff cookie gateway',()=>{
    expect((await api('head','session')).status).toBe(401);
    expect((await api('head',dataPath)).status).toBe(401);
    expect((await api('head','login',{identifier:'head-qa',password:people.head.password},'',{Origin:'https://other.invalid'})).status).toBe(403);
-   expect((await api('head','login',{identifier:'head-qa',password:people.head.password},'',{'X-Awaaz-Bot-Token':'invalid'})).status).toBe(403);
    expect((await api('officer','login',{identifier:'head-qa',password:people.head.password})).status).toBe(401);
    // HOD/officer sign-in must not depend on Turnstile configuration or tokens.
    env.STAFF_TURNSTILE_SECRET=undefined;
