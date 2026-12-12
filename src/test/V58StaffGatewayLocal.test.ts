@@ -51,22 +51,6 @@ describe.skipIf(!enabled)('V58C real local staff cookie gateway',()=>{
      body:JSON.stringify(b)});
    }
    const response=await fetch(LOCAL+u.pathname+u.search,{method:req.method,headers:req.headers,body:['GET','HEAD'].includes(req.method)?undefined:await req.arrayBuffer()});
-   if(u.pathname==='/auth/v1/factors'&&req.method==='POST'){
-    const body=await response.clone().json().catch(()=>({}));
-    const qr=body?.totp?.qr_code;
-    const raw=typeof qr==='string'?qr.trim():'';
-    let decoded='';
-    try{decoded=Buffer.from(raw.replace(/\s/g,''),'base64').toString('utf8').trimStart();}catch{}
-    console.log('SAFE_QR_FORMAT',JSON.stringify({
-     status:response.status,length:raw.length,startsDataUri:raw.startsWith('data:image/'),
-     startsSvg:/^<svg/i.test(raw),startsXml:/^<\?xml/i.test(raw),
-     base64Standard:/^[A-Za-z0-9+/=\r\n]+$/.test(raw),
-     base64Url:/^[A-Za-z0-9_\-=\r\n]+$/.test(raw),
-     decodedStartsSvg:/^<svg/i.test(decoded),decodedStartsXml:/^<\?xml/i.test(decoded),
-     decodedStartsDataUri:/^data:image\//i.test(decoded),decodedContainsSvg:decoded.includes('<svg'),
-     decodedPng:decoded.startsWith('\x89PNG')
-    }));
-   }
    return response;
   };
   type Role='head'|'officer'|'admin';const tab:Record<Role,string>={head:'a'.repeat(32),officer:'b'.repeat(32),admin:'c'.repeat(32)};
