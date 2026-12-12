@@ -50,7 +50,15 @@ describe.skipIf(!enabled)('V58C real local staff cookie gateway',()=>{
      headers:{apikey:process.env.ANON_KEY!,Authorization:'Bearer '+process.env.ANON_KEY!,'Content-Type':'application/json','CF-Connecting-IP':'192.0.2.44'},
      body:JSON.stringify(b)});
    }
-   return fetch(LOCAL+u.pathname+u.search,{method:req.method,headers:req.headers,body:['GET','HEAD'].includes(req.method)?undefined:await req.arrayBuffer()});
+   const response=await fetch(LOCAL+u.pathname+u.search,{method:req.method,headers:req.headers,body:['GET','HEAD'].includes(req.method)?undefined:await req.arrayBuffer()});
+   if(u.pathname==='/auth/v1/factors'&&req.method==='POST'){
+    const body=await response.clone().json().catch(()=>({}));
+    const qr=body?.totp?.qr_code;
+    const comma=typeof qr==='string'?qr.indexOf(','):-1;
+    const payload=comma>=0?qr.slice(comma+1):'';
+    console.log('SAFE_TOTP_QR_DIAGNOSTIC',JSON.stringify({status:response.status,mime:comma>=0?qr.slice(0,comma):null,startsSvg:/^(?:<\\?xml|<svg)/i.test(payload),startsEncodedSvg:/^%3C(?:\\?xml|svg)/i.test(payload),isDataImage:typeof qr==='string'&&qr.startsWith('data:image/'),qrLength:typeof qr==='string'?qr.length:0}));
+   }
+   return response;
   };
   type Role='head'|'officer'|'admin';const tab:Record<Role,string>={head:'a'.repeat(32),officer:'b'.repeat(32),admin:'c'.repeat(32)};
   const cookies=(r:Response)=>r.headers.get('set-cookie')?.split(';')[0]??'';
