@@ -57,3 +57,7 @@ echo "PASS: V56C restrictive session policy and service-only quota"
 # V56E exact function definitions and negative tests in the disposable database.
 { sed '/^-- MIGRATION_INSERT$/,$d' supabase/tests/v56e_legacy_rpc_guards.sql; cat supabase/operations/v56e_legacy_rpc_guards.sql; sed -n '/^-- MIGRATION_INSERT$/,$p' supabase/tests/v56e_legacy_rpc_guards.sql; } | docker exec -i "$name" psql -X -1 -U postgres -v ON_ERROR_STOP=1
 echo "PASS: V56E revoked-session and legacy RPC guards"
+
+# V57 one-roundtrip staff authentication functions and transactional regression.
+{ sed '/^-- MIGRATION_INSERT$/,$d' supabase/tests/v57_single_roundtrip_staff_auth.sql; cat supabase/operations/v57_single_roundtrip_staff_auth.sql; sed -n '/^-- MIGRATION_INSERT$/,$p' supabase/tests/v57_single_roundtrip_staff_auth.sql; } | docker exec -i "$name" psql -X -U postgres -v ON_ERROR_STOP=1
+echo "PASS: V57 consolidated staff login quotas and live-session identity gates"
