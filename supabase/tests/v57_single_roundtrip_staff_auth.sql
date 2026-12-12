@@ -21,12 +21,12 @@ BEGIN
  IF has_function_privilege('anon','public.v57_staff_session_identity(text,text)','EXECUTE')
   OR has_function_privilege('service_role','public.v57_staff_session_identity(text,text)','EXECUTE')
   OR NOT has_function_privilege('authenticated','public.v57_staff_session_identity(text,text)','EXECUTE')
-  OR has_function_privilege('anon','app_private.v57_staff_session_identity(text,text)','EXECUTE')
-  OR has_function_privilege('service_role','app_private.v57_staff_session_identity(text,text)','EXECUTE')
-  OR NOT has_function_privilege('authenticated','app_private.v57_staff_session_identity(text,text)','EXECUTE')
-  OR NOT has_schema_privilege('authenticated','app_private','USAGE')
+  OR has_function_privilege('anon','app_auth_private.v57_staff_session_identity(text,text)','EXECUTE')
+  OR has_function_privilege('service_role','app_auth_private.v57_staff_session_identity(text,text)','EXECUTE')
+  OR NOT has_function_privilege('authenticated','app_auth_private.v57_staff_session_identity(text,text)','EXECUTE')
+  OR NOT has_schema_privilege('authenticated','app_auth_private','USAGE')
   OR (SELECT prosecdef FROM pg_proc WHERE oid='public.v57_staff_session_identity(text,text)'::regprocedure)
-  OR NOT (SELECT prosecdef FROM pg_proc WHERE oid='app_private.v57_staff_session_identity(text,text)'::regprocedure)
+  OR NOT (SELECT prosecdef FROM pg_proc WHERE oid='app_auth_private.v57_staff_session_identity(text,text)'::regprocedure)
  THEN RAISE EXCEPTION 'V57 identity RPC grants or invoker boundary are incorrect'; END IF;
  PERFORM set_config('request.jwt.claims','{"role":"service_role"}',true);
  v_result:=public.v57_staff_login_prepare('fixture','kmc',repeat('a',64),'invalid',true);
