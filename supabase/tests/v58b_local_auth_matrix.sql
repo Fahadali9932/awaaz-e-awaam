@@ -68,7 +68,7 @@ AS $function$
   )
  ),false);
 $function$;
-CREATE OR REPLACE FUNCTION public.v57_staff_session_identity(p_expected_role text,p_expected_department text)
+CREATE OR REPLACE FUNCTION app_private.v57_staff_session_identity(p_expected_role text,p_expected_department text)
  RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=''
  AS $function$
  DECLARE v_user uuid:=auth.uid();v_claims jsonb:=auth.jwt();v_aal text;v_profile record;v_membership record;
@@ -88,10 +88,8 @@ CREATE OR REPLACE FUNCTION public.v57_staff_session_identity(p_expected_role tex
   IF p_expected_department IS NULL OR p_expected_department NOT IN ('kmc','kwsc','kelectric','ssgc','sswmb','sbca') THEN RETURN NULL; END IF;
   SELECT p.role AS profile_role,p.full_name,m.staff_role,m.status,m.must_change_password,m.staff_username,m.department_id,d.is_active,
          count(*) OVER() AS membership_count
-  INTO v_membership
-  FROM public.profiles p JOIN public.department_memberships m ON m.user_id=p.id
-  JOIN public.departments d ON d.id=m.department_id
-  WHERE p.id=v_user AND m.department_id=p_expected_department LIMIT 2;
+  INTO v_membership FROM public.profiles p JOIN public.department_memberships m ON m.user_id=p.id
+  JOIN public.departments d ON d.id=m.department_id WHERE p.id=v_user AND m.department_id=p_expected_department LIMIT 2;
   IF NOT FOUND THEN RETURN NULL; END IF;
   IF v_membership.membership_count<>1 OR v_membership.profile_role IS DISTINCT FROM 'department_staff'
      OR v_membership.staff_role IS DISTINCT FROM p_expected_role OR v_membership.status IS DISTINCT FROM 'active'
@@ -102,6 +100,10 @@ CREATE OR REPLACE FUNCTION public.v57_staff_session_identity(p_expected_role tex
    'username',v_membership.staff_username,'must_change_password',v_membership.must_change_password);
  END
  $function$;
+REVOKE ALL ON FUNCTION app_private.v57_staff_session_identity(text,text) FROM PUBLIC,anon,service_role;
+CREATE OR REPLACE FUNCTION public.v57_staff_session_identity(p_expected_role text,p_expected_department text)
+ RETURNS jsonb LANGUAGE sql STABLE SECURITY INVOKER SET search_path=''
+ AS $function$ SELECT app_private.v57_staff_session_identity(p_expected_role,p_expected_department); $function$;
 REVOKE ALL ON FUNCTION public.v57_staff_session_identity(text,text) FROM PUBLIC,anon,service_role;
 GRANT EXECUTE ON FUNCTION public.v57_staff_session_identity(text,text) TO authenticated;
 CREATE OR REPLACE FUNCTION public.v1318_is_department_head(p_department text)
@@ -135,6 +137,8 @@ AS $function$
   ));
 $function$;
 REVOKE ALL ON SCHEMA app_private FROM PUBLIC,anon,authenticated;
+GRANT USAGE ON SCHEMA app_private TO authenticated;
+GRANT EXECUTE ON FUNCTION app_private.v57_staff_session_identity(text,text) TO authenticated;
 REVOKE ALL ON FUNCTION app_private.v56_live_session(p_user uuid, p_aal text) FROM PUBLIC,anon,authenticated;
 REVOKE ALL ON FUNCTION public.v56_session_active() FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.v56_session_active() TO authenticated;
