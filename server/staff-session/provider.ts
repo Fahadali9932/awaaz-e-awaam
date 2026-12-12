@@ -24,7 +24,7 @@ export class StaffProviderRateLimited extends Error{}
 function normalizeTotpQrCode(value:string):string{
  let raw=value.trim();
  if(!raw||raw.length>120_000)throw new StaffProviderUnavailable();
- if(/^data:image\\/svg\\+xml[^,]*,/i.test(raw)){
+ if(/^data:image\/svg\+xml[^,]*,/i.test(raw)){
   const comma=raw.indexOf(',');
   const metadata=raw.slice(0,comma);
   let payload=raw.slice(comma+1);
@@ -38,7 +38,7 @@ function normalizeTotpQrCode(value:string):string{
   }
   raw=payload.trim();
  }
- if(!/^(?:<\\?xml[\\s\\S]*?\\?>\\s*)?<svg[\\s>]/i.test(raw))throw new StaffProviderUnavailable();
+ if(!/^(?:<\?xml[\s\S]*?\?>\s*)?<svg[\s>]/i.test(raw))throw new StaffProviderUnavailable();
  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(raw);
 }
 export class SupabaseStaffProvider implements StaffProvider{
