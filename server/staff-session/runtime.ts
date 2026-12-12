@@ -21,7 +21,7 @@ async function readBody(req:Request):Promise<Record<string,unknown>>{
 }
 export async function handleStaffRequest(req:Request,env:StaffRuntime,fetcher:typeof fetch=fetch):Promise<Response>{
  const anon=env.STAFF_SUPABASE_ANON_KEY||env.CITIZEN_SUPABASE_ANON_KEY||env.VITE_SUPABASE_ANON_KEY;
- if(env.STAFF_SESSIONS_ENABLED!=='true'||!env.STAFF_DB||!env.STAFF_SESSION_KEY||!env.STAFF_ORIGIN||!env.STAFF_TURNSTILE_SECRET||!env.VITE_SUPABASE_URL||!anon)return response({error:'Secure staff sessions unavailable'},503);
+ if(env.STAFF_SESSIONS_ENABLED!=='true'||!env.STAFF_DB||!env.STAFF_SESSION_KEY||!env.STAFF_ORIGIN||!env.VITE_SUPABASE_URL||!anon)return response({error:'Secure staff sessions unavailable'},503);
  try{
   const url=new URL(req.url),origin=env.STAFF_ORIGIN;
   if(url.origin!==origin||new URL(origin).origin!==origin||!origin.startsWith('https://')||req.headers.get('X-Awaaz-CSRF')!=='1'||!url.pathname.startsWith(ROOT))return response({error:'Invalid request origin'},403);
@@ -40,11 +40,21 @@ export async function handleStaffRequest(req:Request,env:StaffRuntime,fetcher:ty
   const old=readStaffCookie(scope.role,req.headers.get('Cookie'),tab);
   if(action==='proxy')return await handleStaffProxy(req,scope,old,service,provider);
   if(action==='login'){
-   const bot=createBotVerifier(env.STAFF_TURNSTILE_SECRET,new URL(origin).hostname,fetcher);
-   if(!await bot(req,'login'))return response({error:'Security verification required'},403);
+   // Cloudflare Turnstile remains enabled for the central administrator only.
+   // HOD and officer sign-in retain origin/CSRF checks, account quotas,
+   // credential verification, scoped authorization and session protections.
+   let proof:string|undefined;
+   if(scope.role==='admin'){
+    if(!env.STAFF_TURNSTILE_SECRET)return response({error:'Administrator security verification is not configured'},503);
+    const bot=createBotVerifier(env.STAFF_TURNSTILE_SECRET,new URL(origin).hostname,fetcher);
+    if(!await bot(req,'login'))return response({error:'Security verification required'},403);
+   }
    const b=await readBody(req);
    if(typeof b.identifier!=='string'||typeof b.password!=='string')return response({error:'Invalid credentials'},400);
-   let proof:string|undefined;try{proof=readProviderCaptcha(req,env.PROVIDER_CAPTCHA_REQUIRED==='true');}catch{return response({error:'Independent security verification required'},403);}
+   if(scope.role==='admin'){
+    try{proof=readProviderCaptcha(req,env.PROVIDER_CAPTCHA_REQUIRED==='true');}
+    catch{return response({error:'Independent security verification required'},403);}
+   }
    const t=await provider.login(scope,b.identifier,b.password,proof);
    let issued;try{issued=await service.issue(t,scope);}catch(e){try{await provider.revoke(t.accessToken);}catch{}throw e;}
    if(old){try{await service.logout(old,scope);}catch{/* newly issued session remains independently authorized */}}
