@@ -15,6 +15,7 @@ on:
       - 'supabase/tests/v58b_local_auth_matrix.sql'
       - 'supabase/migrations/20261212114819_v57_single_roundtrip_staff_auth.sql'
       - 'supabase/tests/v57_single_roundtrip_staff_auth.sql'
+      - 'supabase/tests/v57_local_staff_auth_dependencies.sql'
       - 'src/test/V57StaffProviderIdentity.test.ts'
       - 'src/test/V61AuthLatency.test.ts'
       - 'scripts/test-citizen-preview.mjs'
@@ -81,6 +82,7 @@ jobs:
           create trigger qa_auth_user_created after insert on auth.users for each row execute function public.qa_create_profile();
           SQL
           cp "$GITHUB_WORKSPACE/supabase/tests/v58b_local_auth_matrix.sql" supabase/migrations/20261130000001_qa_authorization.sql
+          cp "$GITHUB_WORKSPACE/supabase/tests/v57_local_staff_auth_dependencies.sql" supabase/migrations/20261130000003_qa_v57_dependencies.sql
           printf '%s\n' 'ALTER TABLE public.department_memberships ADD COLUMN IF NOT EXISTS staff_username text;' > supabase/migrations/20261130000002_qa_staff_gateway.sql
           supabase start
           supabase status -o env > "$RUNNER_TEMP/awaaz-local-auth-env"
@@ -94,6 +96,13 @@ jobs:
           test "$API_URL" = "http://127.0.0.1:54321"
           test -n "$ANON_KEY"
           CITIZEN_LOCAL_AUTH_TEST=1 npx vitest run src/test/CitizenLocalAuthIntegration.test.ts src/test/V58LocalAuthorization.test.ts src/test/V58StaffGatewayLocal.test.ts --fileParallelism=false
+      - name: Run V57 staff identity, role-boundary and login-quota SQL regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          db_container="$(docker ps --format '{{.Names}}' | grep '^supabase_db_' | head -n 1)"
+          test -n "$db_container"
+          docker exec -i "$db_container" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < "$GITHUB_WORKSPACE/supabase/tests/v57_single_roundtrip_staff_auth.sql"
       - name: Remove disposable local stack
         if: always()
         run: |
