@@ -1,14 +1,14 @@
 -- Disposable V57 fixture compatibility only; never applied to hosted schema.
 ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS email text;
 ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS full_name text;
-UPDATE auth.users u SET email=p.email FROM public.profiles p WHERE p.id=u.id;
+UPDATE auth.users u SET email=p.email FROM public.profiles p WHERE p.id=u.id AND p.email IS NOT NULL;
 UPDATE public.profiles SET full_name=coalesce(full_name,email,'Synthetic staff') WHERE full_name IS NULL;
-INSERT INTO public.profiles(id,role,email,full_name)
- VALUES('00000000-0000-4000-8000-000000000006','main_admin','admin@example.invalid','Synthetic admin')
- ON CONFLICT(id) DO UPDATE SET role=EXCLUDED.role,email=EXCLUDED.email,full_name=EXCLUDED.full_name;
 INSERT INTO auth.users(id,email)
  VALUES('00000000-0000-4000-8000-000000000006','admin@example.invalid')
  ON CONFLICT(id) DO UPDATE SET email=EXCLUDED.email;
+INSERT INTO public.profiles(id,role,email,full_name)
+ VALUES('00000000-0000-4000-8000-000000000006','main_admin','admin@example.invalid','Synthetic admin')
+ ON CONFLICT(id) DO UPDATE SET role=EXCLUDED.role,email=EXCLUDED.email,full_name=EXCLUDED.full_name;
 -- MIGRATION_INSERT
 -- V57 transactional regression. All fixture writes are rolled back.
 BEGIN;
@@ -24,7 +24,10 @@ BEGIN
   OR has_function_privilege('anon','app_private.v57_staff_session_identity(text,text)','EXECUTE')
   OR has_function_privilege('service_role','app_private.v57_staff_session_identity(text,text)','EXECUTE')
   OR NOT has_function_privilege('authenticated','app_private.v57_staff_session_identity(text,text)','EXECUTE')
-  OR NOT has_schema_privilege('authenticated','app_private','USAGE') THEN RAISE EXCEPTION 'V57 identity RPC grants are incorrect'; END IF;
+  OR NOT has_schema_privilege('authenticated','app_private','USAGE')
+  OR (SELECT prosecdef FROM pg_proc WHERE oid='public.v57_staff_session_identity(text,text)'::regprocedure)
+  OR NOT (SELECT prosecdef FROM pg_proc WHERE oid='app_private.v57_staff_session_identity(text,text)'::regprocedure)
+ THEN RAISE EXCEPTION 'V57 identity RPC grants or invoker boundary are incorrect'; END IF;
  PERFORM set_config('request.jwt.claims','{"role":"service_role"}',true);
  v_result:=public.v57_staff_login_prepare('fixture','kmc',repeat('a',64),'invalid',true);
  IF v_result->>'allowed'<>'false' OR v_result->>'reason'<>'invalid' THEN RAISE EXCEPTION 'Invalid network hash accepted'; END IF;
