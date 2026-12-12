@@ -4,7 +4,7 @@ import type { SessionDatabase } from '../citizen-session/store';
 import { createBotVerifier } from '../citizen-session/bot';
 import { screenNewPassword } from '../citizen-session/password-screen';
 import { StaffSessionStore,StaffSessionService,StaffSessionDenied,StaffSessionBusy,readStaffCookie,staffCookie,clearStaffCookie,validScope,type StaffScope,type StaffRole } from './core';
-import { SupabaseStaffProvider,StaffProviderRateLimited } from './provider';
+import { SupabaseStaffProvider,StaffProviderRateLimited,StaffProviderUnavailable } from './provider';
 import { allowStaffRequest } from './rate';
 import { handleStaffProxy } from './proxy';
 export type StaffRuntime={
@@ -85,5 +85,12 @@ export async function handleStaffRequest(req:Request,env:StaffRuntime,fetcher:ty
   if(typeof b.factorId!=='string')return response({error:'Invalid authenticator request'},400);
   if(action==='challenge')return response(await provider.challenge(pending.accessToken,b.factorId));
   return response({error:'Not found'},404);
- }catch(e){if(e instanceof StaffProviderRateLimited)return response({error:'Too many requests. Try again later.'},429);if(e instanceof StaffSessionDenied)return response({error:'Authentication or authorization failed'},401);if(e instanceof StaffSessionBusy)return response({error:'Session renewal in progress. Retry shortly.'},503);return response({error:'Staff authentication unavailable'},503);}
+ }catch(e){
+  const category=e instanceof StaffProviderRateLimited?'provider_rate_limited':e instanceof StaffProviderUnavailable?'provider_unavailable':e instanceof StaffSessionDenied?'session_denied':e instanceof StaffSessionBusy?'session_busy':'unexpected_error';
+  console.error('staff_gateway_failure',{role:scope.role,action,category});
+  if(e instanceof StaffProviderRateLimited)return response({error:'Too many requests. Try again later.'},429);
+  if(e instanceof StaffSessionDenied)return response({error:'Authentication or authorization failed'},401);
+  if(e instanceof StaffSessionBusy)return response({error:'Session renewal in progress. Retry shortly.'},503);
+  return response({error:'Staff authentication unavailable'},503);
+ }
 }
