@@ -519,9 +519,10 @@
 }
 
 /* =============================================================================
-   HOD BRAND RESTORATION + COMPLAINT DETAIL REFINEMENT
-   Retains the glass workspace and existing behaviour; restores the approved
-   Awaaz-e-Awam burgundy / ivory / charcoal / muted-gold identity.
+   HOD OFFICIAL COLOUR SPECIFICATION
+   Source: approved HOD & Field Officer portal colour specification.
+   Palette-only restoration is kept separate from the complaint-detail layout
+   refinement below. The original atmospheric gradient geometry is retained.
    ============================================================================= */
 
 .v20-portal-root[data-role="head"] {
@@ -530,62 +531,74 @@
   --brand-charcoal: #19191B;
   --brand-gold: #B69A65;
   --brand-grey: #D9D5CF;
-
-  --button-primary: var(--brand-burgundy);
-  --button-primary-text: var(--brand-ivory);
-  --button-secondary: rgba(182, 154, 101, 0.10);
-  --button-secondary-text: var(--brand-ivory);
-  --button-hover: rgba(182, 154, 101, 0.16);
   --danger: #A94C52;
 
-  --v20-accent: var(--brand-burgundy);
-  --v20-accent-light: var(--brand-gold);
-  --v20-accent-soft: rgba(100, 28, 42, 0.16);
-  --v20-accent-border: rgba(182, 154, 101, 0.34);
-  --v20-glass-blur: 24px;
-}
-
-.v20-portal-root[data-role="head"][data-theme="dark"] {
   --bg-deep: #19191B;
-  --panel: rgba(25, 25, 27, 0.76);
-  --panel-soft: rgba(43, 32, 35, 0.82);
-  --panel-elevated: rgba(54, 40, 43, 0.88);
-  --stroke: rgba(217, 213, 207, 0.16);
-  --stroke-soft: rgba(246, 241, 232, 0.12);
+  --panel: rgba(25, 25, 27, 0.722);
+  --panel-soft: rgba(43, 32, 35, 0.820);
+  --panel-elevated: rgba(54, 40, 43, 0.878);
+  --stroke: rgba(217, 213, 207, 0.161);
+  --stroke-soft: rgba(182, 154, 101, 0.302);
   --text-primary: #F6F1E8;
   --text-secondary: #D9D5CF;
   --text-muted: #B8AEA4;
 
+  --button-primary: #641C2A;
+  --button-primary-text: #F6F1E8;
+  --button-secondary: rgba(182, 154, 101, 0.102);
+  --button-secondary-text: #F6F1E8;
+  --button-hover: rgba(182, 154, 101, 0.161);
+
+  --v20-accent: #641C2A;
+  --v20-accent-light: #B69A65;
+  --v20-accent-soft: rgba(100, 28, 42, 0.16);
+  --v20-accent-border: rgba(182, 154, 101, 0.34);
+  --v20-text-primary: #F6F1E8;
+  --v20-text-secondary: #D9D5CF;
+  --v20-text-muted: #B8AEA4;
+  --v19-text-primary: #F6F1E8;
+  --v19-text-secondary: #D9D5CF;
+  --v19-text-muted: #B8AEA4;
+  --v20-glass-surface: rgba(25, 25, 27, 0.722);
+  --v20-glass-surface-hover: rgba(100, 28, 42, 0.161);
+  --v20-glass-border: rgba(217, 213, 207, 0.161);
+  --v20-glass-border-highlight: rgba(182, 154, 101, 0.302);
+  --v19-glass-surface: rgba(25, 25, 27, 0.722);
+  --v19-glass-border: rgba(217, 213, 207, 0.161);
+}
+
+.v20-portal-root[data-role="head"][data-theme="dark"] {
   --v20-bg-base: #19191B;
   --v20-bg-mid: #2A2023;
   --v20-bg-deep: #171618;
-  --v20-glow-highlight: rgba(182, 154, 101, 0.32);
+  --v20-glow-highlight: rgba(182, 154, 101, 0.30);
   --v20-glow-illumination: rgba(100, 28, 42, 0.32);
   --v20-glow-primary: rgba(100, 28, 42, 0.20);
   --v20-glow-secondary: rgba(25, 25, 27, 0.34);
   --v20-spotlight-glow: rgba(182, 154, 101, 0.10);
 
-  --v20-text-primary: #F6F1E8;
-  --v20-text-secondary: #D9D5CF;
-  --v20-text-muted: #B8AEA4;
-  --v20-glass-surface: rgba(25, 25, 27, 0.72);
-  --v20-glass-surface-hover: rgba(100, 28, 42, 0.16);
-  --v20-glass-border: rgba(217, 213, 207, 0.16);
-  --v20-glass-border-highlight: rgba(182, 154, 101, 0.30);
-  --v19-glass-surface: rgba(25, 25, 27, 0.78);
-  --v19-glass-border: rgba(217, 213, 207, 0.16);
+  --v20-glass-surface: rgba(25, 25, 27, 0.722);
+  --v20-glass-surface-hover: rgba(100, 28, 42, 0.161);
+  --v20-glass-border: rgba(217, 213, 207, 0.161);
+  --v20-glass-border-highlight: rgba(182, 154, 101, 0.302);
 }
 
 .v20-portal-root[data-role="head"][data-theme="light"] {
   --bg-deep: #F6F1E8;
-  --panel: rgba(255, 255, 255, 0.76);
-  --panel-soft: rgba(246, 241, 232, 0.88);
+  --panel: rgba(255, 255, 255, 0.722);
+  --panel-soft: rgba(246, 241, 232, 0.878);
   --panel-elevated: #FFFFFF;
-  --stroke: rgba(100, 28, 42, 0.15);
-  --stroke-soft: rgba(182, 154, 101, 0.30);
+  --stroke: rgba(100, 28, 42, 0.149);
+  --stroke-soft: rgba(182, 154, 101, 0.302);
   --text-primary: #19191B;
   --text-secondary: #514A47;
   --text-muted: #756D67;
+
+  --button-primary: #641C2A;
+  --button-primary-text: #F6F1E8;
+  --button-secondary: rgba(100, 28, 42, 0.055);
+  --button-secondary-text: #641C2A;
+  --button-hover: rgba(100, 28, 42, 0.090);
 
   --v20-bg-base: #F6F1E8;
   --v20-bg-mid: #F0E8DE;
@@ -599,67 +612,79 @@
   --v20-text-primary: #19191B;
   --v20-text-secondary: #514A47;
   --v20-text-muted: #756D67;
-  --v20-glass-surface: rgba(255, 255, 255, 0.72);
+  --v19-text-primary: #19191B;
+  --v19-text-secondary: #514A47;
+  --v19-text-muted: #756D67;
+
+  --v20-glass-surface: rgba(255, 255, 255, 0.722);
   --v20-glass-surface-hover: rgba(100, 28, 42, 0.055);
-  --v20-glass-border: rgba(100, 28, 42, 0.15);
-  --v20-glass-border-highlight: rgba(182, 154, 101, 0.46);
+  --v20-glass-border: rgba(100, 28, 42, 0.149);
+  --v20-glass-border-highlight: rgba(182, 154, 101, 0.459);
   --v19-glass-surface: rgba(255, 255, 255, 0.78);
-  --v19-glass-border: rgba(100, 28, 42, 0.15);
-  --button-primary: #641C2A;
-  --button-primary-text: #F6F1E8;
-  --button-secondary: rgba(100, 28, 42, 0.055);
-  --button-secondary-text: #641C2A;
-  --button-hover: rgba(100, 28, 42, 0.09);
+  --v19-glass-border: rgba(100, 28, 42, 0.149);
 }
 
+/* Keep the original 135-degree, two-glow atmospheric composition and apply
+   the exact HOD dark-mode gradient stops from the approved specification. */
 .v20-portal-root[data-role="head"] .v20-atmospheric-background {
   background:
     radial-gradient(
-      ellipse 66% 58% at 91% 88%,
-      rgba(100, 28, 42, 0.28) 0%,
+      ellipse 68% 58% at 91% 88%,
+      rgba(100, 28, 42, 0.19) 0%,
       transparent 72%
     ),
     radial-gradient(
-      ellipse 52% 44% at 9% 9%,
-      rgba(182, 154, 101, 0.10) 0%,
-      transparent 72%
+      ellipse 54% 44% at 9% 10%,
+      rgba(182, 154, 101, 0.11) 0%,
+      transparent 70%
     ),
-    linear-gradient(135deg, #19191B 0%, #2A2023 54%, #171618 100%) !important;
+    linear-gradient(
+      135deg,
+      #19191B 0%,
+      #2A2023 54%,
+      #171618 100%
+    ) !important;
 }
 
 .v20-portal-root[data-role="head"][data-theme="light"] .v20-atmospheric-background {
   background:
     radial-gradient(
-      ellipse 66% 58% at 91% 88%,
-      rgba(100, 28, 42, 0.075) 0%,
+      ellipse 68% 58% at 91% 88%,
+      rgba(100, 28, 42, 0.13) 0%,
       transparent 72%
     ),
     radial-gradient(
-      ellipse 52% 44% at 9% 9%,
-      rgba(182, 154, 101, 0.18) 0%,
-      transparent 72%
+      ellipse 54% 44% at 9% 10%,
+      rgba(246, 241, 232, 0.72) 0%,
+      transparent 70%
     ),
-    linear-gradient(135deg, #F6F1E8 0%, #F0E8DE 54%, #E7DDD1 100%) !important;
+    linear-gradient(
+      135deg,
+      #F6F1E8 0%,
+      #F0E8DE 54%,
+      #E7DDD1 100%
+    ) !important;
 }
 
+/* Top navigation notch — exact dark and light HOD values. */
 .v20-portal-root[data-role="head"] .v20-notch-path {
-  fill: rgba(25, 25, 27, 0.90) !important;
-  stroke: rgba(182, 154, 101, 0.26);
+  fill: rgba(25, 25, 27, 0.902) !important;
+  stroke: rgba(182, 154, 101, 0.259);
 }
 
 .v20-portal-root[data-role="head"][data-theme="light"] .v20-notch-path {
-  fill: rgba(100, 28, 42, 0.94) !important;
-  stroke: rgba(182, 154, 101, 0.42);
+  fill: rgba(100, 28, 42, 0.941) !important;
+  stroke: rgba(182, 154, 101, 0.420);
 }
 
-/* Keep the case register glassy while bringing its controls back to the brand. */
+/* HOD complaint workspace surfaces and controls. */
 .v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] {
-  --staff-ink: var(--v20-text-primary);
-  --staff-muted: var(--v20-text-secondary);
+  --staff-ink: #F6F1E8;
+  --staff-muted: #D9D5CF;
   --staff-card: rgba(25, 25, 27, 0.58);
   --staff-subtle: rgba(246, 241, 232, 0.055);
-  --staff-edge: rgba(217, 213, 207, 0.16);
-  --staff-edge-strong: rgba(182, 154, 101, 0.34);
+  --staff-edge: rgba(217, 213, 207, 0.161);
+  --staff-edge-strong: rgba(182, 154, 101, 0.341);
   --staff-action: #641C2A;
   --staff-action-text: #F6F1E8;
   --staff-focus: #B69A65;
@@ -668,63 +693,56 @@
 .v20-portal-root[data-role="head"][data-theme="light"] .staff-complaint-workspace[data-view="queue"] {
   --staff-ink: #19191B;
   --staff-muted: #514A47;
-  --staff-card: rgba(255, 255, 255, 0.76);
-  --staff-subtle: rgba(246, 241, 232, 0.82);
-  --staff-edge: rgba(100, 28, 42, 0.15);
-  --staff-edge-strong: rgba(182, 154, 101, 0.46);
+  --staff-card: rgba(255, 255, 255, 0.761);
+  --staff-subtle: rgba(246, 241, 232, 0.820);
+  --staff-edge: rgba(100, 28, 42, 0.149);
+  --staff-edge-strong: rgba(182, 154, 101, 0.459);
   --staff-action: #641C2A;
   --staff-action-text: #F6F1E8;
   --staff-focus: #641C2A;
 }
 
-/* Complaint detail: clearer hierarchy, balanced evidence panels and a refined
-   action footer. All complaint data and action handlers remain untouched. */
+/* =============================================================================
+   HOD COMPLAINT DETAIL — LAYOUT REFINEMENT
+   Uses only the approved HOD palette above. No complaint data or actions change.
+   ============================================================================= */
+
 .v20-portal-root[data-role="head"] .complaint-detail-shell {
   --ops-inner: rgba(246, 241, 232, 0.055);
-  --ops-success: #79C69A;
-  --ops-danger: #E09A9D;
+  --ops-card: rgba(25, 25, 27, 0.58);
+  --ops-success: #86EFAC;
+  --ops-danger: #A94C52;
 
-  width: min(100%, 1240px);
-  max-width: 1240px;
+  width: min(100%, 1160px);
+  max-width: 1160px;
   margin-inline: auto;
-  padding: clamp(24px, 3.2vw, 42px) !important;
-  gap: 24px !important;
+  padding: clamp(22px, 3vw, 36px) !important;
+  gap: 22px !important;
   border: 1px solid var(--v20-glass-border) !important;
-  border-radius: 26px !important;
-  background:
-    linear-gradient(
-      145deg,
-      rgba(255, 255, 255, 0.075) 0%,
-      rgba(255, 255, 255, 0.035) 52%,
-      rgba(100, 28, 42, 0.075) 100%
-    ) !important;
+  border-radius: 24px !important;
+  background: var(--v20-glass-surface) !important;
   -webkit-backdrop-filter: blur(26px) saturate(145%);
   backdrop-filter: blur(26px) saturate(145%);
   box-shadow:
-    0 28px 76px rgba(0, 0, 0, 0.25),
-    inset 0 1px 0 rgba(246, 241, 232, 0.10);
+    0 26px 72px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(246, 241, 232, 0.08);
 }
 
 .v20-portal-root[data-role="head"][data-theme="light"] .complaint-detail-shell {
-  --ops-inner: rgba(255, 255, 255, 0.72);
-  --ops-success: #28734B;
-  --ops-danger: #9D4148;
+  --ops-inner: rgba(246, 241, 232, 0.820);
+  --ops-card: rgba(255, 255, 255, 0.761);
+  --ops-success: #17683E;
+  --ops-danger: #A94C52;
 
-  background:
-    linear-gradient(
-      145deg,
-      rgba(255, 255, 255, 0.90) 0%,
-      rgba(255, 255, 255, 0.70) 58%,
-      rgba(182, 154, 101, 0.075) 100%
-    ) !important;
+  background: var(--v20-glass-surface) !important;
   box-shadow:
-    0 24px 68px rgba(54, 37, 34, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+    0 22px 62px rgba(54, 37, 34, 0.11),
+    inset 0 1px 0 rgba(255, 255, 255, 0.90);
 }
 
 .v20-portal-root[data-role="head"] .complaint-detail-shell > div:first-child {
   align-items: center;
-  gap: 14px 18px !important;
+  gap: 12px 18px !important;
   padding-bottom: 18px;
   border-bottom: 1px solid var(--v20-glass-border);
 }
@@ -738,19 +756,16 @@
   min-height: 42px;
   padding: 9px 15px !important;
   border: 1px solid var(--v20-glass-border-highlight) !important;
-  border-radius: 999px !important;
-  background: rgba(182, 154, 101, 0.075) !important;
-  color: var(--v20-text-primary) !important;
+  border-radius: 10px !important;
+  background: var(--button-secondary) !important;
+  color: var(--button-secondary-text) !important;
   box-shadow: none !important;
-  transition:
-    background 180ms ease,
-    border-color 180ms ease,
-    transform 180ms ease;
+  transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
 }
 
 .v20-portal-root[data-role="head"] .complaint-detail-shell .v19-nav-tab:hover:not(:disabled) {
-  background: rgba(100, 28, 42, 0.16) !important;
-  border-color: rgba(182, 154, 101, 0.58) !important;
+  background: var(--button-hover) !important;
+  border-color: var(--v20-accent-border) !important;
   transform: translateY(-1px);
 }
 
@@ -759,40 +774,26 @@
   cursor: not-allowed;
 }
 
-.v20-portal-root[data-role="head"] .complaint-detail-shell .v20-ref-num {
-  color: var(--v20-text-primary) !important;
-  font-weight: 760;
-  letter-spacing: 0.015em;
-}
-
-.v20-portal-root[data-role="head"] .complaint-detail-shell .v19-priority-square {
-  border: 1px solid rgba(182, 154, 101, 0.38);
-  background: rgba(182, 154, 101, 0.12);
-  color: var(--brand-gold);
-  font-weight: 750;
-  letter-spacing: 0.055em;
-}
-
 .v20-portal-root[data-role="head"] .complaint-detail-title {
-  gap: 12px;
+  gap: 11px;
   padding: 2px 0 4px;
 }
 
 .v20-portal-root[data-role="head"] .complaint-detail-eyebrow {
-  color: var(--brand-gold);
+  color: var(--v20-text-secondary);
   font-size: 11px;
   font-weight: 760;
-  letter-spacing: 0.13em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
 .v20-portal-root[data-role="head"] .complaint-detail-title h3 {
   max-width: 900px;
   color: var(--v20-text-primary) !important;
-  font-size: clamp(30px, 3.25vw, 42px);
+  font-size: clamp(29px, 3vw, 40px);
   font-weight: 760;
-  line-height: 1.08;
-  letter-spacing: -0.045em;
+  line-height: 1.10;
+  letter-spacing: -0.04em;
   overflow-wrap: anywhere;
 }
 
@@ -805,7 +806,7 @@
   border: 1px solid rgba(182, 154, 101, 0.38);
   border-radius: 999px;
   background: rgba(100, 28, 42, 0.20);
-  color: var(--brand-ivory);
+  color: #F6F1E8;
   padding: 6px 12px;
 }
 
@@ -815,27 +816,16 @@
 }
 
 .v20-portal-root[data-role="head"] .complaint-detail-shell > .complaint-detail-section {
-  padding: 22px 24px;
+  padding: 21px 23px;
   border: 1px solid var(--v20-glass-border);
-  border-inline-start: 3px solid var(--brand-burgundy);
+  border-inline-start: 3px solid #641C2A;
   border-radius: 16px;
-  background:
-    linear-gradient(
-      110deg,
-      rgba(100, 28, 42, 0.13),
-      rgba(182, 154, 101, 0.055)
-    );
-  box-shadow: inset 0 1px 0 rgba(246, 241, 232, 0.055);
+  background: var(--ops-inner);
+  box-shadow: inset 0 1px 0 rgba(246, 241, 232, 0.045);
 }
 
 .v20-portal-root[data-role="head"][data-theme="light"] .complaint-detail-shell > .complaint-detail-section {
-  background:
-    linear-gradient(
-      110deg,
-      rgba(100, 28, 42, 0.065),
-      rgba(182, 154, 101, 0.09)
-    );
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82);
 }
 
 .v20-portal-root[data-role="head"] .complaint-detail-section h4 {
@@ -845,9 +835,9 @@
 }
 
 .v20-portal-root[data-role="head"] .complaint-detail-narrative {
+  color: var(--v20-text-primary);
   font-size: 15px;
   line-height: 1.75;
-  color: var(--v20-text-primary);
 }
 
 .v20-portal-root[data-role="head"] .complaint-detail-evidence-grid {
@@ -858,16 +848,15 @@
 
 .v20-portal-root[data-role="head"] .complaint-detail-evidence-grid > .complaint-detail-section {
   min-height: 100%;
-  padding: 20px;
+  padding: 19px;
   border: 1px solid var(--v20-glass-border);
-  border-radius: 18px;
-  background: rgba(246, 241, 232, 0.045);
-  box-shadow: inset 0 1px 0 rgba(246, 241, 232, 0.055);
+  border-radius: 17px;
+  background: var(--ops-card);
+  box-shadow: inset 0 1px 0 rgba(246, 241, 232, 0.045);
 }
 
 .v20-portal-root[data-role="head"][data-theme="light"] .complaint-detail-evidence-grid > .complaint-detail-section {
-  background: rgba(255, 255, 255, 0.70);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.90);
 }
 
 .v20-portal-root[data-role="head"] .complaint-location-caption {
@@ -885,37 +874,27 @@
   padding: 9px 14px;
   border: 1px solid var(--v20-glass-border-highlight);
   border-radius: 10px;
-  background: rgba(182, 154, 101, 0.085);
-  color: var(--v20-text-primary);
+  background: var(--button-secondary);
+  color: var(--button-secondary-text);
   font-size: 12px;
   font-weight: 680;
 }
 
-.v20-portal-root[data-role="head"] .complaint-detail-map {
-  height: 286px;
-  border: 1px solid var(--v20-glass-border);
-  border-radius: 14px;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
-}
-
+.v20-portal-root[data-role="head"] .complaint-detail-map,
 .v20-portal-root[data-role="head"] .complaint-detail-photo {
   height: 286px;
   border: 1px solid var(--v20-glass-border);
-  border-radius: 14px;
-  background: rgba(25, 25, 27, 0.42);
-  transition:
-    border-color 180ms ease,
-    box-shadow 180ms ease,
-    transform 180ms ease;
+  border-radius: 13px;
 }
 
-.v20-portal-root[data-role="head"][data-theme="light"] .complaint-detail-photo {
-  background: rgba(217, 213, 207, 0.42);
+.v20-portal-root[data-role="head"] .complaint-detail-photo {
+  background: var(--ops-inner);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
 }
 
 .v20-portal-root[data-role="head"] .complaint-detail-photo:hover {
-  border-color: rgba(182, 154, 101, 0.62);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16);
+  border-color: var(--v20-glass-border-highlight);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14);
 }
 
 .v20-portal-root[data-role="head"] .complaint-detail-photo img {
@@ -926,7 +905,7 @@
   padding: 9px 13px;
   border: 1px solid rgba(182, 154, 101, 0.38);
   border-radius: 9px;
-  background: rgba(100, 28, 42, 0.94);
+  background: #641C2A;
   color: #F6F1E8;
   font-weight: 650;
 }
@@ -935,7 +914,7 @@
   min-height: 160px;
   border: 1px dashed var(--v20-glass-border-highlight);
   border-radius: 12px;
-  background: rgba(182, 154, 101, 0.045);
+  background: var(--ops-inner);
   text-align: center;
   padding: 18px;
 }
@@ -950,14 +929,10 @@
 .v20-portal-root[data-role="head"] .complaint-detail-actions button {
   min-height: 46px;
   padding: 10px 18px !important;
-  border-radius: 12px !important;
+  border-radius: 11px !important;
   font-size: 13px;
   font-weight: 680;
-  transition:
-    background 180ms ease,
-    border-color 180ms ease,
-    box-shadow 180ms ease,
-    transform 180ms ease;
+  transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
 }
 
 .v20-portal-root[data-role="head"] .complaint-detail-actions button:hover:not(:disabled) {
@@ -968,34 +943,39 @@
   border: 1px solid #641C2A !important;
   background: #641C2A !important;
   color: #F6F1E8 !important;
-  box-shadow: 0 8px 22px rgba(100, 28, 42, 0.28) !important;
+  box-shadow: 0 8px 22px rgba(100, 28, 42, 0.24) !important;
 }
 
 .v20-portal-root[data-role="head"] .complaint-detail-actions button[style*="var(--button-primary"]:hover:not(:disabled) {
   background: #7A2737 !important;
-  box-shadow: 0 10px 26px rgba(100, 28, 42, 0.34) !important;
+  box-shadow: 0 10px 26px rgba(100, 28, 42, 0.30) !important;
 }
 
 .v20-portal-root[data-role="head"] .complaint-detail-actions button[style*="rgba(229,57,53"] {
-  border: 1px solid rgba(169, 76, 82, 0.48) !important;
-  background: rgba(169, 76, 82, 0.14) !important;
+  border: 1px solid rgba(169, 76, 82, 0.38) !important;
+  background: rgba(169, 76, 82, 0.10) !important;
   color: #E6A8AA !important;
 }
 
 .v20-portal-root[data-role="head"][data-theme="light"] .complaint-detail-actions button[style*="rgba(229,57,53"] {
-  color: #8F303A !important;
   background: rgba(169, 76, 82, 0.075) !important;
+  color: #A94C52 !important;
 }
 
-.v20-portal-root[data-role="head"] .complaint-detail-actions .v19-nav-tab:not([style*="rgba(229,57,53"]):not([style*="var(--button-primary"]) {
-  border: 1px solid var(--v20-glass-border-highlight) !important;
-  background: rgba(182, 154, 101, 0.075) !important;
-  color: var(--v20-text-primary) !important;
+.v20-portal-root[data-role="head"] .complaint-detail-shell .complaint-ops-primary {
+  border: 1px solid #641C2A !important;
+  border-radius: 11px !important;
+  background: #641C2A !important;
+  color: #F6F1E8 !important;
 }
 
 .v20-portal-root[data-role="head"] .complaint-detail-shell :is(button, a):focus-visible {
-  outline: 2px solid var(--brand-gold) !important;
+  outline: 2px solid var(--v20-accent-light) !important;
   outline-offset: 3px;
+}
+
+.v20-portal-root[data-role="head"][data-theme="light"] .complaint-detail-shell :is(button, a):focus-visible {
+  outline-color: #641C2A !important;
 }
 
 @media (max-width: 900px) {
