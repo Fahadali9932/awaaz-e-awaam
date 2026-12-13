@@ -231,11 +231,7 @@ export function evaluateDepartmentServiceCoverage(
 }
 
 
-// Temporary nationwide/expanded intake. Keep the Sindh coverage function intact for rollback.
+/** Active citizen intake gate. All complaint GPS coordinates must fall inside Sindh. */
 export function verifyIncidentLocation(latitude: unknown, longitude: unknown): GeoEligibilityResult {
-  const original = verifySindhLocation(latitude, longitude);
-  if (original.code !== 'OUTSIDE_SINDH') return original;
-  return { eligible: true, code: 'ELIGIBLE_EXTERNAL', karachiMetroCovered: false,
-    message: 'Location attached. Outside service coverage; routing will be reviewed.',
-    messageUrdu: 'مقام منسلک ہے۔ متعلقہ ادارے کی تصدیق کے لیے جائزہ لیا جائے گا۔' };
+  return verifySindhLocation(latitude, longitude);
 }
