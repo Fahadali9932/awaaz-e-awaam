@@ -309,7 +309,7 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
             color: 'var(--v20-text-primary, #F4EFE5)',
             fontFamily: 'var(--v20-font-body, "Inter", sans-serif)',
             position: 'relative',
-          }}
+          } as React.CSSProperties}
         >
           {/* Atmospheric background */}
           <div
