@@ -12,7 +12,11 @@ import { OfficerProfileView } from './OfficerProfileView';
 import { OfficerMobileGate } from './OfficerMobileGate';
 import { useDepartmentAuth } from '../../../../context/DepartmentAuthContext';
 import { useDeviceSupport, DesktopRequiredScreen, isPhoneBrowser } from '../../device';
-import { canonicalizeDepartmentKey, getDepartmentAtmosphere, getDepartmentAtmosphereBackgroundVariables } from '../../services/departmentThemes';
+import {
+  canonicalizeDepartmentKey,
+  getDepartmentAtmosphere,
+  getDepartmentAtmosphereBackgroundVariables,
+} from '../../services/departmentThemes';
 import { useDepartmentAtmosphereEffect } from '../../hooks/useCivicTheme';
 import { Sun, Moon, LogOut } from 'lucide-react';
 import {
