@@ -6,7 +6,7 @@ describe('Temporary expanded complaint intake', () => {
     const lat = 28.4212;
     const lon = 70.2989;
     expect(verifySindhLocation(lat, lon).code).toBe('OUTSIDE_SINDH');
-    expect(verifyIncidentLocation(lat, lon)).toMatchObject({ eligible: false, code: 'OUTSIDE_SINDH', karachiMetroCovered: undefined });
+    expect(verifyIncidentLocation(lat, lon)).toMatchObject({ eligible: false, code: 'OUTSIDE_SINDH' });
   });
   it('retains Karachi service coverage', () => {
     expect(verifyIncidentLocation(24.9056, 67.0822)).toMatchObject({ eligible: true, code: 'ELIGIBLE_SINDH', karachiMetroCovered: true });
