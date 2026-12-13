@@ -1,6 +1,5 @@
-import React, { useRef, useEffect, useState } from 'react';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
+import React, { useEffect, useState } from 'react';
+import { StaffIncidentMap as MiniComplaintMap } from '../../StaffIncidentMap';
 import { type DepartmentWorkOrder } from '../../../services/fieldOperations';
 import { type HeadIndependentComplaintRow } from '../../../../../services/CaseOperationsService';
 import { trustedTimeService } from '../../../../../services/trustedTimeService';
@@ -32,70 +31,6 @@ export interface OfficerWorkDetailProps {
   flagAction?:React.ReactNode;
 }
 
-/** Free OpenStreetMap Leaflet mini preview map */
-const MiniComplaintMap: React.FC<{ latitude: number; longitude: number; label: string }> = ({
-  latitude,
-  longitude,
-  label,
-}) => {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<L.Map | null>(null);
-
-  useEffect(() => {
-    if (!containerRef.current) return;
-    if (mapRef.current) {
-      mapRef.current.remove();
-      mapRef.current = null;
-    }
-    const instance = L.map(containerRef.current, {
-      scrollWheelZoom: false,
-      zoomControl: true,
-      zoomAnimation: false,
-      fadeAnimation: false,
-    }).setView([latitude, longitude], 16);
-
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap contributors',
-      maxZoom: 18,
-    }).addTo(instance);
-
-    L.circleMarker([latitude, longitude], {
-      radius: 8,
-      color: '#FFFFFF',
-      weight: 2,
-      fillColor: '#007AFF',
-      fillOpacity: 0.92,
-    })
-      .addTo(instance)
-      .bindPopup(label);
-
-    mapRef.current = instance;
-    const t = window.setTimeout(() => instance.invalidateSize(), 60);
-    return () => {
-      window.clearTimeout(t);
-      try {
-        instance.remove();
-      } catch {
-        // Ignore teardown race
-      }
-      mapRef.current = null;
-    };
-  }, [latitude, longitude, label]);
-
-  return (
-    <div
-      ref={containerRef}
-      style={{
-        width: '100%',
-        height: '220px',
-        borderRadius: '14px',
-        overflow: 'hidden',
-        border: '1px solid var(--v20-glass-border, rgba(255, 255, 255, 0.1))',
-      }}
-      aria-label={`Incident map at ${latitude.toFixed(5)}, ${longitude.toFixed(5)}`}
-    />
-  );
-};
 
 export const OfficerWorkDetail: React.FC<OfficerWorkDetailProps> = ({
   order,
