@@ -110,7 +110,7 @@ describe('Simplified Write your complaint flow', () => {
     mockGeolocation(91, 73.0479);
     openIncidentDialog();
     fireEvent.click(screen.getByRole('button', { name: /^(Confirm and add location|مقام کی تصدیق کریں)$/i }));
-    expect(await screen.findByTestId('outside-sindh-alert')).toHaveTextContent(/outside our service area/i);
+    expect(await screen.findByTestId('location-error-alert')).toHaveTextContent(/coordinates are invalid/i);
     expect(continueBtn).toBeDisabled();
 
     // Enter valid Sindh location & home address
