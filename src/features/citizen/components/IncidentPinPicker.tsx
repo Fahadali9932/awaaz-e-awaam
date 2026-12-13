@@ -38,7 +38,6 @@ export function IncidentPinPicker({
   const [confirmLocation, setConfirmLocation] = useState(false);
   const [outsideServiceAreaOpen, setOutsideServiceAreaOpen] = useState(false);
   const confirmationRef = useRef<HTMLDialogElement>(null);
-  const outsideServiceAreaRef = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!confirmLocation) return;
@@ -57,22 +56,6 @@ export function IncidentPinPicker({
       }
     };
   }, [confirmLocation]);
-  useEffect(() => {
-    if (!outsideServiceAreaOpen) return;
-    const dialog = outsideServiceAreaRef.current;
-    if (dialog) {
-      try {
-        if (typeof dialog.showModal === 'function') dialog.showModal();
-        else dialog.setAttribute('open', '');
-      } catch {
-        dialog.setAttribute('open', '');
-      }
-    }
-    return () => {
-      if (dialog?.open && typeof dialog.close === 'function') dialog.close();
-      else dialog?.removeAttribute('open');
-    };
-  }, [outsideServiceAreaOpen]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const handleLocate = (identifyArea = false) => {
@@ -243,18 +226,15 @@ export function IncidentPinPicker({
       )}
 
       {outsideServiceAreaOpen && (
-        <dialog
-          ref={outsideServiceAreaRef}
+        <div
+          role="dialog"
+          aria-modal="true"
           data-testid="outside-sindh-dialog"
           aria-labelledby="outside-sindh-heading"
-          onCancel={(event) => {
-            event.preventDefault();
-            setOutsideServiceAreaOpen(false);
-            triggerRef.current?.focus();
-          }}
-          className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl border border-[#E8C9CD] bg-white p-6 text-[#141414] shadow-2xl backdrop:bg-black/65"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4"
           dir={ur ? 'rtl' : 'ltr'}
         >
+          <section className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl border border-[#E8C9CD] bg-white p-6 text-[#141414] shadow-2xl">
           <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FCEBEC] text-[#9B1C2C]">
             <AlertTriangle className="h-5 w-5" />
           </div>
@@ -284,14 +264,15 @@ export function IncidentPinPicker({
               {ur ? 'سمجھ گیا' : 'Understood'}
             </button>
           </div>
-        </dialog>
+          </section>
+        </div>
       )}
 
       {/* Dynamic Error / Permission / Boundary Alert */}
       {errorMessage && (
         <div
           role="alert"
-          data-testid="outside-sindh-alert"
+          data-testid="location-error-alert"
           className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-900"
         >
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
