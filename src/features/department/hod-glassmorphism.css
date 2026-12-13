@@ -1,0 +1,519 @@
+/* =============================================================================
+   AWAAZ-E-AWAM — HOD GLASS WORKSPACE
+   Presentation-only refresh. Scoped to the Department Head portal.
+   Keeps complaint, assignment, review and authentication behaviour unchanged.
+   ============================================================================= */
+
+.v20-portal-root[data-role="head"] {
+  --v20-glass-blur: 24px;
+  --v20-glass-surface: rgba(13, 22, 37, 0.54);
+  --v20-glass-surface-hover: rgba(255, 255, 255, 0.09);
+  --v20-glass-border: rgba(255, 255, 255, 0.14);
+  --v20-glass-border-highlight: rgba(255, 255, 255, 0.22);
+}
+
+.v20-portal-root[data-role="head"][data-theme="dark"] {
+  --v20-bg-base: #080F1B;
+  --v20-bg-mid: #101C2D;
+  --v20-bg-deep: #090F1A;
+  --v20-glow-highlight: color-mix(in srgb, var(--v20-accent) 34%, transparent);
+  --v20-glow-illumination: color-mix(in srgb, var(--v20-accent) 18%, transparent);
+  --v20-glow-primary: color-mix(in srgb, var(--v20-accent) 10%, transparent);
+  --v20-glow-secondary: rgba(8, 15, 27, 0.16);
+  --v20-spotlight-glow: color-mix(in srgb, var(--v20-accent) 9%, transparent);
+  --v20-text-primary: #F4F7FC;
+  --v20-text-secondary: #C0CBD9;
+  --v20-text-muted: #96A5B8;
+}
+
+.v20-portal-root[data-role="head"][data-theme="light"] {
+  --v20-bg-base: #EAF0F7;
+  --v20-bg-mid: #E1EAF4;
+  --v20-bg-deep: #D7E2EF;
+  --v20-glow-highlight: color-mix(in srgb, var(--v20-accent) 15%, transparent);
+  --v20-glow-illumination: color-mix(in srgb, var(--v20-accent) 9%, transparent);
+  --v20-glow-primary: color-mix(in srgb, var(--v20-accent) 5%, transparent);
+  --v20-glow-secondary: rgba(255, 255, 255, 0.12);
+  --v20-spotlight-glow: color-mix(in srgb, var(--v20-accent) 7%, transparent);
+  --v20-text-primary: #172438;
+  --v20-text-secondary: #40536C;
+  --v20-text-muted: #63758B;
+  --v20-glass-surface: rgba(255, 255, 255, 0.62);
+  --v20-glass-surface-hover: rgba(255, 255, 255, 0.78);
+  --v20-glass-border: rgba(255, 255, 255, 0.72);
+  --v20-glass-border-highlight: rgba(255, 255, 255, 0.9);
+}
+
+.v20-portal-root[data-role="head"] .v20-atmospheric-background {
+  background:
+    radial-gradient(
+      ellipse 68% 58% at 91% 88%,
+      color-mix(in srgb, var(--v20-accent) 19%, transparent) 0%,
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 54% 44% at 9% 10%,
+      rgba(119, 157, 205, 0.11) 0%,
+      transparent 70%
+    ),
+    linear-gradient(
+      135deg,
+      var(--v20-bg-base) 0%,
+      var(--v20-bg-mid) 54%,
+      var(--v20-bg-deep) 100%
+    ) !important;
+}
+
+.v20-portal-root[data-role="head"][data-theme="light"] .v20-atmospheric-background {
+  background:
+    radial-gradient(
+      ellipse 68% 58% at 91% 88%,
+      color-mix(in srgb, var(--v20-accent) 13%, transparent) 0%,
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 54% 44% at 9% 10%,
+      rgba(255, 255, 255, 0.72) 0%,
+      transparent 70%
+    ),
+    linear-gradient(135deg, #EDF2F8 0%, #E3EBF4 54%, #DCE6F0 100%) !important;
+}
+
+.v20-portal-root[data-role="head"] .v20-cursor-spotlight {
+  opacity: 0.24;
+}
+
+.v20-portal-root[data-role="head"] .v20-notch-path {
+  fill: rgba(8, 15, 27, 0.78) !important;
+  stroke: rgba(255, 255, 255, 0.13);
+  stroke-width: 1;
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.18));
+}
+
+.v20-portal-root[data-role="head"][data-theme="light"] .v20-notch-path {
+  fill: rgba(22, 36, 56, 0.78) !important;
+  stroke: rgba(255, 255, 255, 0.3);
+}
+
+.v20-portal-root[data-role="head"] .v20-notch-interactive-surface {
+  -webkit-backdrop-filter: blur(24px) saturate(155%);
+  backdrop-filter: blur(24px) saturate(155%);
+  box-shadow:
+    0 16px 36px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+
+/* Give operational pages more room without changing their content structure. */
+.v20-portal-root[data-role="head"] .v20-page-container.v20-operational-container {
+  width: 100%;
+  max-width: 1640px;
+  padding: 124px clamp(24px, 4vw, 72px) 72px;
+}
+
+/* The case register is now a translucent surface rather than an opaque slab. */
+.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] {
+  --staff-ink: #F4F7FC;
+  --staff-muted: #B4C1D1;
+  --staff-card: rgba(13, 22, 37, 0.48);
+  --staff-subtle: rgba(255, 255, 255, 0.055);
+  --staff-edge: rgba(255, 255, 255, 0.14);
+  --staff-edge-strong: rgba(255, 255, 255, 0.24);
+  --staff-action: var(--v20-accent);
+  --staff-action-text: #081321;
+  --staff-focus: var(--v20-accent);
+  --v20-glass-surface: var(--staff-card);
+  --v20-glass-border: var(--staff-edge);
+  --v20-glass-border-highlight: var(--staff-edge-strong);
+  --v20-text-primary: var(--staff-ink);
+  --v20-text-secondary: var(--staff-muted);
+  --v20-text-muted: var(--staff-muted);
+
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  gap: 0 !important;
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 1px solid var(--staff-edge) !important;
+  border-radius: 28px !important;
+  background:
+    radial-gradient(
+      ellipse 72% 90% at 0% 0%,
+      color-mix(in srgb, var(--v20-accent) 12%, transparent) 0%,
+      transparent 64%
+    ),
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.095) 0%,
+      rgba(255, 255, 255, 0.045) 48%,
+      rgba(255, 255, 255, 0.025) 100%
+    ) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(155%);
+  backdrop-filter: blur(28px) saturate(155%);
+  box-shadow:
+    0 30px 90px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.v20-portal-root[data-role="head"][data-theme="light"] .staff-complaint-workspace[data-view="queue"] {
+  --staff-ink: #192A40;
+  --staff-muted: #586B83;
+  --staff-card: rgba(255, 255, 255, 0.58);
+  --staff-subtle: rgba(255, 255, 255, 0.46);
+  --staff-edge: rgba(255, 255, 255, 0.76);
+  --staff-edge-strong: rgba(255, 255, 255, 0.92);
+  --staff-action: var(--v20-accent);
+  --staff-action-text: #FFFFFF;
+  --staff-focus: var(--v20-accent);
+  background:
+    radial-gradient(
+      ellipse 72% 90% at 0% 0%,
+      color-mix(in srgb, var(--v20-accent) 9%, transparent) 0%,
+      transparent 64%
+    ),
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.82) 0%,
+      rgba(255, 255, 255, 0.58) 52%,
+      rgba(255, 255, 255, 0.44) 100%
+    ) !important;
+  box-shadow:
+    0 28px 76px rgba(37, 54, 77, 0.13),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+/* Header hierarchy and search controls. */
+.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar {
+  align-items: flex-end;
+  padding: 34px 38px 24px !important;
+  gap: 22px !important;
+}
+
+.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-workspace-kicker {
+  color: color-mix(in srgb, var(--v20-accent) 78%, white);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.15em;
+  margin-bottom: 12px;
+}
+
+.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar h2 {
+  color: var(--staff-ink) !important;
+  font-size: clamp(30px, 3.1vw, 42px) !important;
+  font-weight: 730 !important;
+  letter-spacing: -0.045em !important;
+  line-height: 1.05;
+}
+
+.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar p {
+  max-width: 520px;
+  color: var(--staff-muted) !important;
+  font-size: 14px !important;
+  line-height: 1.65;
+  margin-top: 8px !important;
+}
+
+.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar input,
+.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar select {
+  min-height: 48px !important;
+  border: 1px solid var(--staff-edge) !important;
+  border-radius: 14px !important;
+  background: rgba(255, 255, 255, 0.055) !important;
+  color: var(--staff-ink) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  transition:
+    background 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar input {
+  padding: 12px 16px 12px 38px !important;
+}
+
+.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar select {
+  padding: 12px 16px !important;
+}
+
+.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar input::placeholder {
+  color: var(--staff-muted) !important;
+  opacity: 0.78;
+}
+
+.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar input:focus,
+.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar select:focus {
+  border-color: color-mix(in srgb, var(--v20-accent) 72%, white) !important;
+  background: rgba(255, 255, 255, 0.085) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--v20-accent) 18%, transparent);
+}
+
+.v20-portal-root[data-role="head"][data-theme="light"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar input,
+.v20-portal-root[data-role="head"][data-theme="light"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar select {
+  background: rgba(255, 255, 255, 0.48) !important;
+  color: var(--staff-ink) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82);
+}
+
+.v20-portal-root[data-role="head"][data-theme="light"] .staff-complaint-workspace[data-view="queue"] .staff-workspace-kicker {
+  color: color-mix(in srgb, var(--v20-accent) 72%, #20344F);
+}
+
+/* Segmented queue navigation becomes a compact frosted-glass control. */
+.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .officer-profile-tabs {
+  display: inline-flex;
+  align-self: flex-start;
+  width: fit-content;
+  max-width: calc(100% - 72px);
+  margin: 0 36px 8px !important;
+  padding: 6px !important;
+  gap: 6px !important;
+  border: 1px solid var(--staff-edge) !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.045) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  backdrop-filter: blur(18px) saturate(145%);
+}
+
+.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .officer-profile-tabs button {
+  min-height: 42px !important;
+  padding: 9px 18px !important;
+  border: 1px solid transparent !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  color: var(--staff-muted) !important;
+  font-size: 13px;
+  font-weight: 650;
+  transition:
+    background 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    transform 180ms ease;
+}
+
+.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .officer-profile-tabs button:hover {
+  background: rgba(255, 255, 255, 0.07) !important;
+  color: var(--staff-ink) !important;
+}
+
+.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .officer-profile-tabs button[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--v20-accent) 42%, transparent) !important;
+  background: color-mix(in srgb, var(--v20-accent) 22%, rgba(255, 255, 255, 0.09)) !important;
+  color: var(--staff-ink) !important;
+  box-shadow:
+    0 5px 18px color-mix(in srgb, var(--v20-accent) 14%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .officer-profile-tabs button span {
+  min-width: 22px;
+  padding: 3px 7px;
+  border: 1px solid var(--staff-edge) !important;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.055);
+  color: inherit !important;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.v20-portal-root[data-role="head"][data-theme="light"] .staff-complaint-workspace[data-view="queue"] .officer-profile-tabs {
+  background: rgba(255, 255, 255, 0.48) !important;
+}
+
+.v20-portal-root[data-role="head"][data-theme="light"] .staff-complaint-workspace[data-view="queue"] .officer-profile-tabs button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--v20-accent) 12%, white) !important;
+  color: #1B2D45 !important;
+}
+
+/* Review queue and citizen complaints are separate, floating glass tiles. */
+.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] :is(.staff-complaint-list, .hod-review-list) {
+  display: grid;
+  gap: 14px !important;
+  padding: 16px 24px 28px !important;
+  min-height: 0 !important;
+}
+
+.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-card.v20-horizontal-complaint-card,
+.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .hod-review-card.v19-glass-card {
+  min-height: 0 !important;
+  padding: 24px 28px !important;
+  border: 1px solid var(--staff-edge) !important;
+  border-radius: 19px !important;
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.085) 0%,
+      rgba(255, 255, 255, 0.04) 58%,
+      rgba(255, 255, 255, 0.025) 100%
+    ) !important;
+  box-shadow:
+    0 14px 34px rgba(0, 0, 0, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  backdrop-filter: blur(20px) saturate(145%);
+  transition:
+    transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 200ms ease,
+    background 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-card.v20-horizontal-complaint-card:hover,
+.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .hod-review-card.v19-glass-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--v20-accent) 42%, var(--staff-edge)) !important;
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.12) 0%,
+      rgba(255, 255, 255, 0.055) 58%,
+      rgba(255, 255, 255, 0.035) 100%
+    ) !important;
+  box-shadow:
+    0 20px 42px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+}
+
+.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-card[data-review="true"] {
+  border-inline-start: 3px solid var(--v20-accent) !important;
+}
+
+.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-card .v20-card-title {
+  color: var(--staff-ink) !important;
+  font-size: clamp(19px, 2.15vw, 24px) !important;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+}
+
+.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-meta,
+.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-bottom,
+.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-card .v20-card-location {
+  color: var(--staff-muted) !important;
+}
+
+.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-status {
+  border-color: var(--staff-edge) !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.065) !important;
+  color: var(--staff-muted) !important;
+}
+
+.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-open {
+  min-height: 38px;
+  padding: 8px 13px;
+  border: 1px solid var(--staff-edge);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.055);
+  color: var(--staff-ink) !important;
+  transition: background 160ms ease, border-color 160ms ease;
+}
+
+.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-open:hover {
+  border-color: var(--v20-accent);
+  background: color-mix(in srgb, var(--v20-accent) 16%, transparent);
+}
+
+.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .hod-review-card.v19-glass-card {
+  border-inline-start: 3px solid var(--v20-accent) !important;
+}
+
+.v20-portal-root[data-role="head"][data-theme="light"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-card.v20-horizontal-complaint-card,
+.v20-portal-root[data-role="head"][data-theme="light"] .staff-complaint-workspace[data-view="queue"] .hod-review-card.v19-glass-card {
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.78) 0%,
+      rgba(255, 255, 255, 0.55) 58%,
+      rgba(255, 255, 255, 0.42) 100%
+    ) !important;
+  box-shadow:
+    0 14px 34px rgba(32, 51, 75, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+
+.v20-portal-root[data-role="head"][data-theme="light"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-card .v20-card-title,
+.v20-portal-root[data-role="head"][data-theme="light"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-card .staff-complaint-open {
+  color: #1B2D45 !important;
+}
+
+.v20-portal-root[data-role="head"][data-theme="light"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-status {
+  background: rgba(255, 255, 255, 0.58) !important;
+  color: #536780 !important;
+}
+
+.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] :is(button, input, select, a):focus-visible {
+  outline: 2px solid var(--v20-accent) !important;
+  outline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  .v20-portal-root[data-role="head"] .v20-page-container.v20-operational-container {
+    padding: 108px 22px 48px;
+  }
+
+  .v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar {
+    padding: 26px 26px 20px !important;
+  }
+
+  .v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .officer-profile-tabs {
+    margin-inline: 26px !important;
+  }
+
+  .v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] :is(.staff-complaint-list, .hod-review-list) {
+    padding: 14px 18px 22px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .v20-portal-root[data-role="head"] .v20-page-container.v20-operational-container {
+    padding: 96px 14px 36px;
+  }
+
+  .v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] {
+    border-radius: 21px !important;
+  }
+
+  .v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar {
+    padding: 22px 18px 16px !important;
+  }
+
+  .v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .officer-profile-tabs {
+    max-width: calc(100% - 36px);
+    margin-inline: 18px !important;
+    gap: 3px !important;
+  }
+
+  .v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .officer-profile-tabs button {
+    padding-inline: 13px !important;
+  }
+
+  .v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] :is(.staff-complaint-list, .hod-review-list) {
+    padding: 12px 12px 18px !important;
+    gap: 10px !important;
+  }
+
+  .v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-card.v20-horizontal-complaint-card,
+  .v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .hod-review-card.v19-glass-card {
+    padding: 18px !important;
+    border-radius: 16px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-card,
+  .v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .hod-review-card {
+    transition: none !important;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] {
+    background: rgba(16, 25, 41, 0.94) !important;
+  }
+
+  .v20-portal-root[data-role="head"][data-theme="light"] .staff-complaint-workspace[data-view="queue"] {
+    background: rgba(255, 255, 255, 0.94) !important;
+  }
+}
