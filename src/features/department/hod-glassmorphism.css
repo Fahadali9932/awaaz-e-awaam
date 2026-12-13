@@ -903,13 +903,12 @@
     background: rgba(255, 255, 255, 0.96) !important;
   }
 }
-
 /* =============================================================================
-   FINAL STAFF PORTAL — SILVER GLASS CASCADE
-   This file loads after complaint-operations.css in V20PortalLayout.
-   Keep the selected department atmosphere on the page background, while
-   making operational panels and controls neutral frosted silver.
-   Semantic status colours (review, urgent, success, warning, danger) stay intact.
+   STAFF PORTALS — DEPARTMENT ATMOSPHERE + DARK TINTED GLASS
+   Colour-only layer shared by HOD and Field Officer portals.
+   Reuses the exact department background/accent tokens from staff login.
+   Layout, dimensions, typography, spacing, motion and workflows are untouched.
+   Semantic status colours remain owned by their existing status components.
    ============================================================================= */
 
 :is(
@@ -917,24 +916,35 @@
   .v20-portal-root[data-role="officer"],
   .v20-mobile-officer-root
 )[data-theme="dark"] {
-  --button-primary: #E1E6ED;
-  --button-primary-text: #172033;
-  --button-secondary: rgba(218, 226, 236, 0.20);
-  --button-secondary-text: #F5F7FA;
-  --button-hover: rgba(236, 240, 246, 0.30);
+  --staff-ink: #F3EEE4;
+  --staff-muted: rgba(243, 238, 228, 0.70);
+  --staff-glass-tint: color-mix(in srgb, var(--v20-bg-base, #1B120C) 65%, var(--v20-bg-mid, #79400F) 35%);
+  --staff-card: color-mix(in srgb, var(--staff-glass-tint) 84%, transparent);
+  --staff-subtle: color-mix(in srgb, var(--staff-glass-tint) 66%, transparent);
+  --staff-edge: color-mix(in srgb, var(--v20-accent, #E5A044) 28%, rgba(255, 255, 255, 0.18));
+  --staff-edge-strong: color-mix(in srgb, var(--v20-accent, #E5A044) 42%, rgba(255, 255, 255, 0.30));
+  --staff-action: #F2EFE9;
+  --staff-action-text: #171717;
+  --staff-focus: var(--v20-accent, #E5A044);
 
-  --panel: rgba(211, 219, 229, 0.20);
-  --panel-soft: rgba(221, 227, 236, 0.27);
-  --panel-elevated: rgba(228, 233, 240, 0.36);
-  --stroke: rgba(232, 238, 246, 0.34);
-  --stroke-soft: rgba(245, 247, 250, 0.42);
+  --button-primary: #F2EFE9;
+  --button-primary-text: #171717;
+  --button-secondary: color-mix(in srgb, var(--staff-glass-tint) 68%, transparent);
+  --button-secondary-text: #F3EEE4;
+  --button-hover: color-mix(in srgb, var(--v20-accent, #E5A044) 18%, transparent);
 
-  --v20-glass-surface: rgba(211, 219, 229, 0.28);
-  --v20-glass-surface-hover: rgba(228, 233, 240, 0.36);
-  --v20-glass-border: rgba(232, 238, 246, 0.34);
-  --v20-glass-border-highlight: rgba(245, 247, 250, 0.52);
-  --v19-glass-surface: rgba(211, 219, 229, 0.28);
-  --v19-glass-border: rgba(232, 238, 246, 0.34);
+  --panel: var(--staff-card);
+  --panel-soft: var(--staff-subtle);
+  --panel-elevated: color-mix(in srgb, var(--staff-glass-tint) 90%, transparent);
+  --stroke: var(--staff-edge);
+  --stroke-soft: color-mix(in srgb, var(--v20-accent, #E5A044) 18%, rgba(255, 255, 255, 0.12));
+
+  --v20-glass-surface: var(--staff-card);
+  --v20-glass-surface-hover: color-mix(in srgb, var(--staff-glass-tint) 90%, transparent);
+  --v20-glass-border: var(--staff-edge);
+  --v20-glass-border-highlight: var(--staff-edge-strong);
+  --v19-glass-surface: var(--staff-card);
+  --v19-glass-border: var(--staff-edge);
 }
 
 :is(
@@ -942,61 +952,163 @@
   .v20-portal-root[data-role="officer"],
   .v20-mobile-officer-root
 )[data-theme="light"] {
-  --button-primary: #E3E8EF;
-  --button-primary-text: #1F2937;
-  --button-secondary: rgba(229, 234, 241, 0.84);
-  --button-secondary-text: #263449;
-  --button-hover: rgba(214, 222, 232, 0.94);
+  --staff-ink: #211B17;
+  --staff-muted: rgba(33, 27, 23, 0.70);
+  --staff-glass-tint: color-mix(in srgb, var(--v20-bg-deep, #EDE2CE) 28%, #FFFFFF 72%);
+  --staff-card: color-mix(in srgb, var(--staff-glass-tint) 92%, transparent);
+  --staff-subtle: color-mix(in srgb, var(--v20-accent, #B87C0E) 8%, #FFFFFF 92%);
+  --staff-edge: color-mix(in srgb, var(--v20-accent, #B87C0E) 24%, rgba(40, 40, 40, 0.12));
+  --staff-edge-strong: color-mix(in srgb, var(--v20-accent, #B87C0E) 38%, rgba(40, 40, 40, 0.16));
+  --staff-action: var(--v20-accent-light, #8E5D08);
+  --staff-action-text: #FFFFFF;
+  --staff-focus: var(--v20-accent, #B87C0E);
 
-  --panel: rgba(246, 248, 251, 0.88);
-  --panel-soft: rgba(250, 251, 253, 0.94);
-  --panel-elevated: #F8FAFC;
-  --stroke: rgba(100, 116, 139, 0.20);
-  --stroke-soft: rgba(100, 116, 139, 0.14);
+  --button-primary: var(--v20-accent-light, #8E5D08);
+  --button-primary-text: #FFFFFF;
+  --button-secondary: color-mix(in srgb, var(--v20-accent, #B87C0E) 9%, #FFFFFF 91%);
+  --button-secondary-text: #211B17;
+  --button-hover: color-mix(in srgb, var(--v20-accent, #B87C0E) 15%, #FFFFFF 85%);
 
-  --v20-glass-surface: rgba(241, 244, 248, 0.88);
-  --v20-glass-surface-hover: rgba(250, 251, 253, 0.96);
-  --v20-glass-border: rgba(100, 116, 139, 0.20);
-  --v20-glass-border-highlight: rgba(71, 85, 105, 0.30);
-  --v19-glass-surface: rgba(241, 244, 248, 0.88);
-  --v19-glass-border: rgba(100, 116, 139, 0.20);
+  --panel: var(--staff-card);
+  --panel-soft: var(--staff-subtle);
+  --panel-elevated: #FFFFFF;
+  --stroke: var(--staff-edge);
+  --stroke-soft: color-mix(in srgb, var(--v20-accent, #B87C0E) 16%, rgba(40, 40, 40, 0.08));
+
+  --v20-glass-surface: var(--staff-card);
+  --v20-glass-surface-hover: #FFFFFF;
+  --v20-glass-border: var(--staff-edge);
+  --v20-glass-border-highlight: var(--staff-edge-strong);
+  --v19-glass-surface: var(--staff-card);
+  --v19-glass-border: var(--staff-edge);
 }
 
-/* Re-declare the staff tokens on the workspace itself so older role-specific
-   declarations cannot leak a department-blue action colour into its controls. */
+/* Keep the workspace-level tokens aligned with the root palette. */
+:is(
+  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root),
+  .v20-portal-root[data-role="officer"],
+  .v20-mobile-officer-root
+)[data-theme="dark"]
+:is(.staff-complaint-workspace, .v20-work-list, .v20-work-document, .work-resolution-shell) {
+  --staff-ink: #F3EEE4;
+  --staff-muted: rgba(243, 238, 228, 0.70);
+  --staff-card: color-mix(in srgb, var(--staff-glass-tint) 84%, transparent);
+  --staff-subtle: color-mix(in srgb, var(--staff-glass-tint) 66%, transparent);
+  --staff-edge: color-mix(in srgb, var(--v20-accent, #E5A044) 28%, rgba(255, 255, 255, 0.18));
+  --staff-edge-strong: color-mix(in srgb, var(--v20-accent, #E5A044) 42%, rgba(255, 255, 255, 0.30));
+  --staff-action: #F2EFE9;
+  --staff-action-text: #171717;
+  --staff-focus: var(--v20-accent, #E5A044);
+  --button-primary: #F2EFE9;
+  --button-primary-text: #171717;
+  --button-secondary: color-mix(in srgb, var(--staff-glass-tint) 68%, transparent);
+  --button-secondary-text: #F3EEE4;
+  --v20-glass-surface: var(--staff-card);
+  --v20-glass-surface-hover: color-mix(in srgb, var(--staff-glass-tint) 90%, transparent);
+  --v20-glass-border: var(--staff-edge);
+  --v20-glass-border-highlight: var(--staff-edge-strong);
+  --ops-inner: var(--staff-subtle);
+  --ops-card: var(--staff-card);
+}
+
+:is(
+  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root),
+  .v20-portal-root[data-role="officer"],
+  .v20-mobile-officer-root
+)[data-theme="light"]
+:is(.staff-complaint-workspace, .v20-work-list, .v20-work-document, .work-resolution-shell) {
+  --staff-ink: #211B17;
+  --staff-muted: rgba(33, 27, 23, 0.70);
+  --staff-card: color-mix(in srgb, var(--staff-glass-tint) 92%, transparent);
+  --staff-subtle: color-mix(in srgb, var(--v20-accent, #B87C0E) 8%, #FFFFFF 92%);
+  --staff-edge: color-mix(in srgb, var(--v20-accent, #B87C0E) 24%, rgba(40, 40, 40, 0.12));
+  --staff-edge-strong: color-mix(in srgb, var(--v20-accent, #B87C0E) 38%, rgba(40, 40, 40, 0.16));
+  --staff-action: var(--v20-accent-light, #8E5D08);
+  --staff-action-text: #FFFFFF;
+  --staff-focus: var(--v20-accent, #B87C0E);
+  --button-primary: var(--v20-accent-light, #8E5D08);
+  --button-primary-text: #FFFFFF;
+  --button-secondary: color-mix(in srgb, var(--v20-accent, #B87C0E) 9%, #FFFFFF 91%);
+  --button-secondary-text: #211B17;
+  --v20-glass-surface: var(--staff-card);
+  --v20-glass-surface-hover: #FFFFFF;
+  --v20-glass-border: var(--staff-edge);
+  --v20-glass-border-highlight: var(--staff-edge-strong);
+  --ops-inner: var(--staff-subtle);
+  --ops-card: var(--staff-card);
+}
+
+/* Frosted department-tinted shells and cards. */
+:is(
+  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root),
+  .v20-portal-root[data-role="officer"],
+  .v20-mobile-officer-root
+)[data-theme="dark"]
+:is(.staff-complaint-workspace[data-view="queue"], .v20-work-list) {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--staff-glass-tint) 86%, transparent) 0%,
+    color-mix(in srgb, var(--staff-glass-tint) 78%, transparent) 58%,
+    color-mix(in srgb, var(--v20-bg-base, #1B120C) 84%, transparent) 100%
+  ) !important;
+  border-color: var(--staff-edge) !important;
+  box-shadow:
+    0 22px 66px rgba(0, 0, 0, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
+}
+
+:is(
+  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root),
+  .v20-portal-root[data-role="officer"],
+  .v20-mobile-officer-root
+)[data-theme="light"]
+:is(.staff-complaint-workspace[data-view="queue"], .v20-work-list) {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--staff-glass-tint) 96%, transparent) 0%,
+    color-mix(in srgb, var(--staff-glass-tint) 90%, transparent) 58%,
+    color-mix(in srgb, var(--v20-bg-deep, #EDE2CE) 34%, #FFFFFF 66%) 100%
+  ) !important;
+  border-color: var(--staff-edge) !important;
+  box-shadow:
+    0 22px 58px rgba(31, 27, 23, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72) !important;
+}
+
+/* Complaint, review, work and detail cards share the same department glass. */
 :is(
   .v20-portal-root[data-role="head"]:not(.v20-hod-login-root),
   .v20-portal-root[data-role="officer"],
   .v20-mobile-officer-root
 )[data-theme="dark"]
 :is(
-  .staff-complaint-workspace[data-view],
-  .v20-work-list,
+  .staff-complaint-card,
+  .hod-review-card,
+  .v20-work-list .v20-work-card,
   .v20-work-document,
-  .work-resolution-shell
+  .work-resolution-shell,
+  .complaint-detail-shell,
+  .v20-stat-card-glass,
+  .v19-glass-card,
+  .v20-glass-card,
+  .v19-portal-card,
+  .v20-portal-card,
+  .complaint-review-item,
+  .complaint-transfer-panel,
+  .complaint-assignment-panel,
+  .complaint-officer-card
 ) {
-  --staff-ink: #F5F7FA;
-  --staff-muted: #D5DDE7;
-  --staff-card: rgba(214, 222, 232, 0.34);
-  --staff-subtle: rgba(214, 222, 232, 0.22);
-  --staff-edge: rgba(237, 242, 248, 0.38);
-  --staff-edge-strong: rgba(249, 250, 252, 0.54);
-  --staff-action: #E1E6ED;
-  --staff-action-text: #172033;
-  --staff-focus: #E1E6ED;
-
-  --button-primary: #E1E6ED;
-  --button-primary-text: #172033;
-  --button-secondary: rgba(218, 226, 236, 0.20);
-  --button-secondary-text: #F5F7FA;
-  --button-hover: rgba(236, 240, 246, 0.30);
-
-  --v20-glass-surface: rgba(214, 222, 232, 0.30);
-  --v20-glass-surface-hover: rgba(228, 233, 240, 0.38);
-  --v20-glass-border: rgba(237, 242, 248, 0.38);
-  --v20-glass-border-highlight: rgba(249, 250, 252, 0.54);
-  --ops-inner: rgba(214, 222, 232, 0.16);
-  --ops-card: rgba(214, 222, 232, 0.25);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--staff-glass-tint) 84%, transparent) 0%,
+    color-mix(in srgb, var(--staff-glass-tint) 76%, transparent) 58%,
+    color-mix(in srgb, var(--v20-bg-base, #1B120C) 88%, transparent) 100%
+  ) !important;
+  border-color: var(--staff-edge) !important;
+  box-shadow:
+    0 14px 34px rgba(0, 0, 0, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09) !important;
+  color: var(--staff-ink) !important;
 }
 
 :is(
@@ -1005,299 +1117,138 @@
   .v20-mobile-officer-root
 )[data-theme="light"]
 :is(
-  .staff-complaint-workspace[data-view],
-  .v20-work-list,
-  .v20-work-document,
-  .work-resolution-shell
-) {
-  --staff-ink: #1F2937;
-  --staff-muted: #596579;
-  --staff-card: rgba(244, 246, 249, 0.88);
-  --staff-subtle: rgba(229, 234, 241, 0.82);
-  --staff-edge: rgba(100, 116, 139, 0.20);
-  --staff-edge-strong: rgba(71, 85, 105, 0.32);
-  --staff-action: #E3E8EF;
-  --staff-action-text: #1F2937;
-  --staff-focus: #64748B;
-
-  --button-primary: #E3E8EF;
-  --button-primary-text: #1F2937;
-  --button-secondary: rgba(229, 234, 241, 0.84);
-  --button-secondary-text: #263449;
-  --button-hover: rgba(214, 222, 232, 0.94);
-
-  --v20-glass-surface: rgba(244, 246, 249, 0.88);
-  --v20-glass-surface-hover: rgba(250, 251, 253, 0.96);
-  --v20-glass-border: rgba(100, 116, 139, 0.20);
-  --v20-glass-border-highlight: rgba(71, 85, 105, 0.32);
-  --ops-inner: rgba(229, 234, 241, 0.72);
-  --ops-card: rgba(250, 251, 253, 0.88);
-}
-
-/* Queue shell: a clearly visible silver frost, not department-coloured glass. */
-:is(
-  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root),
-  .v20-portal-root[data-role="officer"],
-  .v20-mobile-officer-root
-)[data-theme="dark"] .staff-complaint-workspace[data-view="queue"],
-:is(
-  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root),
-  .v20-portal-root[data-role="officer"],
-  .v20-mobile-officer-root
-)[data-theme="dark"] .v20-work-list {
-  background: linear-gradient(
-    135deg,
-    rgba(224, 230, 238, 0.50) 0%,
-    rgba(211, 218, 228, 0.42) 55%,
-    rgba(195, 203, 215, 0.34) 100%
-  ) !important;
-  border: 1px solid rgba(240, 244, 249, 0.44) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(105%) !important;
-  backdrop-filter: blur(28px) saturate(105%) !important;
-  box-shadow:
-    0 22px 66px rgba(0, 0, 0, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.26) !important;
-}
-
-:is(
-  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root),
-  .v20-portal-root[data-role="officer"],
-  .v20-mobile-officer-root
-)[data-theme="light"] .staff-complaint-workspace[data-view="queue"],
-:is(
-  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root),
-  .v20-portal-root[data-role="officer"],
-  .v20-mobile-officer-root
-)[data-theme="light"] .v20-work-list {
-  background: linear-gradient(
-    135deg,
-    rgba(248, 249, 251, 0.94) 0%,
-    rgba(235, 239, 245, 0.88) 55%,
-    rgba(222, 228, 236, 0.82) 100%
-  ) !important;
-  border: 1px solid rgba(100, 116, 139, 0.22) !important;
-  -webkit-backdrop-filter: blur(26px) saturate(108%) !important;
-  backdrop-filter: blur(26px) saturate(108%) !important;
-  box-shadow:
-    0 22px 58px rgba(31, 41, 55, 0.10),
-    inset 0 1px 0 rgba(255, 255, 255, 0.90) !important;
-}
-
-/* Complaint cards, review cards and fieldwork cards share the same neutral glass. */
-:is(
-  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root),
-  .v20-portal-root[data-role="officer"],
-  .v20-mobile-officer-root
-)[data-theme="dark"] .staff-complaint-workspace[data-view="queue"] :is(
-  .staff-complaint-card.v20-horizontal-complaint-card,
-  .hod-review-card.v19-glass-card
-),
-:is(
-  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root),
-  .v20-portal-root[data-role="officer"],
-  .v20-mobile-officer-root
-)[data-theme="dark"] :is(
+  .staff-complaint-card,
+  .hod-review-card,
   .v20-work-list .v20-work-card,
   .v20-work-document,
   .work-resolution-shell,
   .complaint-detail-shell,
-  .v20-stat-card-glass
+  .v20-stat-card-glass,
+  .v19-glass-card,
+  .v20-glass-card,
+  .v19-portal-card,
+  .v20-portal-card,
+  .complaint-review-item,
+  .complaint-transfer-panel,
+  .complaint-assignment-panel,
+  .complaint-officer-card
 ) {
   background: linear-gradient(
     135deg,
-    rgba(229, 234, 241, 0.42) 0%,
-    rgba(214, 221, 231, 0.34) 58%,
-    rgba(198, 207, 219, 0.28) 100%
+    color-mix(in srgb, var(--staff-glass-tint) 96%, transparent) 0%,
+    color-mix(in srgb, var(--staff-glass-tint) 90%, transparent) 58%,
+    color-mix(in srgb, var(--v20-bg-deep, #EDE2CE) 30%, #FFFFFF 70%) 100%
   ) !important;
-  border-color: rgba(237, 242, 248, 0.38) !important;
+  border-color: var(--staff-edge) !important;
   box-shadow:
-    0 14px 34px rgba(0, 0, 0, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(105%) !important;
-  backdrop-filter: blur(22px) saturate(105%) !important;
+    0 14px 32px rgba(31, 27, 23, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.78) !important;
+  color: var(--staff-ink) !important;
+}
+
+/* Search, filters and editable fields take their tint from the selected department. */
+:is(
+  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root),
+  .v20-portal-root[data-role="officer"],
+  .v20-mobile-officer-root
+)[data-theme="dark"]
+:is(.staff-complaint-toolbar input, .staff-complaint-toolbar select, .v20-chart-filter-row) {
+  background: color-mix(in srgb, var(--staff-glass-tint) 70%, transparent) !important;
+  border-color: var(--staff-edge) !important;
+  color: var(--staff-ink) !important;
 }
 
 :is(
   .v20-portal-root[data-role="head"]:not(.v20-hod-login-root),
   .v20-portal-root[data-role="officer"],
   .v20-mobile-officer-root
-)[data-theme="light"] .staff-complaint-workspace[data-view="queue"] :is(
-  .staff-complaint-card.v20-horizontal-complaint-card,
-  .hod-review-card.v19-glass-card
-),
-:is(
-  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root),
-  .v20-portal-root[data-role="officer"],
-  .v20-mobile-officer-root
-)[data-theme="light"] :is(
-  .v20-work-list .v20-work-card,
-  .v20-work-document,
-  .work-resolution-shell,
-  .complaint-detail-shell,
-  .v20-stat-card-glass
-) {
-  background: linear-gradient(
-    135deg,
-    rgba(250, 251, 253, 0.92) 0%,
-    rgba(239, 242, 247, 0.86) 58%,
-    rgba(226, 232, 240, 0.80) 100%
-  ) !important;
-  border-color: rgba(100, 116, 139, 0.20) !important;
-  box-shadow:
-    0 14px 32px rgba(31, 41, 55, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(108%) !important;
-  backdrop-filter: blur(20px) saturate(108%) !important;
+)[data-theme="light"]
+:is(.staff-complaint-toolbar input, .staff-complaint-toolbar select, .v20-chart-filter-row) {
+  background: color-mix(in srgb, var(--staff-glass-tint) 96%, transparent) !important;
+  border-color: var(--staff-edge) !important;
+  color: var(--staff-ink) !important;
 }
 
-/* Search and filter controls use frosted grey instead of a blue wash. */
+/* Primary actions retain the warm ivory treatment shown on the staff login. */
 :is(
   .v20-portal-root[data-role="head"]:not(.v20-hod-login-root),
   .v20-portal-root[data-role="officer"],
   .v20-mobile-officer-root
-)[data-theme="dark"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar :is(input, select),
-:is(
-  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root),
-  .v20-portal-root[data-role="officer"],
-  .v20-mobile-officer-root
-)[data-theme="dark"] .v20-dashboard .v20-chart-filter-row {
-  background: rgba(221, 227, 236, 0.20) !important;
-  border-color: rgba(237, 242, 248, 0.36) !important;
-  color: #F5F7FA !important;
-}
-
-:is(
-  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root),
-  .v20-portal-root[data-role="officer"],
-  .v20-mobile-officer-root
-)[data-theme="light"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar :is(input, select),
-:is(
-  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root),
-  .v20-portal-root[data-role="officer"],
-  .v20-mobile-officer-root
-)[data-theme="light"] .v20-dashboard .v20-chart-filter-row {
-  background: rgba(244, 246, 249, 0.88) !important;
-  border-color: rgba(100, 116, 139, 0.22) !important;
-  color: #1F2937 !important;
-}
-
-/* Primary actions are solid silver with dark labels; secondary actions stay glass. */
-:is(
-  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root),
-  .v20-portal-root[data-role="officer"],
-  .v20-mobile-officer-root
-)[data-theme] :is(
-  .complaint-ops-primary,
-  .v20-field-btn.primary,
-  .hod-review-submit,
-  .staff-complaint-open,
-  .hod-review-toggle,
-  .v20-landing-btn-primary
-):not(:disabled) {
-  background: var(--button-primary) !important;
-  color: var(--button-primary-text) !important;
-  border: 1px solid rgba(255, 255, 255, 0.72) !important;
+)[data-theme]
+:is(.complaint-ops-primary, .v20-field-btn.primary, .hod-review-submit, .v20-landing-btn-primary):not(:disabled) {
+  background: var(--staff-action) !important;
+  color: var(--staff-action-text) !important;
+  border-color: var(--staff-edge-strong) !important;
   box-shadow:
     0 5px 16px rgba(0, 0, 0, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.78) !important;
+    inset 0 1px 0 rgba(255, 255, 255, 0.48) !important;
 }
 
+/* Secondary actions remain translucent department glass. */
 :is(
   .v20-portal-root[data-role="head"]:not(.v20-hod-login-root),
   .v20-portal-root[data-role="officer"],
   .v20-mobile-officer-root
-)[data-theme] :is(
-  .complaint-ops-secondary:not(.hod-review-toggle),
+)[data-theme]
+:is(
+  .complaint-ops-secondary,
   .v20-field-btn.secondary,
   .v20-back-btn,
   .v20-landing-btn-secondary,
   .v19-nav-tab,
-  .v20-pill-btn
+  .v20-pill-btn,
+  .staff-complaint-open,
+  .hod-review-toggle
 ) {
   background: var(--button-secondary) !important;
   color: var(--button-secondary-text) !important;
-  border: 1px solid var(--v20-glass-border) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+  border-color: var(--staff-edge) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
 }
 
-:is(
-  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root),
-  .v20-portal-root[data-role="officer"],
-  .v20-mobile-officer-root
-)[data-theme] :is(
-  .complaint-ops-primary,
-  .v20-field-btn.primary,
-  .hod-review-submit,
-  .staff-complaint-open,
-  .hod-review-toggle,
-  .v20-landing-btn-primary
-):hover:not(:disabled) {
-  background: #F1F4F8 !important;
-  color: #172033 !important;
-  border-color: #FFFFFF !important;
-  transform: translateY(-1px);
-}
-
-/* Active navigation and selected filters are silver, not department-blue. */
+/* Active navigation and selected filters use the department's own accent. */
 :is(
   .v20-portal-root[data-role="head"]:not(.v20-hod-login-root),
   .v20-portal-root[data-role="officer"]
-) .v20-top-edge-nav-container .v20-nav-link-btn.is-active,
+) .v20-top-edge-nav-container :is(.v20-nav-link-btn.is-active, .v20-nav-link-btn[aria-current="page"]),
 :is(
   .v20-portal-root[data-role="head"]:not(.v20-hod-login-root),
   .v20-portal-root[data-role="officer"]
-) .v20-top-edge-nav-container .v20-nav-link-btn[aria-current="page"],
-:is(
-  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root),
-  .v20-portal-root[data-role="officer"]
-) .v20-filter-capsule-btn.is-active,
-:is(
-  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root),
-  .v20-portal-root[data-role="officer"]
-) .staff-complaint-workspace .officer-profile-tabs button[aria-pressed="true"] {
-  background: #E1E6ED !important;
-  color: #172033 !important;
-  border-color: rgba(255, 255, 255, 0.76) !important;
+) :is(.v20-filter-capsule-btn.is-active, .staff-complaint-workspace .officer-profile-tabs button[aria-pressed="true"]) {
+  background: color-mix(in srgb, var(--v20-accent, #E5A044) 24%, var(--staff-glass-tint) 76%) !important;
+  color: var(--staff-ink) !important;
+  border-color: var(--staff-edge-strong) !important;
   box-shadow:
     0 3px 12px rgba(0, 0, 0, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.78) !important;
+    inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
 }
 
 :is(
   .v20-portal-root[data-role="head"]:not(.v20-hod-login-root),
   .v20-portal-root[data-role="officer"]
 ) .v20-nav-link-btn.is-active .v20-nav-badge {
-  background: rgba(23, 32, 51, 0.10) !important;
-  color: #172033 !important;
-  border-color: rgba(23, 32, 51, 0.14) !important;
+  background: color-mix(in srgb, var(--v20-accent, #E5A044) 22%, transparent) !important;
+  color: var(--staff-ink) !important;
+  border-color: var(--staff-edge) !important;
 }
 
 :is(
   .v20-portal-root[data-role="head"]:not(.v20-hod-login-root),
   .v20-portal-root[data-role="officer"],
   .v20-mobile-officer-root
-)[data-theme="dark"] .staff-complaint-workspace .officer-profile-tabs {
-  background: rgba(214, 222, 232, 0.18) !important;
-  border-color: rgba(237, 242, 248, 0.34) !important;
+)[data-theme] .staff-complaint-workspace .officer-profile-tabs {
+  background: var(--staff-subtle) !important;
+  border-color: var(--staff-edge) !important;
 }
 
-:is(
-  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root),
-  .v20-portal-root[data-role="officer"],
-  .v20-mobile-officer-root
-)[data-theme="light"] .staff-complaint-workspace .officer-profile-tabs {
-  background: rgba(229, 234, 241, 0.82) !important;
-  border-color: rgba(100, 116, 139, 0.20) !important;
-}
-
-/* Detail evidence sections use the same neutral inner surface. */
+/* Detail-page inset surfaces use the same tinted glass; status pills are untouched. */
 :is(
   .v20-portal-root[data-role="head"]:not(.v20-hod-login-root),
   .v20-portal-root[data-role="officer"],
   .v20-mobile-officer-root
 )[data-theme="dark"] .complaint-detail-shell {
-  --ops-inner: rgba(214, 222, 232, 0.16) !important;
-  --ops-card: rgba(214, 222, 232, 0.25) !important;
+  --ops-inner: var(--staff-subtle) !important;
+  --ops-card: var(--staff-card) !important;
 }
 
 :is(
@@ -1305,7 +1256,7 @@
   .v20-portal-root[data-role="officer"],
   .v20-mobile-officer-root
 )[data-theme="light"] .complaint-detail-shell {
-  --ops-inner: rgba(229, 234, 241, 0.72) !important;
-  --ops-card: rgba(250, 251, 253, 0.88) !important;
+  --ops-inner: var(--staff-subtle) !important;
+  --ops-card: var(--staff-card) !important;
 }
 
