@@ -861,7 +861,6 @@ input.v20-auth-input:-webkit-autofill:active {
 }
 
 /* Morphing Navbar Contrast Lock — notch is always #080808 black in both modes */
-.v20-top-edge-nav-container,
 .v20-notch-interactive-surface,
 .v20-nav-destinations-row,
 .v20-notch-content-collapsed,
@@ -2807,3 +2806,20 @@ input.v20-auth-input:-webkit-autofill:active {
     transition: none;
   }
 }
+
+/* The notch stays dark in both themes. The brand and clock sit on the page,
+   not on the notch, so their colours must follow the surrounding theme. */
+.v20-portal-root[data-theme=light] .v20-top-edge-nav-container .v20-brand-label,
+.v20-portal-root[data-theme=light] .v20-top-edge-nav-container .v20-header-clock,
+.v20-portal-root[data-theme=light] .v20-top-edge-nav-container .v20-header-clock :is(span,b){
+ color:#172332!important;text-shadow:none!important;
+}
+.v20-portal-root[data-theme=light] .v20-top-edge-nav-container :is(.v20-brand-label span,.v20-header-date,.v20-header-right-strip,.v20-header-right-strip .v20-icon-btn){
+ color:#3e4c5d!important;text-shadow:none!important;
+}
+.v20-portal-root[data-theme=light] .v20-top-edge-nav-container .v20-header-right-strip .v20-icon-btn:hover{
+ color:#172332!important;background:rgba(23,35,50,.09)!important;
+}
+.v20-portal-root[data-theme=dark] .v20-top-edge-nav-container :is(.v20-brand-label,.v20-header-clock,.v20-header-clock span,.v20-header-clock b){color:#f5f3ee!important}
+.v20-portal-root[data-theme=dark] .v20-top-edge-nav-container :is(.v20-brand-label span,.v20-header-date,.v20-header-right-strip .v20-icon-btn){color:#d4d9e1!important}
+.v20-portal-root .v20-top-edge-nav-container :is(.v20-icon-btn,.v20-notch-trigger-btn):focus-visible{outline:2px solid currentColor;outline-offset:3px}

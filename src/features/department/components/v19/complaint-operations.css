@@ -346,3 +346,85 @@
 .staff-incident-map-link:focus-visible{outline:2px solid var(--staff-focus,#761d30);outline-offset:2px}
 .v20-work-document .staff-incident-map{height:260px}
 @media(max-width:760px){.complaint-detail-evidence-grid{grid-template-columns:minmax(0,1fr)}.complaint-detail-section{padding:14px}.complaint-detail-map,.complaint-detail-photo{height:260px}.v20-portal-root[data-theme] .staff-complaint-toolbar,.v20-portal-root[data-theme] .hod-review-card.v19-glass-card,.v20-portal-root[data-theme] .staff-complaint-card.v20-horizontal-complaint-card{padding:16px!important}.staff-complaint-card .staff-complaint-body{align-items:flex-start}.complaint-detail-actions>button{flex:1 1 auto}}
+
+/* Case register: a single document surface, not a collection of floating
+   boxes. Shared by department heads and field officers. No business logic. */
+:is(.v20-portal-root,.v20-mobile-officer-root,.v20-dept-root)[data-theme] :is(.staff-complaint-workspace[data-view=queue],.v20-work-list){
+ background:var(--staff-card);border:1px solid var(--staff-edge);border-radius:20px;overflow:hidden;
+ gap:0!important;box-sizing:border-box;box-shadow:0 18px 60px rgba(0,0,0,.12);
+}
+.staff-workspace-kicker{display:block;font-size:11px;font-weight:650;letter-spacing:.09em;text-transform:uppercase;color:var(--staff-muted);margin-bottom:9px}
+.v20-portal-root[data-theme] .staff-complaint-workspace[data-view=queue] .staff-complaint-toolbar,
+.staff-complaint-workspace[data-view=queue] .staff-complaint-toolbar,
+.v20-work-list .staff-work-header{
+ background:transparent;border:0;border-radius:0;padding:28px 32px 22px!important;box-sizing:border-box;gap:20px!important;
+}
+.staff-complaint-workspace[data-view=queue] .staff-complaint-toolbar h2,.v20-work-list .staff-work-header h2{
+ font-size:clamp(26px,3.2vw,36px)!important;line-height:1.15;letter-spacing:-.04em;font-weight:720!important
+}
+.staff-complaint-workspace[data-view=queue] .staff-complaint-toolbar p,.v20-work-list .staff-work-header p{font-size:14px!important;line-height:1.5}
+.v20-portal-root[data-theme] .staff-complaint-workspace[data-view=queue] .officer-profile-tabs{
+ display:flex;gap:24px;padding:0 32px!important;background:transparent;border:0;border-bottom:1px solid var(--staff-edge);border-radius:0;
+}
+.v20-portal-root[data-theme] .staff-complaint-workspace[data-view=queue] .officer-profile-tabs button{
+ background:transparent!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;color:var(--staff-muted)!important;min-height:49px;padding:12px 3px!important;gap:8px;font-size:14px
+}
+.v20-portal-root[data-theme] .staff-complaint-workspace[data-view=queue] .officer-profile-tabs button[aria-pressed=true]{
+ color:var(--staff-ink)!important;border-bottom-color:var(--staff-focus)!important;font-weight:750;
+}
+.staff-complaint-workspace[data-view=queue] .officer-profile-tabs button span{background:var(--staff-subtle);border:0!important;color:inherit!important;border-radius:20px;padding:2px 8px}
+.staff-complaint-workspace[data-view=queue] :is(.staff-complaint-list,.hod-review-list){gap:0!important}
+:is(.v20-portal-root,.v20-mobile-officer-root,.v20-dept-root)[data-theme] .staff-complaint-card.v20-horizontal-complaint-card{
+ display:grid!important;grid-template-columns:minmax(0,1fr) minmax(155px,auto);grid-template-areas:"meta indicators" "title indicators" "location action";column-gap:20px!important;row-gap:7px!important;align-items:center!important;padding:22px 28px!important
+}
+.staff-complaint-card .staff-complaint-meta{grid-area:meta;justify-content:flex-start;gap:8px!important}
+.staff-complaint-card .staff-complaint-body{grid-area:title;display:block}
+.staff-complaint-card .staff-complaint-bottom{grid-area:location;border:0;padding:0!important;margin:0!important;display:block}
+.staff-complaint-card .staff-complaint-indicators{grid-area:indicators;display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;align-self:center;min-width:0}
+.staff-complaint-card .staff-complaint-open{grid-area:action;justify-self:end;margin:0!important;color:var(--staff-ink)!important;font-size:13px;font-weight:650}
+.staff-complaint-card .staff-complaint-open svg{flex:none}
+.staff-complaint-card .staff-complaint-meta .v20-ref-num{font-size:12px;letter-spacing:.025em}
+.staff-complaint-card .v20-card-title{font-size:clamp(18px,2.2vw,23px)!important;letter-spacing:-.025em;line-height:1.25}
+.staff-complaint-card .staff-complaint-status{border-radius:999px}
+:is(.v20-portal-root,.v20-mobile-officer-root,.v20-dept-root)[data-theme] .staff-complaint-workspace[data-view=queue] :is(.staff-complaint-card.v20-horizontal-complaint-card,.hod-review-card.v19-glass-card){
+ border-radius:0!important;border-block-start:0!important;border-inline-end:0!important;border-block-end:1px solid var(--staff-edge)!important;padding:23px 32px!important;
+}
+:is(.v20-portal-root,.v20-mobile-officer-root,.v20-dept-root)[data-theme] .staff-complaint-workspace[data-view=queue] :is(.staff-complaint-card.v20-horizontal-complaint-card,.hod-review-card.v19-glass-card):hover{background:var(--staff-subtle)!important}
+.staff-complaint-workspace[data-view=queue] .staff-complaint-card:not([data-review=true]){border-inline-start:3px solid transparent!important}
+.staff-complaint-workspace[data-view=queue] .v20-empty-card{border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}
+.staff-complaint-workspace[data-view=queue] .hod-review-heading h4{font-size:clamp(18px,2.2vw,23px)!important;letter-spacing:-.025em}
+.staff-complaint-workspace[data-view=queue] .hod-review-toggle{border-radius:9px!important;padding:10px 16px;min-height:42px}
+.staff-complaint-workspace[data-view=queue] .hod-review-content{padding:24px 0 0;margin-top:24px;gap:24px}
+.hod-review-content .hod-review-narrative{border:0!important;border-radius:10px;padding:20px 22px}
+.hod-review-narrative h5{font-size:13px;text-transform:none;font-weight:700;letter-spacing:0}
+.hod-review-narrative p{font-size:16px;line-height:1.65}
+.hod-review-departments legend{font-size:16px;font-weight:700;margin-bottom:14px}
+.hod-review-options{gap:10px}
+.hod-review-option{min-height:54px;border-radius:9px;background:var(--staff-card)}
+.hod-review-option[data-selected=true]{border-color:var(--staff-focus);box-shadow:inset 0 0 0 1px var(--staff-focus);background:var(--staff-subtle)}
+.hod-review-footer{padding-top:20px}
+.v20-work-list .staff-work-header{border-bottom:1px solid var(--staff-edge)}
+.v20-work-list .v20-parallax-stack-container{gap:0!important;padding:0!important}
+.v20-work-list .v20-card-wrapper{min-height:0!important;margin:0!important}
+:is(.v20-portal-root,.v20-mobile-officer-root,.v20-dept-root)[data-theme] .v20-work-list .v20-work-card{
+ border:0!important;border-bottom:1px solid var(--staff-edge)!important;border-radius:0!important;padding:24px 32px!important;gap:15px!important;
+}
+.v20-work-list .v20-work-card h3{font-size:22px!important;letter-spacing:-.02em}
+.v20-work-list .v20-empty-work{border:0!important;border-radius:0!important;background:transparent!important;padding:42px 20px!important}
+.staff-complaint-workspace[data-view=detail] .complaint-detail-shell .complaint-detail-section{background:var(--staff-subtle);border:0;border-radius:12px}
+.staff-complaint-workspace[data-view=detail] .complaint-detail-shell .complaint-detail-title{padding:10px 0 18px;border-bottom:1px solid var(--staff-edge)}
+.staff-complaint-workspace[data-view=detail] .complaint-detail-shell .complaint-detail-section h4{font-size:16px;font-weight:700}
+.staff-complaint-workspace[data-view=detail] .complaint-detail-shell .complaint-detail-actions{border-top:1px solid var(--staff-edge)}
+@media(max-width:760px){
+ .staff-complaint-workspace[data-view=queue] .staff-complaint-toolbar,.v20-work-list .staff-work-header{padding:20px!important}
+ .v20-portal-root[data-theme] .staff-complaint-workspace[data-view=queue] .officer-profile-tabs{padding:0 20px!important;gap:12px}
+ :is(.v20-portal-root,.v20-mobile-officer-root,.v20-dept-root)[data-theme] .staff-complaint-card.v20-horizontal-complaint-card{
+ grid-template-columns:minmax(0,1fr);grid-template-areas:"meta" "title" "location" "indicators" "action";padding:18px!important;gap:9px!important
+ }
+ .staff-complaint-card .staff-complaint-indicators{justify-content:flex-start}
+ .staff-complaint-card .staff-complaint-open{justify-self:start}
+ :is(.v20-portal-root,.v20-mobile-officer-root,.v20-dept-root)[data-theme] .staff-complaint-workspace[data-view=queue] :is(.staff-complaint-card.v20-horizontal-complaint-card,.hod-review-card.v19-glass-card),
+ :is(.v20-portal-root,.v20-mobile-officer-root,.v20-dept-root)[data-theme] .v20-work-list .v20-work-card{padding:18px 20px!important}
+ .staff-complaint-workspace[data-view=queue] .hod-review-content{gap:16px}
+ .staff-complaint-workspace[data-view=queue] .hod-review-narrative{padding:16px}
+}

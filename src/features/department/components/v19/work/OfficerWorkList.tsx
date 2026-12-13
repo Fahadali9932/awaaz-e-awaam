@@ -109,7 +109,7 @@ export const OfficerWorkList: React.FC<OfficerWorkListProps> = ({
       }}
     >
       {/* Header Bar */}
-      <div
+      <div className="staff-work-header"
         style={{
           display: 'flex',
           alignItems: 'center',
@@ -119,7 +119,7 @@ export const OfficerWorkList: React.FC<OfficerWorkListProps> = ({
         }}
       >
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <span className="staff-workspace-kicker">Field operations / Assignments</span><div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <h2
               style={{
                 fontSize: '28px',

@@ -97,7 +97,7 @@ export const OfficerComplaintsView: React.FC<OfficerComplaintsViewProps> = ({
   };
 
   return (
-    <div data-testid="v19-officer-complaints" className="staff-complaint-workspace" style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+    <div data-testid="v19-officer-complaints" className="staff-complaint-workspace" data-view={activeOrder ? "detail" : "queue"} style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
       {/* Lightbox for citizen evidence */}
       <ImageLightbox
         imageUrl={lightboxImg}
@@ -108,14 +108,14 @@ export const OfficerComplaintsView: React.FC<OfficerComplaintsViewProps> = ({
 
       {/* Header */}
       {!activeOrder && (
-        <div>
+        <div className="staff-complaint-toolbar"><div>
           <h2 style={{ fontSize: '24px', fontWeight: 600, letterSpacing: '-0.02em', margin: 0, color: 'var(--v20-text-primary)' }}>
             Assigned Tasks (Pending Start)
           </h2>
           <p style={{ fontSize: '13px', color: 'var(--v20-text-muted)', margin: '4px 0 0' }}>
             Work orders dispatched by Department Head. Select an assignment to review details, directions, and start work.
           </p>
-        </div>
+        </div></div>
       )}
 
       {assignedOrders.length === 0 ? (

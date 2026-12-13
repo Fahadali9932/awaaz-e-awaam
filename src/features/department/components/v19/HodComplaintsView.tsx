@@ -286,7 +286,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
 
   if (onBackToOfficer && !activeComplaint) return <section className="v19-glass-card complaint-detail-shell"><button type="button" className="complaint-ops-secondary" onClick={onBackToOfficer}><ArrowLeft size={16}/> Back to officer</button><p role="status">{isLoading ? 'Loading complaint…' : 'This complaint is no longer available in your department.'}</p></section>;
   return (
-    <div data-testid="v19-hod-complaints" className="staff-complaint-workspace" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+    <div data-testid="v19-hod-complaints" className="staff-complaint-workspace" data-view={activeComplaint ? "detail" : "queue"} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
       {/* Lightbox for citizen photo */}
       <ImageLightbox
         imageUrl={lightboxImg}
@@ -299,7 +299,7 @@ export const HodComplaintsView: React.FC<HodComplaintsViewProps> = ({
       {!activeComplaint && (
         <div className="staff-complaint-toolbar" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '14px' }}>
           <div>
-            <h2 style={{ fontSize: '24px', fontWeight: 600, letterSpacing: '-0.02em', margin: 0, color: 'var(--v20-text-primary)' }}>
+            <span className="staff-workspace-kicker">Department operations / Case management</span><h2 style={{ fontSize: '24px', fontWeight: 600, letterSpacing: '-0.02em', margin: 0, color: 'var(--v20-text-primary)' }}>
               Incoming Complaints
             </h2>
             <p style={{ fontSize: '13px', color: 'var(--v20-text-muted)', margin: '4px 0 0' }}>
