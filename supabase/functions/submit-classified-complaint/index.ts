@@ -246,7 +246,7 @@ Deno.serve(async (req) => {
       (input.citizenEmail !== undefined && (typeof input.citizenEmail !== "string" || input.citizenEmail.length > 254))) {
       return json({ error: "Please complete all required complaint fields (200 words max).", code: "INVALID_COMPLAINT_PAYLOAD" }, 400);
     }
-    // Temporarily allow valid external GPS pins; service coverage is still enforced as a review hold.
+    // Enforce the Sindh service boundary before classification, evidence upload, or database writes.
     const geoCheck = validateIncidentCoordinatesServer(input.incidentLatitude, input.incidentLongitude);
     if (!geoCheck.eligible) {
       return json({
