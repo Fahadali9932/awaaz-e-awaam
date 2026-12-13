@@ -197,11 +197,11 @@ describe('AWAAZ-E-AWAM — V22.4.1 Citizen Portal Corrections', () => {
       openIncidentDialog();
       fireEvent.click(screen.getByRole('button', { name: 'Confirm and add location' }));
 
-      expect(await screen.findByTestId('outside-sindh-alert')).toHaveTextContent(/allow location access to continue\./i);
+      expect(await screen.findByTestId('location-error-alert')).toHaveTextContent(/allow location access to continue\./i);
       expect(screen.getByRole('button', { name: /continue/i })).toBeDisabled();
     });
 
-    it('accepts valid outside-Sindh coordinates but requires private home address', async () => {
+    it('blocks outside-Sindh coordinates with the service-area popup', async () => {
       renderForm('en');
       await advanceToStep3();
 
@@ -210,8 +210,9 @@ describe('AWAAZ-E-AWAM — V22.4.1 Citizen Portal Corrections', () => {
       openIncidentDialog();
       fireEvent.click(screen.getByRole('button', { name: 'Confirm and add location' }));
 
-      expect(await screen.findByTestId('location-attached-badge')).toBeInTheDocument();
-      expect(screen.queryByTestId('outside-sindh-alert')).not.toBeInTheDocument();
+      expect(await screen.findByTestId('outside-sindh-dialog')).toBeInTheDocument();
+      expect(screen.getByTestId('outside-sindh-alert')).toHaveTextContent(/within Sindh, Pakistan/i);
+      expect(screen.queryByTestId('location-attached-badge')).not.toBeInTheDocument();
       expect(screen.getByRole('button', { name: /continue/i })).toBeDisabled();
     });
 
