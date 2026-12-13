@@ -4,7 +4,7 @@
    Keeps complaint, assignment, review and authentication behaviour unchanged.
    ============================================================================= */
 
-.v20-portal-root[data-role="head"] {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) {
   --v20-glass-blur: 24px;
   --v20-glass-surface: rgba(13, 22, 37, 0.54);
   --v20-glass-surface-hover: rgba(255, 255, 255, 0.09);
@@ -12,7 +12,7 @@
   --v20-glass-border-highlight: rgba(255, 255, 255, 0.22);
 }
 
-.v20-portal-root[data-role="head"][data-theme="dark"] {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root)[data-theme="dark"] {
   --v20-bg-base: #080F1B;
   --v20-bg-mid: #101C2D;
   --v20-bg-deep: #090F1A;
@@ -26,7 +26,7 @@
   --v20-text-muted: #96A5B8;
 }
 
-.v20-portal-root[data-role="head"][data-theme="light"] {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root)[data-theme="light"] {
   --v20-bg-base: #EAF0F7;
   --v20-bg-mid: #E1EAF4;
   --v20-bg-deep: #D7E2EF;
@@ -44,7 +44,7 @@
   --v20-glass-border-highlight: rgba(255, 255, 255, 0.9);
 }
 
-.v20-portal-root[data-role="head"] .v20-atmospheric-background {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .v20-atmospheric-background {
   background:
     radial-gradient(
       ellipse 68% 58% at 91% 88%,
@@ -64,7 +64,7 @@
     ) !important;
 }
 
-.v20-portal-root[data-role="head"][data-theme="light"] .v20-atmospheric-background {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root)[data-theme="light"] .v20-atmospheric-background {
   background:
     radial-gradient(
       ellipse 68% 58% at 91% 88%,
@@ -79,23 +79,23 @@
     linear-gradient(135deg, #EDF2F8 0%, #E3EBF4 54%, #DCE6F0 100%) !important;
 }
 
-.v20-portal-root[data-role="head"] .v20-cursor-spotlight {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .v20-cursor-spotlight {
   opacity: 0.24;
 }
 
-.v20-portal-root[data-role="head"] .v20-notch-path {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .v20-notch-path {
   fill: rgba(8, 15, 27, 0.78) !important;
   stroke: rgba(255, 255, 255, 0.13);
   stroke-width: 1;
   filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.18));
 }
 
-.v20-portal-root[data-role="head"][data-theme="light"] .v20-notch-path {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root)[data-theme="light"] .v20-notch-path {
   fill: rgba(22, 36, 56, 0.78) !important;
   stroke: rgba(255, 255, 255, 0.3);
 }
 
-.v20-portal-root[data-role="head"] .v20-notch-interactive-surface {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .v20-notch-interactive-surface {
   -webkit-backdrop-filter: blur(24px) saturate(155%);
   backdrop-filter: blur(24px) saturate(155%);
   box-shadow:
@@ -104,14 +104,14 @@
 }
 
 /* Give operational pages more room without changing their content structure. */
-.v20-portal-root[data-role="head"] .v20-page-container.v20-operational-container {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .v20-page-container.v20-operational-container {
   width: 100%;
   max-width: 1640px;
   padding: 124px clamp(24px, 4vw, 72px) 72px;
 }
 
 /* The case register is now a translucent surface rather than an opaque slab. */
-.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] {
   --staff-ink: #F4F7FC;
   --staff-muted: #B4C1D1;
   --staff-card: rgba(13, 22, 37, 0.48);
@@ -157,7 +157,7 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
-.v20-portal-root[data-role="head"][data-theme="light"] .staff-complaint-workspace[data-view="queue"] {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root)[data-theme="light"] .staff-complaint-workspace[data-view="queue"] {
   --staff-ink: #192A40;
   --staff-muted: #586B83;
   --staff-card: rgba(255, 255, 255, 0.58);
@@ -185,13 +185,13 @@
 }
 
 /* Header hierarchy and search controls. */
-.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar {
   align-items: flex-end;
   padding: 34px 38px 24px !important;
   gap: 22px !important;
 }
 
-.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-workspace-kicker {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] .staff-workspace-kicker {
   color: color-mix(in srgb, var(--v20-accent) 78%, white);
   font-size: 10px;
   font-weight: 750;
@@ -199,7 +199,7 @@
   margin-bottom: 12px;
 }
 
-.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar h2 {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar h2 {
   color: var(--staff-ink) !important;
   font-size: clamp(30px, 3.1vw, 42px) !important;
   font-weight: 730 !important;
@@ -207,7 +207,7 @@
   line-height: 1.05;
 }
 
-.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar p {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar p {
   max-width: 520px;
   color: var(--staff-muted) !important;
   font-size: 14px !important;
@@ -215,8 +215,8 @@
   margin-top: 8px !important;
 }
 
-.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar input,
-.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar select {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar input,
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar select {
   min-height: 48px !important;
   border: 1px solid var(--staff-edge) !important;
   border-radius: 14px !important;
@@ -229,39 +229,39 @@
     box-shadow 180ms ease;
 }
 
-.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar input {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar input {
   padding: 12px 16px 12px 38px !important;
 }
 
-.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar select {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar select {
   padding: 12px 16px !important;
 }
 
-.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar input::placeholder {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar input::placeholder {
   color: var(--staff-muted) !important;
   opacity: 0.78;
 }
 
-.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar input:focus,
-.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar select:focus {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar input:focus,
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar select:focus {
   border-color: color-mix(in srgb, var(--v20-accent) 72%, white) !important;
   background: rgba(255, 255, 255, 0.085) !important;
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--v20-accent) 18%, transparent);
 }
 
-.v20-portal-root[data-role="head"][data-theme="light"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar input,
-.v20-portal-root[data-role="head"][data-theme="light"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar select {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root)[data-theme="light"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar input,
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root)[data-theme="light"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar select {
   background: rgba(255, 255, 255, 0.48) !important;
   color: var(--staff-ink) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82);
 }
 
-.v20-portal-root[data-role="head"][data-theme="light"] .staff-complaint-workspace[data-view="queue"] .staff-workspace-kicker {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root)[data-theme="light"] .staff-complaint-workspace[data-view="queue"] .staff-workspace-kicker {
   color: color-mix(in srgb, var(--v20-accent) 72%, #20344F);
 }
 
 /* Segmented queue navigation becomes a compact frosted-glass control. */
-.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .officer-profile-tabs {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] .officer-profile-tabs {
   display: inline-flex;
   align-self: flex-start;
   width: fit-content;
@@ -276,7 +276,7 @@
   backdrop-filter: blur(18px) saturate(145%);
 }
 
-.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .officer-profile-tabs button {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] .officer-profile-tabs button {
   min-height: 42px !important;
   padding: 9px 18px !important;
   border: 1px solid transparent !important;
@@ -292,12 +292,12 @@
     transform 180ms ease;
 }
 
-.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .officer-profile-tabs button:hover {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] .officer-profile-tabs button:hover {
   background: rgba(255, 255, 255, 0.07) !important;
   color: var(--staff-ink) !important;
 }
 
-.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .officer-profile-tabs button[aria-pressed="true"] {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] .officer-profile-tabs button[aria-pressed="true"] {
   border-color: color-mix(in srgb, var(--v20-accent) 42%, transparent) !important;
   background: color-mix(in srgb, var(--v20-accent) 22%, rgba(255, 255, 255, 0.09)) !important;
   color: var(--staff-ink) !important;
@@ -306,7 +306,7 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
-.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .officer-profile-tabs button span {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] .officer-profile-tabs button span {
   min-width: 22px;
   padding: 3px 7px;
   border: 1px solid var(--staff-edge) !important;
@@ -317,25 +317,25 @@
   font-variant-numeric: tabular-nums;
 }
 
-.v20-portal-root[data-role="head"][data-theme="light"] .staff-complaint-workspace[data-view="queue"] .officer-profile-tabs {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root)[data-theme="light"] .staff-complaint-workspace[data-view="queue"] .officer-profile-tabs {
   background: rgba(255, 255, 255, 0.48) !important;
 }
 
-.v20-portal-root[data-role="head"][data-theme="light"] .staff-complaint-workspace[data-view="queue"] .officer-profile-tabs button[aria-pressed="true"] {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root)[data-theme="light"] .staff-complaint-workspace[data-view="queue"] .officer-profile-tabs button[aria-pressed="true"] {
   background: color-mix(in srgb, var(--v20-accent) 12%, white) !important;
   color: #1B2D45 !important;
 }
 
 /* Review queue and citizen complaints are separate, floating glass tiles. */
-.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] :is(.staff-complaint-list, .hod-review-list) {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] :is(.staff-complaint-list, .hod-review-list) {
   display: grid;
   gap: 14px !important;
   padding: 16px 24px 28px !important;
   min-height: 0 !important;
 }
 
-.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-card.v20-horizontal-complaint-card,
-.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .hod-review-card.v19-glass-card {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] .staff-complaint-card.v20-horizontal-complaint-card,
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] .hod-review-card.v19-glass-card {
   min-height: 0 !important;
   padding: 24px 28px !important;
   border: 1px solid var(--staff-edge) !important;
@@ -359,8 +359,8 @@
     box-shadow 200ms ease;
 }
 
-.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-card.v20-horizontal-complaint-card:hover,
-.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .hod-review-card.v19-glass-card:hover {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] .staff-complaint-card.v20-horizontal-complaint-card:hover,
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] .hod-review-card.v19-glass-card:hover {
   transform: translateY(-2px);
   border-color: color-mix(in srgb, var(--v20-accent) 42%, var(--staff-edge)) !important;
   background:
@@ -375,11 +375,11 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
 }
 
-.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-card[data-review="true"] {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] .staff-complaint-card[data-review="true"] {
   border-inline-start: 3px solid var(--v20-accent) !important;
 }
 
-.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-card .v20-card-title {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] .staff-complaint-card .v20-card-title {
   color: var(--staff-ink) !important;
   font-size: clamp(19px, 2.15vw, 24px) !important;
   font-weight: 700;
@@ -387,20 +387,20 @@
   line-height: 1.25;
 }
 
-.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-meta,
-.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-bottom,
-.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-card .v20-card-location {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] .staff-complaint-meta,
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] .staff-complaint-bottom,
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] .staff-complaint-card .v20-card-location {
   color: var(--staff-muted) !important;
 }
 
-.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-status {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] .staff-complaint-status {
   border-color: var(--staff-edge) !important;
   border-radius: 999px !important;
   background: rgba(255, 255, 255, 0.065) !important;
   color: var(--staff-muted) !important;
 }
 
-.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-open {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] .staff-complaint-open {
   min-height: 38px;
   padding: 8px 13px;
   border: 1px solid var(--staff-edge);
@@ -410,17 +410,17 @@
   transition: background 160ms ease, border-color 160ms ease;
 }
 
-.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-open:hover {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] .staff-complaint-open:hover {
   border-color: var(--v20-accent);
   background: color-mix(in srgb, var(--v20-accent) 16%, transparent);
 }
 
-.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .hod-review-card.v19-glass-card {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] .hod-review-card.v19-glass-card {
   border-inline-start: 3px solid var(--v20-accent) !important;
 }
 
-.v20-portal-root[data-role="head"][data-theme="light"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-card.v20-horizontal-complaint-card,
-.v20-portal-root[data-role="head"][data-theme="light"] .staff-complaint-workspace[data-view="queue"] .hod-review-card.v19-glass-card {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root)[data-theme="light"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-card.v20-horizontal-complaint-card,
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root)[data-theme="light"] .staff-complaint-workspace[data-view="queue"] .hod-review-card.v19-glass-card {
   background:
     linear-gradient(
       135deg,
@@ -433,87 +433,87 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
 }
 
-.v20-portal-root[data-role="head"][data-theme="light"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-card .v20-card-title,
-.v20-portal-root[data-role="head"][data-theme="light"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-card .staff-complaint-open {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root)[data-theme="light"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-card .v20-card-title,
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root)[data-theme="light"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-card .staff-complaint-open {
   color: #1B2D45 !important;
 }
 
-.v20-portal-root[data-role="head"][data-theme="light"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-status {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root)[data-theme="light"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-status {
   background: rgba(255, 255, 255, 0.58) !important;
   color: #536780 !important;
 }
 
-.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] :is(button, input, select, a):focus-visible {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] :is(button, input, select, a):focus-visible {
   outline: 2px solid var(--v20-accent) !important;
   outline-offset: 3px;
 }
 
 @media (max-width: 900px) {
-  .v20-portal-root[data-role="head"] .v20-page-container.v20-operational-container {
+  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .v20-page-container.v20-operational-container {
     padding: 108px 22px 48px;
   }
 
-  .v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar {
+  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar {
     padding: 26px 26px 20px !important;
   }
 
-  .v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .officer-profile-tabs {
+  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] .officer-profile-tabs {
     margin-inline: 26px !important;
   }
 
-  .v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] :is(.staff-complaint-list, .hod-review-list) {
+  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] :is(.staff-complaint-list, .hod-review-list) {
     padding: 14px 18px 22px !important;
   }
 }
 
 @media (max-width: 640px) {
-  .v20-portal-root[data-role="head"] .v20-page-container.v20-operational-container {
+  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .v20-page-container.v20-operational-container {
     padding: 96px 14px 36px;
   }
 
-  .v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] {
+  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] {
     border-radius: 21px !important;
   }
 
-  .v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar {
+  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar {
     padding: 22px 18px 16px !important;
   }
 
-  .v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .officer-profile-tabs {
+  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] .officer-profile-tabs {
     max-width: calc(100% - 36px);
     margin-inline: 18px !important;
     gap: 3px !important;
   }
 
-  .v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .officer-profile-tabs button {
+  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] .officer-profile-tabs button {
     padding-inline: 13px !important;
   }
 
-  .v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] :is(.staff-complaint-list, .hod-review-list) {
+  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] :is(.staff-complaint-list, .hod-review-list) {
     padding: 12px 12px 18px !important;
     gap: 10px !important;
   }
 
-  .v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-card.v20-horizontal-complaint-card,
-  .v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .hod-review-card.v19-glass-card {
+  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] .staff-complaint-card.v20-horizontal-complaint-card,
+  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] .hod-review-card.v19-glass-card {
     padding: 18px !important;
     border-radius: 16px !important;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-card,
-  .v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] .hod-review-card {
+  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] .staff-complaint-card,
+  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] .hod-review-card {
     transition: none !important;
   }
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] {
+  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] {
     background: rgba(16, 25, 41, 0.94) !important;
   }
 
-  .v20-portal-root[data-role="head"][data-theme="light"] .staff-complaint-workspace[data-view="queue"] {
+  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root)[data-theme="light"] .staff-complaint-workspace[data-view="queue"] {
     background: rgba(255, 255, 255, 0.94) !important;
   }
 }
@@ -525,7 +525,7 @@
    refinement below. The original atmospheric gradient geometry is retained.
    ============================================================================= */
 
-.v20-portal-root[data-role="head"] {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) {
   --brand-burgundy: #641C2A;
   --brand-ivory: #F6F1E8;
   --brand-charcoal: #19191B;
@@ -567,7 +567,7 @@
   --v19-glass-border: rgba(217, 213, 207, 0.161);
 }
 
-.v20-portal-root[data-role="head"][data-theme="dark"] {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root)[data-theme="dark"] {
   --v20-bg-base: #19191B;
   --v20-bg-mid: #2A2023;
   --v20-bg-deep: #171618;
@@ -583,7 +583,7 @@
   --v20-glass-border-highlight: rgba(182, 154, 101, 0.302);
 }
 
-.v20-portal-root[data-role="head"][data-theme="light"] {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root)[data-theme="light"] {
   --bg-deep: #F6F1E8;
   --panel: rgba(255, 255, 255, 0.722);
   --panel-soft: rgba(246, 241, 232, 0.878);
@@ -626,7 +626,7 @@
 
 /* Keep the original 135-degree, two-glow atmospheric composition and apply
    the exact HOD dark-mode gradient stops from the approved specification. */
-.v20-portal-root[data-role="head"] .v20-atmospheric-background {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .v20-atmospheric-background {
   background:
     radial-gradient(
       ellipse 68% 58% at 91% 88%,
@@ -646,7 +646,7 @@
     ) !important;
 }
 
-.v20-portal-root[data-role="head"][data-theme="light"] .v20-atmospheric-background {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root)[data-theme="light"] .v20-atmospheric-background {
   background:
     radial-gradient(
       ellipse 68% 58% at 91% 88%,
@@ -667,18 +667,18 @@
 }
 
 /* Top navigation notch — exact dark and light HOD values. */
-.v20-portal-root[data-role="head"] .v20-notch-path {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .v20-notch-path {
   fill: rgba(25, 25, 27, 0.902) !important;
   stroke: rgba(182, 154, 101, 0.259);
 }
 
-.v20-portal-root[data-role="head"][data-theme="light"] .v20-notch-path {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root)[data-theme="light"] .v20-notch-path {
   fill: rgba(100, 28, 42, 0.941) !important;
   stroke: rgba(182, 154, 101, 0.420);
 }
 
 /* HOD complaint workspace surfaces and controls. */
-.v20-portal-root[data-role="head"] .staff-complaint-workspace[data-view="queue"] {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .staff-complaint-workspace[data-view="queue"] {
   --staff-ink: #F6F1E8;
   --staff-muted: #D9D5CF;
   --staff-card: rgba(25, 25, 27, 0.58);
@@ -690,7 +690,7 @@
   --staff-focus: #B69A65;
 }
 
-.v20-portal-root[data-role="head"][data-theme="light"] .staff-complaint-workspace[data-view="queue"] {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root)[data-theme="light"] .staff-complaint-workspace[data-view="queue"] {
   --staff-ink: #19191B;
   --staff-muted: #514A47;
   --staff-card: rgba(255, 255, 255, 0.761);
@@ -707,7 +707,7 @@
    Uses only the approved HOD palette above. No complaint data or actions change.
    ============================================================================= */
 
-.v20-portal-root[data-role="head"] .complaint-detail-shell {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-shell {
   --ops-inner: rgba(246, 241, 232, 0.055);
   --ops-card: rgba(25, 25, 27, 0.58);
   --ops-success: #86EFAC;
@@ -728,7 +728,7 @@
     inset 0 1px 0 rgba(246, 241, 232, 0.08);
 }
 
-.v20-portal-root[data-role="head"][data-theme="light"] .complaint-detail-shell {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root)[data-theme="light"] .complaint-detail-shell {
   --ops-inner: rgba(246, 241, 232, 0.820);
   --ops-card: rgba(255, 255, 255, 0.761);
   --ops-success: #17683E;
@@ -740,19 +740,19 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.90);
 }
 
-.v20-portal-root[data-role="head"] .complaint-detail-shell > div:first-child {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-shell > div:first-child {
   align-items: center;
   gap: 12px 18px !important;
   padding-bottom: 18px;
   border-bottom: 1px solid var(--v20-glass-border);
 }
 
-.v20-portal-root[data-role="head"] .complaint-detail-shell > div:first-child > div:first-child {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-shell > div:first-child > div:first-child {
   gap: 12px !important;
   min-width: 0;
 }
 
-.v20-portal-root[data-role="head"] .complaint-detail-shell .v19-nav-tab {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-shell .v19-nav-tab {
   min-height: 42px;
   padding: 9px 15px !important;
   border: 1px solid var(--v20-glass-border-highlight) !important;
@@ -763,23 +763,23 @@
   transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
 }
 
-.v20-portal-root[data-role="head"] .complaint-detail-shell .v19-nav-tab:hover:not(:disabled) {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-shell .v19-nav-tab:hover:not(:disabled) {
   background: var(--button-hover) !important;
   border-color: var(--v20-accent-border) !important;
   transform: translateY(-1px);
 }
 
-.v20-portal-root[data-role="head"] .complaint-detail-shell .v19-nav-tab:disabled {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-shell .v19-nav-tab:disabled {
   opacity: 0.42;
   cursor: not-allowed;
 }
 
-.v20-portal-root[data-role="head"] .complaint-detail-title {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-title {
   gap: 11px;
   padding: 2px 0 4px;
 }
 
-.v20-portal-root[data-role="head"] .complaint-detail-eyebrow {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-eyebrow {
   color: var(--v20-text-secondary);
   font-size: 11px;
   font-weight: 760;
@@ -787,7 +787,7 @@
   text-transform: uppercase;
 }
 
-.v20-portal-root[data-role="head"] .complaint-detail-title h3 {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-title h3 {
   max-width: 900px;
   color: var(--v20-text-primary) !important;
   font-size: clamp(29px, 3vw, 40px);
@@ -797,12 +797,12 @@
   overflow-wrap: anywhere;
 }
 
-.v20-portal-root[data-role="head"] .complaint-detail-meta {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-meta {
   gap: 10px;
   color: var(--v20-text-secondary);
 }
 
-.v20-portal-root[data-role="head"] .complaint-detail-status {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-status {
   border: 1px solid rgba(182, 154, 101, 0.38);
   border-radius: 999px;
   background: rgba(100, 28, 42, 0.20);
@@ -810,12 +810,12 @@
   padding: 6px 12px;
 }
 
-.v20-portal-root[data-role="head"][data-theme="light"] .complaint-detail-status {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root)[data-theme="light"] .complaint-detail-status {
   background: rgba(100, 28, 42, 0.075);
   color: #641C2A;
 }
 
-.v20-portal-root[data-role="head"] .complaint-detail-shell > .complaint-detail-section {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-shell > .complaint-detail-section {
   padding: 21px 23px;
   border: 1px solid var(--v20-glass-border);
   border-inline-start: 3px solid #641C2A;
@@ -824,29 +824,29 @@
   box-shadow: inset 0 1px 0 rgba(246, 241, 232, 0.045);
 }
 
-.v20-portal-root[data-role="head"][data-theme="light"] .complaint-detail-shell > .complaint-detail-section {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root)[data-theme="light"] .complaint-detail-shell > .complaint-detail-section {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82);
 }
 
-.v20-portal-root[data-role="head"] .complaint-detail-section h4 {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-section h4 {
   font-size: 14px;
   font-weight: 740;
   letter-spacing: -0.01em;
 }
 
-.v20-portal-root[data-role="head"] .complaint-detail-narrative {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-narrative {
   color: var(--v20-text-primary);
   font-size: 15px;
   line-height: 1.75;
 }
 
-.v20-portal-root[data-role="head"] .complaint-detail-evidence-grid {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-evidence-grid {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: stretch;
   gap: 18px;
 }
 
-.v20-portal-root[data-role="head"] .complaint-detail-evidence-grid > .complaint-detail-section {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-evidence-grid > .complaint-detail-section {
   min-height: 100%;
   padding: 19px;
   border: 1px solid var(--v20-glass-border);
@@ -855,21 +855,21 @@
   box-shadow: inset 0 1px 0 rgba(246, 241, 232, 0.045);
 }
 
-.v20-portal-root[data-role="head"][data-theme="light"] .complaint-detail-evidence-grid > .complaint-detail-section {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root)[data-theme="light"] .complaint-detail-evidence-grid > .complaint-detail-section {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.90);
 }
 
-.v20-portal-root[data-role="head"] .complaint-location-caption {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-location-caption {
   gap: 9px;
   line-height: 1.5;
 }
 
-.v20-portal-root[data-role="head"] .complaint-location-caption strong {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-location-caption strong {
   font-size: 14px;
   font-weight: 700;
 }
 
-.v20-portal-root[data-role="head"] .complaint-detail-shell .complaint-ops-secondary {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-shell .complaint-ops-secondary {
   min-height: 40px;
   padding: 9px 14px;
   border: 1px solid var(--v20-glass-border-highlight);
@@ -880,28 +880,28 @@
   font-weight: 680;
 }
 
-.v20-portal-root[data-role="head"] .complaint-detail-map,
-.v20-portal-root[data-role="head"] .complaint-detail-photo {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-map,
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-photo {
   height: 286px;
   border: 1px solid var(--v20-glass-border);
   border-radius: 13px;
 }
 
-.v20-portal-root[data-role="head"] .complaint-detail-photo {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-photo {
   background: var(--ops-inner);
   transition: border-color 180ms ease, box-shadow 180ms ease;
 }
 
-.v20-portal-root[data-role="head"] .complaint-detail-photo:hover {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-photo:hover {
   border-color: var(--v20-glass-border-highlight);
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14);
 }
 
-.v20-portal-root[data-role="head"] .complaint-detail-photo img {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-photo img {
   object-fit: contain;
 }
 
-.v20-portal-root[data-role="head"] .complaint-detail-photo span {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-photo span {
   padding: 9px 13px;
   border: 1px solid rgba(182, 154, 101, 0.38);
   border-radius: 9px;
@@ -910,7 +910,7 @@
   font-weight: 650;
 }
 
-.v20-portal-root[data-role="head"] .complaint-detail-empty {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-empty {
   min-height: 160px;
   border: 1px dashed var(--v20-glass-border-highlight);
   border-radius: 12px;
@@ -919,14 +919,14 @@
   padding: 18px;
 }
 
-.v20-portal-root[data-role="head"] .complaint-detail-actions {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-actions {
   align-items: center;
   gap: 12px;
   padding-top: 20px !important;
   border-top: 1px solid var(--v20-glass-border) !important;
 }
 
-.v20-portal-root[data-role="head"] .complaint-detail-actions button {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-actions button {
   min-height: 46px;
   padding: 10px 18px !important;
   border-radius: 11px !important;
@@ -935,112 +935,112 @@
   transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
 }
 
-.v20-portal-root[data-role="head"] .complaint-detail-actions button:hover:not(:disabled) {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-actions button:hover:not(:disabled) {
   transform: translateY(-1px);
 }
 
-.v20-portal-root[data-role="head"] .complaint-detail-actions button[style*="var(--button-primary"] {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-actions button[style*="var(--button-primary"] {
   border: 1px solid #641C2A !important;
   background: #641C2A !important;
   color: #F6F1E8 !important;
   box-shadow: 0 8px 22px rgba(100, 28, 42, 0.24) !important;
 }
 
-.v20-portal-root[data-role="head"] .complaint-detail-actions button[style*="var(--button-primary"]:hover:not(:disabled) {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-actions button[style*="var(--button-primary"]:hover:not(:disabled) {
   background: #7A2737 !important;
   box-shadow: 0 10px 26px rgba(100, 28, 42, 0.30) !important;
 }
 
-.v20-portal-root[data-role="head"] .complaint-detail-actions button[style*="rgba(229,57,53"] {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-actions button[style*="rgba(229,57,53"] {
   border: 1px solid rgba(169, 76, 82, 0.38) !important;
   background: rgba(169, 76, 82, 0.10) !important;
   color: #E6A8AA !important;
 }
 
-.v20-portal-root[data-role="head"][data-theme="light"] .complaint-detail-actions button[style*="rgba(229,57,53"] {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root)[data-theme="light"] .complaint-detail-actions button[style*="rgba(229,57,53"] {
   background: rgba(169, 76, 82, 0.075) !important;
   color: #A94C52 !important;
 }
 
-.v20-portal-root[data-role="head"] .complaint-detail-shell .complaint-ops-primary {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-shell .complaint-ops-primary {
   border: 1px solid #641C2A !important;
   border-radius: 11px !important;
   background: #641C2A !important;
   color: #F6F1E8 !important;
 }
 
-.v20-portal-root[data-role="head"] .complaint-detail-shell :is(button, a):focus-visible {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-shell :is(button, a):focus-visible {
   outline: 2px solid var(--v20-accent-light) !important;
   outline-offset: 3px;
 }
 
-.v20-portal-root[data-role="head"][data-theme="light"] .complaint-detail-shell :is(button, a):focus-visible {
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root)[data-theme="light"] .complaint-detail-shell :is(button, a):focus-visible {
   outline-color: #641C2A !important;
 }
 
 @media (max-width: 900px) {
-  .v20-portal-root[data-role="head"] .complaint-detail-shell {
+  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-shell {
     padding: 24px !important;
     gap: 20px !important;
   }
 
-  .v20-portal-root[data-role="head"] .complaint-detail-evidence-grid {
+  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-evidence-grid {
     gap: 14px;
   }
 
-  .v20-portal-root[data-role="head"] .complaint-detail-evidence-grid > .complaint-detail-section {
+  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-evidence-grid > .complaint-detail-section {
     padding: 16px;
   }
 }
 
 @media (max-width: 760px) {
-  .v20-portal-root[data-role="head"] .complaint-detail-evidence-grid {
+  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-evidence-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .v20-portal-root[data-role="head"] .complaint-detail-map,
-  .v20-portal-root[data-role="head"] .complaint-detail-photo {
+  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-map,
+  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-photo {
     height: 260px;
   }
 }
 
 @media (max-width: 640px) {
-  .v20-portal-root[data-role="head"] .complaint-detail-shell {
+  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-shell {
     padding: 18px !important;
     gap: 18px !important;
     border-radius: 20px !important;
   }
 
-  .v20-portal-root[data-role="head"] .complaint-detail-shell > div:first-child {
+  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-shell > div:first-child {
     align-items: flex-start;
   }
 
-  .v20-portal-root[data-role="head"] .complaint-detail-shell > div:first-child > div:first-child {
+  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-shell > div:first-child > div:first-child {
     gap: 8px !important;
   }
 
-  .v20-portal-root[data-role="head"] .complaint-detail-title h3 {
+  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-title h3 {
     font-size: clamp(27px, 7vw, 34px);
   }
 
-  .v20-portal-root[data-role="head"] .complaint-detail-shell > .complaint-detail-section {
+  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-shell > .complaint-detail-section {
     padding: 18px;
   }
 
-  .v20-portal-root[data-role="head"] .complaint-detail-actions {
+  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-actions {
     justify-content: stretch;
   }
 
-  .v20-portal-root[data-role="head"] .complaint-detail-actions button {
+  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-actions button {
     flex: 1 1 100%;
     justify-content: center;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .v20-portal-root[data-role="head"] .complaint-detail-shell *,
-  .v20-portal-root[data-role="head"] .complaint-detail-shell *::before,
-  .v20-portal-root[data-role="head"] .complaint-detail-shell *::after {
+  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-shell *,
+  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-shell *::before,
+  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-shell *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
@@ -1048,11 +1048,11 @@
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .v20-portal-root[data-role="head"] .complaint-detail-shell {
+  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-shell {
     background: rgba(25, 25, 27, 0.96) !important;
   }
 
-  .v20-portal-root[data-role="head"][data-theme="light"] .complaint-detail-shell {
+  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root)[data-theme="light"] .complaint-detail-shell {
     background: rgba(255, 255, 255, 0.96) !important;
   }
 }
