@@ -193,16 +193,16 @@
 /* Staff complaint workspace — opaque operational surfaces, no atmospheric text
    overdraw. The departmental background remains outside the cards. */
 .v20-portal-root[data-theme="dark"],.v20-mobile-officer-root[data-theme="dark"],.v20-dept-root[data-theme="dark"]{
- --staff-card:#171b21;--staff-subtle:#20252d;--staff-edge:#39434f;--staff-edge-strong:#718092;
+ --staff-card:#171b21;--staff-subtle:#20252d;--staff-edge:#39434f;--staff-edge-strong:color-mix(in srgb,var(--v20-accent) 42%,#718092);
  --staff-ink:#f3f5f7;--staff-muted:#aeb9c6;--staff-review:#f5c575;--staff-review-bg:#302719;
  --staff-review-edge:#876438;--staff-danger:#ffaaa5;--staff-success:#86efac;
- --staff-action:#f3f5f7;--staff-action-text:#171b21;--staff-focus:#a8c6f8;
+ --staff-action:var(--v20-accent);--staff-action-text:#101216;--staff-focus:var(--v20-accent);
 }
 .v20-portal-root[data-theme="light"],.v20-mobile-officer-root[data-theme="light"],.v20-dept-root[data-theme="light"]{
- --staff-card:#fff;--staff-subtle:#f4f6f8;--staff-edge:#c7d0d9;--staff-edge-strong:#768798;
+ --staff-card:#fff;--staff-subtle:#f4f6f8;--staff-edge:#c7d0d9;--staff-edge-strong:color-mix(in srgb,var(--v20-accent-light) 42%,#768798);
  --staff-ink:#19242f;--staff-muted:#4c5d6e;--staff-review:#75470a;--staff-review-bg:#fff6e6;
  --staff-review-edge:#bb8c47;--staff-danger:#a8201b;--staff-success:#17683e;
- --staff-action:#263749;--staff-action-text:#fff;--staff-focus:#244f87;
+ --staff-action:var(--v20-accent-light);--staff-action-text:#fff;--staff-focus:var(--v20-accent-light);
 }
 .staff-complaint-workspace,.staff-complaint-list,.hod-review-list,.v20-work-list{min-width:0;width:100%;color:var(--staff-ink,var(--v20-text-primary));}
 .staff-complaint-workspace{max-width:1120px;margin-inline:auto}
@@ -295,10 +295,10 @@
  color:var(--staff-ink);
 }
 :is(.v20-portal-root,.v20-mobile-officer-root,.v20-dept-root)[data-theme=light] :is(.staff-complaint-workspace,.v20-work-list,.v20-work-document,.work-resolution-shell){
- --staff-ink:#201e1c;--staff-muted:#595653;--staff-card:#fff;--staff-subtle:#f5f3f0;--staff-edge:#ded9d3;--staff-edge-strong:#a8a099;--staff-action:#761d30;--staff-action-text:#fff;--staff-focus:#761d30;
+ --staff-ink:#201e1c;--staff-muted:#595653;--staff-card:#fff;--staff-subtle:#f5f3f0;--staff-edge:#ded9d3;--staff-edge-strong:color-mix(in srgb,var(--v20-accent-light) 42%,#a8a099);--staff-action:var(--v20-accent-light);--staff-action-text:#fff;--staff-focus:var(--v20-accent-light);
 }
 :is(.v20-portal-root,.v20-mobile-officer-root,.v20-dept-root)[data-theme=dark] :is(.staff-complaint-workspace,.v20-work-list,.v20-work-document,.work-resolution-shell){
- --staff-ink:#f4f1ed;--staff-muted:#c0bbb5;--staff-card:#191b20;--staff-subtle:#22252b;--staff-edge:#3b3e44;--staff-edge-strong:#777c85;
+ --staff-ink:#f4f1ed;--staff-muted:#c0bbb5;--staff-card:#191b20;--staff-subtle:#22252b;--staff-edge:#3b3e44;--staff-edge-strong:color-mix(in srgb,var(--v20-accent) 42%,#777c85);
 }
 .v20-portal-root[data-theme] .staff-complaint-workspace{max-width:1160px;gap:14px!important}
 .v20-portal-root[data-theme] .staff-complaint-toolbar{padding:22px 24px;gap:16px!important;border-radius:18px}
@@ -427,4 +427,37 @@
  :is(.v20-portal-root,.v20-mobile-officer-root,.v20-dept-root)[data-theme] .v20-work-list .v20-work-card{padding:18px 20px!important}
  .staff-complaint-workspace[data-view=queue] .hod-review-content{gap:16px}
  .staff-complaint-workspace[data-view=queue] .hod-review-narrative{padding:16px}
+}
+
+/* Department identity continues inside both authenticated staff workspaces.
+   Active navigation and operational actions follow the selected department;
+   status colours above remain semantic (urgent, review, success, information). */
+.v20-portal-root[data-dept][data-theme="dark"] .v20-top-edge-nav-container .v20-nav-link-btn.is-active,
+.v20-portal-root[data-dept][data-theme="dark"] .v20-top-edge-nav-container .v20-nav-link-btn[aria-current="page"] {
+  color: #101216 !important;
+  background: var(--v20-accent) !important;
+  border-color: color-mix(in srgb, var(--v20-accent) 72%, white) !important;
+  box-shadow: 0 2px 16px color-mix(in srgb, var(--v20-accent) 22%, transparent) !important;
+}
+
+.v20-portal-root[data-dept][data-theme="light"] .v20-top-edge-nav-container .v20-nav-link-btn.is-active,
+.v20-portal-root[data-dept][data-theme="light"] .v20-top-edge-nav-container .v20-nav-link-btn[aria-current="page"] {
+  color: #FFFFFF !important;
+  background: var(--v20-accent-light) !important;
+  border-color: color-mix(in srgb, var(--v20-accent-light) 72%, white) !important;
+  box-shadow: 0 2px 16px color-mix(in srgb, var(--v20-accent-light) 22%, transparent) !important;
+}
+
+.v20-portal-root[data-dept][data-theme="dark"] :is(.staff-complaint-workspace,.v20-work-list,.v20-work-document,.work-resolution-shell) {
+  --staff-action: var(--v20-accent);
+  --staff-action-text: #101216;
+  --staff-focus: var(--v20-accent);
+  --staff-edge-strong: color-mix(in srgb, var(--v20-accent) 44%, var(--staff-edge));
+}
+
+.v20-portal-root[data-dept][data-theme="light"] :is(.staff-complaint-workspace,.v20-work-list,.v20-work-document,.work-resolution-shell) {
+  --staff-action: var(--v20-accent-light);
+  --staff-action-text: #FFFFFF;
+  --staff-focus: var(--v20-accent-light);
+  --staff-edge-strong: color-mix(in srgb, var(--v20-accent-light) 44%, var(--staff-edge));
 }

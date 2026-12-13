@@ -12,7 +12,11 @@ import { OfficerProfileView } from './OfficerProfileView';
 import { OfficerMobileGate } from './OfficerMobileGate';
 import { useDepartmentAuth } from '../../../../context/DepartmentAuthContext';
 import { useDeviceSupport, DesktopRequiredScreen, isPhoneBrowser } from '../../device';
-import { canonicalizeDepartmentKey } from '../../services/departmentThemes';
+import {
+  canonicalizeDepartmentKey,
+  getDepartmentAtmosphere,
+  getDepartmentAtmosphereBackgroundVariables,
+} from '../../services/departmentThemes';
 import { useDepartmentAtmosphereEffect } from '../../hooks/useCivicTheme';
 import { Sun, Moon, LogOut } from 'lucide-react';
 import {
@@ -297,6 +301,7 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
           data-dept={canonicalDept}
           data-theme={themeMode}
           style={{
+            ...getDepartmentAtmosphereBackgroundVariables(getDepartmentAtmosphere(canonicalDept), themeMode),
             minHeight: '100vh',
             display: 'flex',
             flexDirection: 'column',
@@ -304,7 +309,7 @@ export const V19OfficerPortalView: React.FC<V19OfficerPortalViewProps> = ({
             color: 'var(--v20-text-primary, #F4EFE5)',
             fontFamily: 'var(--v20-font-body, "Inter", sans-serif)',
             position: 'relative',
-          }}
+          } as React.CSSProperties}
         >
           {/* Atmospheric background */}
           <div

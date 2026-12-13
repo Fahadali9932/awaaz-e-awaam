@@ -3,7 +3,11 @@ import '../../hod-glassmorphism.css';
 import React from 'react';
 import { TopEdgeMorphingNav, type V20NavOption } from './TopEdgeMorphingNav';
 import { V20CursorSpotlight } from './V20CursorSpotlight';
-import { canonicalizeDepartmentKey } from '../../services/departmentThemes';
+import {
+  canonicalizeDepartmentKey,
+  getDepartmentAtmosphere,
+  getDepartmentAtmosphereBackgroundVariables,
+} from '../../services/departmentThemes';
 
 export interface V20PortalLayoutProps {
   departmentCode: string;
@@ -37,6 +41,7 @@ export const V20PortalLayout: React.FC<V20PortalLayoutProps> = ({
   children,
 }) => {
   const canonicalDept = canonicalizeDepartmentKey(departmentCode);
+  const atmosphere = getDepartmentAtmosphere(canonicalDept);
 
   return (
     <div
@@ -47,6 +52,7 @@ export const V20PortalLayout: React.FC<V20PortalLayoutProps> = ({
       data-username={username}
       data-testid="v20-portal-root"
       data-shell-testid="v19-staff-portal-shell"
+      style={getDepartmentAtmosphereBackgroundVariables(atmosphere, themeMode) as React.CSSProperties}
     >
       {/* 1. Persistent Continuous Departmental Atmospheric Background */}
       <div className="v20-atmospheric-background" aria-hidden="true" />
