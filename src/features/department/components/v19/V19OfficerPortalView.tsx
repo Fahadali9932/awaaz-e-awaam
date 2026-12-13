@@ -4,6 +4,7 @@ import { V20PortalLayout } from '../v20/V20PortalLayout';
 import { V20LandingPage } from '../v20/V20LandingPage';
 import { V20DashboardPage } from '../v20/V20DashboardPage';
 import '../../v20-atmospheric.css';
+import './complaint-operations.css';
 import { OfficerComplaintsView } from './OfficerComplaintsView';
 import { OfficerWorkView } from './OfficerWorkView';
 import { OfficerPerformanceView } from './OfficerPerformanceView';
