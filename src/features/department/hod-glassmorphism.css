@@ -1,106 +1,11 @@
 /* =============================================================================
-   AWAAZ-E-AWAM — HOD GLASS WORKSPACE
-   Presentation-only refresh. Scoped to the Department Head portal.
-   Keeps complaint, assignment, review and authentication behaviour unchanged.
+   AWAAZ-E-AWAM — HOD WORKSPACE
+   HOD and Field Officer workspaces share the selected department's atmosphere.
+   Role-specific layout remains separate; department identity is shared.
    ============================================================================= */
 
 .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) {
   --v20-glass-blur: 24px;
-  --v20-glass-surface: rgba(13, 22, 37, 0.54);
-  --v20-glass-surface-hover: rgba(255, 255, 255, 0.09);
-  --v20-glass-border: rgba(255, 255, 255, 0.14);
-  --v20-glass-border-highlight: rgba(255, 255, 255, 0.22);
-}
-
-.v20-portal-root[data-role="head"]:not(.v20-hod-login-root)[data-theme="dark"] {
-  --v20-bg-base: #080F1B;
-  --v20-bg-mid: #101C2D;
-  --v20-bg-deep: #090F1A;
-  --v20-glow-highlight: color-mix(in srgb, var(--v20-accent) 34%, transparent);
-  --v20-glow-illumination: color-mix(in srgb, var(--v20-accent) 18%, transparent);
-  --v20-glow-primary: color-mix(in srgb, var(--v20-accent) 10%, transparent);
-  --v20-glow-secondary: rgba(8, 15, 27, 0.16);
-  --v20-spotlight-glow: color-mix(in srgb, var(--v20-accent) 9%, transparent);
-  --v20-text-primary: #F4F7FC;
-  --v20-text-secondary: #C0CBD9;
-  --v20-text-muted: #96A5B8;
-}
-
-.v20-portal-root[data-role="head"]:not(.v20-hod-login-root)[data-theme="light"] {
-  --v20-bg-base: #EAF0F7;
-  --v20-bg-mid: #E1EAF4;
-  --v20-bg-deep: #D7E2EF;
-  --v20-glow-highlight: color-mix(in srgb, var(--v20-accent) 15%, transparent);
-  --v20-glow-illumination: color-mix(in srgb, var(--v20-accent) 9%, transparent);
-  --v20-glow-primary: color-mix(in srgb, var(--v20-accent) 5%, transparent);
-  --v20-glow-secondary: rgba(255, 255, 255, 0.12);
-  --v20-spotlight-glow: color-mix(in srgb, var(--v20-accent) 7%, transparent);
-  --v20-text-primary: #172438;
-  --v20-text-secondary: #40536C;
-  --v20-text-muted: #63758B;
-  --v20-glass-surface: rgba(255, 255, 255, 0.62);
-  --v20-glass-surface-hover: rgba(255, 255, 255, 0.78);
-  --v20-glass-border: rgba(255, 255, 255, 0.72);
-  --v20-glass-border-highlight: rgba(255, 255, 255, 0.9);
-}
-
-.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .v20-atmospheric-background {
-  background:
-    radial-gradient(
-      ellipse 68% 58% at 91% 88%,
-      color-mix(in srgb, var(--v20-accent) 19%, transparent) 0%,
-      transparent 72%
-    ),
-    radial-gradient(
-      ellipse 54% 44% at 9% 10%,
-      rgba(119, 157, 205, 0.11) 0%,
-      transparent 70%
-    ),
-    linear-gradient(
-      135deg,
-      var(--v20-bg-base) 0%,
-      var(--v20-bg-mid) 54%,
-      var(--v20-bg-deep) 100%
-    ) !important;
-}
-
-.v20-portal-root[data-role="head"]:not(.v20-hod-login-root)[data-theme="light"] .v20-atmospheric-background {
-  background:
-    radial-gradient(
-      ellipse 68% 58% at 91% 88%,
-      color-mix(in srgb, var(--v20-accent) 13%, transparent) 0%,
-      transparent 72%
-    ),
-    radial-gradient(
-      ellipse 54% 44% at 9% 10%,
-      rgba(255, 255, 255, 0.72) 0%,
-      transparent 70%
-    ),
-    linear-gradient(135deg, #EDF2F8 0%, #E3EBF4 54%, #DCE6F0 100%) !important;
-}
-
-.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .v20-cursor-spotlight {
-  opacity: 0.24;
-}
-
-.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .v20-notch-path {
-  fill: rgba(8, 15, 27, 0.78) !important;
-  stroke: rgba(255, 255, 255, 0.13);
-  stroke-width: 1;
-  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.18));
-}
-
-.v20-portal-root[data-role="head"]:not(.v20-hod-login-root)[data-theme="light"] .v20-notch-path {
-  fill: rgba(22, 36, 56, 0.78) !important;
-  stroke: rgba(255, 255, 255, 0.3);
-}
-
-.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .v20-notch-interactive-surface {
-  -webkit-backdrop-filter: blur(24px) saturate(155%);
-  backdrop-filter: blur(24px) saturate(155%);
-  box-shadow:
-    0 16px 36px rgba(0, 0, 0, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.09);
 }
 
 /* Give operational pages more room without changing their content structure. */
@@ -519,40 +424,38 @@
 }
 
 /* =============================================================================
-   HOD OFFICIAL COLOUR SPECIFICATION
-   Source: approved HOD & Field Officer portal colour specification.
-   Palette-only restoration is kept separate from the complaint-detail layout
-   refinement below. The original atmospheric gradient geometry is retained.
+   HOD WORKSPACE — SHARED DEPARTMENT COLOUR IDENTITY
+   The department registry supplies the same atmosphere and accent as sign-in.
+   Neutral glass surfaces preserve contrast; interactive states use the
+   department accent. Semantic complaint statuses remain independent.
    ============================================================================= */
 
 .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) {
-  --brand-burgundy: #641C2A;
+  --brand-burgundy: var(--v20-accent);
   --brand-ivory: #F6F1E8;
   --brand-charcoal: #19191B;
-  --brand-gold: #B69A65;
+  --brand-gold: var(--v20-accent);
   --brand-grey: #D9D5CF;
   --danger: #A94C52;
 
-  --bg-deep: #19191B;
+  --bg-deep: var(--v20-bg-base);
   --panel: rgba(25, 25, 27, 0.722);
-  --panel-soft: rgba(43, 32, 35, 0.820);
-  --panel-elevated: rgba(54, 40, 43, 0.878);
-  --stroke: rgba(217, 213, 207, 0.161);
-  --stroke-soft: rgba(182, 154, 101, 0.302);
+  --panel-soft: rgba(25, 25, 27, 0.82);
+  --panel-elevated: rgba(25, 25, 27, 0.90);
+  --stroke: rgba(217, 213, 207, 0.16);
+  --stroke-soft: color-mix(in srgb, var(--v20-accent) 30%, transparent);
   --text-primary: #F6F1E8;
   --text-secondary: #D9D5CF;
   --text-muted: #B8AEA4;
 
-  --button-primary: #641C2A;
-  --button-primary-text: #F6F1E8;
-  --button-secondary: rgba(182, 154, 101, 0.102);
+  --button-primary: var(--v20-accent);
+  --button-primary-text: #101216;
+  --button-secondary: color-mix(in srgb, var(--v20-accent) 10%, transparent);
   --button-secondary-text: #F6F1E8;
-  --button-hover: rgba(182, 154, 101, 0.161);
+  --button-hover: color-mix(in srgb, var(--v20-accent) 16%, transparent);
 
-  --v20-accent: #641C2A;
-  --v20-accent-light: #B69A65;
-  --v20-accent-soft: rgba(100, 28, 42, 0.16);
-  --v20-accent-border: rgba(182, 154, 101, 0.34);
+  --v20-accent-soft: color-mix(in srgb, var(--v20-accent) 16%, transparent);
+  --v20-accent-border: color-mix(in srgb, var(--v20-accent) 34%, transparent);
   --v20-text-primary: #F6F1E8;
   --v20-text-secondary: #D9D5CF;
   --v20-text-muted: #B8AEA4;
@@ -560,54 +463,43 @@
   --v19-text-secondary: #D9D5CF;
   --v19-text-muted: #B8AEA4;
   --v20-glass-surface: rgba(25, 25, 27, 0.722);
-  --v20-glass-surface-hover: rgba(100, 28, 42, 0.161);
-  --v20-glass-border: rgba(217, 213, 207, 0.161);
-  --v20-glass-border-highlight: rgba(182, 154, 101, 0.302);
+  --v20-glass-surface-hover: color-mix(in srgb, var(--v20-accent) 12%, rgba(25, 25, 27, 0.72));
+  --v20-glass-border: rgba(217, 213, 207, 0.16);
+  --v20-glass-border-highlight: color-mix(in srgb, var(--v20-accent) 34%, rgba(217, 213, 207, 0.16));
   --v19-glass-surface: rgba(25, 25, 27, 0.722);
-  --v19-glass-border: rgba(217, 213, 207, 0.161);
+  --v19-glass-border: rgba(217, 213, 207, 0.16);
 }
 
 .v20-portal-root[data-role="head"]:not(.v20-hod-login-root)[data-theme="dark"] {
-  --v20-bg-base: #19191B;
-  --v20-bg-mid: #2A2023;
-  --v20-bg-deep: #171618;
-  --v20-glow-highlight: rgba(182, 154, 101, 0.30);
-  --v20-glow-illumination: rgba(100, 28, 42, 0.32);
-  --v20-glow-primary: rgba(100, 28, 42, 0.20);
-  --v20-glow-secondary: rgba(25, 25, 27, 0.34);
-  --v20-spotlight-glow: rgba(182, 154, 101, 0.10);
-
-  --v20-glass-surface: rgba(25, 25, 27, 0.722);
-  --v20-glass-surface-hover: rgba(100, 28, 42, 0.161);
-  --v20-glass-border: rgba(217, 213, 207, 0.161);
-  --v20-glass-border-highlight: rgba(182, 154, 101, 0.302);
+  --v20-glow-highlight: color-mix(in srgb, var(--v20-accent) 34%, transparent);
+  --v20-glow-illumination: color-mix(in srgb, var(--v20-accent) 18%, transparent);
+  --v20-glow-primary: color-mix(in srgb, var(--v20-accent) 10%, transparent);
+  --v20-glow-secondary: rgba(8, 15, 27, 0.16);
+  --v20-spotlight-glow: color-mix(in srgb, var(--v20-accent) 9%, transparent);
 }
 
 .v20-portal-root[data-role="head"]:not(.v20-hod-login-root)[data-theme="light"] {
-  --bg-deep: #F6F1E8;
-  --panel: rgba(255, 255, 255, 0.722);
-  --panel-soft: rgba(246, 241, 232, 0.878);
+  --bg-deep: var(--v20-bg-base);
+  --panel: rgba(255, 255, 255, 0.76);
+  --panel-soft: rgba(255, 255, 255, 0.84);
   --panel-elevated: #FFFFFF;
-  --stroke: rgba(100, 28, 42, 0.149);
-  --stroke-soft: rgba(182, 154, 101, 0.302);
+  --stroke: color-mix(in srgb, var(--v20-accent-light) 16%, transparent);
+  --stroke-soft: color-mix(in srgb, var(--v20-accent-light) 30%, transparent);
   --text-primary: #19191B;
   --text-secondary: #514A47;
   --text-muted: #756D67;
 
-  --button-primary: #641C2A;
-  --button-primary-text: #F6F1E8;
-  --button-secondary: rgba(100, 28, 42, 0.055);
-  --button-secondary-text: #641C2A;
-  --button-hover: rgba(100, 28, 42, 0.090);
+  --button-primary: var(--v20-accent-light);
+  --button-primary-text: #FFFFFF;
+  --button-secondary: color-mix(in srgb, var(--v20-accent-light) 8%, transparent);
+  --button-secondary-text: var(--v20-accent-light);
+  --button-hover: color-mix(in srgb, var(--v20-accent-light) 12%, transparent);
 
-  --v20-bg-base: #F6F1E8;
-  --v20-bg-mid: #F0E8DE;
-  --v20-bg-deep: #E7DDD1;
-  --v20-glow-highlight: rgba(182, 154, 101, 0.30);
-  --v20-glow-illumination: rgba(100, 28, 42, 0.10);
-  --v20-glow-primary: rgba(100, 28, 42, 0.055);
-  --v20-glow-secondary: rgba(255, 255, 255, 0.24);
-  --v20-spotlight-glow: rgba(182, 154, 101, 0.10);
+  --v20-glow-highlight: color-mix(in srgb, var(--v20-accent) 15%, transparent);
+  --v20-glow-illumination: color-mix(in srgb, var(--v20-accent) 9%, transparent);
+  --v20-glow-primary: color-mix(in srgb, var(--v20-accent) 5%, transparent);
+  --v20-glow-secondary: rgba(255, 255, 255, 0.12);
+  --v20-spotlight-glow: color-mix(in srgb, var(--v20-accent) 7%, transparent);
 
   --v20-text-primary: #19191B;
   --v20-text-secondary: #514A47;
@@ -616,33 +508,31 @@
   --v19-text-secondary: #514A47;
   --v19-text-muted: #756D67;
 
-  --v20-glass-surface: rgba(255, 255, 255, 0.722);
-  --v20-glass-surface-hover: rgba(100, 28, 42, 0.055);
-  --v20-glass-border: rgba(100, 28, 42, 0.149);
-  --v20-glass-border-highlight: rgba(182, 154, 101, 0.459);
+  --v20-glass-surface: rgba(255, 255, 255, 0.76);
+  --v20-glass-surface-hover: color-mix(in srgb, var(--v20-accent-light) 7%, white);
+  --v20-glass-border: color-mix(in srgb, var(--v20-accent-light) 14%, transparent);
+  --v20-glass-border-highlight: color-mix(in srgb, var(--v20-accent-light) 30%, transparent);
   --v19-glass-surface: rgba(255, 255, 255, 0.78);
-  --v19-glass-border: rgba(100, 28, 42, 0.149);
+  --v19-glass-border: color-mix(in srgb, var(--v20-accent-light) 14%, transparent);
 }
 
-/* Keep the original 135-degree, two-glow atmospheric composition and apply
-   the exact HOD dark-mode gradient stops from the approved specification. */
 .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .v20-atmospheric-background {
   background:
     radial-gradient(
       ellipse 68% 58% at 91% 88%,
-      rgba(100, 28, 42, 0.19) 0%,
+      color-mix(in srgb, var(--v20-accent) 19%, transparent) 0%,
       transparent 72%
     ),
     radial-gradient(
       ellipse 54% 44% at 9% 10%,
-      rgba(182, 154, 101, 0.11) 0%,
+      color-mix(in srgb, var(--v20-accent) 9%, transparent) 0%,
       transparent 70%
     ),
     linear-gradient(
       135deg,
-      #19191B 0%,
-      #2A2023 54%,
-      #171618 100%
+      var(--v20-bg-base) 0%,
+      var(--v20-bg-mid) 54%,
+      var(--v20-bg-deep) 100%
     ) !important;
 }
 
@@ -650,31 +540,40 @@
   background:
     radial-gradient(
       ellipse 68% 58% at 91% 88%,
-      rgba(100, 28, 42, 0.13) 0%,
+      color-mix(in srgb, var(--v20-accent) 13%, transparent) 0%,
       transparent 72%
     ),
     radial-gradient(
       ellipse 54% 44% at 9% 10%,
-      rgba(246, 241, 232, 0.72) 0%,
+      rgba(255, 255, 255, 0.72) 0%,
       transparent 70%
     ),
     linear-gradient(
       135deg,
-      #F6F1E8 0%,
-      #F0E8DE 54%,
-      #E7DDD1 100%
+      var(--v20-bg-base) 0%,
+      var(--v20-bg-mid) 54%,
+      var(--v20-bg-deep) 100%
     ) !important;
 }
 
-/* Top navigation notch — exact dark and light HOD values. */
-.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .v20-notch-path {
-  fill: rgba(25, 25, 27, 0.902) !important;
-  stroke: rgba(182, 154, 101, 0.259);
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .v20-cursor-spotlight {
+  opacity: 0.24;
 }
 
-.v20-portal-root[data-role="head"]:not(.v20-hod-login-root)[data-theme="light"] .v20-notch-path {
-  fill: rgba(100, 28, 42, 0.941) !important;
-  stroke: rgba(182, 154, 101, 0.420);
+/* Keep the navigation surface dark, but let its outline identify the department. */
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .v20-notch-path {
+  fill: rgba(25, 25, 27, 0.90) !important;
+  stroke: color-mix(in srgb, var(--v20-accent) 42%, transparent);
+  stroke-width: 1;
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.18));
+}
+
+.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .v20-notch-interactive-surface {
+  -webkit-backdrop-filter: blur(24px) saturate(155%);
+  backdrop-filter: blur(24px) saturate(155%);
+  box-shadow:
+    0 16px 36px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
 }
 
 /* HOD complaint workspace surfaces and controls. */
@@ -682,24 +581,24 @@
   --staff-ink: #F6F1E8;
   --staff-muted: #D9D5CF;
   --staff-card: rgba(25, 25, 27, 0.58);
-  --staff-subtle: rgba(246, 241, 232, 0.055);
-  --staff-edge: rgba(217, 213, 207, 0.161);
-  --staff-edge-strong: rgba(182, 154, 101, 0.341);
-  --staff-action: #641C2A;
-  --staff-action-text: #F6F1E8;
-  --staff-focus: #B69A65;
+  --staff-subtle: color-mix(in srgb, var(--v20-accent) 6%, rgba(246, 241, 232, 0.055));
+  --staff-edge: rgba(217, 213, 207, 0.16);
+  --staff-edge-strong: color-mix(in srgb, var(--v20-accent) 44%, rgba(217, 213, 207, 0.16));
+  --staff-action: var(--v20-accent);
+  --staff-action-text: #101216;
+  --staff-focus: var(--v20-accent);
 }
 
 .v20-portal-root[data-role="head"]:not(.v20-hod-login-root)[data-theme="light"] .staff-complaint-workspace[data-view="queue"] {
   --staff-ink: #19191B;
   --staff-muted: #514A47;
-  --staff-card: rgba(255, 255, 255, 0.761);
-  --staff-subtle: rgba(246, 241, 232, 0.820);
-  --staff-edge: rgba(100, 28, 42, 0.149);
-  --staff-edge-strong: rgba(182, 154, 101, 0.459);
-  --staff-action: #641C2A;
-  --staff-action-text: #F6F1E8;
-  --staff-focus: #641C2A;
+  --staff-card: rgba(255, 255, 255, 0.76);
+  --staff-subtle: color-mix(in srgb, var(--v20-accent-light) 5%, white);
+  --staff-edge: color-mix(in srgb, var(--v20-accent-light) 15%, transparent);
+  --staff-edge-strong: color-mix(in srgb, var(--v20-accent-light) 42%, transparent);
+  --staff-action: var(--v20-accent-light);
+  --staff-action-text: #FFFFFF;
+  --staff-focus: var(--v20-accent-light);
 }
 
 /* =============================================================================
@@ -803,22 +702,22 @@
 }
 
 .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-status {
-  border: 1px solid rgba(182, 154, 101, 0.38);
+  border: 1px solid color-mix(in srgb, var(--v20-accent) 38%, transparent);
   border-radius: 999px;
-  background: rgba(100, 28, 42, 0.20);
+  background: color-mix(in srgb, var(--v20-accent) 20%, transparent);
   color: #F6F1E8;
   padding: 6px 12px;
 }
 
 .v20-portal-root[data-role="head"]:not(.v20-hod-login-root)[data-theme="light"] .complaint-detail-status {
-  background: rgba(100, 28, 42, 0.075);
-  color: #641C2A;
+  background: color-mix(in srgb, var(--v20-accent-light) 8%, transparent);
+  color: var(--v20-accent-light);
 }
 
 .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-shell > .complaint-detail-section {
   padding: 21px 23px;
   border: 1px solid var(--v20-glass-border);
-  border-inline-start: 3px solid #641C2A;
+  border-inline-start: 3px solid var(--v20-accent);
   border-radius: 16px;
   background: var(--ops-inner);
   box-shadow: inset 0 1px 0 rgba(246, 241, 232, 0.045);
@@ -903,9 +802,9 @@
 
 .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-photo span {
   padding: 9px 13px;
-  border: 1px solid rgba(182, 154, 101, 0.38);
+  border: 1px solid color-mix(in srgb, var(--v20-accent) 38%, transparent);
   border-radius: 9px;
-  background: #641C2A;
+  background: var(--v20-accent);
   color: #F6F1E8;
   font-weight: 650;
 }
@@ -940,15 +839,15 @@
 }
 
 .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-actions button[style*="var(--button-primary"] {
-  border: 1px solid #641C2A !important;
-  background: #641C2A !important;
-  color: #F6F1E8 !important;
-  box-shadow: 0 8px 22px rgba(100, 28, 42, 0.24) !important;
+  border: 1px solid var(--button-primary) !important;
+  background: var(--button-primary) !important;
+  color: var(--button-primary-text) !important;
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--v20-accent) 24%, transparent) !important;
 }
 
 .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-actions button[style*="var(--button-primary"]:hover:not(:disabled) {
-  background: #7A2737 !important;
-  box-shadow: 0 10px 26px rgba(100, 28, 42, 0.30) !important;
+  background: color-mix(in srgb, var(--button-primary) 88%, black) !important;
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--v20-accent) 30%, transparent) !important;
 }
 
 .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-actions button[style*="rgba(229,57,53"] {
@@ -963,10 +862,10 @@
 }
 
 .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-shell .complaint-ops-primary {
-  border: 1px solid #641C2A !important;
+  border: 1px solid var(--button-primary) !important;
   border-radius: 11px !important;
-  background: #641C2A !important;
-  color: #F6F1E8 !important;
+  background: var(--button-primary) !important;
+  color: var(--button-primary-text) !important;
 }
 
 .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-shell :is(button, a):focus-visible {
@@ -975,7 +874,7 @@
 }
 
 .v20-portal-root[data-role="head"]:not(.v20-hod-login-root)[data-theme="light"] .complaint-detail-shell :is(button, a):focus-visible {
-  outline-color: #641C2A !important;
+  outline-color: var(--v20-accent-light) !important;
 }
 
 @media (max-width: 900px) {
@@ -1049,7 +948,7 @@
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-shell {
-    background: rgba(25, 25, 27, 0.96) !important;
+    background: color-mix(in srgb, var(--v20-bg-base) 88%, #111111) !important;
   }
 
   .v20-portal-root[data-role="head"]:not(.v20-hod-login-root)[data-theme="light"] .complaint-detail-shell {
