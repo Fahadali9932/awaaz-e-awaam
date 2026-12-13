@@ -9,6 +9,7 @@ import { DesktopRequiredScreen } from '../features/department/device/DesktopRequ
 import {
   canonicalizeDepartmentKey,
   DEPARTMENT_ATMOSPHERES,
+  STAFF_DEPARTMENTS,
 } from '../features/department/services/departmentThemes';
 import { syncDocumentDepartment } from '../features/department/hooks/useCivicTheme';
 import { fieldOperations } from '../features/department/services/fieldOperations';
@@ -39,6 +40,79 @@ describe('AWAAZ-E-AWAM — Phase V22.2: Final Department Color Consistency & Sep
         expect(atmosphere.deep).toMatch(/^#[0-9A-Fa-f]{6}$/);
         expect(atmosphere.highlight).toMatch(/^#[0-9A-Fa-f]{6}$/);
         expect(atmosphere.spotlightDark).toContain('rgba(');
+      }
+    });
+
+    it('uses identical department-specific dark and light backgrounds on HOD and Officer login screens', () => {
+      for (const department of STAFF_DEPARTMENTS) {
+        const atmosphere = DEPARTMENT_ATMOSPHERES[department.key];
+
+        localStorage.setItem('awaaz_dept_theme_mode', 'dark');
+        const headView = render(
+          <MemoryRouter initialEntries={[`/department/head/login?dept=${department.key}`]}>
+            <DepartmentAuthProvider>
+              <Routes>
+                <Route path="/department/head/login" element={<HodLoginPage />} />
+              </Routes>
+            </DepartmentAuthProvider>
+          </MemoryRouter>
+        );
+
+        const headRoot = headView.getByTestId('hod-login-page');
+        expect(headRoot).toHaveAttribute('data-dept', department.key);
+        expect(headRoot.style.getPropertyValue('--v20-bg-base')).toBe(atmosphere.deep);
+        expect(headRoot.style.getPropertyValue('--v20-bg-mid')).toBe(atmosphere.mid);
+        expect(headRoot.style.getPropertyValue('--v20-bg-deep')).toBe(atmosphere.deep);
+        expect(headRoot.querySelector('.v20-atmospheric-background')).not.toBeNull();
+        const headDark = {
+          base: headRoot.style.getPropertyValue('--v20-bg-base'),
+          mid: headRoot.style.getPropertyValue('--v20-bg-mid'),
+          deep: headRoot.style.getPropertyValue('--v20-bg-deep'),
+        };
+
+        fireEvent.click(headView.getByTestId('hod-login-theme-toggle'));
+        const headLight = {
+          base: headRoot.style.getPropertyValue('--v20-bg-base'),
+          mid: headRoot.style.getPropertyValue('--v20-bg-mid'),
+          deep: headRoot.style.getPropertyValue('--v20-bg-deep'),
+        };
+        expect(headLight).toEqual({
+          base: atmosphere.lightBase,
+          mid: atmosphere.lightMid,
+          deep: atmosphere.lightDeep,
+        });
+        headView.unmount();
+
+        localStorage.setItem('awaaz_dept_theme_mode', 'dark');
+        const officerView = render(
+          <MemoryRouter initialEntries={[`/department/officer/login?dept=${department.key}`]}>
+            <DepartmentAuthProvider>
+              <Routes>
+                <Route path="/department/officer/login" element={<OfficerLoginPage />} />
+              </Routes>
+            </DepartmentAuthProvider>
+          </MemoryRouter>
+        );
+
+        const officerRoot = officerView.getByTestId('officer-login-page');
+        expect(officerRoot).toHaveAttribute('data-dept', department.key);
+        expect(officerRoot.style.getPropertyValue('--v20-bg-base')).toBe(atmosphere.deep);
+        expect(officerRoot.style.getPropertyValue('--v20-bg-mid')).toBe(atmosphere.mid);
+        expect(officerRoot.style.getPropertyValue('--v20-bg-deep')).toBe(atmosphere.deep);
+        expect(officerRoot.querySelector('.v20-atmospheric-background')).not.toBeNull();
+        expect({
+          base: officerRoot.style.getPropertyValue('--v20-bg-base'),
+          mid: officerRoot.style.getPropertyValue('--v20-bg-mid'),
+          deep: officerRoot.style.getPropertyValue('--v20-bg-deep'),
+        }).toEqual(headDark);
+
+        fireEvent.click(officerView.getByTestId('officer-login-theme-toggle'));
+        expect({
+          base: officerRoot.style.getPropertyValue('--v20-bg-base'),
+          mid: officerRoot.style.getPropertyValue('--v20-bg-mid'),
+          deep: officerRoot.style.getPropertyValue('--v20-bg-deep'),
+        }).toEqual(headLight);
+        officerView.unmount();
       }
     });
 
