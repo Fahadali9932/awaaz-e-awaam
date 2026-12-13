@@ -461,3 +461,232 @@
   --staff-focus: var(--v20-accent-light);
   --staff-edge-strong: color-mix(in srgb, var(--v20-accent-light) 44%, var(--staff-edge));
 }
+
+
+/* =============================================================================
+   STAFF PORTALS — NEUTRAL SILVER GLASS FINISH
+   Keep each department's atmospheric background and semantic status colours.
+   Operational surfaces and controls use a restrained frosted-silver palette.
+   Shared by HOD and Field Officer workspaces in both theme modes.
+   ============================================================================= */
+
+:is(.v20-portal-root[data-role="head"], .v20-portal-root[data-role="officer"], .v20-mobile-officer-root)[data-theme="dark"] {
+  --staff-ink: #F5F7FA;
+  --staff-muted: #D1D9E4;
+  --staff-card: rgba(207, 215, 226, 0.28);
+  --staff-subtle: rgba(207, 215, 226, 0.17);
+  --staff-edge: rgba(232, 238, 246, 0.28);
+  --staff-edge-strong: rgba(245, 247, 250, 0.44);
+  --staff-action: #E1E6ED;
+  --staff-action-text: #172033;
+  --staff-focus: #DDE4ED;
+
+  --button-primary: #E1E6ED;
+  --button-primary-text: #172033;
+  --button-secondary: rgba(214, 222, 233, 0.20);
+  --button-secondary-text: #F5F7FA;
+  --button-hover: rgba(236, 240, 246, 0.28);
+
+  --v20-glass-surface: rgba(208, 216, 227, 0.18);
+  --v20-glass-surface-hover: rgba(226, 232, 240, 0.25);
+  --v20-glass-border: rgba(226, 232, 240, 0.26);
+  --v20-glass-border-highlight: rgba(241, 245, 249, 0.42);
+  --v19-glass-surface: var(--v20-glass-surface);
+  --v19-glass-border: var(--v20-glass-border);
+}
+
+:is(.v20-portal-root[data-role="head"], .v20-portal-root[data-role="officer"], .v20-mobile-officer-root)[data-theme="light"] {
+  --staff-ink: #1F2937;
+  --staff-muted: #596579;
+  --staff-card: rgba(241, 244, 248, 0.82);
+  --staff-subtle: rgba(225, 231, 239, 0.72);
+  --staff-edge: rgba(100, 116, 139, 0.18);
+  --staff-edge-strong: rgba(71, 85, 105, 0.30);
+  --staff-action: #DDE4ED;
+  --staff-action-text: #172033;
+  --staff-focus: #64748B;
+
+  --button-primary: #DDE4ED;
+  --button-primary-text: #172033;
+  --button-secondary: rgba(226, 232, 240, 0.76);
+  --button-secondary-text: #263449;
+  --button-hover: rgba(214, 222, 232, 0.88);
+
+  --v20-glass-surface: rgba(236, 240, 245, 0.82);
+  --v20-glass-surface-hover: rgba(248, 250, 252, 0.94);
+  --v20-glass-border: rgba(71, 85, 105, 0.16);
+  --v20-glass-border-highlight: rgba(71, 85, 105, 0.28);
+  --v19-glass-surface: var(--v20-glass-surface);
+  --v19-glass-border: var(--v20-glass-border);
+}
+
+:is(.v20-portal-root[data-role="head"], .v20-portal-root[data-role="officer"], .v20-mobile-officer-root)[data-theme="dark"]
+:is(.staff-complaint-workspace, .v20-work-list, .v20-work-document, .work-resolution-shell) {
+  --staff-ink: #F5F7FA;
+  --staff-muted: #D1D9E4;
+  --staff-card: rgba(207, 215, 226, 0.28);
+  --staff-subtle: rgba(207, 215, 226, 0.17);
+  --staff-edge: rgba(232, 238, 246, 0.28);
+  --staff-edge-strong: rgba(245, 247, 250, 0.44);
+  --staff-action: #E1E6ED;
+  --staff-action-text: #172033;
+  --staff-focus: #DDE4ED;
+  --v20-glass-surface: var(--staff-card);
+  --v20-glass-surface-hover: rgba(226, 232, 240, 0.25);
+  --v20-glass-border: var(--staff-edge);
+  --v20-glass-border-highlight: var(--staff-edge-strong);
+}
+
+:is(.v20-portal-root[data-role="head"], .v20-portal-root[data-role="officer"], .v20-mobile-officer-root)[data-theme="light"]
+:is(.staff-complaint-workspace, .v20-work-list, .v20-work-document, .work-resolution-shell) {
+  --staff-ink: #1F2937;
+  --staff-muted: #596579;
+  --staff-card: rgba(241, 244, 248, 0.82);
+  --staff-subtle: rgba(225, 231, 239, 0.72);
+  --staff-edge: rgba(100, 116, 139, 0.18);
+  --staff-edge-strong: rgba(71, 85, 105, 0.30);
+  --staff-action: #DDE4ED;
+  --staff-action-text: #172033;
+  --staff-focus: #64748B;
+  --v20-glass-surface: var(--staff-card);
+  --v20-glass-surface-hover: rgba(248, 250, 252, 0.94);
+  --v20-glass-border: var(--staff-edge);
+  --v20-glass-border-highlight: var(--staff-edge-strong);
+}
+
+/* The queue shell becomes a softly frosted silver panel rather than a blue slab. */
+:is(.v20-portal-root[data-role="head"], .v20-portal-root[data-role="officer"], .v20-mobile-officer-root)[data-theme="dark"]
+.staff-complaint-workspace[data-view="queue"],
+:is(.v20-portal-root[data-role="head"], .v20-portal-root[data-role="officer"], .v20-mobile-officer-root)[data-theme="dark"]
+.v20-work-list {
+  background: linear-gradient(
+    135deg,
+    rgba(221, 227, 236, 0.36) 0%,
+    rgba(206, 214, 225, 0.29) 55%,
+    rgba(191, 200, 213, 0.23) 100%
+  ) !important;
+  border: 1px solid rgba(237, 242, 248, 0.34) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(112%) !important;
+  backdrop-filter: blur(28px) saturate(112%) !important;
+  box-shadow:
+    0 22px 66px rgba(0, 0, 0, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+}
+
+:is(.v20-portal-root[data-role="head"], .v20-portal-root[data-role="officer"], .v20-mobile-officer-root)[data-theme="light"]
+:is(.staff-complaint-workspace[data-view="queue"], .v20-work-list) {
+  background: linear-gradient(
+    135deg,
+    rgba(246, 248, 251, 0.92) 0%,
+    rgba(232, 237, 243, 0.84) 55%,
+    rgba(220, 226, 234, 0.78) 100%
+  ) !important;
+  border: 1px solid rgba(100, 116, 139, 0.20) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(110%) !important;
+  backdrop-filter: blur(26px) saturate(110%) !important;
+  box-shadow:
+    0 22px 58px rgba(31, 41, 55, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88) !important;
+}
+
+/* Complaint and work tiles use the same restrained silver glass treatment. */
+:is(.v20-portal-root[data-role="head"], .v20-portal-root[data-role="officer"], .v20-mobile-officer-root)[data-theme="dark"]
+:is(.staff-complaint-card, .hod-review-card, .v20-work-list .v20-work-card) {
+  background: linear-gradient(
+    135deg,
+    rgba(224, 230, 238, 0.29) 0%,
+    rgba(207, 215, 226, 0.22) 58%,
+    rgba(192, 201, 214, 0.18) 100%
+  ) !important;
+  border-color: var(--staff-edge) !important;
+  box-shadow:
+    0 14px 34px rgba(0, 0, 0, 0.13),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(112%) !important;
+  backdrop-filter: blur(22px) saturate(112%) !important;
+}
+
+:is(.v20-portal-root[data-role="head"], .v20-portal-root[data-role="officer"], .v20-mobile-officer-root)[data-theme="light"]
+:is(.staff-complaint-card, .hod-review-card, .v20-work-list .v20-work-card) {
+  background: linear-gradient(
+    135deg,
+    rgba(250, 251, 253, 0.86) 0%,
+    rgba(237, 241, 246, 0.78) 58%,
+    rgba(225, 231, 239, 0.72) 100%
+  ) !important;
+  border-color: var(--staff-edge) !important;
+  box-shadow:
+    0 14px 32px rgba(31, 41, 55, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.90) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(110%) !important;
+  backdrop-filter: blur(20px) saturate(110%) !important;
+}
+
+:is(.v20-portal-root[data-role="head"], .v20-portal-root[data-role="officer"], .v20-mobile-officer-root)[data-theme]
+:is(.staff-complaint-card[data-review="true"], .hod-review-card) {
+  border-inline-start-color: var(--staff-review-edge) !important;
+}
+
+/* All action controls share a clear silver button treatment. */
+:is(.v20-portal-root[data-role="head"], .v20-portal-root[data-role="officer"], .v20-mobile-officer-root)[data-theme]
+:is(.complaint-ops-primary, .v20-field-btn.primary, .hod-review-submit, .staff-complaint-open) {
+  background: var(--staff-action, #E1E6ED) !important;
+  color: var(--staff-action-text, #172033) !important;
+  border: 1px solid rgba(255, 255, 255, 0.66) !important;
+  box-shadow:
+    0 5px 16px rgba(0, 0, 0, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72) !important;
+}
+
+:is(.v20-portal-root[data-role="head"], .v20-portal-root[data-role="officer"], .v20-mobile-officer-root)[data-theme]
+:is(.complaint-ops-secondary, .v20-field-btn.secondary, .v20-back-btn) {
+  background: var(--staff-subtle, rgba(214, 222, 233, 0.18)) !important;
+  color: var(--staff-ink) !important;
+  border: 1px solid var(--staff-edge) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+}
+
+:is(.v20-portal-root[data-role="head"], .v20-portal-root[data-role="officer"], .v20-mobile-officer-root)[data-theme]
+:is(.hod-review-toggle, .staff-complaint-open):hover:not(:disabled),
+:is(.v20-portal-root[data-role="head"], .v20-portal-root[data-role="officer"], .v20-mobile-officer-root)[data-theme]
+:is(.complaint-ops-primary, .v20-field-btn.primary):hover:not(:disabled) {
+  background: #F0F3F7 !important;
+  color: #172033 !important;
+  border-color: #F8FAFC !important;
+}
+
+:is(.v20-portal-root[data-role="head"], .v20-portal-root[data-role="officer"], .v20-mobile-officer-root)[data-theme]
+.staff-complaint-workspace .officer-profile-tabs {
+  background: rgba(211, 219, 230, 0.14) !important;
+  border: 1px solid var(--staff-edge) !important;
+  border-radius: 999px !important;
+}
+
+:is(.v20-portal-root[data-role="head"], .v20-portal-root[data-role="officer"], .v20-mobile-officer-root)[data-theme]
+.staff-complaint-workspace .officer-profile-tabs button[aria-pressed="true"] {
+  background: var(--staff-action) !important;
+  color: var(--staff-action-text) !important;
+  border: 1px solid rgba(255, 255, 255, 0.66) !important;
+  border-radius: 999px !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12) !important;
+}
+
+/* Neutralize the former department-coloured active navigation pill. */
+.v20-portal-root[data-role="head"] .v20-top-edge-nav-container .v20-nav-link-btn.is-active,
+.v20-portal-root[data-role="head"] .v20-top-edge-nav-container .v20-nav-link-btn[aria-current="page"],
+.v20-portal-root[data-role="officer"] .v20-top-edge-nav-container .v20-nav-link-btn.is-active,
+.v20-portal-root[data-role="officer"] .v20-top-edge-nav-container .v20-nav-link-btn[aria-current="page"] {
+  background: #E1E6ED !important;
+  color: #172033 !important;
+  border-color: rgba(255, 255, 255, 0.72) !important;
+  box-shadow:
+    0 2px 12px rgba(0, 0, 0, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75) !important;
+}
+
+.v20-portal-root[data-role="head"] .v20-nav-link-btn.is-active .v20-nav-badge,
+.v20-portal-root[data-role="officer"] .v20-nav-link-btn.is-active .v20-nav-badge {
+  background: rgba(23, 32, 51, 0.10) !important;
+  color: #172033 !important;
+  border-color: rgba(23, 32, 51, 0.14) !important;
+}
