@@ -3,7 +3,11 @@ import '../../hod-glassmorphism.css';
 import React from 'react';
 import { TopEdgeMorphingNav, type V20NavOption } from './TopEdgeMorphingNav';
 import { V20CursorSpotlight } from './V20CursorSpotlight';
-import { canonicalizeDepartmentKey, getDepartmentAtmosphere, getDepartmentAtmosphereBackgroundVariables } from '../../services/departmentThemes';
+import {
+  canonicalizeDepartmentKey,
+  getDepartmentAtmosphere,
+  getDepartmentAtmosphereBackgroundVariables,
+} from '../../services/departmentThemes';
 
 export interface V20PortalLayoutProps {
   departmentCode: string;
