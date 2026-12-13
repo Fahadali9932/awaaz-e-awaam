@@ -36,7 +36,9 @@ export function IncidentPinPicker({
 
   const [isLocating, setIsLocating] = useState(false);
   const [confirmLocation, setConfirmLocation] = useState(false);
+  const [outsideServiceAreaOpen, setOutsideServiceAreaOpen] = useState(false);
   const confirmationRef = useRef<HTMLDialogElement>(null);
+  const outsideServiceAreaRef = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!confirmLocation) return;
@@ -45,6 +47,16 @@ export function IncidentPinPicker({
     else dialog?.setAttribute('open', '');
     return () => { if (dialog?.open && typeof dialog.close === 'function') dialog.close(); };
   }, [confirmLocation]);
+  useEffect(() => {
+    if (!outsideServiceAreaOpen) return;
+    const dialog = outsideServiceAreaRef.current;
+    if (dialog && typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog?.setAttribute('open', '');
+    return () => {
+      if (dialog?.open && typeof dialog.close === 'function') dialog.close();
+      else dialog?.removeAttribute('open');
+    };
+  }, [outsideServiceAreaOpen]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const handleLocate = (identifyArea = false) => {
@@ -73,11 +85,12 @@ export function IncidentPinPicker({
 
         if (!check.eligible) {
           onChange(null);
-          setErrorMessage(
-            ur
-              ? 'یہ مقام ہماری سروس کے دائرہ کار سے باہر ہے۔'
-              : 'This location is outside our service area.'
-          );
+          if (check.code === 'OUTSIDE_SINDH') {
+            setErrorMessage(null);
+            setOutsideServiceAreaOpen(true);
+          } else {
+            setErrorMessage(ur ? check.messageUrdu : check.message);
+          }
           return;
         }
 
@@ -209,6 +222,51 @@ export function IncidentPinPicker({
             <button type="button" className="rounded-xl border px-4 py-3 text-sm font-semibold" onClick={() => { setConfirmLocation(false); triggerRef.current?.focus(); }}>{ur ? 'منسوخ کریں' : 'Cancel'}</button>
             <button type="button" className="rounded-xl bg-[#681822] px-4 py-3 text-sm font-bold text-white" onClick={() => { setConfirmLocation(false); handleLocate(false); }}>{ur ? 'مقام کی تصدیق کریں' : 'Confirm and add location'}</button>
             {allowAreaLookup && <button type="button" className="rounded-xl bg-[#681822] px-4 py-3 text-sm font-bold text-white" onClick={() => { setConfirmLocation(false); handleLocate(true); }}>{ur ? 'مقام شامل کریں اور علاقہ معلوم کریں' : 'Add location and identify area'}</button>}
+          </div>
+        </dialog>
+      )}
+
+      {outsideServiceAreaOpen && (
+        <dialog
+          ref={outsideServiceAreaRef}
+          data-testid="outside-sindh-dialog"
+          aria-labelledby="outside-sindh-heading"
+          onCancel={(event) => {
+            event.preventDefault();
+            setOutsideServiceAreaOpen(false);
+            triggerRef.current?.focus();
+          }}
+          className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl border border-[#E8C9CD] bg-white p-6 text-[#141414] shadow-2xl backdrop:bg-black/65"
+          dir={ur ? 'rtl' : 'ltr'}
+        >
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FCEBEC] text-[#9B1C2C]">
+            <AlertTriangle className="h-5 w-5" />
+          </div>
+          <h2 id="outside-sindh-heading" className="mt-4 text-lg font-bold text-[#681822]">
+            {ur ? 'سروس کے دائرہ کار سے باہر' : 'Outside our service area'}
+          </h2>
+          <p data-testid="outside-sindh-alert" role="alert" className="mt-3 text-sm leading-relaxed text-[#393330]">
+            {ur
+              ? 'آوازِ عوام فی الحال صرف سندھ، پاکستان کے اندر واقع مقامات کی شکایات قبول کرتا ہے۔ آپ کا موجودہ GPS مقام سندھ سے باہر معلوم ہوتا ہے، اس لیے آپ یہ شکایت جمع نہیں کرا سکتے۔'
+              : 'Awaaz-e-Awam currently accepts complaints only for locations within Sindh, Pakistan. Your current GPS location appears to be outside Sindh, so you cannot continue with this submission.'}
+          </p>
+          <p className="mt-2 text-xs leading-relaxed text-[#77716E]">
+            {ur
+              ? 'اگر آپ سندھ میں موجود ہیں تو اپنے آلے کی Location Permission چیک کریں اور دوبارہ کوشش کریں۔'
+              : 'If you are in Sindh, check your device location permission and try again.'}
+          </p>
+          <div className="mt-6 flex justify-end">
+            <button
+              type="button"
+              autoFocus
+              className="rounded-xl bg-[#681822] px-5 py-3 text-sm font-bold text-white hover:bg-[#53131B]"
+              onClick={() => {
+                setOutsideServiceAreaOpen(false);
+                triggerRef.current?.focus();
+              }}
+            >
+              {ur ? 'سمجھ گیا' : 'Understood'}
+            </button>
           </div>
         </dialog>
       )}
