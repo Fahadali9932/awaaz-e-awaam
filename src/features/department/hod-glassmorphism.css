@@ -804,8 +804,8 @@
   padding: 9px 13px;
   border: 1px solid color-mix(in srgb, var(--v20-accent) 38%, transparent);
   border-radius: 9px;
-  background: var(--v20-accent);
-  color: #F6F1E8;
+  background: var(--button-primary);
+  color: var(--button-primary-text);
   font-weight: 650;
 }
 
@@ -869,12 +869,12 @@
 }
 
 .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .complaint-detail-shell :is(button, a):focus-visible {
-  outline: 2px solid var(--v20-accent-light) !important;
+  outline: 2px solid var(--staff-focus, var(--v20-accent)) !important;
   outline-offset: 3px;
 }
 
 .v20-portal-root[data-role="head"]:not(.v20-hod-login-root)[data-theme="light"] .complaint-detail-shell :is(button, a):focus-visible {
-  outline-color: var(--v20-accent-light) !important;
+  outline-color: var(--staff-focus, var(--v20-accent)) !important;
 }
 
 @media (max-width: 900px) {
