@@ -21,6 +21,20 @@ await import('../../supabase/functions/send-status-notification/index.ts');
 const notify = handler;
 await import('../../supabase/functions/submit-classified-complaint/index.ts');
 const submit = handler;
+const { validateIncidentCoordinatesServer } = await import('../../supabase/functions/_shared/sindh-geo.ts');
+test('server-side complaint intake rejects coordinates outside Sindh and accepts coordinates inside Sindh', () => {
+  const inside = validateIncidentCoordinatesServer(24.8607, 67.0011);
+  assert.equal(inside.eligible, true);
+  assert.equal(inside.code, 'ELIGIBLE_SINDH');
+  const lahore = validateIncidentCoordinatesServer(31.5204, 74.3587);
+  assert.equal(lahore.eligible, false);
+  assert.equal(lahore.code, 'OUTSIDE_SINDH');
+  assert.equal(lahore.status, 422);
+  const islamabad = validateIncidentCoordinatesServer(33.6844, 73.0479);
+  assert.equal(islamabad.eligible, false);
+  assert.equal(islamabad.code, 'OUTSIDE_SINDH');
+  assert.equal(islamabad.status, 422);
+});
 
 function database(tables, user = { id: 'test-user' }) {
   const reads = [];
