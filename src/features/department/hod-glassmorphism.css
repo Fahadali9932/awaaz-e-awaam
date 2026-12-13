@@ -970,7 +970,7 @@
   .v20-mobile-officer-root
 )[data-theme="dark"]
 :is(
-  .staff-complaint-workspace,
+  .staff-complaint-workspace[data-view],
   .v20-work-list,
   .v20-work-document,
   .work-resolution-shell
@@ -1005,7 +1005,7 @@
   .v20-mobile-officer-root
 )[data-theme="light"]
 :is(
-  .staff-complaint-workspace,
+  .staff-complaint-workspace[data-view],
   .v20-work-list,
   .v20-work-document,
   .work-resolution-shell
@@ -1088,9 +1088,15 @@
   .v20-portal-root[data-role="head"]:not(.v20-hod-login-root),
   .v20-portal-root[data-role="officer"],
   .v20-mobile-officer-root
+)[data-theme="dark"] .staff-complaint-workspace[data-view="queue"] :is(
+  .staff-complaint-card.v20-horizontal-complaint-card,
+  .hod-review-card.v19-glass-card
+),
+:is(
+  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root),
+  .v20-portal-root[data-role="officer"],
+  .v20-mobile-officer-root
 )[data-theme="dark"] :is(
-  .staff-complaint-card,
-  .hod-review-card,
   .v20-work-list .v20-work-card,
   .v20-work-document,
   .work-resolution-shell,
@@ -1115,9 +1121,15 @@
   .v20-portal-root[data-role="head"]:not(.v20-hod-login-root),
   .v20-portal-root[data-role="officer"],
   .v20-mobile-officer-root
+)[data-theme="light"] .staff-complaint-workspace[data-view="queue"] :is(
+  .staff-complaint-card.v20-horizontal-complaint-card,
+  .hod-review-card.v19-glass-card
+),
+:is(
+  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root),
+  .v20-portal-root[data-role="officer"],
+  .v20-mobile-officer-root
 )[data-theme="light"] :is(
-  .staff-complaint-card,
-  .hod-review-card,
   .v20-work-list .v20-work-card,
   .v20-work-document,
   .work-resolution-shell,
@@ -1143,11 +1155,12 @@
   .v20-portal-root[data-role="head"]:not(.v20-hod-login-root),
   .v20-portal-root[data-role="officer"],
   .v20-mobile-officer-root
-)[data-theme="dark"] :is(
-  .staff-complaint-toolbar input,
-  .staff-complaint-toolbar select,
-  .v20-chart-filter-row
-) {
+)[data-theme="dark"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar :is(input, select),
+:is(
+  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root),
+  .v20-portal-root[data-role="officer"],
+  .v20-mobile-officer-root
+)[data-theme="dark"] .v20-dashboard .v20-chart-filter-row {
   background: rgba(221, 227, 236, 0.20) !important;
   border-color: rgba(237, 242, 248, 0.36) !important;
   color: #F5F7FA !important;
@@ -1157,11 +1170,12 @@
   .v20-portal-root[data-role="head"]:not(.v20-hod-login-root),
   .v20-portal-root[data-role="officer"],
   .v20-mobile-officer-root
-)[data-theme="light"] :is(
-  .staff-complaint-toolbar input,
-  .staff-complaint-toolbar select,
-  .v20-chart-filter-row
-) {
+)[data-theme="light"] .staff-complaint-workspace[data-view="queue"] .staff-complaint-toolbar :is(input, select),
+:is(
+  .v20-portal-root[data-role="head"]:not(.v20-hod-login-root),
+  .v20-portal-root[data-role="officer"],
+  .v20-mobile-officer-root
+)[data-theme="light"] .v20-dashboard .v20-chart-filter-row {
   background: rgba(244, 246, 249, 0.88) !important;
   border-color: rgba(100, 116, 139, 0.22) !important;
   color: #1F2937 !important;
