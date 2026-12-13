@@ -241,7 +241,7 @@ export function IncidentPinPicker({
           <h2 id="outside-sindh-heading" className="mt-4 text-lg font-bold text-[#681822]">
             {ur ? 'سروس کے دائرہ کار سے باہر' : 'Outside our service area'}
           </h2>
-          <p data-testid="location-error-alert" role="alert" className="mt-3 text-sm leading-relaxed text-[#393330]">
+          <p data-testid="outside-sindh-alert" role="alert" className="mt-3 text-sm leading-relaxed text-[#393330]">
             {ur
               ? 'آوازِ عوام فی الحال صرف سندھ، پاکستان کے اندر واقع مقامات کی شکایات قبول کرتا ہے۔ آپ کا موجودہ GPS مقام سندھ سے باہر معلوم ہوتا ہے، اس لیے آپ یہ شکایت جمع نہیں کرا سکتے۔'
               : 'Awaaz-e-Awam currently accepts complaints only for locations within Sindh, Pakistan. Your current GPS location appears to be outside Sindh, so you cannot continue with this submission.'}
