@@ -5,10 +5,12 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { DepartmentAuthProvider } from '../context/DepartmentAuthContext';
 import { HodLoginPage } from '../features/department/auth/HodLoginPage';
 import { OfficerLoginPage } from '../features/department/auth/OfficerLoginPage';
+import { V20PortalLayout } from '../features/department/components/v20/V20PortalLayout';
 import { DesktopRequiredScreen } from '../features/department/device/DesktopRequiredScreen';
 import {
   canonicalizeDepartmentKey,
   DEPARTMENT_ATMOSPHERES,
+  getDepartmentAtmosphereBackgroundVariables,
   STAFF_DEPARTMENTS,
 } from '../features/department/services/departmentThemes';
 import { syncDocumentDepartment } from '../features/department/hooks/useCivicTheme';
@@ -113,6 +115,51 @@ describe('AWAAZ-E-AWAM — Phase V22.2: Final Department Color Consistency & Sep
           deep: officerRoot.style.getPropertyValue('--v20-bg-deep'),
         }).toEqual(headLight);
         officerView.unmount();
+      }
+    });
+
+    it('applies the exact login department atmosphere inside both authenticated workspaces in dark and light mode', () => {
+      for (const department of STAFF_DEPARTMENTS) {
+        const atmosphere = DEPARTMENT_ATMOSPHERES[department.key];
+
+        for (const role of ['head', 'officer'] as const) {
+          for (const themeMode of ['dark', 'light'] as const) {
+            const view = render(
+              <V20PortalLayout
+                departmentCode={department.key}
+                departmentName={department.name}
+                role={role}
+                username="staff-theme-test"
+                themeMode={themeMode}
+                onToggleTheme={() => {}}
+                onSignOut={() => {}}
+                activeTab="home"
+                onSelectTab={() => {}}
+                tabs={[]}
+              >
+                <div>Workspace content</div>
+              </V20PortalLayout>
+            );
+
+            const root = view.getByTestId('v20-portal-root');
+            const expected = getDepartmentAtmosphereBackgroundVariables(atmosphere, themeMode);
+            expect(root).toHaveAttribute('data-dept', department.key);
+            expect(root).toHaveAttribute('data-role', role);
+            expect(root).toHaveAttribute('data-theme', themeMode);
+            expect(root.style.getPropertyValue('--v20-bg-base')).toBe(expected['--v20-bg-base']);
+            expect(root.style.getPropertyValue('--v20-bg-mid')).toBe(expected['--v20-bg-mid']);
+            expect(root.style.getPropertyValue('--v20-bg-deep')).toBe(expected['--v20-bg-deep']);
+            expect(root.querySelector('.v20-atmospheric-background')).not.toBeNull();
+
+            if (themeMode === 'light') {
+              expect(root).toHaveClass('v20-light-mode');
+            } else {
+              expect(root).not.toHaveClass('v20-light-mode');
+            }
+
+            view.unmount();
+          }
+        }
       }
     });
 
