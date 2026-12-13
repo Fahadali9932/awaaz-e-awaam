@@ -470,14 +470,6 @@
   --v19-glass-border: rgba(217, 213, 207, 0.16);
 }
 
-.v20-portal-root[data-role="head"]:not(.v20-hod-login-root)[data-theme="dark"] {
-  --v20-glow-highlight: color-mix(in srgb, var(--v20-accent) 34%, transparent);
-  --v20-glow-illumination: color-mix(in srgb, var(--v20-accent) 18%, transparent);
-  --v20-glow-primary: color-mix(in srgb, var(--v20-accent) 10%, transparent);
-  --v20-glow-secondary: rgba(8, 15, 27, 0.16);
-  --v20-spotlight-glow: color-mix(in srgb, var(--v20-accent) 9%, transparent);
-}
-
 .v20-portal-root[data-role="head"]:not(.v20-hod-login-root)[data-theme="light"] {
   --bg-deep: var(--v20-bg-base);
   --panel: rgba(255, 255, 255, 0.76);
@@ -495,11 +487,6 @@
   --button-secondary-text: var(--v20-accent-light);
   --button-hover: color-mix(in srgb, var(--v20-accent-light) 12%, transparent);
 
-  --v20-glow-highlight: color-mix(in srgb, var(--v20-accent) 15%, transparent);
-  --v20-glow-illumination: color-mix(in srgb, var(--v20-accent) 9%, transparent);
-  --v20-glow-primary: color-mix(in srgb, var(--v20-accent) 5%, transparent);
-  --v20-glow-secondary: rgba(255, 255, 255, 0.12);
-  --v20-spotlight-glow: color-mix(in srgb, var(--v20-accent) 7%, transparent);
 
   --v20-text-primary: #19191B;
   --v20-text-secondary: #514A47;
@@ -516,45 +503,6 @@
   --v19-glass-border: color-mix(in srgb, var(--v20-accent-light) 14%, transparent);
 }
 
-.v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .v20-atmospheric-background {
-  background:
-    radial-gradient(
-      ellipse 68% 58% at 91% 88%,
-      color-mix(in srgb, var(--v20-accent) 19%, transparent) 0%,
-      transparent 72%
-    ),
-    radial-gradient(
-      ellipse 54% 44% at 9% 10%,
-      color-mix(in srgb, var(--v20-accent) 9%, transparent) 0%,
-      transparent 70%
-    ),
-    linear-gradient(
-      135deg,
-      var(--v20-bg-base) 0%,
-      var(--v20-bg-mid) 54%,
-      var(--v20-bg-deep) 100%
-    ) !important;
-}
-
-.v20-portal-root[data-role="head"]:not(.v20-hod-login-root)[data-theme="light"] .v20-atmospheric-background {
-  background:
-    radial-gradient(
-      ellipse 68% 58% at 91% 88%,
-      color-mix(in srgb, var(--v20-accent) 13%, transparent) 0%,
-      transparent 72%
-    ),
-    radial-gradient(
-      ellipse 54% 44% at 9% 10%,
-      rgba(255, 255, 255, 0.72) 0%,
-      transparent 70%
-    ),
-    linear-gradient(
-      135deg,
-      var(--v20-bg-base) 0%,
-      var(--v20-bg-mid) 54%,
-      var(--v20-bg-deep) 100%
-    ) !important;
-}
 
 .v20-portal-root[data-role="head"]:not(.v20-hod-login-root) .v20-cursor-spotlight {
   opacity: 0.24;
