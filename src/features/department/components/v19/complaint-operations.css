@@ -539,12 +539,12 @@
 .v20-work-list {
   background: linear-gradient(
     135deg,
-    rgba(221, 227, 236, 0.36) 0%,
-    rgba(206, 214, 225, 0.29) 55%,
-    rgba(191, 200, 213, 0.23) 100%
+    rgba(221, 227, 236, 0.43) 0%,
+    rgba(206, 214, 225, 0.36) 55%,
+    rgba(191, 200, 213, 0.30) 100%
   ) !important;
   border: 1px solid rgba(237, 242, 248, 0.34) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(112%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(102%) !important;
   backdrop-filter: blur(28px) saturate(112%) !important;
   box-shadow:
     0 22px 66px rgba(0, 0, 0, 0.18),
@@ -572,15 +572,15 @@
 :is(.staff-complaint-card, .hod-review-card, .v20-work-list .v20-work-card) {
   background: linear-gradient(
     135deg,
-    rgba(224, 230, 238, 0.29) 0%,
-    rgba(207, 215, 226, 0.22) 58%,
-    rgba(192, 201, 214, 0.18) 100%
+    rgba(224, 230, 238, 0.35) 0%,
+    rgba(207, 215, 226, 0.28) 58%,
+    rgba(192, 201, 214, 0.23) 100%
   ) !important;
   border-color: var(--staff-edge) !important;
   box-shadow:
     0 14px 34px rgba(0, 0, 0, 0.13),
     inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(112%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(105%) !important;
   backdrop-filter: blur(22px) saturate(112%) !important;
 }
 
@@ -607,7 +607,7 @@
 
 /* All action controls share a clear silver button treatment. */
 :is(.v20-portal-root[data-role="head"], .v20-portal-root[data-role="officer"], .v20-mobile-officer-root)[data-theme]
-:is(.complaint-ops-primary, .v20-field-btn.primary, .hod-review-submit, .staff-complaint-open) {
+:is(.complaint-ops-primary, .v20-field-btn.primary, .hod-review-submit, .staff-complaint-open, .hod-review-toggle) {
   background: var(--staff-action, #E1E6ED) !important;
   color: var(--staff-action-text, #172033) !important;
   border: 1px solid rgba(255, 255, 255, 0.66) !important;
@@ -617,7 +617,7 @@
 }
 
 :is(.v20-portal-root[data-role="head"], .v20-portal-root[data-role="officer"], .v20-mobile-officer-root)[data-theme]
-:is(.complaint-ops-secondary, .v20-field-btn.secondary, .v20-back-btn) {
+:is(.complaint-ops-secondary:not(.hod-review-toggle), .v20-field-btn.secondary, .v20-back-btn) {
   background: var(--staff-subtle, rgba(214, 222, 233, 0.18)) !important;
   color: var(--staff-ink) !important;
   border: 1px solid var(--staff-edge) !important;
