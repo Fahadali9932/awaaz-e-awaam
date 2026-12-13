@@ -43,15 +43,31 @@ export function IncidentPinPicker({
   useEffect(() => {
     if (!confirmLocation) return;
     const dialog = confirmationRef.current;
-    if (dialog && typeof dialog.showModal === 'function') dialog.showModal();
-    else dialog?.setAttribute('open', '');
-    return () => { if (dialog?.open && typeof dialog.close === 'function') dialog.close(); };
+    if (dialog) {
+      try {
+        if (typeof dialog.showModal === 'function') dialog.showModal();
+        else dialog.setAttribute('open', '');
+      } catch {
+        dialog.setAttribute('open', '');
+      }
+    }
+    return () => {
+      if (dialog?.open && typeof dialog.close === 'function') {
+        try { dialog.close(); } catch { dialog.removeAttribute('open'); }
+      }
+    };
   }, [confirmLocation]);
   useEffect(() => {
     if (!outsideServiceAreaOpen) return;
     const dialog = outsideServiceAreaRef.current;
-    if (dialog && typeof dialog.showModal === 'function') dialog.showModal();
-    else dialog?.setAttribute('open', '');
+    if (dialog) {
+      try {
+        if (typeof dialog.showModal === 'function') dialog.showModal();
+        else dialog.setAttribute('open', '');
+      } catch {
+        dialog.setAttribute('open', '');
+      }
+    }
     return () => {
       if (dialog?.open && typeof dialog.close === 'function') dialog.close();
       else dialog?.removeAttribute('open');
