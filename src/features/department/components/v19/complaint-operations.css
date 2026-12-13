@@ -429,37 +429,15 @@
  .staff-complaint-workspace[data-view=queue] .hod-review-narrative{padding:16px}
 }
 
-/* Department identity continues inside both authenticated staff workspaces.
-   Active navigation and operational actions follow the selected department;
-   status colours above remain semantic (urgent, review, success, information). */
+/* Department atmosphere remains on the page background; active controls use silver. */
 .v20-portal-root[data-dept][data-theme="dark"] .v20-top-edge-nav-container .v20-nav-link-btn.is-active,
-.v20-portal-root[data-dept][data-theme="dark"] .v20-top-edge-nav-container .v20-nav-link-btn[aria-current="page"] {
-  color: #101216 !important;
-  background: var(--v20-accent) !important;
-  border-color: color-mix(in srgb, var(--v20-accent) 72%, white) !important;
-  box-shadow: 0 2px 16px color-mix(in srgb, var(--v20-accent) 22%, transparent) !important;
-}
-
+.v20-portal-root[data-dept][data-theme="dark"] .v20-top-edge-nav-container .v20-nav-link-btn[aria-current="page"],
 .v20-portal-root[data-dept][data-theme="light"] .v20-top-edge-nav-container .v20-nav-link-btn.is-active,
 .v20-portal-root[data-dept][data-theme="light"] .v20-top-edge-nav-container .v20-nav-link-btn[aria-current="page"] {
-  color: #FFFFFF !important;
-  background: var(--v20-accent-light) !important;
-  border-color: color-mix(in srgb, var(--v20-accent-light) 72%, white) !important;
-  box-shadow: 0 2px 16px color-mix(in srgb, var(--v20-accent-light) 22%, transparent) !important;
-}
-
-.v20-portal-root[data-dept][data-theme="dark"] :is(.staff-complaint-workspace,.v20-work-list,.v20-work-document,.work-resolution-shell) {
-  --staff-action: var(--v20-accent);
-  --staff-action-text: #101216;
-  --staff-focus: var(--v20-accent);
-  --staff-edge-strong: color-mix(in srgb, var(--v20-accent) 44%, var(--staff-edge));
-}
-
-.v20-portal-root[data-dept][data-theme="light"] :is(.staff-complaint-workspace,.v20-work-list,.v20-work-document,.work-resolution-shell) {
-  --staff-action: var(--v20-accent-light);
-  --staff-action-text: #FFFFFF;
-  --staff-focus: var(--v20-accent-light);
-  --staff-edge-strong: color-mix(in srgb, var(--v20-accent-light) 44%, var(--staff-edge));
+  color: #172033 !important;
+  background: #E1E6ED !important;
+  border-color: rgba(255, 255, 255, 0.72) !important;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.16) !important;
 }
 
 
