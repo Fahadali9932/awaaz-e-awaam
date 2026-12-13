@@ -205,9 +205,7 @@ export function validateDepartmentCoverageServer(
 }
 
 
-// Keep the provincial eligibility helper unchanged for restoring restricted intake later.
+/** Server-authoritative intake gate. External coordinates are rejected before any write. */
 export function validateIncidentCoordinatesServer(latitude: unknown, longitude: unknown): GeoValidationOutcome {
-  const original = validateSindhCoordinatesServer(latitude, longitude);
-  if (original.code !== "OUTSIDE_SINDH") return original;
-  return { eligible: true, code: "ELIGIBLE_EXTERNAL", status: 200, karachiMetroCovered: false };
+  return validateSindhCoordinatesServer(latitude, longitude);
 }
