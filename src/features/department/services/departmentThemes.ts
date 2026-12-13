@@ -236,3 +236,33 @@ export function getDepartmentAtmosphere(raw?: string | null): DepartmentAtmosphe
   const key = canonicalizeDepartmentKey(raw);
   return DEPARTMENT_ATMOSPHERES[key] || DEPARTMENT_ATMOSPHERES.selection;
 }
+
+/**
+ * Background tokens used by both Department Head and Field Officer login
+ * shells. The registry remains the single source of truth, so the two roles
+ * cannot drift into different department colours.
+ */
+export interface DepartmentAtmosphereBackgroundVariables {
+  '--v20-bg-base': string;
+  '--v20-bg-mid': string;
+  '--v20-bg-deep': string;
+}
+
+export function getDepartmentAtmosphereBackgroundVariables(
+  atmosphere: DepartmentAtmosphere,
+  themeMode: 'dark' | 'light'
+): DepartmentAtmosphereBackgroundVariables {
+  if (themeMode === 'light') {
+    return {
+      '--v20-bg-base': atmosphere.lightBase,
+      '--v20-bg-mid': atmosphere.lightMid,
+      '--v20-bg-deep': atmosphere.lightDeep,
+    };
+  }
+
+  return {
+    '--v20-bg-base': atmosphere.deep,
+    '--v20-bg-mid': atmosphere.mid,
+    '--v20-bg-deep': atmosphere.deep,
+  };
+}

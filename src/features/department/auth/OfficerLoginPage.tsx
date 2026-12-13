@@ -9,6 +9,7 @@ import {
   type StaffDepartmentKey,
   canonicalizeDepartmentKey,
   DEPARTMENT_ATMOSPHERES,
+  getDepartmentAtmosphereBackgroundVariables,
   STAFF_DEPARTMENTS,
 } from '../services/departmentThemes';
 import { StaffDepartmentSelection } from './StaffDepartmentSelection';
@@ -158,6 +159,7 @@ export const OfficerLoginPage: React.FC = () => {
       data-role="officer"
       data-testid="officer-login-page"
       style={{
+        ...getDepartmentAtmosphereBackgroundVariables(atmosphere, themeMode),
         minHeight: '100vh',
         position: 'relative',
         display: 'flex',
@@ -165,7 +167,7 @@ export const OfficerLoginPage: React.FC = () => {
         boxSizing: 'border-box',
         overflowX: 'hidden',
         padding: '24px 20px 48px',
-      }}
+      } as React.CSSProperties}
     >
       {/* 1. Exact Department Atmospheric Gradient Background */}
       <div className="v20-atmospheric-background" aria-hidden="true" />
