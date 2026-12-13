@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
+import { StaffIncidentMap as AuthorizedComplaintMap } from './StaffIncidentMap';
 import {
   ArrowLeft,
   ChevronLeft,
@@ -66,61 +65,6 @@ function formatPktDateTime(iso: string): string {
   }
 }
 
-/** Flat read-only GPS map inside an authenticated detail panel using OpenStreetMap free tiles. */
-const AuthorizedComplaintMap: React.FC<{ latitude: number; longitude: number; label: string }> = ({
-  latitude,
-  longitude,
-  label,
-}) => {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<L.Map | null>(null);
-
-  useEffect(() => {
-    if (!containerRef.current) return;
-    if (mapRef.current) {
-      mapRef.current.remove();
-      mapRef.current = null;
-    }
-    const instance = L.map(containerRef.current, {
-      scrollWheelZoom: false,
-      zoomControl: true,
-      zoomAnimation: false,
-      fadeAnimation: false,
-    }).setView([latitude, longitude], 16);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap contributors',
-      maxZoom: 18,
-    }).addTo(instance);
-    L.circleMarker([latitude, longitude], {
-      radius: 8,
-      color: '#FFFFFF',
-      weight: 2,
-      fillColor: '#007AFF',
-      fillOpacity: 0.92,
-    })
-      .addTo(instance)
-      .bindPopup(label);
-    mapRef.current = instance;
-    const t = window.setTimeout(() => instance.invalidateSize(), 60);
-    return () => {
-      window.clearTimeout(t);
-      try {
-        instance.remove();
-      } catch {
-        // Ignore teardown race
-      }
-      mapRef.current = null;
-    };
-  }, [latitude, longitude, label]);
-
-  return (
-    <div
-      ref={containerRef}
-      className="v16-map-frame"
-      aria-label={`Submitted GPS map at ${latitude.toFixed(5)}, ${longitude.toFixed(5)}`}
-    />
-  );
-};
 
 export const HeadComplaintDetailView: React.FC<HeadComplaintDetailViewProps> = ({
   departmentId,
