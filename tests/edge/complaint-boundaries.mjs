@@ -21,19 +21,34 @@ await import('../../supabase/functions/send-status-notification/index.ts');
 const notify = handler;
 await import('../../supabase/functions/submit-classified-complaint/index.ts');
 const submit = handler;
-const { validateIncidentCoordinatesServer } = await import('../../supabase/functions/_shared/sindh-geo.ts');
-test('server-side complaint intake rejects coordinates outside Sindh and accepts coordinates inside Sindh', () => {
+const { validateIncidentCoordinatesServer, validateDepartmentCoverageServer } = await import('../../supabase/functions/_shared/sindh-geo.ts');
+test('server-side complaint intake accepts valid GPS coordinates worldwide', () => {
   const inside = validateIncidentCoordinatesServer(24.8607, 67.0011);
   assert.equal(inside.eligible, true);
   assert.equal(inside.code, 'ELIGIBLE_SINDH');
   const lahore = validateIncidentCoordinatesServer(31.5204, 74.3587);
-  assert.equal(lahore.eligible, false);
-  assert.equal(lahore.code, 'OUTSIDE_SINDH');
-  assert.equal(lahore.status, 422);
+  assert.equal(lahore.eligible, true);
+  assert.equal(lahore.code, 'ELIGIBLE_EXTERNAL');
+  assert.equal(lahore.status, 200);
   const islamabad = validateIncidentCoordinatesServer(33.6844, 73.0479);
-  assert.equal(islamabad.eligible, false);
-  assert.equal(islamabad.code, 'OUTSIDE_SINDH');
-  assert.equal(islamabad.status, 422);
+  assert.equal(islamabad.eligible, true);
+  assert.equal(islamabad.code, 'ELIGIBLE_EXTERNAL');
+  const sydney = validateIncidentCoordinatesServer(-33.8688, 151.2093);
+  assert.equal(sydney.eligible, true);
+  assert.equal(sydney.code, 'ELIGIBLE_EXTERNAL');
+  const northernEurope = validateIncidentCoordinatesServer(67.0011, 24.8607);
+  assert.equal(northernEurope.eligible, true);
+  assert.equal(validateIncidentCoordinatesServer(undefined, undefined).code, 'LOCATION_REQUIRED');
+  assert.equal(validateIncidentCoordinatesServer(91, 74.3587).code, 'INVALID_COORDINATES');
+});
+
+test('department service-area mismatch is reviewable and does not reapply the Sindh intake boundary', () => {
+  const externalGeneralService = validateDepartmentCoverageServer(31.5204, 74.3587, ['ssgc']);
+  assert.equal(externalGeneralService.eligible, true);
+  assert.equal(externalGeneralService.code, 'ELIGIBLE_EXTERNAL');
+  const externalKarachiOnly = validateDepartmentCoverageServer(31.5204, 74.3587, ['kmc']);
+  assert.equal(externalKarachiOnly.eligible, false);
+  assert.equal(externalKarachiOnly.code, 'UNSUPPORTED_SERVICE_AREA');
 });
 
 function database(tables, user = { id: 'test-user' }) {
@@ -111,6 +126,19 @@ test('notification renders recorded remarks and escapes ordinary text in provide
 const draft = { incidentDistrict: 'Central', incidentLocality: 'Nazimabad', incidentPublicLocation: 'Gali 1',
   incidentLatitude: 24.9180, incidentLongitude: 67.0310,
   citizenName: 'Test', citizenPhone: 'private fixture', residentialAddress: 'test address', description: 'gas leak ki boo aa rahi hai' };
+test('accepts a complaint with valid GPS coordinates outside Sindh and flags it for review', async () => {
+  const db = database({ profiles: [citizen] });
+  const response = await submit(request({
+    ...draft,
+    incidentLatitude: 31.5204,
+    incidentLongitude: 74.3587,
+  }, 'session'));
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.prediction.needsReview, true);
+  assert.equal(body.prediction.reviewReason, 'OUTSIDE_SERVICE_COVERAGE');
+  assert.ok(db.writes.length > 0);
+});
 for (const [label, token, owner] of [['guest', 'public-test-key', null], ['citizen', 'session', citizen.id]]) {
   test('V11 submission classifier uses bundled Run004 artifact for ' + label, async () => {
     const db = database({ profiles: [citizen] });

@@ -111,10 +111,12 @@ describe('V14 Sindh Geographical Eligibility & Service Coverage', () => {
     expect(verifySindhLocation(67.0011, 24.8607).code).toBe('INVALID_COORDINATES');
   });
 
-  it('uses strict Sindh eligibility for active complaint intake', () => {
+  it('accepts valid coordinates from any region for active complaint intake', () => {
     expect(verifyIncidentLocation(24.8607, 67.0011)).toMatchObject({ eligible: true, code: 'ELIGIBLE_SINDH' });
-    expect(verifyIncidentLocation(31.5204, 74.3587)).toMatchObject({ eligible: false, code: 'OUTSIDE_SINDH' });
-    expect(verifyIncidentLocation(33.6844, 73.0479)).toMatchObject({ eligible: false, code: 'OUTSIDE_SINDH' });
+    expect(verifyIncidentLocation(31.5204, 74.3587)).toMatchObject({ eligible: true, code: 'ELIGIBLE_EXTERNAL' });
+    expect(verifyIncidentLocation(33.6844, 73.0479)).toMatchObject({ eligible: true, code: 'ELIGIBLE_EXTERNAL' });
+    expect(verifyIncidentLocation(-33.8688, 151.2093)).toMatchObject({ eligible: true, code: 'ELIGIBLE_EXTERNAL' });
+    expect(verifyIncidentLocation(91, 74.3587)).toMatchObject({ eligible: false, code: 'INVALID_COORDINATES' });
   });
 
   // 5. Separates Sindh eligibility from per-department service coverage
@@ -132,8 +134,8 @@ describe('V14 Sindh Geographical Eligibility & Service Coverage', () => {
     expect(karachiKmc.eligible).toBe(true);
   });
 
-  // 6. Active citizen intake blocks GPS coordinates outside Sindh in both languages.
-  it('blocks out-of-Sindh GPS with a service-area popup in English', async () => {
+  // 6. Active citizen intake accepts GPS coordinates outside Sindh in both languages.
+  it('allows out-of-Sindh GPS for complaint intake in English', async () => {
     render(
       <BrowserRouter>
         <LanguageProvider>
@@ -159,7 +161,7 @@ describe('V14 Sindh Geographical Eligibility & Service Coverage', () => {
     openIncidentDialog();
     fireEvent.change(screen.getByLabelText(/home address/i), { target: { value: 'House 20' } });
 
-    // Lahore GPS must be blocked before the citizen can continue.
+    // Lahore GPS is accepted; service-area geography does not block intake.
     Object.defineProperty(navigator, 'geolocation', {
       writable: true,
       configurable: true,
@@ -181,15 +183,14 @@ describe('V14 Sindh Geographical Eligibility & Service Coverage', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /^(Confirm and add location|مقام کی تصدیق کریں)$/i }));
 
-    expect(await screen.findByTestId('outside-sindh-dialog')).toBeInTheDocument();
-    expect(screen.getByTestId('outside-sindh-alert')).toHaveTextContent(/within Sindh, Pakistan/i);
-    expect(screen.queryByTestId('location-attached-badge')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('outside-sindh-dialog')).not.toBeInTheDocument();
+    expect(await screen.findByTestId('location-attached-badge')).toBeInTheDocument();
     const continueBtn = screen.getByRole('button', { name: /continue/i });
-    expect(continueBtn).toBeDisabled();
+    expect(continueBtn).not.toBeDisabled();
     expect(screen.getByLabelText(/home address/i)).toHaveValue('House 20');
   });
 
-  it('blocks out-of-Sindh GPS with a service-area popup in Urdu', async () => {
+  it('allows out-of-Sindh GPS for complaint intake in Urdu', async () => {
     render(
       <BrowserRouter>
         <LanguageProvider>
@@ -215,6 +216,7 @@ describe('V14 Sindh Geographical Eligibility & Service Coverage', () => {
     fireEvent.click(screen.getByRole('button', { name: /آگے بڑھیں/i }));
 
     openIncidentDialog();
+    fireEvent.change(screen.getByLabelText(/home address/i), { target: { value: 'House 20' } });
     
     // Live location with Islamabad coordinates
     Object.defineProperty(navigator, 'geolocation', {
@@ -238,10 +240,9 @@ describe('V14 Sindh Geographical Eligibility & Service Coverage', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /^(Confirm and add location|مقام کی تصدیق کریں)$/i }));
 
-    expect(await screen.findByTestId('outside-sindh-dialog')).toBeInTheDocument();
-    expect(screen.getByTestId('outside-sindh-alert')).toHaveTextContent(/صرف سندھ/i);
-    expect(screen.queryByTestId('location-attached-badge')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /آگے بڑھیں/i })).toBeDisabled();
+    expect(screen.queryByTestId('outside-sindh-dialog')).not.toBeInTheDocument();
+    expect(await screen.findByTestId('location-attached-badge')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /آگے بڑھیں/i })).not.toBeDisabled();
   });
 });
 
