@@ -9,7 +9,7 @@ import {
 } from "../_shared/run009/repaired-engine.ts";
 import { assessRun009Repaired } from "../_shared/run009/repaired-adapter.ts";
 import { processComplaintPrivacy } from "./privacy-engine.ts";
-import { validateDepartmentCoverageServer, validateIncidentCoordinatesServer } from "../_shared/sindh-geo.ts";
+import { validateIncidentCoordinatesServer } from "../_shared/sindh-geo.ts";
 
 // Ship one verified model per runtime bundle; the frozen and incumbent artifacts
 // remain in GitHub for reproducible rollback by redeployment.
@@ -246,7 +246,7 @@ Deno.serve(async (req) => {
       (input.citizenEmail !== undefined && (typeof input.citizenEmail !== "string" || input.citizenEmail.length > 254))) {
       return json({ error: "Please complete all required complaint fields (200 words max).", code: "INVALID_COMPLAINT_PAYLOAD" }, 400);
     }
-    // Validate coordinates before classification; external locations remain eligible for review.
+    // Validate GPS before classification. Valid coordinates never determine routing eligibility.
     const geoCheck = validateIncidentCoordinatesServer(input.incidentLatitude, input.incidentLongitude);
     if (!geoCheck.eligible) {
       return json({
@@ -313,18 +313,9 @@ Deno.serve(async (req) => {
       }
     }
 
-    // Separate check: Sindh eligibility passed; now check per-department service coverage rules
-    const serviceCoverage = validateDepartmentCoverageServer(
-      Number(input.incidentLatitude),
-      Number(input.incidentLongitude),
-      departments,
-    );
-    if (geoCheck.code === "ELIGIBLE_EXTERNAL" || serviceCoverage.code === "UNSUPPORTED_SERVICE_AREA") {
-      needsReview = true;
-      reviewReason = "OUTSIDE_SERVICE_COVERAGE";
-    } else if (!serviceCoverage.eligible) {
-      return json({ error: serviceCoverage.error || "Unable to verify service coverage.", code: serviceCoverage.code }, serviceCoverage.status);
-    }
+    // This deployment accepts complaints globally and routes by issue type.
+    // Service-area labels are informational; only classifier/routing uncertainty
+    // and the existing privacy safeguards may hold an otherwise valid case.
 
     const primaryDept = departments[0] ?? null;
     const probValues = Object.values(prediction.probabilities || {});

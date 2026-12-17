@@ -159,6 +159,36 @@ describe('PHASE V13.0 — REAL CITIZEN SUBMISSION & V11 INTEGRATION', () => {
       expect(result.claimCode).toBe('CLM-ABCD-EFGH-JKLM');
     });
 
+    it('uses the persisted routing, not classifier candidates, in the citizen receipt', async () => {
+      const { supabase } = await import('../lib/supabase');
+      const invoke = vi.mocked(supabase.functions.invoke);
+      const service = new SupabaseComplaintService();
+      const input: ComplaintSubmissionInput = {
+        title: 'Road damage', description: 'Sarak kharab hai aur repair chahiye',
+        district: 'Not identified', locality: 'Not identified',
+        publicLocation: 'GPS location attached', incidentLatitude: 31.5204,
+        incidentLongitude: 74.3587, photo: new File(['fixture'], 'incident.jpg', { type: 'image/jpeg' }),
+        citizenName: 'Test Citizen', citizenPhone: '03001234567', residentialAddress: 'Test address',
+      };
+      invoke.mockResolvedValueOnce({ data: {
+        complaint_id: 'assigned-test', reference_number: 'TEST-ASSIGNED', status: 'assigned',
+        assigned_department_id: 'kmc', assigned_department_ids: ['kmc'], needs_review: false,
+        prediction: { departmentId: 'ssgc', departments: ['ssgc'] },
+      }, error: null });
+      const assigned = await service.submitComplaint(input);
+      expect(assigned.departmentId).toBe('kmc');
+      expect(assigned.departments).toEqual(['kmc']);
+      invoke.mockResolvedValueOnce({ data: {
+        complaint_id: 'held-test', reference_number: 'TEST-HELD', status: 'under_review',
+        assigned_department_id: null, assigned_department_ids: [], needs_review: true,
+        prediction: { departmentId: 'kmc', departments: ['kmc'] },
+      }, error: null });
+      const held = await service.submitComplaint(input);
+      expect(held.departmentId).toBeUndefined();
+      expect(held.departments).toEqual([]);
+      expect(held.needsReview).toBe(true);
+    });
+
     it('MockComplaintService uses V11 relation-aware engine with frozen Run004 model', async () => {
       const mockService = new MockComplaintService();
       const input: ComplaintSubmissionInput = {

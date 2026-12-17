@@ -238,10 +238,11 @@ export class SupabaseComplaintService implements IComplaintService {
         typedCode
       );
     }
-    const routedDepts = data.prediction?.departments ||
-      (Array.isArray(data.assigned_department_ids) && data.assigned_department_ids.length > 0
-        ? data.assigned_department_ids
-        : (data.assigned_department_id ? [data.assigned_department_id] : []));
+    // Only the database's persisted assignment is authoritative. A classifier
+    // candidate is never an assigned department, especially on held cases.
+    const routedDepts = Array.isArray(data.assigned_department_ids)
+      ? data.assigned_department_ids
+      : (data.assigned_department_id ? [data.assigned_department_id] : []);
 
     return {
       complaintId: data.complaint_id,
@@ -252,7 +253,7 @@ export class SupabaseComplaintService implements IComplaintService {
       message: data.needs_review
         ? 'Your complaint was received and is awaiting safe routing review.'
         : 'Your complaint was securely routed to the responsible department.',
-      departmentId: data.prediction?.departmentId || data.assigned_department_id || data.predicted_department_id,
+      departmentId: data.assigned_department_id || routedDepts[0] || undefined,
       departments: routedDepts,
       status: data.status,
       needsReview: Boolean(data.needs_review),

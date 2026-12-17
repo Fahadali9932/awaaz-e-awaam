@@ -126,19 +126,7 @@ test('notification renders recorded remarks and escapes ordinary text in provide
 const draft = { incidentDistrict: 'Central', incidentLocality: 'Nazimabad', incidentPublicLocation: 'Gali 1',
   incidentLatitude: 24.9180, incidentLongitude: 67.0310,
   citizenName: 'Test', citizenPhone: 'private fixture', residentialAddress: 'test address', description: 'gas leak ki boo aa rahi hai' };
-test('accepts a complaint with valid GPS coordinates outside Sindh and flags it for review', async () => {
-  const db = database({ profiles: [citizen] });
-  const response = await submit(request({
-    ...draft,
-    incidentLatitude: 31.5204,
-    incidentLongitude: 74.3587,
-  }, 'session'));
-  assert.equal(response.status, 200);
-  const body = await response.json();
-  assert.equal(body.prediction.needsReview, true);
-  assert.equal(body.prediction.reviewReason, 'OUTSIDE_SERVICE_COVERAGE');
-  assert.ok(db.writes.length > 0);
-});
+// Full multipart submission and location-independent routing are covered by global-routing-policy.mjs.
 for (const [label, token, owner] of [['guest', 'public-test-key', null], ['citizen', 'session', citizen.id]]) {
   test('V11 submission classifier uses bundled Run004 artifact for ' + label, async () => {
     const db = database({ profiles: [citizen] });
