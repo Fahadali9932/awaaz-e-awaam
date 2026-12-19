@@ -201,19 +201,19 @@ describe('AWAAZ-E-AWAM — V22.4.1 Citizen Portal Corrections', () => {
       expect(screen.getByRole('button', { name: /continue/i })).toBeDisabled();
     });
 
-    it('accepts outside-Sindh coordinates without a service-area popup', async () => {
+    it('blocks outside-Sindh coordinates with the service-area popup', async () => {
       renderForm('en');
       await advanceToStep3();
 
-      fireEvent.change(screen.getByLabelText(/home address/i), { target: { value: 'House 12-B' } });
       // Lahore coordinates (outside Sindh / Karachi)
       mockGeolocation(31.5204, 74.3587);
       openIncidentDialog();
       fireEvent.click(screen.getByRole('button', { name: 'Confirm and add location' }));
 
-      expect(await screen.findByTestId('location-attached-badge')).toBeInTheDocument();
-      expect(screen.queryByTestId('outside-sindh-dialog')).not.toBeInTheDocument();
-      expect(screen.getByRole('button', { name: /continue/i })).not.toBeDisabled();
+      expect(await screen.findByTestId('outside-sindh-dialog')).toBeInTheDocument();
+      expect(screen.getByTestId('outside-sindh-alert')).toHaveTextContent(/within Sindh, Pakistan/i);
+      expect(screen.queryByTestId('location-attached-badge')).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /continue/i })).toBeDisabled();
     });
 
     it('renders exact Urdu copy for location section in Urdu RTL', async () => {

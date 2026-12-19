@@ -196,9 +196,8 @@ export function verifySindhLocation(
 }
 
 /**
- * Separates valid incident coordinates from department service coverage.
- * A valid location is accepted globally; Karachi-only desks outside their
- * service area are surfaced for operational review rather than intake rejection.
+ * Separates Sindh intake eligibility from advisory department service coverage.
+ * This helper must not override the classifier's persisted assignment.
  */
 export function evaluateDepartmentServiceCoverage(
   latitude: number,
@@ -230,65 +229,7 @@ export function evaluateDepartmentServiceCoverage(
   return locationCheck;
 }
 
-/**
- * Active citizen intake gate. Accepts valid GPS coordinates anywhere in the
- * world. Geographic service coverage is advisory and can trigger review later.
- */
+/** Active citizen intake gate: only verified incident locations inside Sindh. */
 export function verifyIncidentLocation(latitude: unknown, longitude: unknown): GeoEligibilityResult {
-  const isMissing = (value: unknown) =>
-    value === undefined || value === null || (typeof value === 'string' && value.trim() === '');
-
-  if (isMissing(latitude) || isMissing(longitude)) {
-    return {
-      eligible: false,
-      code: 'LOCATION_REQUIRED',
-      message: 'Please select or detect an incident location before submitting.',
-      messageUrdu: 'شکایت جمع کرانے سے پہلے براہِ کرم واقعے کا مقام منتخب کریں۔',
-    };
-  }
-
-  const lat = typeof latitude === 'number' ? latitude : Number(latitude);
-  const lon = typeof longitude === 'number' ? longitude : Number(longitude);
-
-  if (
-    !Number.isFinite(lat) ||
-    !Number.isFinite(lon) ||
-    lat < -90 ||
-    lat > 90 ||
-    lon < -180 ||
-    lon > 180
-  ) {
-    return {
-      eligible: false,
-      code: 'INVALID_COORDINATES',
-      message: 'The selected coordinates are invalid. Please select a valid location and try again.',
-      messageUrdu: 'منتخب کردہ مقام کے جغرافیائی نقاط درست نہیں ہیں۔ براہِ کرم درست مقام منتخب کریں۔',
-    };
-  }
-
-  // Boundary data is used only to label service coverage, never to block intake.
-  let insideSindh = false;
-  try {
-    insideSindh = isPointInGeoJsonFeatureCollection(lat, lon, SINDH_BOUNDARY_GEOJSON);
-  } catch {
-    // A missing or unavailable boundary dataset must not prevent a valid complaint.
-  }
-
-  const karachiMetroCovered =
-    lat >= KARACHI_METRO_BOUNDS.minLat &&
-    lat <= KARACHI_METRO_BOUNDS.maxLat &&
-    lon >= KARACHI_METRO_BOUNDS.minLon &&
-    lon <= KARACHI_METRO_BOUNDS.maxLon;
-
-  return {
-    eligible: true,
-    code: insideSindh ? 'ELIGIBLE_SINDH' : 'ELIGIBLE_EXTERNAL',
-    message: insideSindh
-      ? 'Incident location verified inside Sindh.'
-      : 'Location accepted. Service coverage may be reviewed after submission.',
-    messageUrdu: insideSindh
-      ? 'واقعے کا مقام سندھ کے اندر تصدیق شدہ ہے۔'
-      : 'مقام قبول کر لیا گیا ہے۔ جمع کرانے کے بعد سروس کوریج کا جائزہ لیا جا سکتا ہے۔',
-    karachiMetroCovered,
-  };
+  return verifySindhLocation(latitude, longitude);
 }

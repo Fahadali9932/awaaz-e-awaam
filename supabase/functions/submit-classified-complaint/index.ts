@@ -246,7 +246,7 @@ Deno.serve(async (req) => {
       (input.citizenEmail !== undefined && (typeof input.citizenEmail !== "string" || input.citizenEmail.length > 254))) {
       return json({ error: "Please complete all required complaint fields (200 words max).", code: "INVALID_COMPLAINT_PAYLOAD" }, 400);
     }
-    // Validate GPS before classification. Valid coordinates never determine routing eligibility.
+    // Enforce Sindh incident eligibility before classification, upload or database writes.
     const geoCheck = validateIncidentCoordinatesServer(input.incidentLatitude, input.incidentLongitude);
     if (!geoCheck.eligible) {
       return json({
@@ -313,7 +313,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    // This deployment accepts complaints globally and routes by issue type.
+    // Eligible Sindh complaints route by issue type, not Karachi service coverage.
     // Service-area labels are informational; only classifier/routing uncertainty
     // and the existing privacy safeguards may hold an otherwise valid case.
 

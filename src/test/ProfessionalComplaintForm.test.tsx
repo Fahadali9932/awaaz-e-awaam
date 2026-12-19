@@ -45,9 +45,8 @@ const reachLocation = async () => {
 };
 
 describe('Complaint form safeguards', () => {
-  it('accepts GPS-only capture outside Sindh without manual site fields or geocoding choice', async () => {
+  it('blocks GPS-only capture outside Sindh without manual site fields or geocoding choice', async () => {
     await reachLocation();
-    fireEvent.change(screen.getByLabelText(/home address/i), { target: { value: 'Private House 42' } });
     openIncidentDialog();
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     expect(screen.queryByLabelText(/area \/ locality/i)).not.toBeInTheDocument();
@@ -56,9 +55,10 @@ describe('Complaint form safeguards', () => {
     expect(screen.queryByRole('button', { name: /identify area/i })).not.toBeInTheDocument();
     mockGeolocation(28.4212, 70.2989);
     fireEvent.click(screen.getByRole('button', { name: /^(Confirm and add location|مقام کی تصدیق کریں)$/i }));
-    expect(await screen.findByTestId('location-attached-badge')).toBeInTheDocument();
-    expect(screen.queryByTestId('outside-sindh-dialog')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /continue/i })).not.toBeDisabled();
+    expect(await screen.findByTestId('outside-sindh-dialog')).toBeInTheDocument();
+    expect(screen.getByTestId('outside-sindh-alert')).toHaveTextContent(/within Sindh, Pakistan/i);
+    expect(screen.queryByTestId('location-attached-badge')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /continue/i })).toBeDisabled();
   });
 
   it('can update GPS without requiring any district confirmation', async () => {
@@ -71,9 +71,8 @@ describe('Complaint form safeguards', () => {
     mockGeolocation(31.5204, 74.3587);
     openIncidentDialog();
     fireEvent.click(screen.getByRole('button', { name: /^(Confirm and add location|مقام کی تصدیق کریں)$/i }));
-    await screen.findByTestId('location-attached-badge');
-    expect(screen.queryByTestId('outside-sindh-dialog')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /continue/i })).not.toBeDisabled();
+    await screen.findByTestId('outside-sindh-dialog');
+    expect(screen.getByRole('button', { name: /continue/i })).toBeDisabled();
   });
 
   it('keeps a home address client-only', async () => {

@@ -46,6 +46,8 @@ jobs:
         run: bash scripts/verify-staff-management-sql.sh
       - name: Officer evidence HTTP contract verification
         run: node --test tests/edge/work_proof_current_policy.mjs
+      - name: Sindh intake and persisted routing HTTP contract verification
+        run: node --test tests/edge/global-routing-policy.mjs
       - name: TypeScript
         run: |
           npx tsc -b
