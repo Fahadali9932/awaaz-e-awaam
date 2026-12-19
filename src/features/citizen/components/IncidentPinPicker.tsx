@@ -57,67 +57,94 @@ export function IncidentPinPicker({
     };
   }, [confirmLocation]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const locationRequest = useRef(0);
+  useEffect(() => () => { locationRequest.current++; }, []);
 
   const handleLocate = (identifyArea = false) => {
+    const request = ++locationRequest.current;
     setErrorMessage(null);
+    setOutsideServiceAreaOpen(false);
+
+    const finish = () => {
+      if (request !== locationRequest.current) return false;
+      // Ignore callbacks from any completed or superseded location attempt.
+      locationRequest.current++;
+      setIsLocating(false);
+      onLocatingChange?.(false);
+      return true;
+    };
+
+    const fail = (code?: number) => {
+      if (!finish()) return;
+      onChange(null);
+      if (code === 1) {
+        setErrorMessage(ur
+          ? 'جاری رکھنے کے لیے مقام کی اجازت دیں۔'
+          : 'Allow location access to continue. Check your browser and device location permissions.');
+      } else if (code === 3) {
+        setErrorMessage(ur
+          ? 'مقام حاصل کرنے کا وقت ختم ہو گیا۔ آلے کی لوکیشن سروس آن کریں اور دوبارہ کوشش کریں۔'
+          : 'Location request timed out. Turn on your device location service and try again.');
+      } else {
+        setErrorMessage(ur
+          ? 'مقام دستیاب نہیں ہے۔ آلے کی لوکیشن سروس اور انٹرنیٹ چیک کریں، یا GPS والے موبائل سے کوشش کریں۔'
+          : 'Unable to get your location. Please try again. Check that device location services and internet access are enabled, or try a GPS-enabled phone.');
+      }
+    };
 
     if (typeof window === 'undefined' || !navigator.geolocation) {
-      setErrorMessage(
-        ur
-          ? 'مقام حاصل نہیں ہو سکا۔ براہِ کرم دوبارہ کوشش کریں۔'
-          : 'Unable to get your location. Please try again.'
-      );
+      fail();
       return;
     }
 
     setIsLocating(true);
     onLocatingChange?.(true);
 
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        setIsLocating(false);
-        onLocatingChange?.(false);
+    const accept = ({ coords }: GeolocationPosition) => {
+      if (!finish()) return;
+      const lat = coords.latitude;
+      const lon = coords.longitude;
+      const check = verifyIncidentLocation(lat, lon);
 
-        const lat = coords.latitude;
-        const lon = coords.longitude;
-        const check = verifyIncidentLocation(lat, lon);
-
-        if (!check.eligible) {
-          onChange(null);
-          if (check.code === 'OUTSIDE_SINDH') {
-            setErrorMessage(null);
-            setOutsideServiceAreaOpen(true);
-          } else {
-            setErrorMessage(ur ? check.messageUrdu : check.message);
-          }
-          return;
-        }
-
-        setErrorMessage(null);
-        onChange({ latitude: lat, longitude: lon }, identifyArea);
-      },
-      (geoError) => {
-        setIsLocating(false);
-        onLocatingChange?.(false);
+      if (!check.eligible) {
         onChange(null);
-
-        if (geoError.code === 1) {
-          // GeolocationPositionError.PERMISSION_DENIED
-          setErrorMessage(
-            ur
-              ? 'جاری رکھنے کے لیے مقام کی اجازت دیں۔'
-              : 'Allow location access to continue.'
-          );
+        if (check.code === 'OUTSIDE_SINDH') {
+          setErrorMessage(null);
+          setOutsideServiceAreaOpen(true);
         } else {
-          setErrorMessage(
-            ur
-              ? 'مقام حاصل نہیں ہو سکا۔ براہِ کرم دوبارہ کوشش کریں۔'
-              : 'Unable to get your location. Please try again.'
-          );
+          setErrorMessage(ur ? check.messageUrdu : check.message);
         }
-      },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-    );
+        return;
+      }
+
+      setErrorMessage(null);
+      onChange({ latitude: lat, longitude: lon }, identifyArea);
+    };
+
+    // Desktop browsers may not provide a high-accuracy fix even when location
+    // permission is granted. Retry once with standard browser geolocation.
+    // Both attempts request a fresh location; never infer eligibility from IP,
+    // an address, stale coordinates or a location acquisition error.
+    const locate = (highAccuracy: boolean) => {
+      if (request !== locationRequest.current) return;
+      try {
+        navigator.geolocation.getCurrentPosition(
+          accept,
+          (geoError) => {
+            if (request !== locationRequest.current) return;
+            if (highAccuracy && (geoError.code === 2 || geoError.code === 3)) {
+              locate(false);
+              return;
+            }
+            fail(geoError.code);
+          },
+          { enableHighAccuracy: highAccuracy, timeout: highAccuracy ? 10000 : 20000, maximumAge: 0 }
+        );
+      } catch {
+        fail();
+      }
+    };
+    locate(true);
   };
 
   const handleClear = () => {
