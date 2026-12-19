@@ -7,7 +7,7 @@ import { Mail, Lock, User, Phone, Eye, EyeOff, Shield } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 import { safeCitizenReturn } from '../citizen/reliability';
 import { DEFAULT_COOLDOWN_MS, isRateLimited, rateLimitMessage } from '../citizen/security';
-import { citizenCookieSessionsEnabled, citizenSessionApi } from '../../lib/citizenSessionApi';
+import { citizenCookieSessionsEnabled, citizenSessionApi, CitizenApiError } from '../../lib/citizenSessionApi';
 import { useCitizenBotChallenge } from './CitizenBotChallenge';
 import { PasswordStrength } from './PasswordStrength';
 import { PasswordRecoveryDialog } from './PasswordRecoveryDialog';
@@ -104,7 +104,11 @@ export const RegisterPage: React.FC = () => {
         setVerificationEmail(normalizedEmail);
       }
     } catch (cause) {
-      if (isRateLimited(cause)) { registrationBlockedUntil.current = Date.now() + DEFAULT_COOLDOWN_MS; setError(rateLimitMessage(isRTL)); }
+      if (cause instanceof CitizenApiError && cause.status === 409 && cause.code === 'EMAIL_ALREADY_IN_USE') {
+        setPassword(''); setConfirmPassword(''); setShowPassword(false); setShowConfirmPassword(false);
+        setDuplicateEmail(normalizedEmail);
+      }
+      else if (isRateLimited(cause)) { registrationBlockedUntil.current = Date.now() + DEFAULT_COOLDOWN_MS; setError(rateLimitMessage(isRTL)); }
       else setError(cause instanceof Error ? cause.message : 'Unable to create your account.');
     }
     finally { registrationFlight.current = false; setSubmitted(false); }

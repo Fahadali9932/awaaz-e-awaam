@@ -102,9 +102,10 @@ export function createCitizenEmailHandler(service:CitizenSessionService,provider
             if(result==='compromised')return json({error:'Choose a password that has not appeared in known data breaches.',code:'COMPROMISED_PASSWORD'},400);
             if(result!=='allowed')return json({error:'Password safety check temporarily unavailable. Please try again.',code:'PASSWORD_SCREEN_UNAVAILABLE'},503);
           }
-          // Match status, body and cookie shape for new and existing accounts.
-          if(proof)await provider.register(email,password,fullName.trim(),phone.trim(),challenge,origin+'/dashboard',proof);
-          else await provider.register(email,password,fullName.trim(),phone.trim(),challenge,origin+'/dashboard');
+          // Report only the provider's duplicate result after bot and password checks.
+          // Do not add an email-lookup endpoint or establish a verification flow for duplicates.
+          const registration=await provider.register(email,password,fullName.trim(),phone.trim(),challenge,origin+'/dashboard',proof);
+          if(registration==='duplicate')return json({error:'This email is already being used.',code:'EMAIL_ALREADY_IN_USE'},409);
         } else if(proof)await provider.requestRecovery(email,challenge,origin+'/reset-password',proof);
         else await provider.requestRecovery(email,challenge,origin+'/reset-password');
         const purpose=signup?'signup':'recovery';

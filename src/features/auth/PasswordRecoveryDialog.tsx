@@ -84,9 +84,9 @@ export const PasswordRecoveryDialog: React.FC<Props> = ({
           <p id="recovery-description" role="alert" className="mt-3 text-sm leading-relaxed text-[#681822]">{error}</p>
         ) : (
           <div id="recovery-description" role="status" className="mt-3 space-y-2 text-sm leading-relaxed text-[#514B46]">
-            <p>{isRegistration ? (isRTL ? 'تصدیقی ای میل کی درخواست موصول ہو گئی ہے:' : 'Email verification requested for:') : (isRTL ? 'پاس ورڈ کی بحالی کی درخواست موصول ہو گئی ہے۔' : 'Password reset requested for:')}</p>
+            <p>{isRegistration ? (isRTL ? 'تصدیقی ای میل کی درخواست موصول ہو گئی ہے:' : 'Verification email requested for:') : (isRTL ? 'پاس ورڈ کی بحالی کی درخواست موصول ہو گئی ہے۔' : 'Password reset requested for:')}</p>
             <p dir="ltr" className="break-all font-semibold text-[#141414]">{email}</p>
-            <p>{isRegistration ? (isRTL ? 'اگر تصدیق درکار ہو تو ان باکس اور اسپیم فولڈر میں لنک دیکھیں۔ اگر اکاؤنٹ پہلے سے موجود ہے تو سائن ان کریں یا پاس ورڈ دوبارہ بنائیں۔' : 'If verification is needed, check your inbox and spam folder for a link. If you already have an account, sign in or reset your password.') : (isRTL ? 'بحالی کا لنک اپنے ان باکس یا اسپیم فولڈر میں دیکھیں۔' : 'Check your inbox or spam folder for the reset link.')}</p>
+            <p>{isRegistration ? (isRTL ? 'تصدیقی لنک کے لیے اپنا ان باکس اور اسپیم فولڈر دیکھیں۔ سائن ان کرنے سے پہلے ای میل کی تصدیق ضروری ہے۔' : 'Check your inbox and spam folder for the verification link. You must verify your email before signing in.') : (isRTL ? 'بحالی کا لنک اپنے ان باکس یا اسپیم فولڈر میں دیکھیں۔' : 'Check your inbox or spam folder for the reset link.')}</p>
           </div>
         )}
         {duplicateAccount && (
