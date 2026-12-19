@@ -21,34 +21,24 @@ await import('../../supabase/functions/send-status-notification/index.ts');
 const notify = handler;
 await import('../../supabase/functions/submit-classified-complaint/index.ts');
 const submit = handler;
-const { validateIncidentCoordinatesServer, validateDepartmentCoverageServer } = await import('../../supabase/functions/_shared/sindh-geo.ts');
-test('server-side complaint intake accepts valid GPS coordinates worldwide', () => {
-  const inside = validateIncidentCoordinatesServer(24.8607, 67.0011);
-  assert.equal(inside.eligible, true);
-  assert.equal(inside.code, 'ELIGIBLE_SINDH');
-  const lahore = validateIncidentCoordinatesServer(31.5204, 74.3587);
-  assert.equal(lahore.eligible, true);
-  assert.equal(lahore.code, 'ELIGIBLE_EXTERNAL');
-  assert.equal(lahore.status, 200);
-  const islamabad = validateIncidentCoordinatesServer(33.6844, 73.0479);
-  assert.equal(islamabad.eligible, true);
-  assert.equal(islamabad.code, 'ELIGIBLE_EXTERNAL');
-  const sydney = validateIncidentCoordinatesServer(-33.8688, 151.2093);
-  assert.equal(sydney.eligible, true);
-  assert.equal(sydney.code, 'ELIGIBLE_EXTERNAL');
-  const northernEurope = validateIncidentCoordinatesServer(67.0011, 24.8607);
-  assert.equal(northernEurope.eligible, true);
-  assert.equal(validateIncidentCoordinatesServer(undefined, undefined).code, 'LOCATION_REQUIRED');
-  assert.equal(validateIncidentCoordinatesServer(91, 74.3587).code, 'INVALID_COORDINATES');
+const { validateSindhCoordinatesServer, validateIncidentCoordinatesServer, validateDepartmentCoverageServer } = await import('../../supabase/functions/_shared/sindh-geo.ts');
+test('server-side intake rejects outside Sindh and accepts valid Sindh GPS', () => {
+  assert.equal(validateSindhCoordinatesServer(24.8607, 67.0011).code, 'ELIGIBLE_SINDH');
+  assert.equal(validateSindhCoordinatesServer(25.3960, 68.3578).code, 'ELIGIBLE_SINDH');
+  for (const [lat, lon] of [[31.5204,74.3587],[33.6844,73.0479],[-33.8688,151.2093]]) {
+    const outside = validateSindhCoordinatesServer(lat, lon);
+    assert.equal(outside.eligible, false);
+    assert.equal(outside.code, 'OUTSIDE_SINDH');
+    assert.equal(outside.status, 422);
+  }
+  assert.equal(validateSindhCoordinatesServer(undefined, undefined).code, 'LOCATION_REQUIRED');
+  assert.equal(validateSindhCoordinatesServer(91, 74.3587).code, 'INVALID_COORDINATES');
 });
 
-test('department service-area mismatch is reviewable and does not reapply the Sindh intake boundary', () => {
-  const externalGeneralService = validateDepartmentCoverageServer(31.5204, 74.3587, ['ssgc']);
-  assert.equal(externalGeneralService.eligible, true);
-  assert.equal(externalGeneralService.code, 'ELIGIBLE_EXTERNAL');
-  const externalKarachiOnly = validateDepartmentCoverageServer(31.5204, 74.3587, ['kmc']);
-  assert.equal(externalKarachiOnly.eligible, false);
-  assert.equal(externalKarachiOnly.code, 'UNSUPPORTED_SERVICE_AREA');
+test('shared officer location validation stays global; citizen intake uses a separate strict gate', () => {
+  assert.equal(validateIncidentCoordinatesServer(31.5204, 74.3587).code, 'ELIGIBLE_EXTERNAL');
+  assert.equal(validateDepartmentCoverageServer(25.3960, 68.3578, ['kmc']).code, 'UNSUPPORTED_SERVICE_AREA');
+  assert.equal(validateDepartmentCoverageServer(25.3960, 68.3578, ['ssgc']).code, 'ELIGIBLE_SINDH');
 });
 
 function database(tables, user = { id: 'test-user' }) {

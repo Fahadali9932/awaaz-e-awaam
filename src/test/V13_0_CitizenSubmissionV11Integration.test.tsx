@@ -166,8 +166,8 @@ describe('PHASE V13.0 — REAL CITIZEN SUBMISSION & V11 INTEGRATION', () => {
       const input: ComplaintSubmissionInput = {
         title: 'Road damage', description: 'Sarak kharab hai aur repair chahiye',
         district: 'Not identified' as ComplaintSubmissionInput['district'], locality: 'Not identified',
-        publicLocation: 'GPS location attached', incidentLatitude: 31.5204,
-        incidentLongitude: 74.3587, photo: new File(['fixture'], 'incident.jpg', { type: 'image/jpeg' }),
+        publicLocation: 'GPS location attached', incidentLatitude: 25.3960,
+        incidentLongitude: 68.3578, photo: new File(['fixture'], 'incident.jpg', { type: 'image/jpeg' }),
         citizenName: 'Test Citizen', citizenPhone: '03001234567', residentialAddress: 'Test address',
       };
       invoke.mockResolvedValueOnce({ data: {

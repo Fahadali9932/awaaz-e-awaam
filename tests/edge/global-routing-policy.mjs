@@ -49,19 +49,29 @@ async function submit(latitude, longitude, description) {
   return { status: res.status, body: await res.json(), writes: [...writes] };
 }
 
-test('valid external GPS has the same classification and assignment as Karachi GPS', async () => {
-  const text = 'Hamare ilaqe mein pichle char din se gas bilkul band hai choolhe thande hain.';
-  const local = await submit(24.8607, 67.0011, text);
-  const external = await submit(31.5204, 74.3587, text);
-  assert.equal(local.status, 200);
-  assert.equal(external.status, 200);
-  assert.equal(local.body.status, 'assigned');
-  assert.equal(external.body.status, 'assigned');
-  assert.deepEqual(external.body.assigned_department_ids, local.body.assigned_department_ids);
-  assert.ok(external.body.assigned_department_ids.includes('ssgc'));
-  assert.equal(external.writes.length, 1);
-  assert.equal(external.writes[0].p_lat, 31.5204);
-  assert.equal(external.writes[0].p_lng, 74.3587);
+test('valid Sindh GPS routes complaints by issue, not Karachi service coverage', async () => {
+  for (const [description, department] of [
+    ['Hamare ilaqe mein pichle char din se gas bilkul band hai choolhe thande hain.', 'ssgc'],
+    ['humare ghar ke pass wali road bohot zada kharab hoi v hai isko theek kiya jae', 'kmc'],
+  ]) {
+    const local = await submit(24.8607, 67.0011, description);
+    const hyderabad = await submit(25.3960, 68.3578, description);
+    assert.equal(local.status, 200);
+    assert.equal(hyderabad.status, 200);
+    assert.equal(local.body.status, 'assigned');
+    assert.equal(hyderabad.body.status, 'assigned');
+    assert.deepEqual(hyderabad.body.assigned_department_ids, local.body.assigned_department_ids);
+    assert.ok(hyderabad.body.assigned_department_ids.includes(department));
+    assert.equal(hyderabad.writes.length, 1);
+  }
+});
+test('outside Sindh fails before complaint or evidence persistence', async () => {
+  for (const [lat, lng] of [[31.5204,74.3587],[33.6844,73.0479],[-33.8688,151.2093]]) {
+    const result = await submit(lat, lng, 'Gas bilkul band hai.');
+    assert.equal(result.status, 422);
+    assert.equal(result.body.code, 'OUTSIDE_SINDH');
+    assert.equal(result.writes.length, 0);
+  }
 });
 test('invalid GPS still fails before complaint or evidence persistence', async () => {
   const result = await submit(91, 74.3587, 'Gas bilkul band hai.');
