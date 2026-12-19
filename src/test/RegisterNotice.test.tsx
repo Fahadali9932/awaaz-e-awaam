@@ -3,8 +3,13 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { LanguageProvider } from '../context/LanguageContext';
 import { RegisterPage } from '../features/auth/RegisterPage';
+import { CitizenApiError } from '../lib/citizenSessionApi';
 
-const { signUp } = vi.hoisted(() => ({ signUp: vi.fn() }));
+const { signUp, register, flags } = vi.hoisted(() => ({ signUp: vi.fn(), register: vi.fn(), flags: { cookieSessions: false } }));
+vi.mock('../lib/citizenSessionApi', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../lib/citizenSessionApi')>();
+  return { ...actual, get citizenCookieSessionsEnabled() { return flags.cookieSessions; }, citizenSessionApi: { ...actual.citizenSessionApi, register } };
+});
 vi.mock('../lib/supabase', () => ({
   isSupabaseConfigured: () => true,
   supabase: { auth: { signUp } },
@@ -13,6 +18,8 @@ vi.mock('../lib/supabase', () => ({
 describe('Citizen registration confirmation notice', () => {
   beforeEach(() => {
     localStorage.removeItem('preferred_language');
+    flags.cookieSessions = false;
+    register.mockReset();
     signUp.mockReset();
     signUp.mockResolvedValue({ data: { session: null }, error: null });
   });
@@ -38,13 +45,14 @@ describe('Citizen registration confirmation notice', () => {
     fireEvent.submit(container.querySelector('form')!);
   };
 
-  it('opens a verification modal with a privacy-preserving message in English', async () => {
+  it('opens a verification modal with clear email confirmation instructions in English', async () => {
     submitRegistration('en');
     const notice = await screen.findByRole('status');
     expect(screen.getByRole('dialog', { name: 'Verify your email' })).toBeInTheDocument();
-    expect(notice).toHaveTextContent(/Email verification requested for:/i);
+    expect(notice).toHaveTextContent(/Verification email requested for:/i);
     expect(notice).toHaveTextContent('citizen@example.com');
     expect(notice).toHaveTextContent(/Check your inbox and spam folder/i);
+    expect(notice).toHaveTextContent(/must verify your email before signing in/i);
     expect(notice).not.toHaveTextContent(/Supabase|2\/hour/i);
     expect(screen.getByRole('heading', { name: 'Verify your email' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Open Gmail' })).toHaveAttribute('href', 'https://mail.google.com/mail/');
@@ -99,6 +107,27 @@ describe('Citizen registration confirmation notice', () => {
     signUp.mockResolvedValueOnce({ data: { session: null, user: { identities: [{ id: 'new-identity' }] } }, error: null });
     submitRegistration('en');
     expect(await screen.findByRole('dialog', { name: 'Verify your email' })).toBeInTheDocument();
+  });
+
+  it('shows the duplicate-email dialog for the live cookie-session gateway', async () => {
+    flags.cookieSessions = true;
+    register.mockRejectedValueOnce(new CitizenApiError('This email is already being used.', 409, 'EMAIL_ALREADY_IN_USE'));
+    submitRegistration('en');
+    const dialog = await screen.findByRole('dialog', { name: 'Email already in use' });
+    expect(dialog).toHaveTextContent('This email is already being used');
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/^Password/i)).toHaveValue('');
+    expect(register).toHaveBeenCalledTimes(1);
+    expect(signUp).not.toHaveBeenCalled();
+  });
+
+  it('requests email verification for a new citizen through the live gateway', async () => {
+    flags.cookieSessions = true;
+    register.mockResolvedValueOnce({ state: 'verification' });
+    submitRegistration('en');
+    expect(await screen.findByRole('dialog', { name: 'Verify your email' })).toBeInTheDocument();
+    expect(register).toHaveBeenCalledTimes(1);
+    expect(signUp).not.toHaveBeenCalled();
   });
 
   it('does not show a confirmation notice when sign-up fails', async () => {
