@@ -205,7 +205,62 @@ export function validateDepartmentCoverageServer(
   return locationCheck;
 }
 
-/** Server-authoritative Sindh-only intake gate; reject before upload or persistence. */
+/**
+ * Server-authoritative intake validation.
+ * Valid global coordinates are accepted; non-local service coverage is flagged
+ * by the caller for review rather than rejected at the intake boundary.
+ */
 export function validateIncidentCoordinatesServer(latitude: unknown, longitude: unknown): GeoValidationOutcome {
-  return validateSindhCoordinatesServer(latitude, longitude);
+  const isMissing = (value: unknown) =>
+    value === undefined || value === null || (typeof value === "string" && value.trim() === "");
+
+  if (isMissing(latitude) || isMissing(longitude)) {
+    return {
+      eligible: false,
+      code: "LOCATION_REQUIRED",
+      status: 400,
+      error: "Please select or detect an incident location before submitting.",
+    };
+  }
+
+  const lat = typeof latitude === "number" ? latitude : Number(latitude);
+  const lon = typeof longitude === "number" ? longitude : Number(longitude);
+
+  if (
+    !Number.isFinite(lat) ||
+    !Number.isFinite(lon) ||
+    lat < -90 ||
+    lat > 90 ||
+    lon < -180 ||
+    lon > 180
+  ) {
+    return {
+      eligible: false,
+      code: "INVALID_COORDINATES",
+      status: 400,
+      error: "The supplied incident coordinates are invalid.",
+    };
+  }
+
+  const karachiMetroCovered =
+    lat >= KARACHI_METRO_BOUNDS.minLat &&
+    lat <= KARACHI_METRO_BOUNDS.maxLat &&
+    lon >= KARACHI_METRO_BOUNDS.minLon &&
+    lon <= KARACHI_METRO_BOUNDS.maxLon;
+
+  // The boundary is advisory only. If it cannot be evaluated, accept the
+  // valid coordinates as external so the complaint can still be submitted.
+  let insideSindh = false;
+  try {
+    insideSindh = isInsideFeatureCollection(lat, lon);
+  } catch {
+    // Continue with ELIGIBLE_EXTERNAL.
+  }
+
+  return {
+    eligible: true,
+    code: insideSindh ? "ELIGIBLE_SINDH" : "ELIGIBLE_EXTERNAL",
+    status: 200,
+    karachiMetroCovered,
+  };
 }

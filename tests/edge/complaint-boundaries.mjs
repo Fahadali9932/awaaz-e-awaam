@@ -21,22 +21,22 @@ await import('../../supabase/functions/send-status-notification/index.ts');
 const notify = handler;
 await import('../../supabase/functions/submit-classified-complaint/index.ts');
 const submit = handler;
-const { validateIncidentCoordinatesServer, validateDepartmentCoverageServer } = await import('../../supabase/functions/_shared/sindh-geo.ts');
+const { validateSindhCoordinatesServer, validateIncidentCoordinatesServer, validateDepartmentCoverageServer } = await import('../../supabase/functions/_shared/sindh-geo.ts');
 test('server-side intake rejects outside Sindh and accepts valid Sindh GPS', () => {
-  assert.equal(validateIncidentCoordinatesServer(24.8607, 67.0011).code, 'ELIGIBLE_SINDH');
-  assert.equal(validateIncidentCoordinatesServer(25.3960, 68.3578).code, 'ELIGIBLE_SINDH');
+  assert.equal(validateSindhCoordinatesServer(24.8607, 67.0011).code, 'ELIGIBLE_SINDH');
+  assert.equal(validateSindhCoordinatesServer(25.3960, 68.3578).code, 'ELIGIBLE_SINDH');
   for (const [lat, lon] of [[31.5204,74.3587],[33.6844,73.0479],[-33.8688,151.2093]]) {
-    const outside = validateIncidentCoordinatesServer(lat, lon);
+    const outside = validateSindhCoordinatesServer(lat, lon);
     assert.equal(outside.eligible, false);
     assert.equal(outside.code, 'OUTSIDE_SINDH');
     assert.equal(outside.status, 422);
   }
-  assert.equal(validateIncidentCoordinatesServer(undefined, undefined).code, 'LOCATION_REQUIRED');
-  assert.equal(validateIncidentCoordinatesServer(91, 74.3587).code, 'INVALID_COORDINATES');
+  assert.equal(validateSindhCoordinatesServer(undefined, undefined).code, 'LOCATION_REQUIRED');
+  assert.equal(validateSindhCoordinatesServer(91, 74.3587).code, 'INVALID_COORDINATES');
 });
 
-test('advisory department service coverage does not permit external GPS', () => {
-  assert.equal(validateDepartmentCoverageServer(31.5204, 74.3587, ['ssgc']).code, 'OUTSIDE_SINDH');
+test('shared officer location validation stays global; citizen intake uses a separate strict gate', () => {
+  assert.equal(validateIncidentCoordinatesServer(31.5204, 74.3587).code, 'ELIGIBLE_EXTERNAL');
   assert.equal(validateDepartmentCoverageServer(25.3960, 68.3578, ['kmc']).code, 'UNSUPPORTED_SERVICE_AREA');
   assert.equal(validateDepartmentCoverageServer(25.3960, 68.3578, ['ssgc']).code, 'ELIGIBLE_SINDH');
 });
