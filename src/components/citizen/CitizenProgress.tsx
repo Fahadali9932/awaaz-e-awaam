@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { CheckCircle2, Clock3, RefreshCw } from 'lucide-react';
-import { getLifecycleCopy, getPublicWorkLabel, getTrackingStage, type GuestTrackingRecord } from '../../features/citizen/guestTrackingPresentation';
+import { getDispatchLabel, getLifecycleCopy, getPublicWorkLabel, getTrackingStage, type GuestTrackingRecord } from '../../features/citizen/guestTrackingPresentation';
 
 const labels: Record<string,[string,string]> = {
  submitted:['Complaint received','شکایت موصول ہو گئی'],
@@ -50,7 +50,7 @@ export function CitizenProgress({record,ur,refresh,onRefresh,stale=false,evidenc
      {updates.length ? <ol className="mt-4 space-y-0">{visible.map((e,i)=><li key={e.status+'-'+e.at+'-'+(e.department||'')+'-'+i} className="relative flex gap-3 pb-4 last:pb-0">
        {i<visible.length-1&&<span aria-hidden="true" className="absolute start-[11px] top-6 bottom-0 w-px bg-[#E5E3E0]"/>}
        <span aria-hidden="true" className={'relative mt-2 flex size-6 shrink-0 items-center justify-center rounded-full '+(i===0?'bg-[#681822] text-white':'bg-[#F3EBE8] text-[#681822]')}><CheckCircle2 className="size-3.5"/></span>
-       <div className={"min-w-0 flex-1 rounded-xl px-3 py-2.5 "+(i===0?"bg-[#F7F0EE]":"bg-[#F8F7F5]")}><div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1"><p className="text-sm font-bold text-[#211C1C]">{labels[e.status]?.[ur?1:0] || (ur?'صورتحال کی تازہ معلومات':'Status update')}</p><time dateTime={e.at} className="text-xs text-[#625D58] tabular-nums">{date(e.at)}</time></div>{e.department&&<p className="text-xs text-[#625D58] mt-1">{e.department}</p>}</div>
+       <div className={"min-w-0 flex-1 rounded-xl px-3 py-2.5 "+(i===0?"bg-[#F7F0EE]":"bg-[#F8F7F5]")}><div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1"><p className="text-sm font-bold text-[#211C1C]">{e.status==='assigned' ? getDispatchLabel(record,ur,e.department) : labels[e.status]?.[ur?1:0] || (ur?'صورتحال کی تازہ معلومات':'Status update')}</p><time dateTime={e.at} className="text-xs text-[#625D58] tabular-nums">{date(e.at)}</time></div>{e.department&&<p className="text-xs text-[#625D58] mt-1">{e.department}</p>}</div>
      </li>)}</ol>:<p className="mt-3 text-sm text-[#625D58]">{ur?'ابھی کوئی مزید تصدیق شدہ پیش رفت نہیں۔':'No updates yet.'}</p>}
      {updates.length>5&&<button type="button" className="mt-4 text-sm font-bold text-[#681822]" onClick={()=>setExpanded(x=>!x)}>{expanded?(ur?'کم دکھائیں':'Show fewer updates'):(ur?'تمام پیش رفت':'Show all '+updates.length+' updates')}</button>}
    </div>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getConfirmedDepartments, getTrackingCopy, getTrackingStage, getLifecycleCopy, getPublicWorkLabel, type GuestTrackingRecord } from '../features/citizen/guestTrackingPresentation';
+import { getConfirmedDepartments, getDispatchLabel, getTrackingCopy, getTrackingStage, getLifecycleCopy, getPublicWorkLabel, type GuestTrackingRecord } from '../features/citizen/guestTrackingPresentation';
 
 const base = (status: string): GuestTrackingRecord => ({
   found: true,
@@ -59,3 +59,24 @@ describe('Confirmed work-order stages',()=>{
 });
 
 it('uses the same receipt copy for internal review and submission in both languages',()=>{for(const ur of [false,true])expect(getTrackingCopy('review',ur)).toEqual(getTrackingCopy('received',ur));});
+
+describe('Named department dispatch', () => {
+  it('names confirmed department in the current status and timeline', () => {
+    const record = base('assigned');
+    expect(getLifecycleCopy(record, false).title).toBe('Sent to K-Electric');
+    expect(getLifecycleCopy(record, false).explanation).toContain('K-Electric');
+    expect(getDispatchLabel(record, false)).toBe('Sent to K-Electric');
+    expect(getDispatchLabel(record, true)).toContain('K-Electric');
+    expect(getDispatchLabel(record, false, 'kelectric')).toBe('Sent to K-Electric');
+  });
+  it('names both confirmed departments and respects explicit timeline department', () => {
+    const record = base('assigned');
+    record.public_issues!.push({department_id:'kmc',department_name:'KMC',status:'assigned',display_status:'Assigned'});
+    expect(getDispatchLabel(record,false)).toBe('Sent to K-Electric and KMC');
+    expect(getDispatchLabel(record,false,'kmc')).toBe('Sent to KMC');
+  });
+  it('falls back only when an assignment is unknown and never claims review was dispatched', () => {
+    expect(getDispatchLabel({found:true,public_status:'assigned'},false)).toBe('Sent to responsible department');
+    expect(getLifecycleCopy(base('under_review'),false).title).toBe('Complaint received');
+  });
+});
