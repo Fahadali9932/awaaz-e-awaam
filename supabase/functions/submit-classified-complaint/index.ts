@@ -22,7 +22,7 @@ const MAX_MULTIPART_BYTES = MAX_PHOTO_BYTES + MAX_REQUEST_BYTES + 8192;
 const EVIDENCE_BUCKET = "complaint-evidence-private";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-awaaz-expected-citizen",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
 };
 
@@ -133,7 +133,7 @@ function validPhoto(bytes: Uint8Array, mime: string): boolean {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
-  if (req.method === "GET" && new URL(req.url).searchParams.get("health") === "1") return json({ status: "ready", classifier: classifierMode, release: "run009-repaired-2e211744" });
+  if (req.method === "GET" && new URL(req.url).searchParams.get("health") === "1") return json({ status: "ready", classifier: classifierMode, release: "run009-repaired-global-intake" });
   if (req.method !== "POST") return json({ error: "Method not allowed." }, 405);
   try {
     const url = Deno.env.get("SUPABASE_URL")!;
@@ -154,6 +154,11 @@ Deno.serve(async (req) => {
         return json({ error: "A citizen account is required to submit a complaint.", code: "CITIZEN_ACCOUNT_REQUIRED" }, 403);
       }
       citizenId = identity.user.id;
+    }
+
+    const expectedCitizen = req.headers.get('X-Awaaz-Expected-Citizen');
+    if (expectedCitizen !== null && expectedCitizen !== (citizenId ?? 'guest')) {
+      return json({ error: 'Your session changed. Please sign in again.', code: 'INVALID_SESSION' }, 401);
     }
 
     // Reserve an atomic quota in Postgres BEFORE costly classifier work.
@@ -313,7 +318,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    // Eligible Sindh complaints route by issue type, not Karachi service coverage.
+    // Complaints route by issue type, not geographic service coverage.
     // Service-area labels are informational; only classifier/routing uncertainty
     // and the existing privacy safeguards may hold an otherwise valid case.
 
