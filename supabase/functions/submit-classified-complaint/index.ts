@@ -9,7 +9,7 @@ import {
 } from "../_shared/run009/repaired-engine.ts";
 import { assessRun009Repaired } from "../_shared/run009/repaired-adapter.ts";
 import { processComplaintPrivacy } from "./privacy-engine.ts";
-import { validateSindhCoordinatesServer } from "../_shared/sindh-geo.ts";
+import { validateIncidentCoordinatesServer } from "../_shared/sindh-geo.ts";
 
 // Ship one verified model per runtime bundle; the frozen and incumbent artifacts
 // remain in GitHub for reproducible rollback by redeployment.
@@ -246,8 +246,8 @@ Deno.serve(async (req) => {
       (input.citizenEmail !== undefined && (typeof input.citizenEmail !== "string" || input.citizenEmail.length > 254))) {
       return json({ error: "Please complete all required complaint fields (200 words max).", code: "INVALID_COMPLAINT_PAYLOAD" }, 400);
     }
-    // Enforce Sindh incident eligibility before classification, upload or database writes.
-    const geoCheck = validateSindhCoordinatesServer(input.incidentLatitude, input.incidentLongitude);
+    // Validate coordinate ranges; external service coverage is reviewed, not rejected.
+    const geoCheck = validateIncidentCoordinatesServer(input.incidentLatitude, input.incidentLongitude);
     if (!geoCheck.eligible) {
       return json({
         error: geoCheck.error || "Please choose valid incident coordinates.",

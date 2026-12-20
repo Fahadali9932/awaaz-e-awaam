@@ -229,7 +229,13 @@ export function evaluateDepartmentServiceCoverage(
   return locationCheck;
 }
 
-/** Active citizen intake gate: only verified incident locations inside Sindh. */
+/** Intake accepts valid GPS points globally; service coverage is advisory. */
 export function verifyIncidentLocation(latitude: unknown, longitude: unknown): GeoEligibilityResult {
-  return verifySindhLocation(latitude, longitude);
+  const missing = (v: unknown) => v == null || (typeof v === 'string' && !v.trim());
+  if (missing(latitude) || missing(longitude)) return { eligible: false, code: 'LOCATION_REQUIRED', message: 'Attach an incident location.', messageUrdu: 'واقعے کا مقام شامل کریں۔' };
+  const lat = Number(latitude), lon = Number(longitude);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) return { eligible: false, code: 'INVALID_COORDINATES', message: 'Invalid incident coordinates.', messageUrdu: 'واقعے کے نقاط درست نہیں ہیں۔' };
+  const regional = verifySindhLocation(lat, lon);
+  if (regional.eligible) return regional;
+  return { eligible: true, code: 'ELIGIBLE_EXTERNAL', message: 'Location attached; service coverage will be reviewed.', messageUrdu: 'مقام منسلک ہے؛ سروس کے دائرہ کار کا جائزہ لیا جائے گا۔', karachiMetroCovered: false };
 }

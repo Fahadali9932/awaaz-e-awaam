@@ -202,9 +202,9 @@ describe('AWAAZ-E-AWAM — V22.4.1 Citizen Portal Corrections', () => {
     });
 
     it.each([
-      { code: 2, lat: 24.8607, lon: 67.0011, outside: false },
-      { code: 3, lat: 31.5204, lon: 74.3587, outside: true },
-    ])('retries a failed high-accuracy request and evaluates the fresh fallback coordinates ($code)', async ({ code, lat, lon, outside }) => {
+      { code: 2, lat: 24.8607, lon: 67.0011 },
+      { code: 3, lat: 31.5204, lon: 74.3587 },
+    ])('retries a failed high-accuracy request and evaluates the fresh fallback coordinates ($code)', async ({ code, lat, lon }) => {
       renderForm('en');
       await advanceToStep3();
       fireEvent.change(screen.getByLabelText(/home address/i), { target: { value: 'House 12-B' } });
@@ -223,17 +223,12 @@ describe('AWAAZ-E-AWAM — V22.4.1 Citizen Portal Corrections', () => {
       expect(getCurrentPosition).toHaveBeenCalledTimes(2);
       expect(getCurrentPosition.mock.calls[0][2]).toMatchObject({ enableHighAccuracy: true, maximumAge: 0 });
       expect(getCurrentPosition.mock.calls[1][2]).toMatchObject({ enableHighAccuracy: false, maximumAge: 0 });
-      if (outside) {
-        expect(await screen.findByTestId('outside-sindh-dialog')).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: /continue/i })).toBeDisabled();
-      } else {
-        expect(await screen.findByTestId('location-attached-badge')).toBeInTheDocument();
-        expect(screen.queryByTestId('outside-sindh-dialog')).not.toBeInTheDocument();
-        const next = screen.getByRole('button', { name: /continue/i });
-        expect(next).not.toBeDisabled();
-        fireEvent.click(next);
-        expect(await screen.findByRole('heading', { level: 2, name: /describe/i })).toBeInTheDocument();
-      }
+      expect(await screen.findByTestId('location-attached-badge')).toBeInTheDocument();
+      expect(screen.queryByTestId('outside-sindh-dialog')).not.toBeInTheDocument();
+      const next = screen.getByRole('button', { name: /continue/i });
+      expect(next).not.toBeDisabled();
+      fireEvent.click(next);
+      expect(await screen.findByRole('heading', { level: 2, name: /describe/i })).toBeInTheDocument();
     });
 
     it.each([2, 3])('keeps Continue blocked when both location attempts fail (%i)', async (code) => {
@@ -252,7 +247,7 @@ describe('AWAAZ-E-AWAM — V22.4.1 Citizen Portal Corrections', () => {
       expect(screen.getByRole('button', { name: /continue/i })).toBeDisabled();
     });
 
-    it('blocks outside-Sindh coordinates with the service-area popup', async () => {
+    it('accepts outside-Sindh coordinates without the service-area popup', async () => {
       renderForm('en');
       await advanceToStep3();
 
@@ -261,9 +256,8 @@ describe('AWAAZ-E-AWAM — V22.4.1 Citizen Portal Corrections', () => {
       openIncidentDialog();
       fireEvent.click(screen.getByRole('button', { name: 'Confirm and add location' }));
 
-      expect(await screen.findByTestId('outside-sindh-dialog')).toBeInTheDocument();
-      expect(screen.getByTestId('outside-sindh-alert')).toHaveTextContent(/within Sindh, Pakistan/i);
-      expect(screen.queryByTestId('location-attached-badge')).not.toBeInTheDocument();
+      expect(await screen.findByTestId('location-attached-badge')).toBeInTheDocument();
+      expect(screen.queryByTestId('outside-sindh-dialog')).not.toBeInTheDocument();
       expect(screen.getByRole('button', { name: /continue/i })).toBeDisabled();
     });
 
