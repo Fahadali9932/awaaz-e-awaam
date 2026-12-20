@@ -437,3 +437,29 @@
 /* Build-time homepage snapshot: same public components, settled without JS. */
 html[data-skip-home-snapshot] [data-home-snapshot] { display: none; }
 [data-home-snapshot] .sticky { position: static; }
+
+/* Urdu tracking: Nastaliq needs a full line box and no Latin tracking. */
+.tracking-page-urdu :is(p, h1, h2, h3, button, label, summary, time),
+.tracking-progress-urdu :is(p, h1, h2, h3, button, time) {
+  line-height: 2.1;
+  letter-spacing: normal;
+  overflow-wrap: break-word;
+}
+.tracking-page-urdu h1 {
+  font-family: inherit;
+  font-size: clamp(1.6rem, 4vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.95;
+}
+.tracking-progress-urdu h2 {
+  font-weight: 700;
+  font-size: clamp(1.25rem, 3vw, 1.6rem);
+  line-height: 2.05;
+  text-wrap: pretty;
+}
+.tracking-progress-urdu :is(h3, p) {
+  text-align: start;
+}
+.tracking-page-urdu bdi, .tracking-progress-urdu bdi {
+  unicode-bidi: isolate;
+}

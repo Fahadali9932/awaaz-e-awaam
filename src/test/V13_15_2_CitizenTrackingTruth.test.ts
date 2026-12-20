@@ -66,7 +66,9 @@ describe('Named department dispatch', () => {
     expect(getLifecycleCopy(record, false).title).toBe('Sent to K-Electric');
     expect(getLifecycleCopy(record, false).explanation).toContain('K-Electric');
     expect(getDispatchLabel(record, false)).toBe('Sent to K-Electric');
-    expect(getDispatchLabel(record, true)).toContain('K-Electric');
+    expect(getDispatchLabel(record, true)).toContain('کے الیکٹرک');
+    expect(getLifecycleCopy(record, true).explanation).toContain('کے الیکٹرک');
+    expect(getDispatchLabel(record, true)).not.toContain('K-Electric');
     expect(getDispatchLabel(record, false, 'kelectric')).toBe('Sent to K-Electric');
   });
   it('names both confirmed departments and respects explicit timeline department', () => {
@@ -74,6 +76,7 @@ describe('Named department dispatch', () => {
     record.public_issues!.push({department_id:'kmc',department_name:'KMC',status:'assigned',display_status:'Assigned'});
     expect(getDispatchLabel(record,false)).toBe('Sent to K-Electric and KMC');
     expect(getDispatchLabel(record,false,'kmc')).toBe('Sent to KMC');
+    expect(getDispatchLabel(record,true)).toContain('کے الیکٹرک (انفراسٹرکچر و تقسیم) اور کراچی میٹروپولیٹن کارپوریشن');
   });
   it('falls back only when an assignment is unknown and never claims review was dispatched', () => {
     expect(getDispatchLabel({found:true,public_status:'assigned'},false)).toBe('Sent to responsible department');

@@ -22,3 +22,13 @@ it('shows the actual confirmed department in tracking status and assignment time
   expect(screen.getByRole('list').textContent).toContain(label);
   expect(screen.queryByText('Sent to responsible department')).not.toBeInTheDocument();
 });
+
+it('localizes the Urdu heading, description, department card and dispatch timeline',()=>{
+  const at='2026-12-20T07:39:00Z';
+  render(<CitizenProgress record={{found:true,public_status:'assigned',submitted_at:at,public_issues:[{department_id:'kmc',department_name:'Karachi Metropolitan Corporation (KMC / DMCs)',status:'assigned',display_status:'Assigned'}],public_updates:[{status:'assigned',at,message:'Sent to department'}]}} ur/>);
+  const label='شکایت کراچی میٹروپولیٹن کارپوریشن کو بھیج دی گئی';
+  expect(screen.getByRole('heading',{name:label})).toBeInTheDocument();
+  expect(screen.getByRole('list').textContent).toContain(label);
+  expect(screen.getByRole('region',{name:'محکموں کی پیش رفت'})).toHaveTextContent('کراچی میٹروپولیٹن کارپوریشن');
+  expect(screen.getByRole('region',{name:'شکایت کی پیش رفت'})).not.toHaveTextContent('Karachi Metropolitan Corporation');
+});

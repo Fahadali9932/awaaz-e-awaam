@@ -1,3 +1,5 @@
+import { KARACHI_DEPARTMENTS } from '../../mocks/complaints';
+
 /** Public-only presentation of a guest complaint. Never infer operational progress. */
 export interface GuestTrackingRecord {
   found: boolean;
@@ -79,27 +81,38 @@ export function getTrackingCopy(stage: TrackingStage, urdu: boolean): { title: s
   return { title, explanation, next };
 }
 
+/** Use the existing department translations only for confirmed public names. */
+export function getTrackingDepartmentName(id: string | null | undefined, name: string, ur: boolean): string {
+  const clean = name.trim();
+  if (!ur) return clean;
+  const key = (id || '').trim().toLowerCase();
+  const known = Object.values(KARACHI_DEPARTMENTS).find(dept =>
+    dept.id === key || dept.code.toLowerCase() === clean.toLowerCase() || dept.name.toLowerCase() === clean.toLowerCase());
+  return known?.nameUrdu || clean;
+}
+
 /** A classifier suggestion is not an assignment. Hide names until routing is confirmed. */
-export function getConfirmedDepartments(record: GuestTrackingRecord): string[] {
+function getConfirmedIssues(record: GuestTrackingRecord) {
   const stage = getTrackingStage(record);
   if (!['assigned', 'in_progress', 'partial', 'resolved'].includes(stage)) return [];
-  const names = (record.public_issues || [])
-    .filter((issue) => issue.department_name?.trim() && ['assigned', 'accepted', 'routed', 'sent_to_department', 'pending_acceptance', 'in_progress', 'partly_resolved', 'partially_resolved', 'completed', 'resolved'].includes(normalizeStatus(issue.status)))
-    .map((issue) => issue.department_name.trim());
-  return [...new Set(names)].slice(0, 2);
+  return (record.public_issues || [])
+    .filter(issue => issue.department_name?.trim() && ['assigned', 'accepted', 'routed', 'sent_to_department', 'pending_acceptance', 'in_progress', 'partly_resolved', 'partially_resolved', 'completed', 'resolved'].includes(normalizeStatus(issue.status)))
+    .filter((issue, index, all) => all.findIndex(other => other.department_name.trim() === issue.department_name.trim()) === index)
+    .slice(0, 2);
+}
+
+export function getConfirmedDepartments(record: GuestTrackingRecord, ur = false): string[] {
+  return getConfirmedIssues(record).map(issue => getTrackingDepartmentName(issue.department_id, issue.department_name, ur));
 }
 
 /** Dispatch text uses persisted public assignments, never classifier suggestions. */
 export function getDispatchLabel(record: GuestTrackingRecord, ur: boolean, eventDepartment?: string | null): string {
-  let names = getConfirmedDepartments(record);
+  let issues = getConfirmedIssues(record);
   if (eventDepartment?.trim()) {
     const key = eventDepartment.trim().toLowerCase();
-    const match = record.public_issues?.find(issue =>
-      (issue.department_id.toLowerCase() === key || issue.department_name.trim().toLowerCase() === key)
-      && names.includes(issue.department_name.trim()));
-    names = match ? [match.department_name.trim()] : [];
+    issues = issues.filter(issue => issue.department_id.toLowerCase() === key || issue.department_name.trim().toLowerCase() === key);
   }
-  const target = names.join(ur ? ' اور ' : ' and ');
+  const target = issues.map(issue => getTrackingDepartmentName(issue.department_id, issue.department_name, ur)).join(ur ? ' اور ' : ' and ');
   return target ? (ur ? `شکایت ${target} کو بھیج دی گئی` : `Sent to ${target}`)
     : (ur ? 'متعلقہ محکمے کو بھیج دی گئی' : 'Sent to responsible department');
 }
@@ -119,7 +132,7 @@ export function getPublicWorkLabel(status: string, ur: boolean): string {
 export function getLifecycleCopy(record: GuestTrackingRecord, ur: boolean) {
   const stage = getTrackingStage(record);
   const generic = getTrackingCopy(stage,ur);
-  const names = stage === 'assigned' ? getConfirmedDepartments(record) : [];
+  const names = stage === 'assigned' ? getConfirmedDepartments(record, ur) : [];
   const target = names.join(ur ? ' اور ' : ' and ');
   const base = stage === 'assigned' ? { ...generic, title: getDispatchLabel(record, ur), explanation: target ? (ur ? `آپ کی شکایت ${target} کو بھیج دی گئی ہے۔ ابھی کام شروع ہونے کی تصدیق نہیں ہوئی۔` : `Your complaint has been routed to ${target}. Work has not yet been confirmed as started.`) : generic.explanation } : generic;
   if (normalizeStatus(record.public_status)==='accepted'&&!record.public_work?.length) return {title:ur?'محکمے نے قبول کیا':'Department accepted',explanation:ur?'محکمے نے شکایت قبول کر لی ہے۔':'The department has accepted your complaint. Field work has not been confirmed.',next:ur?'افسر کی تفویض یہاں ظاہر ہوگی۔':'Officer assignment will appear here when recorded.'};

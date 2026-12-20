@@ -13,16 +13,17 @@ import { GuestResolutionProof } from './GuestResolutionProof';
 import {
 
   getPublicWorkLabel,
+  getTrackingDepartmentName,
   type GuestTrackingRecord,
 } from './guestTrackingPresentation';
 
 const formatTrackingNumber = (input: string) =>
   (input.replace(/\D/g, '').slice(0, 24).match(/.{1,4}/g) || []).join(' ');
 
-const formatDate = (value?: string) => {
+const formatDate = (value?: string, ur = false) => {
   if (!value) return null;
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? null : date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  return Number.isNaN(date.getTime()) ? null : date.toLocaleDateString(ur?'ur-PK':'en-GB', { timeZone:'Asia/Karachi', day: 'numeric', month: ur?'long':'short', year: 'numeric' });
 };
 
 export const ComplaintTracker: React.FC = () => {
@@ -150,14 +151,14 @@ export const ComplaintTracker: React.FC = () => {
 
 
   return (
-    <main className="civic-kinetic-page w-full px-4 py-8 sm:py-12" dir={isRTL ? 'rtl' : 'ltr'}>
+    <main className={"civic-kinetic-page w-full px-4 py-8 sm:py-12"+(ur?" tracking-page-urdu":"")} lang={ur?"ur":"en"} dir={isRTL ? 'rtl' : 'ltr'}>
       <div className="mx-auto w-full max-w-[920px] rounded-[28px] border border-[#E3DED9] bg-white p-5 shadow-[0_24px_70px_rgba(35,21,21,0.065)] sm:p-9">
         <div className="flex items-center gap-3 border-b border-[#EBE7E3] pb-6">
           <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[#FAF1F2] text-[#681822]">
             <FolderOpen className="size-6" aria-hidden="true" />
           </div>
           <div>
-            <p className="text-xs font-extrabold uppercase tracking-[0.13em] text-[#681822]">Awaaz-e-Awam</p>
+            <p className="text-xs font-extrabold uppercase tracking-[0.13em] text-[#681822]"><bdi dir="ltr">Awaaz-e-Awam</bdi></p>
             <p className="text-sm font-semibold text-[#544C47]">{ur ? 'نجی شکایت ٹریکنگ' : 'Private complaint tracking'}</p>
           </div>
         </div>
@@ -207,18 +208,18 @@ export const ComplaintTracker: React.FC = () => {
           <section aria-live="polite" className="animate-in fade-in duration-300">
             <CitizenProgress record={record} ur={ur} refresh={refreshing} onRefresh={()=>void refreshRecord()} stale={stale} evidence={record.public_work?.some(w=>w.status==='verified')&&<GuestResolutionProof key={receiptRef.current} receipt={receiptRef.current} ur={ur} version={record.updated_at||''}/>}/>
             <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {record.submitted_at && <div className="rounded-xl border border-[#EAE4DF] p-4"><p className="text-xs font-bold text-[#605751]">{ur ? 'جمع کرانے کی تاریخ' : 'Submitted'}</p><p className="mt-1 text-base font-extrabold text-[#211C1C]">{formatDate(record.submitted_at)}</p></div>}
-              {record.updated_at && <div className="rounded-xl border border-[#EAE4DF] p-4"><p className="text-xs font-bold text-[#605751]">{ur ? 'آخری اپ ڈیٹ' : 'Last updated'}</p><p className="mt-1 text-base font-extrabold text-[#211C1C]">{formatDate(record.updated_at)}</p></div>}
+              {record.submitted_at && <div className="rounded-xl border border-[#EAE4DF] p-4"><p className="text-xs font-bold text-[#605751]">{ur ? 'جمع کرانے کی تاریخ' : 'Submitted'}</p><p className="mt-1 text-base font-extrabold text-[#211C1C]"><bdi>{formatDate(record.submitted_at,ur)}</bdi></p></div>}
+              {record.updated_at && <div className="rounded-xl border border-[#EAE4DF] p-4"><p className="text-xs font-bold text-[#605751]">{ur ? 'آخری اپ ڈیٹ' : 'Last updated'}</p><p className="mt-1 text-base font-extrabold text-[#211C1C]"><bdi>{formatDate(record.updated_at,ur)}</bdi></p></div>}
             </div>
             {record.public_work?.filter(work=>['assigned','in_progress','returned'].includes(work.status)).map((work,index) => {
               const remaining = Date.parse(work.deadline)-now;
               const active = ['assigned','in_progress','returned'].includes(work.status);
-              const department = record.public_issues?.find(issue=>issue.department_id===work.department)?.department_name || work.department.toUpperCase();
+              const department = getTrackingDepartmentName(work.department,record.public_issues?.find(issue=>issue.department_id===work.department)?.department_name || work.department.toUpperCase(),ur);
               return <article key={work.department+'-'+index} className="mt-5 rounded-xl border border-[#EAE4DF] p-4 space-y-2">
                 <h3 className="font-bold">{department}</h3>
                 <p className="text-sm">{getPublicWorkLabel(work.status,ur)}</p>
                 {Number.isFinite(Date.parse(work.deadline))&&<p className="text-sm">{ur?'آخری تاریخ':'Deadline'}: {new Date(work.deadline).toLocaleString(ur?'ur-PK':'en-PK',{timeZone:'Asia/Karachi',dateStyle:'medium',timeStyle:'short'})}</p>}
-                {!!work.deadlineHistory?.length&&<details className="text-sm"><summary className="cursor-pointer font-semibold">{ur?'آخری تاریخ کی تاریخ':'Deadline history'} ({work.deadlineHistory.length})</summary>{work.originalDeadline&&<p>{ur?'اصل آخری تاریخ':'Original deadline'}: {formatDate(work.originalDeadline)}</p>}{work.deadlineHistory.map((h,i)=><p key={i}>{formatDate(h.at)} · {formatDate(h.previous)} → {formatDate(h.revised)}</p>)}</details>}
+                {!!work.deadlineHistory?.length&&<details className="text-sm"><summary className="cursor-pointer font-semibold">{ur?'آخری تاریخ کی تاریخ':'Deadline history'} ({work.deadlineHistory.length})</summary>{work.originalDeadline&&<p>{ur?'اصل آخری تاریخ':'Original deadline'}: {formatDate(work.originalDeadline,ur)}</p>}{work.deadlineHistory.map((h,i)=><p key={i}>{formatDate(h.at,ur)} · {formatDate(h.previous,ur)} → {formatDate(h.revised,ur)}</p>)}</details>}
                 {active&&Number.isFinite(remaining)&&<p className="font-bold">{remaining<0?(ur?'تاخیر':'Overdue'):(ur?'باقی وقت':'Time remaining')}: {Math.floor(Math.abs(remaining)/3600000)}h {Math.floor(Math.abs(remaining)%3600000/60000)}m</p>}
                 {active&&Number.isFinite(remaining)&&remaining>-48*3600000&&<p className="text-xs text-[#625D58]">{ur?'رپورٹ کرنے کا وقت':'Report available from'}: {new Date(Date.parse(work.deadline)+48*3600000).toLocaleString(ur?'ur-PK':'en-PK',{timeZone:'Asia/Karachi',dateStyle:'medium',timeStyle:'short'})}</p>}
                 {active&&remaining<=-48*3600000&&<Link to="/dashboard" className="text-sm font-bold text-[#681822]">{ur?'افسر کی رپورٹ کے لیے اکاؤنٹ کھولیں':'Sign in, then link your complaint to report the officer'}</Link>}
